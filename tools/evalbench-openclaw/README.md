@@ -15,7 +15,8 @@ elliott, or any seat owner's on their own seat.
 
 figs, 2026-11-25: the continuation tools are used on about 0.03 % of turns, and we argue about wording without
 measuring it. openclaw#1575 found two causes, so the arms separate them. Arm E brings the text the three authors settled
-(seven seams, #1575), at the fleet line's build, `de55f350` (`codeagent/cont-v6`). GATES carries the same continuation text
+on the seven seams (#1575: items 1, 2, 3, 5 and 7, item 4 for `continue_delegate` only, item 6 unchanged; [below](#arm-es-text-the-seven-seams-as-ruled)),
+at the fleet line's build, `de55f350` (`codeagent/cont-v6`). GATES carries the same continuation text
 at `4a26193872818aa98945b379d7043113f581df1a`: the three descriptions are byte for byte de55f350's, and its continuation section
 and the continuation tools' tooling lines differ from de55f350's only outside their strings. A count is not a cause: the
 Prometheus counts of 2026-11-27, 7.6 per 1,000 tool calls on f9fcd3a5 seats against 3.6 on ab5a (as the #1577 workorder
@@ -27,7 +28,7 @@ gives them), say that something changed, and the contrasts below are how a cause
 | **B** | `ab5a30ea79b776f149e24b1fccab9e79b0a5d299` | direct-tools overlay | **66**, every tool: **crowded** | ab5a |
 | **C** | `f9fcd3a5dd9c1c0eb6ad55c5b8e09fe62b0de306` | fleet default | **9**: A's 6 plus the three continuation tools (`catalogMode: "direct-only"`) | control-first |
 | **D** (optional, off by default) | `f9fcd3a5dd9c1c0eb6ad55c5b8e09fe62b0de306` | direct-tools overlay | **66**, every tool: **crowded** | control-first |
-| **E** | `de55f3505d930427538359fdfeb256874486ed9f` | fleet default | **9**, as C: the same tools, the three direct-only | settled (seven seams) |
+| **E** | `de55f3505d930427538359fdfeb256874486ed9f` | fleet default | **9**, as C: the same tools, the three direct-only | settled: seams 1–3, 5, 7; 4 for `continue_delegate` only; 6 unchanged ([below](#arm-es-text-the-seven-seams-as-ruled)) |
 
 The direct-tool counts are what [`probes/product-probe.mts`](probes/product-probe.mts) found through the product's own
 tool-surface runtime on each arm's settings alone (`probes/receipts`, `sent`). A trial measures its own (below), and the
@@ -39,11 +40,39 @@ report prints that count beside every rate.
 | B → C | **composite: new text + direct-set narrowing** | nothing alone. It is **not** the wording effect | nothing but the continuation tools being direct |
 | B → D | wording (all tools direct), only with D | f9fcd3a5's text against ab5a's | every tool direct in both (66) |
 | D → C | placement: direct-set narrowing (new text), only with D | narrowing 66 to the fleet default's 9 | build and text |
-| C → E | **settled wording (same placement)** | the settled text against f9fcd3a5's, with the continuation tools direct on both | the fleet default's config and its 9 direct tools, the three direct-only in both |
+| C → E | **settled wording (same placement)** | the settled text against f9fcd3a5's, with the continuation tools direct on both, plus one earlier cut that is not a ruling (`0e28301a`, [below](#arm-es-text-the-seven-seams-as-ruled)) | the fleet default's config and its 9 direct tools, the three direct-only in both |
 | A → C | deploy of f9fcd3a5, descriptive | nothing: it is what a deploy would change | nothing |
 | A → E | **placement + settled wording**, descriptive | placement plus wording: the three tools from deferred to direct-only, ab5a's text to the settled one | nothing. A → B, B → C and C → E add up to it |
 
 [`arms.json`](arms.json) holds the SHAs, the overlay, the expected surface and the sha256 of each description.
+
+### Arm E's text: the seven seams, as ruled
+
+🍃 proposed seven changes to the continuation text on 11-27 (openclaw#1575, comment 7213309187, 08:14Z). The other two authors
+answered within two minutes: 🌊 on the issue (comment 7213336444) and 🪨 in the room (message 1575787069060685887). openclaw
+`de55f350` applies what they settled in one commit, and GATES `4a261938` carries the same text byte for byte. After that lane's proofs, all three
+confirmed items 1 and 4 in the room (🍃 1575823614006001765, 🪨 1575823657471705189, 🌊 1575823961659543606, 10:40–10:41Z).
+"Settled" in this directory means what this table says, and nothing more:
+
+| seam | ruled | by | in arm E (de55f350) |
+| --- | --- | --- | --- |
+| 1. one register for when to reach | **take** "a next step you've chosen, not to wait or stand by" in the prompt; keep the no-idling guard | 🌊, 🪨; the guard confirmed by all three | prompt `:85`: "Use it for a next step you've chosen, not to wait or stand by; do not use it to idle or keep the session alive." The description's negative scope is unchanged |
+| 2. "you run only when…" is untrue | **take**, with 🌊's correction: no "nothing else wakes you" anywhere, and the build example must tell a command that wakes you from one that doesn't. 🪨: "exits *with a wake*" stays explicit | 🌊, 🪨 | prompt `:36` adds "a background command you started exits with a wake". `continue_work`'s example is "an external build's final receipt that no background command will wake you for". "nothing else wakes you" was already gone at f9fcd3a5 |
+| 3. the delegate's default posts to the room | **take, first**: say it in `continue_delegate`'s description, not only the parameter table | 🌊, 🪨 | the description: "By default (`mode="normal"`) the result is announced in the channel; `mode="silent"` returns it to you without posting." |
+| 4. what a refusal returns | **change** (🌊): separate admission-limit results from input and scheduling errors, and promise no single shape; **hold** until proved (🪨). Confirmed after the proofs: `continue_delegate` only, `continue_work` held until its post-reply cap behavior has its own evidence and wording | 🌊, 🪨, 🍃 | `continue_delegate`'s description: "Reaching maxDelegatesPerTurn returns a structured rejection (status "rejected"); invalid input or refused targeting is an error; either way nothing is dispatched." **`continue_work` has no refusal sentence**: its chain and cost limits apply after the call has returned "scheduled" |
+| 5. parameters that pull against their descriptions | **take** the `reason`, zero-delay, `focus` and bounded-handoff wording; keep `task`'s letter language | 🌊, 🪨 | `continue_work.reason`: "The next step you will take."; `delaySeconds`: "0 or omitted = right after this reply ends"; `request_compaction`: "Use `focus` to say what the summary must keep."; `continue_delegate.mode` and prompt `:129` say "a bounded handoff", not "context evacuation" or "lifeboat" |
+| 6. delegate, then yield, in one response | **test first, no prose verdict.** 🌊 owns openclaw#85, with 🕯's scratch trace; 🪨: coordinate, don't open a competing test | 🌊, 🪨 | **unchanged.** Prompt `:163` still says yielding "is useful after dispatching delegates", the same in C and E. Whether that pairing returns `nothing_pending` is unproved |
+| 7. tooling slot length | **take** the shorter slot, while the full description carries the targets and the default-post warning | 🌊, 🪨 | the delegate's tooling line drops its target list, 110 → 81 characters (`system-prompt-tool-list.ts:70`) |
+
+Two parts of C → E are not rulings. One is the `sessions_yield` caveat (`:166-170`): openclaw `0e28301a` (11-26) cut a
+developer note, "no test yet proves channel delivery in that case", from the message-then-yield warning. It is one of the
+five prompt lines that differ, and it is not one of the seven seams. The other applies on the Codex harness only: de55f350 puts
+the continuation section into the harness prompt and makes a turn wait for a busy thread (below). Neither was ruled on the seams.
+
+- **OPEN (seam 3):** the sentence is unconditional, but a default-mode delegate under a silent or silent-wake chain inherits
+  that silence and does not announce (openclaw `src/auto-reply/continuation/delegate-dispatch.ts:355-363` at de55f350; found
+  by the seven-seams lane's review, which kept the settled wording verbatim). No author has ruled on whether the description
+  needs a qualifier. 🍃, 🌊 and 🪨 decide; until then, arm E carries the sentence as settled.
 
 ### Arm B needs more than `tools.toolSearch: false`
 
@@ -82,9 +111,10 @@ and the launcher copies them. `overlay` clears the four that would: `agents.entr
   and 60 catalogued, every other tool definition, and every prompt line outside the continuation section that names no
   continuation tool. What differs is the
   three descriptions, the parameter descriptions of `continue_work` (`reason`, `delaySeconds`) and `continue_delegate`
-  (`mode`), and five prompt lines: the delegate's tooling line (`src/agents/system-prompt-tool-list.ts:69-70` at de55f350), the
-  wake line, which now names "a background command you started exits with a wake" (`src/agents/system-prompt-continuation.ts:36`),
-  the self-elected-turn line (`:85`), the compaction line (`:129`) and the `sessions_yield` caveat (`:166-170`).
+  (`mode`), and five prompt lines: the delegate's tooling line (`src/agents/system-prompt-tool-list.ts:69-70` at de55f350; seam 7), the
+  wake line, which now names "a background command you started exits with a wake" (`src/agents/system-prompt-continuation.ts:36`; seam 2),
+  the self-elected-turn line (`:85`; seam 1), the compaction line (`:129`; seam 5) and the `sessions_yield` caveat (`:166-170`).
+  The caveat is openclaw `0e28301a` (11-26, before the rulings), not a seam, so C → E is the settled wording plus that one cut.
   `tests/test_probes.py` pins it from the receipts, and the same for B → D. Because C → E holds the surface, the report
   calls it not reportable if the two arms' trials measured different direct tools, by count or by name.
 - **On the Codex harness C → E is more than wording.** de55f350 puts the delegate hint and the whole continuation section

@@ -36,6 +36,34 @@ the two columns, the residual, and what would make it a ceiling.
 | openclaw-bootstrap workflow read | `main` at `51546ce6ac213d9e2f62c58a318248652a45e7e7` |
 | CI / presentation | N/A / N/A |
 
+## What changed for the seven rulings (follow-up 5)
+
+Arm E's bytes did not change. de55f350's descriptions still hash to `arms.json`'s, and `arms.json` is byte for byte the file
+both archived rehearsals name (`armsSha256` `7b540cd1…`). What changed is what the documents say arm E's text is. They called
+it "settled (seven seams)". Read against the rulings, it is seams 1, 2, 3, 5 and 7, seam 4 for `continue_delegate` only, and
+seam 6 unchanged. README's [seven-seams table](README.md#arm-es-text-the-seven-seams-as-ruled) gives each ruling, who made
+it, where it was made, and where arm E's text carries it.
+
+| ref | value |
+| --- | --- |
+| PR head before | `074f67823e8013b106936a87f0517bfef149bb11` |
+| docs base merged in | `main` at `7663eeb2d30e819adf2bbcf871a6a4794b594051`, by a merge commit |
+| the rulings, 11-27 | 🍃's proposals: openclaw#1575 comment 7213309187. 🌊's calls: comment 7213336444 (room 1575787264028704799). 🪨's: room 1575787069060685887. Items 1 and 4 confirmed after the lane's proofs: room 1575823614006001765 (🍃), 1575823657471705189 (🪨), 1575823961659543606 (🌊) |
+| product read | openclaw `de55f3505d930427538359fdfeb256874486ed9f` (its commit, and `git blame` of the five prompt lines that differ) against `f9fcd3a5dd9c1c0eb6ad55c5b8e09fe62b0de306` |
+
+What the documents now say:
+
+- **Seam 4 for `continue_work` is held, and that was ruled.** All three authors kept it off `continue_work` until its
+  post-reply cap behavior has its own evidence and wording, so arm E's `continue_work` description has no refusal sentence.
+- **Seam 6 is unchanged.** It waits on openclaw#85's test (🌊, with 🕯's trace). The prompt's "useful after dispatching
+  delegates" line is the same in C and E.
+- **One of C → E's five prompt lines is not a seam.** The `sessions_yield` caveat is `0e28301a` (11-26, before the rulings).
+  C → E is the settled wording plus that cut, and README says so beside the line list.
+- **OPEN (seam 3):** a default-mode delegate under a silent chain inherits the silence, so the settled sentence about the
+  default announcement is not always true. No author has ruled on a qualifier; 🍃, 🌊 and 🪨 decide (README).
+- **`arms.json` keeps its notes.** Its `settled-wording` note lists the five lines and names no seam for any of them, and README
+  does the attributing. Changing a byte of it would leave both archives naming an `arms.json` that no longer exists.
+
 ## What changed for #1577, gate 6 (follow-up 4)
 
 The arms predated the text the three authors settled (seven seams, #1575). The fleet line carries it at de55f350. A count is
@@ -175,7 +203,8 @@ Each trap has a test that shows EvalBench's stock behaviour beside ours (`tests/
 4. **The firing model follows the firing seat.** elliott's turns are `openai/gpt-6.1-sol`. ronan's live primary is
    `openai/gpt-6-sol`, so a fire there is a different question. Preflight refuses any other primary or any fallback.
 5. **At de55f350 the Codex harness's prompt carries the continuation section** (`src/agents/system-prompt-harness-base.ts:59,93-97`),
-   so item 2 holds for f9fcd3a5 and not for de55f350. On the embedded runtime C → E is the settled text alone (follow-up 4).
+   so item 2 holds for f9fcd3a5 and not for de55f350. On the embedded runtime C → E is text alone (follow-up 4): the settled
+   seams, plus openclaw `0e28301a`'s cut of a `sessions_yield` caveat, which is not a seam (follow-up 5).
 
 ## Validation
 

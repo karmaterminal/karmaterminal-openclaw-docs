@@ -6,7 +6,8 @@ election is not a go either. Nothing below has been run. The go for the twelve t
 passed to `run --go`. The 360-trial fire needs a second one. The live gate also waits on 🌊's cut decision
 ([CI handoff](#ci-handoff)).
 
-**The arm set is A, B, C and E**, with D off: arm E (de55f350, the settled text at the fleet default) came in for
+**The arm set is A, B, C and E**, with D off: arm E (de55f350 at the fleet default, with the settled text: seams 1–3, 5 and 7,
+seam 4 for `continue_delegate` only, seam 6 unchanged, as README's seven-seams table gives them) came in for
 openclaw#1577, gate 6. It is canaried like the others because its gateway is a build of its own. On another seat the same
 packet holds with that seat's actor, paths and live model; a seat whose live primary is not `arms.json`'s model asks a
 different question, and its fire waits for a commit that names its model.

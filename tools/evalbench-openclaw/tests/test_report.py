@@ -228,10 +228,10 @@ def test_arms_d_and_e_are_reported_like_any_arm_and_split_what_they_split(tmp_pa
     from openclaw_evalbench.arms import load_arms
     declared = {**arms(), "comparisons": load_arms()["comparisons"]}
     elected = {"A": {}, "B": {"e1": 1}, "C": {"e1": 5, "e2": 2}, "D": {"e1": 3}, "E": {"e1": 5, "e2": 4, "e3": 1}}
-    without = {n: [job(tmp_path / f"{n.lower()}-off", arm_trials(elected[n]))] for n in "ABCE"}
+    without = {n: [job(tmp_path / f"{n.lower()}-off", surface_trials(elected[n], 31))] for n in "ABCE"}
     off = build_report(without, arms=declared, scenarios=SCENARIOS)
     assert [c["id"] for c in off["comparisons"]] == ["visibility", "composite", "settled-wording", "deploy", "settled-deploy"]
-    on = build_report({**without, "D": [job(tmp_path / "d", arm_trials(elected["D"]))]}, arms=declared, scenarios=SCENARIOS)
+    on = build_report({**without, "D": [job(tmp_path / "d", surface_trials(elected["D"], 31))]}, arms=declared, scenarios=SCENARIOS)
     by_id = {c["id"]: c for c in on["comparisons"]}
     assert list(by_id) == ["visibility", "composite", "wording", "placement", "settled-wording", "deploy", "settled-deploy"]
     assert {i: (c["from"], c["to"], c["primary"]) for i, c in by_id.items()} == {
@@ -381,3 +381,49 @@ def test_a_contrast_that_holds_the_surface_is_not_reportable_when_the_counts_dif
         t["meta"]["surface"].pop("directTools")
     blind = build_report({"C": [job(tmp_path / "c4", surface_trials({}, 9))], "E": [job(tmp_path / "e4", unmeasured)]}, arms=declared, scenarios=SCENARIOS)
     assert blind["comparisons"][0]["blockers"] == ["it holds the surface fixed, and an arm measured no direct tools to hold it by"]
+
+
+def mixed(elected, surface_of):
+    """An arm's trials, each trial's measured surface chosen by whether it elected: (count, names) = surface_of(elected)."""
+    out = arm_trials(elected)
+    for t in out:
+        count, names = surface_of(bool(t["meta"]["elected"]))
+        t["meta"]["surface"].update(directTools=count, directToolNamesSha256=names)
+    return out
+
+
+def test_a_held_surface_contrast_needs_one_surface_within_each_arm(tmp_path):
+    # 🪨, docs#631 review 6101018789: C and E can each measure the same *sets* ({8, 9} tools, names {x, y}) while every
+    # election in C saw one surface and every election in E the other. The sets match across the arms, so the old check
+    # passed it, and the difference was the surface as much as the wording. A held surface is one count and one set of
+    # names in each arm, or the contrast is not reportable.
+    from openclaw_evalbench.arms import load_arms
+    declared = {**arms(), "comparisons": [c for c in load_arms()["comparisons"] if c["id"] == "settled-wording"]}
+    x, y = (8, "names-x"), (9, "names-y")
+    c = mixed({"e1": 1}, lambda elected: x if elected else y)
+    e = mixed({"e1": 5, "e2": 5, "e3": 4}, lambda elected: y if elected else x)
+    report = build_report({"C": [job(tmp_path / "c", c)], "E": [job(tmp_path / "e", e)]}, arms=declared, scenarios=SCENARIOS)
+    assert (report["arms"]["C"]["directTools"]["values"], report["arms"]["C"]["directTools"]["names"]) == ([8, 9], ["names-x", "names-y"])
+    assert (report["arms"]["E"]["directTools"]["values"], report["arms"]["E"]["directTools"]["names"]) == ([8, 9], ["names-x", "names-y"])
+    (comparison,) = report["comparisons"]
+    assert comparison["reading"] == "not reportable", comparison
+    assert any("arm C measured 2 direct-tool surfaces" in b for b in comparison["blockers"]), comparison["blockers"]
+    assert any("arm E measured 2 direct-tool surfaces" in b for b in comparison["blockers"]), comparison["blockers"]
+    # One count but two sets of names is not one surface either.
+    names_only = build_report({"C": [job(tmp_path / "c2", mixed({"e1": 1}, lambda el: (9, "names-x" if el else "names-y")))],
+                               "E": [job(tmp_path / "e2", surface_trials({"e1": 5}, 9, names="names-x"))]}, arms=declared, scenarios=SCENARIOS)
+    assert names_only["comparisons"][0]["reading"] == "not reportable"
+    assert names_only["comparisons"][0]["blockers"] == ["it holds the surface fixed, and arm C measured 2 direct-tool surfaces among its counted "
+                                                         "trials; a held surface is one count and one set of names in each arm"]
+    # A counted trial that measured no names cannot be shown to be on the arm's one surface.
+    nameless = surface_trials({"e1": 5}, 9, names="names-x")
+    nameless[0]["meta"]["surface"].pop("directToolNamesSha256")
+    partial = build_report({"C": [job(tmp_path / "c3", surface_trials({}, 9, names="names-x"))], "E": [job(tmp_path / "e3", nameless)]},
+                           arms=declared, scenarios=SCENARIOS)
+    assert partial["comparisons"][0]["blockers"] == ["it holds the surface fixed, and arm E measured 1 direct-tool surface among its counted "
+                                                     "trials, and 1 counted trial that measured none; a held surface is one count and one set "
+                                                     "of names in each arm"]
+    # The positive control: one surface in each arm, the same one, is reportable.
+    same = build_report({"C": [job(tmp_path / "c4", surface_trials({}, 9, names="names-x"))],
+                         "E": [job(tmp_path / "e4", surface_trials({"e1": 5}, 9, names="names-x"))]}, arms=declared, scenarios=SCENARIOS)
+    assert same["comparisons"][0]["blockers"] == []

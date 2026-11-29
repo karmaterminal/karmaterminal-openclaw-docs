@@ -230,10 +230,24 @@ def test_surface_verdicts(arms):
 
 def test_a_surface_that_lost_a_tool_or_was_never_reported_is_not_verified(arms):
     tools = arms["descriptions"]["ab5a30ea"]["tools"]
-    assert surface_verdict(read_surface(report(direct=("continue_work", "request_compaction")), tools), "direct")[0] == "mismatch"
-    assert surface_verdict(read_surface(report(direct=("continue_work", "continue_delegate")), tools), "direct")[0] == "verified"
+    hashes = {t: tools[t]["sha256"] for t in tools}
+    assert surface_verdict(read_surface(report(direct=("continue_work", "request_compaction"), **hashes), tools), "direct")[0] == "mismatch"
+    # request_compaction may be absent; the two that are there still have to carry the arm's own text.
+    assert surface_verdict(read_surface(report(direct=("continue_work", "continue_delegate"), **hashes), tools), "direct")[0] == "verified"
     for nothing in (None, {}, {"tools": None}, {"tools": {"entries": None}}):
         assert surface_verdict(read_surface(nothing, tools), "direct")[0] == "unreadable"
+
+
+@pytest.mark.parametrize("missing", [{}, dict.fromkeys(A.CONTINUATION_TOOLS, ""), {"continue_delegate": None}, {"continue_work": ""}])
+def test_a_direct_continuation_tool_without_its_description_hash_is_not_verified(arms, missing):
+    # 🪨, docs#631 review 6101018789: a report whose direct continuation tools carry no summaryHash was "verified", so a
+    # trial was scored without establishing that it saw the arm's pinned text. It fails closed: unreadable, never verified.
+    tools = arms["descriptions"]["de55f350"]["tools"]
+    hashes = {t: tools[t]["sha256"] for t in tools} if missing else {}
+    surface = read_surface(report(direct=A.CONTINUATION_TOOLS, **{**hashes, **missing}), tools)
+    assert "unreported" in surface["descriptionText"].values()
+    verdict, why = surface_verdict(surface, "direct")
+    assert verdict == "unreadable" and "no description hash" in why, (verdict, why)
 
 
 def test_a_surface_names_its_direct_tools_by_a_hash_of_their_names(arms):

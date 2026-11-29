@@ -22,6 +22,12 @@ def arms():
 
 
 @pytest.fixture(autouse=True)
+def own_leases(tmp_path, monkeypatch):
+    """Leases and the go ledger in this test's own directory, never the seat's (lease.py)."""
+    monkeypatch.setenv("OPENCLAW_EVALBENCH_LOCKS", str(tmp_path / "evalbench-locks"))
+
+
+@pytest.fixture(autouse=True)
 def no_live_launch(monkeypatch):
     """No test starts a unit for a run's real gateways. test_units.py says so when it means to, with names of its own."""
     from openclaw_evalbench import supervision

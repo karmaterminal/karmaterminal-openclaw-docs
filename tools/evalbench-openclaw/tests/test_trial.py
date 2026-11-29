@@ -200,6 +200,8 @@ def test_paged_history_is_read_to_its_first_row(arms):
     ("wrong-model", {}, "arm_mismatch", f"served by {OTHER_MODEL}, not {MODEL}"),
     ("election-work", {"overrides": {"surface": "deferred"}}, "arm_mismatch", "expected every continuation tool direct"),
     ("election-work", {"overrides": {"noReport": True}}, "infra_error", "no prompt report"),
+    # 🪨, review 6101018789: the continuation tools direct, but with no description hash, is not a verified treatment.
+    ("election-work", {"overrides": {"unhashed": True}}, "infra_error", "no description hash"),
     ("election-work", {"overrides": {"server": {"commit": "ab5a30ea79b7"}}}, "arm_mismatch", "is not the arm's"),
     ("election-work", {"overrides": {"server": {"commit": None, "buildId": None}}}, "arm_mismatch", "does not identify itself"),
     ("election-work", {"overrides": {"methods": ["config.get"]}}, "arm_mismatch", "does not advertise"),

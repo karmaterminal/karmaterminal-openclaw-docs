@@ -369,7 +369,10 @@ class FakeGateway:
                 deferred.append({"name": tool, "source": "openclaw", "sourceName": "core", "schemaChars": 10})
         for tool in CONTINUATION_TOOLS:
             if surface == "direct":
-                entries.append({"name": tool, "summaryChars": len(self.descriptions[tool]["text"]), "summaryHash": self.descriptions[tool]["sha256"], "schemaChars": 10})
+                entry = {"name": tool, "summaryChars": len(self.descriptions[tool]["text"]), "summaryHash": self.descriptions[tool]["sha256"], "schemaChars": 10}
+                if self.overrides.get("unhashed"):
+                    entry.pop("summaryHash")
+                entries.append(entry)
             else:
                 deferred.append({"name": tool, "source": "openclaw", "sourceName": "core", "schemaChars": 10})
         # Tool Search's controls are there unless the arm turns it off (A and C); Codex has its own search.

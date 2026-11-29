@@ -27,9 +27,9 @@ TOKEN_BUDGET_RULE = "per arm, checked between trials; not a ceiling, the trial i
 OFFLINE_DEADLINE_SECONDS = 1.0
 # The totals of a full fire (README.md, Cost); arms.json has the canary's, which `run` takes unless told otherwise.
 FULL_RUN_TOKENS, FULL_RUN_SECONDS = 75_000_000, 4 * 3600
-# No go raises a live run's totals past these (🪨, docs#631 review 6101021006). Between the fire's and these, the go has to
-# state the caps in a line of its own (go.py).
-HARD_RUN_TOKENS, HARD_RUN_SECONDS = 2 * FULL_RUN_TOKENS, 2 * FULL_RUN_SECONDS
+# The most one live run may have: the fire's own totals, and no go raises them (🪨, room 1576425710937964585). A larger single
+# run is a change to these numbers, pinned and reviewed; a high-spend remainder (arm D) is a top-up run of its own.
+MAX_RUN_TOKENS, MAX_RUN_SECONDS = FULL_RUN_TOKENS, FULL_RUN_SECONDS
 OFFLINE_POLL_SECONDS = 0.2
 INTERRUPTS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
 # EvalBench drops a session three hours after it starts and ends the job without a result (util/sessionmgr.py ttl).
@@ -311,10 +311,11 @@ def _declared_judge_prompt(arms):
 
 
 def _check_caps(args):
-    """Refuse a live run's totals past the hard ceiling, whatever go it has."""
-    for flag, value, ceiling in (("--run-token-cap", args.run_token_cap, HARD_RUN_TOKENS), ("--run-seconds", args.run_seconds, HARD_RUN_SECONDS)):
-        if value > ceiling:
-            raise SystemExit(f"refusing: {flag} {value} is above the hard ceiling of {ceiling}, which no go raises (README.md, Firing it)")
+    """Refuse a live run's totals past the per-run maximum, whatever go it has."""
+    for flag, value, most in (("--run-token-cap", args.run_token_cap, MAX_RUN_TOKENS), ("--run-seconds", args.run_seconds, MAX_RUN_SECONDS)):
+        if value > most:
+            raise SystemExit(f"refusing: {flag} {value} is above the per-run maximum of {most}, which no go raises; "
+                             "split the work into top-up runs of their own (README.md, Firing it)")
 
 
 def _this_seat():
@@ -340,7 +341,7 @@ def _bound(args, arms, urls):
     from .go import binding
     return binding(harness_head=_harness_head(), seat=_this_seat(), arms=args.arms, gateway_urls=urls, model=arms["model"],
                    num_trials=args.num_trials, scenarios=args.scenarios, token_budget=args.token_budget,
-                   run_tokens=args.run_token_cap, run_seconds=args.run_seconds, documented=(FULL_RUN_TOKENS, FULL_RUN_SECONDS))
+                   run_tokens=args.run_token_cap, run_seconds=args.run_seconds)
 
 
 def _verify_go(args, arms, urls):
@@ -374,9 +375,7 @@ def cmd_go_request(args):
         raise SystemExit(f"refusing: this host, {bound['seat']}, is not a seat with an owner, so nobody here can give a go")
     print("This go would approve exactly this run:")
     print(json.dumps(bound, indent=2))
-    if bound["aboveDocumentedCaps"]:
-        print(f"Its caps are above the documented ones ({FULL_RUN_TOKENS} tokens, {FULL_RUN_SECONDS} s): the second line says so.")
-    print(f"To give it, {owner} posts these lines, as they are, in a comment of his own on a karmaterminal issue or pull request,")
+    print(f"To give it, {owner} posts this line, as it is, in a comment of his own on a karmaterminal issue or pull request,")
     print("and the run is started with --go <that comment's URL>:")
     for line in lines(bound):
         print(line)

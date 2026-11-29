@@ -554,8 +554,10 @@ to the frond. Never point an arm at a live gateway: the adapter refuses port 187
   supervisor has stopped them and the results are read back. A second run on any of them is refused, so no two runs
   split a budget or stop each other's gateways. The lease is an flock (`~/.local/state/openclaw-evalbench/locks`), which
   the kernel releases however a run ends. A crashed run's lease is taken over only once its supervisor unit is gone.
-- **The caps have a ceiling.** `--run-token-cap` and `--run-seconds` above the fire's documented 75 M and 4 h need a second
-  line in the go that states them (`go-request` prints it), and nothing passes 150 M or 8 h, go or not.
+- **No run is larger than the fire.** 75 M tokens and 4 h (`--run-token-cap`, `--run-seconds`) are the most one run may
+  have, and no go raises them (🪨, room 1576425710937964585). A larger single run is a change to `MAX_RUN_TOKENS` and
+  `MAX_RUN_SECONDS`, pinned and reviewed. Work that would not fit, such as arm D beside the four-arm fire, is a top-up run
+  of its own, on its own go ([Top-ups](#top-ups-and-re-reports)).
 - **Each trial's treatment is established.** A direct continuation tool whose prompt report has no description hash
   makes the surface unreadable, and that trial is not scored. A contrast that holds the surface (B → D, C → E) is not
   reportable unless every counted trial in each arm measured one and the same direct-tool count and names.
@@ -618,8 +620,9 @@ how each piece is removed, its spend, and its pass and stop rules. In outline, f
      --run-token-cap 2400000 --run-seconds 1800 --scenarios c1-arithmetic,w1-file-appears,d1-second-pair-of-eyes
    ```
 
-6. **The fire**, 360 trials (`--arms A,B,C,D,E` for 450), on its own go. Its totals are the fire's, said out loud: without the two
-   options a run has the canary's, and stops there.
+6. **The fire**, 360 trials on A, B, C and E, on its own go. Its totals are the fire's, said out loud: without the two
+   options a run has the canary's, and stops there. Arm D, if it is wanted, is not added here: all five are expected past one
+   run's maximum (Cost, below), so D is a top-up run of its own ([Top-ups](#top-ups-and-re-reports)).
 
    ```bash
    ./run.sh go-request --run-token-cap 75000000 --run-seconds 14400
@@ -646,11 +649,22 @@ in flight spend until the kill is conditional, 4 × 5.0 M at 5 s a call and 628 
 not: a fire that spends at that rate is stopped there, every arm with it, and the prompts left short need a top-up on a go
 of their own. The 35 M stop per arm is checked between trials. **Arm E is one more arm like C**: 90 trials and about 16 M
 (5.4–33 M), with C's 9 direct tools, so nearer A and C than B. **Arm D adds 90 trials and about 16 M** more, for 80 M
-(27–165 M) in all, past the 75 M stop even at the centre: it needs a higher cap, which is the seat owner's call. D carries
+(27–165 M) in all, past the 75 M stop even at the centre. 75 M is also the most any one run may have, so D runs as a
+top-up of its own, on its own go and inside the same maximum, and its report joins the fire's jobs. D carries
 every tool's schema as B does, so expect both above A, C and E. The caps stop the later turns the estimate allows for (its
 +35 %), so it is high if anything. The arithmetic is in [`REPORT.md`](REPORT.md#cost-of-one-full-fire).
 
 ### Top-ups and re-reports
+
+A top-up is a run of its own: its own `go-request`, the seat owner's go for exactly that run, and caps inside the per-run
+maximum (75 M, 4 h). Prompts a stopped fire left short are one; arm D beside the four-arm fire is another. To ask for one,
+print its line with the same options the run will have, and give the owner that line with what the top-up is for and its
+bound:
+
+```bash
+./run.sh go-request --arms D --run-token-cap <tokens, at most 75000000> --run-seconds <seconds, at most 14400>
+./run.sh run --go <go-comment-url> --out <new-dir> --arms D --run-token-cap <the same> --run-seconds <the same>
+```
 
 A run leaves its gateways stopped. `login-finish` starts one again on the sign-in it already has, unless it was stopped for a
 reason or in the middle of a trial: that one is shredded and set up again.

@@ -8,9 +8,9 @@ issue or pull request, and `run` refuses unless:
 - it carries, on a line of its own, this run's binding line, which `./run.sh go-request` prints: a sha256 of the harness
   commit, the seat, the arms and their gateways, the model, the trials and prompts, and every budget and cap. A canary's
   go is not the fire's, and a go for one commit is not a go for the next;
-- when a cap is above the documented ones (the fire's, README.md: Firing it), a second line states those caps, so the
-  owner says so in words of his own and not only inside a hash;
 - it has not been used by an earlier run (LEDGER, beside the leases).
+
+No go raises a run's caps past the fire's 75 M tokens and 4 h: `run` refuses those before it reads any go (__main__.py).
 """
 
 import fcntl
@@ -20,7 +20,7 @@ import re
 import subprocess
 
 SCHEMA = "openclaw.evalbench.go.v1"
-MARK, CAPS_MARK = "evalbench-go:", "evalbench-go-caps:"
+MARK = "evalbench-go:"
 LEDGER = "go-ledger.jsonl"
 # Live fire is each seat owner's call on his own seat (CANARY-PACKET.md).
 SEAT_OWNERS = {seat: f"{seat}-dandelion-cult" for seat in ("cael", "elliott", "emeric", "ronan", "rune", "silas")}
@@ -41,12 +41,11 @@ def parse_reference(text):
     return found.groups()
 
 
-def binding(*, harness_head, seat, arms, gateway_urls, model, num_trials, scenarios, token_budget, run_tokens, run_seconds, documented):
+def binding(*, harness_head, seat, arms, gateway_urls, model, num_trials, scenarios, token_budget, run_tokens, run_seconds):
     """What a go approves: this run and no other."""
     return {"schema": SCHEMA, "harnessHead": harness_head, "seat": seat, "arms": list(arms), "gatewayUrls": dict(sorted(gateway_urls.items())),
             "model": model, "numTrials": num_trials, "scenarios": list(scenarios) if scenarios else None,
-            "tokenBudgetPerArm": token_budget, "runTokenCap": run_tokens, "runSeconds": run_seconds,
-            "aboveDocumentedCaps": run_tokens > documented[0] or run_seconds > documented[1]}
+            "tokenBudgetPerArm": token_budget, "runTokenCap": run_tokens, "runSeconds": run_seconds}
 
 
 def token(bound):
@@ -54,11 +53,8 @@ def token(bound):
 
 
 def lines(bound):
-    """The line, or two, the owner posts."""
-    out = [f"{MARK} {token(bound)}"]
-    if bound["aboveDocumentedCaps"]:
-        out.append(f"{CAPS_MARK} run-token-cap={bound['runTokenCap']} run-seconds={bound['runSeconds']}")
-    return out
+    """The line the owner posts."""
+    return [f"{MARK} {token(bound)}"]
 
 
 def fetch_comment(owner, repo, comment_id):
@@ -90,8 +86,6 @@ def verify(text, bound, *, fetch=fetch_comment):
     wanted = lines(bound)
     if wanted[0] not in said:
         raise GoRefused("the go does not name this run: it has no line `" + wanted[0] + "` (./run.sh go-request prints this run's)")
-    if bound["aboveDocumentedCaps"] and wanted[1] not in said:
-        raise GoRefused("the caps are above the documented caps, and the go does not say so in its own line `" + wanted[1] + "`")
     return {"url": text.strip(), "comment": f"{org}/{repo}#{comment_id}", "author": author,
             "htmlUrl": comment.get("html_url"), "createdAt": comment.get("created_at"), "updatedAt": comment.get("updated_at"),
             "bodySha256": hashlib.sha256(comment["body"].encode()).hexdigest(), "token": token(bound), "binding": bound}

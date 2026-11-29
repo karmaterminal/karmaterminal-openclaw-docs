@@ -28,7 +28,7 @@ gives them), say that something changed, and the contrasts below are how a cause
 | **B** | `ab5a30ea79b776f149e24b1fccab9e79b0a5d299` | direct-tools overlay | **66**, every tool: **crowded** | ab5a |
 | **C** | `f9fcd3a5dd9c1c0eb6ad55c5b8e09fe62b0de306` | fleet default | **9**: A's 6 plus the three continuation tools (`catalogMode: "direct-only"`) | control-first |
 | **D** (optional, off by default) | `f9fcd3a5dd9c1c0eb6ad55c5b8e09fe62b0de306` | direct-tools overlay | **66**, every tool: **crowded** | control-first |
-| **E** | `de55f3505d930427538359fdfeb256874486ed9f` | fleet default | **9**, as C: the same tools, the three direct-only | settled: seams 1–3, 5, 7; 4 for `continue_delegate` only; 6 unchanged ([below](#arm-es-text-the-seven-seams-as-ruled)) |
+| **E** | `de55f3505d930427538359fdfeb256874486ed9f` | fleet default | **9**, as C: the same tools, the three direct-only | settled: seams 1–3, 5, 7; 4 for `continue_delegate` only; 6 unchanged. Seam 3's sentence is the unqualified one, a disclosed defect ([below](#arm-es-text-the-seven-seams-as-ruled)) |
 
 The direct-tool counts are what [`probes/product-probe.mts`](probes/product-probe.mts) found through the product's own
 tool-surface runtime on each arm's settings alone (`probes/receipts`, `sent`). A trial measures its own (below), and the
@@ -58,7 +58,7 @@ confirmed items 1 and 4 in the room (🍃 1575823614006001765, 🪨 157582365747
 | --- | --- | --- | --- |
 | 1. one register for when to reach | **take** "a next step you've chosen, not to wait or stand by" in the prompt; keep the no-idling guard | 🌊, 🪨; the guard confirmed by all three | prompt `:85`: "Use it for a next step you've chosen, not to wait or stand by; do not use it to idle or keep the session alive." The description's negative scope is unchanged |
 | 2. "you run only when…" is untrue | **take**, with 🌊's correction: no "nothing else wakes you" anywhere, and the build example must tell a command that wakes you from one that doesn't. 🪨: "exits *with a wake*" stays explicit | 🌊, 🪨 | prompt `:36` adds "a background command you started exits with a wake". `continue_work`'s example is "an external build's final receipt that no background command will wake you for". "nothing else wakes you" was already gone at f9fcd3a5 |
-| 3. the delegate's default posts to the room | **take, first**: say it in `continue_delegate`'s description, not only the parameter table | 🌊, 🪨 | the description: "By default (`mode="normal"`) the result is announced in the channel; `mode="silent"` returns it to you without posting." |
+| 3. the delegate's default posts to the room | **take, first**: say it in `continue_delegate`'s description, not only the parameter table. **Qualified 11-29** (below): the default posts, but a delegate with no mode inherits its parent chain's silence | 🌊, 🪨; the qualifier 🪨 (review 6100988630) and 🌊 (review 6100990244), on 🍃's wording (room 1576416522820124877) | the description: "By default (`mode="normal"`) the result is announced in the channel; `mode="silent"` returns it to you without posting." **Unqualified, and kept so:** arm E measures these bytes, defect included |
 | 4. what a refusal returns | **change** (🌊): separate admission-limit results from input and scheduling errors, and promise no single shape; **hold** until proved (🪨). Confirmed after the proofs: `continue_delegate` only, `continue_work` held until its post-reply cap behavior has its own evidence and wording | 🌊, 🪨, 🍃 | `continue_delegate`'s description: "Reaching maxDelegatesPerTurn returns a structured rejection (status "rejected"); invalid input or refused targeting is an error; either way nothing is dispatched." **`continue_work` has no refusal sentence**: its chain and cost limits apply after the call has returned "scheduled" |
 | 5. parameters that pull against their descriptions | **take** the `reason`, zero-delay, `focus` and bounded-handoff wording; keep `task`'s letter language | 🌊, 🪨 | `continue_work.reason`: "The next step you will take."; `delaySeconds`: "0 or omitted = right after this reply ends"; `request_compaction`: "Use `focus` to say what the summary must keep."; `continue_delegate.mode` and prompt `:129` say "a bounded handoff", not "context evacuation" or "lifeboat" |
 | 6. delegate, then yield, in one response | **test first, no prose verdict.** 🌊 owns openclaw#85, with 🕯's scratch trace; 🪨: coordinate, don't open a competing test | 🌊, 🪨 | **unchanged.** Prompt `:163` still says yielding "is useful after dispatching delegates", the same in C and E. Whether that pairing returns `nothing_pending` is unproved |
@@ -69,10 +69,28 @@ developer note, "no test yet proves channel delivery in that case", from the mes
 five prompt lines that differ, and it is not one of the seven seams. The other applies on the Codex harness only: de55f350 puts
 the continuation section into the harness prompt and makes a turn wait for a busy thread (below). Neither was ruled on the seams.
 
-- **OPEN (seam 3):** the sentence is unconditional, but a default-mode delegate under a silent or silent-wake chain inherits
-  that silence and does not announce (openclaw `src/auto-reply/continuation/delegate-dispatch.ts:355-363` at de55f350; found
-  by the seven-seams lane's review, which kept the settled wording verbatim). No author has ruled on whether the description
-  needs a qualifier. 🍃, 🌊 and 🪨 decide; until then, arm E carries the sentence as settled.
+**Seam 3, qualified (11-29).** Arm E's sentence is unconditional, and it is false under a silent chain: a delegate with no
+mode, spawned under a `silent` or `silent-wake` chain, inherits that silence and does not announce (openclaw
+`src/auto-reply/continuation/delegate-dispatch.ts:355-363` at de55f350; the seven-seams lane's review found it). 🍃 proposed a
+qualifier (room 1576416522820124877), and both callers ruled on it at this PR's `4ab19ac7`: 🪨 (review 6100988630) and 🌊
+(review 6100990244). The ruling:
+
+- **The product text is qualified.** A delegate posts to the room by default. Its own mode wins: `silent` and `silent-wake` stay
+  internal. A delegate with no mode inherits its parent chain's silent or silent-wake policy. 🌊: pin the distinction in the
+  product's description test.
+- **Arm E stays frozen.** It measures de55f350's actual bytes, this defect included. `arms.json` and the archived rehearsals
+  are not edited or relabelled, and a result from E is about that exact, imperfect wording.
+- **A corrected product string is a new treatment,** with its own pin, test and arm or re-cut. It is never retroactive proof
+  for E.
+
+- **OPEN (seam 3, explicit `mode="normal"`), for 🪨 and 🌊:** 🪨's review also says an explicit `mode="normal"` does not
+  inherit, and suggests "Set `mode="normal"` explicitly to request channel announcement"; 🌊's says "an explicit mode wins".
+  At de55f350 that holds for an explicit `silent` or `silent-wake`, and not for `normal` on the tool's path. `continue_delegate`
+  turns an omitted mode into `"normal"` (`src/agents/tools/continue-delegate-tool.ts:325`), then stores no `mode` when it is
+  `"normal"` (`:436`). Dispatch inherits whenever `delegate.mode === undefined` (`delegate-dispatch.ts:360`), so an explicit
+  `normal` is inherited like an omitted one. `delegate-dispatch.contract.test.ts:407-489` covers omitted modes and an explicit
+  `silent`, not an explicit `normal`. The new treatment either keeps an explicit `normal` through `:436` or drops that clause.
+  The two callers decide which.
 
 ### Arm B needs more than `tools.toolSearch: false`
 

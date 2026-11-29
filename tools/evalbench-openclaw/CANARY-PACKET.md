@@ -7,7 +7,8 @@ passed to `run --go`. The 360-trial fire needs a second one. The live gate also 
 ([CI handoff](#ci-handoff)).
 
 **The arm set is A, B, C and E**, with D off: arm E (de55f350 at the fleet default, with the settled text: seams 1–3, 5 and 7,
-seam 4 for `continue_delegate` only, seam 6 unchanged, as README's seven-seams table gives them) came in for
+seam 4 for `continue_delegate` only, seam 6 unchanged, as README's seven-seams table gives them; seam 3's sentence is the
+unqualified one, a disclosed defect that E keeps) came in for
 openclaw#1577, gate 6. It is canaried like the others because its gateway is a build of its own. On another seat the same
 packet holds with that seat's actor, paths and live model; a seat whose live primary is not `arms.json`'s model asks a
 different question, and its fire waits for a commit that names its model.

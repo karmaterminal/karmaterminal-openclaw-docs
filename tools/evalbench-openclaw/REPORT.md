@@ -49,6 +49,7 @@ it, where it was made, and where arm E's text carries it.
 | PR head before | `074f67823e8013b106936a87f0517bfef149bb11` |
 | docs base merged in | `main` at `7663eeb2d30e819adf2bbcf871a6a4794b594051`, by a merge commit |
 | the rulings, 11-27 | 🍃's proposals: openclaw#1575 comment 7213309187. 🌊's calls: comment 7213336444 (room 1575787264028704799). 🪨's: room 1575787069060685887. Items 1 and 4 confirmed after the lane's proofs: room 1575823614006001765 (🍃), 1575823657471705189 (🪨), 1575823961659543606 (🌊) |
+| seam 3's qualifier, 11-29 | 🍃's wording: room 1576416522820124877. Ruled at `4ab19ac7` by 🪨 (review 6100988630) and 🌊 (review 6100990244) |
 | product read | openclaw `de55f3505d930427538359fdfeb256874486ed9f` (its commit, and `git blame` of the five prompt lines that differ) against `f9fcd3a5dd9c1c0eb6ad55c5b8e09fe62b0de306` |
 
 What the documents now say:
@@ -59,16 +60,24 @@ What the documents now say:
   delegates" line is the same in C and E.
 - **One of C → E's five prompt lines is not a seam.** The `sessions_yield` caveat is `0e28301a` (11-26, before the rulings).
   C → E is the settled wording plus that cut, and README says so beside the line list.
-- **OPEN (seam 3):** a default-mode delegate under a silent chain inherits the silence, so the settled sentence about the
-  default announcement is not always true. No author has ruled on a qualifier; 🍃, 🌊 and 🪨 decide (README).
+- **Seam 3 is qualified, and arm E is not (11-29).** A delegate with no mode under a silent chain inherits the silence, so
+  E's "By default … announced" is false there. 🪨 and 🌊 ruled: qualify the product text, keep E frozen at de55f350's bytes
+  (`arms.json` and the archives untouched, and the defect disclosed), and treat a corrected string as a new treatment with
+  its own pin and test. README has the ruling.
+- **OPEN (seam 3, explicit `mode="normal"`), for 🪨 and 🌊:** the reviews say an explicit `normal` does not inherit. On the
+  tool's path at de55f350 it does: `continue-delegate-tool.ts:436` stores no `mode` for `"normal"`, and dispatch inherits
+  whenever the mode is unset (`delegate-dispatch.ts:360`). No test pins an explicit `normal`. The new treatment either keeps it
+  through `:436` or drops the clause (README).
 - **`arms.json` keeps its notes.** Its `settled-wording` note lists the five lines and names no seam for any of them, and README
   does the attributing. Changing a byte of it would leave both archives naming an `arms.json` that no longer exists.
 
-Validation, local, at the merge `bd42dc174f5f5128729fe75db732e89b697870b2` (this section's own commit changes only this file):
+Validation, local, at the merge `bd42dc174f5f5128729fe75db732e89b697870b2` (this section's own commit changes only this file).
+The seam-3 commit after it changes only README, REPORT and CANARY-PACKET, and the harness suite was re-run on it (below):
 
 | what | result |
 | --- | --- |
 | `./run.sh test --ignore=tests/test_units.py` | **612 passed, none skipped**, after a fresh `./bootstrap.sh` into an empty scratch `OPENCLAW_EVALBENCH_HOME`. The 36 tests in `tests/test_units.py` (612 + 36 = 648) were not run: they start real `systemd-run --user` units in the host's user manager, and this host is ronan, a seat. This change is three Markdown files, and none of those tests reads them |
+| the same, on the seam-3 tree (README, REPORT and CANARY-PACKET only) | **612 passed, none skipped** |
 | `node --test tools/k6-proofs/tests/*.test.mjs` | 630/630, main's tree merged in |
 | `node --test tools/k6-proofs/scripts/__tests__/*.test.mjs` | 1283/1286. The three failures (`current-corpus-active-scope` ×2, `harness-provenance-runner` "a mutated proof corpus cannot produce a candidate verdict") fail the same at `main` `7663eeb2`. Nothing outside `tools/evalbench-openclaw/` differs from main |
 | PR checks | none: the repository's three workflows are `workflow_dispatch` only, and none was dispatched |

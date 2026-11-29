@@ -2,8 +2,8 @@
 
 A live run sends nothing until a GitHub comment by the firing seat's owner is read back and carries this exact run's
 binding line. A made-up id, a comment that cannot be read, someone else's comment, and a go for another run (a canary's,
-reused for the fire) are all refused. The run's caps are part of what the go binds: past the documented ones the go must
-say so in a line of its own, and nothing passes the hard ceiling.
+reused for the fire) are all refused. The run's caps are part of what the go binds, and no go raises them past the fire's
+75 M tokens and 4 h, the per-run maximum.
 
 Nothing here reaches GitHub or a gateway: the comment lookup is replaced, and a run that gets past every gate stops at a
 tripwire before it reads a token.
@@ -120,26 +120,32 @@ def test_a_host_that_is_no_seat_has_no_owner_to_give_a_go(gated, tmp_path, capsy
 
 # --- the caps ---------------------------------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("flag, value", [("--run-token-cap", "1000000000000"), ("--run-seconds", "999999")])
-def test_a_cap_past_the_hard_ceiling_is_refused_whatever_the_go(gated, tmp_path, monkeypatch, flag, value):
-    # Even with a go that passes, nothing raises the run's totals past the ceiling.
-    monkeypatch.setattr(cli, "_verify_go", lambda *_args: {"url": URL}, raising=False)
-    with pytest.raises(SystemExit, match=f"{flag} .* is above the hard ceiling"):
+RECEIPT = {"url": URL, "comment": "karmaterminal/openclaw#7300000001", "author": OWNER, "token": "t"}
+
+
+@pytest.mark.parametrize("flag, value", [("--run-token-cap", "75000001"), ("--run-token-cap", "100000000"), ("--run-token-cap", "1000000000000"),
+                                         ("--run-seconds", "14401"), ("--run-seconds", "999999")])
+def test_nothing_above_the_fires_caps_is_allowed_whatever_the_go(gated, tmp_path, monkeypatch, flag, value):
+    # 🪨, room 1576425710937964585: 75 M tokens and 4 h are the most one run may have. A go that passes does not raise them;
+    # a larger single run is a pinned cap change with its own review, and a high-spend remainder is a top-up of its own.
+    monkeypatch.setattr(cli, "_verify_go", lambda *_args: dict(RECEIPT), raising=False)
+    with pytest.raises(SystemExit, match=f"{flag} {value} is above the per-run maximum"):
         run(["--go", "1573086211386384495", flag, value], tmp_path)
 
 
-def test_caps_past_the_documented_ones_need_their_own_line_in_the_go(gated, tmp_path, capsys):
-    higher = ["--arms", "A,B,C,D,E", "--run-token-cap", "100000000", "--run-seconds", "14400"]
-    lines = lines_for(higher, capsys)
-    assert len(lines) == 2 and lines[1] == "evalbench-go-caps: run-token-cap=100000000 run-seconds=14400"
-    gated["7300000001"] = comment(lines[0])
-    with pytest.raises(SystemExit, match="above the documented caps, and the go does not say so"):
-        run(["--go", URL, *higher], tmp_path)
-    gated["7300000001"] = comment("\n".join(lines))
+def test_a_go_cannot_raise_the_maximum_even_when_it_says_so(gated, tmp_path, capsys):
+    # The path 52cb5961 had, removed: a second go line stating 100 M no longer lets a 100 M run start.
+    fire = lines_for(FIRE, capsys)
+    assert len(fire) == 1, "a go is one line; there is no caps line to add"
+    gated["7300000001"] = comment("\n".join([*fire, "evalbench-go-caps: run-token-cap=100000000 run-seconds=14400"]))
+    with pytest.raises(SystemExit, match="--run-token-cap 100000000 is above the per-run maximum"):
+        run(["--go", URL, "--arms", "A,B,C,D,E", "--run-token-cap", "100000000", "--run-seconds", "14400"], tmp_path)
+    # Exactly the maximum is allowed, on the owner's go for that run.
     with pytest.raises(Tripwire):
-        run(["--go", URL, *higher], tmp_path)
+        run(["--go", URL, *FIRE], tmp_path)
 
 
 def test_go_request_refuses_what_run_would_refuse(gated, capsys):
-    with pytest.raises(SystemExit, match="is above the hard ceiling"):
-        cli.main(["go-request", "--run-token-cap", "1000000000000"])
+    for argv in (["--run-token-cap", "75000001"], ["--run-seconds", "14401"]):
+        with pytest.raises(SystemExit, match="is above the per-run maximum"):
+            cli.main(["go-request", *argv])

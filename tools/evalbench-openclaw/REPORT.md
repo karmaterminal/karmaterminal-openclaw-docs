@@ -49,7 +49,7 @@ it, where it was made, and where arm E's text carries it.
 | PR head before | `074f67823e8013b106936a87f0517bfef149bb11` |
 | docs base merged in | `main` at `7663eeb2d30e819adf2bbcf871a6a4794b594051`, by a merge commit |
 | the rulings, 11-27 | 🍃's proposals: openclaw#1575 comment 7213309187. 🌊's calls: comment 7213336444 (room 1575787264028704799). 🪨's: room 1575787069060685887. Items 1 and 4 confirmed after the lane's proofs: room 1575823614006001765 (🍃), 1575823657471705189 (🪨), 1575823961659543606 (🌊) |
-| seam 3's qualifier, 11-29 | 🍃's wording: room 1576416522820124877. Ruled at `4ab19ac7` by 🪨 (review 6100988630) and 🌊 (review 6100990244) |
+| seam 3's qualifier, 11-29 | 🍃's wording: room 1576416522820124877. Ruled at `4ab19ac7` by 🪨 (review 6100988630) and 🌊 (review 6100990244). Their explicit-`normal` clause was withdrawn at `fe1bbfa4` by 🌊 (room 1576418274420195339) and 🪨 (review 6101005661) |
 | product read | openclaw `de55f3505d930427538359fdfeb256874486ed9f` (its commit, and `git blame` of the five prompt lines that differ) against `f9fcd3a5dd9c1c0eb6ad55c5b8e09fe62b0de306` |
 
 What the documents now say:
@@ -64,15 +64,15 @@ What the documents now say:
   E's "By default … announced" is false there. 🪨 and 🌊 ruled: qualify the product text, keep E frozen at de55f350's bytes
   (`arms.json` and the archives untouched, and the defect disclosed), and treat a corrected string as a new treatment with
   its own pin and test. README has the ruling.
-- **OPEN (seam 3, explicit `mode="normal"`), for 🪨 and 🌊:** the reviews say an explicit `normal` does not inherit. On the
-  tool's path at de55f350 it does: `continue-delegate-tool.ts:436` stores no `mode` for `"normal"`, and dispatch inherits
-  whenever the mode is unset (`delegate-dispatch.ts:360`). No test pins an explicit `normal`. The new treatment either keeps it
-  through `:436` or drops the clause (README).
+- **An explicit `mode="normal"` inherits too, in the current product.** 🌊 (room 1576418274420195339) and 🪨 (review
+  6101005661) withdrew the clause that it doesn't. `continue-delegate-tool.ts:436` stores no `mode` for `"normal"`, and
+  dispatch inherits whenever the mode is unset (`delegate-dispatch.ts:360`). An override would be a separate code change and
+  test, not part of this treatment (README).
 - **`arms.json` keeps its notes.** Its `settled-wording` note lists the five lines and names no seam for any of them, and README
   does the attributing. Changing a byte of it would leave both archives naming an `arms.json` that no longer exists.
 
 Validation, local, at the merge `bd42dc174f5f5128729fe75db732e89b697870b2` (this section's own commit changes only this file).
-The seam-3 commit after it changes only README, REPORT and CANARY-PACKET, and the harness suite was re-run on it (below):
+The seam-3 commits after it change only README, REPORT and CANARY-PACKET, and the harness suite was re-run on them (below):
 
 | what | result |
 | --- | --- |

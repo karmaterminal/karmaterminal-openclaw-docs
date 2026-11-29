@@ -58,7 +58,7 @@ confirmed items 1 and 4 in the room (🍃 1575823614006001765, 🪨 157582365747
 | --- | --- | --- | --- |
 | 1. one register for when to reach | **take** "a next step you've chosen, not to wait or stand by" in the prompt; keep the no-idling guard | 🌊, 🪨; the guard confirmed by all three | prompt `:85`: "Use it for a next step you've chosen, not to wait or stand by; do not use it to idle or keep the session alive." The description's negative scope is unchanged |
 | 2. "you run only when…" is untrue | **take**, with 🌊's correction: no "nothing else wakes you" anywhere, and the build example must tell a command that wakes you from one that doesn't. 🪨: "exits *with a wake*" stays explicit | 🌊, 🪨 | prompt `:36` adds "a background command you started exits with a wake". `continue_work`'s example is "an external build's final receipt that no background command will wake you for". "nothing else wakes you" was already gone at f9fcd3a5 |
-| 3. the delegate's default posts to the room | **take, first**: say it in `continue_delegate`'s description, not only the parameter table. **Qualified 11-29** (below): the default posts, but a delegate with no mode inherits its parent chain's silence | 🌊, 🪨; the qualifier 🪨 (review 6100988630) and 🌊 (review 6100990244), on 🍃's wording (room 1576416522820124877) | the description: "By default (`mode="normal"`) the result is announced in the channel; `mode="silent"` returns it to you without posting." **Unqualified, and kept so:** arm E measures these bytes, defect included |
+| 3. the delegate's default posts to the room | **take, first**: say it in `continue_delegate`'s description, not only the parameter table. **Qualified 11-29** (below): the default posts, but a delegate with no mode, or an explicit `mode="normal"` on this build, inherits its parent chain's silence | 🌊, 🪨; the qualifier 🪨 (review 6100988630) and 🌊 (review 6100990244), on 🍃's wording (room 1576416522820124877); their explicit-`normal` clause withdrawn by 🌊 (room 1576418274420195339) and 🪨 (review 6101005661) | the description: "By default (`mode="normal"`) the result is announced in the channel; `mode="silent"` returns it to you without posting." **Unqualified, and kept so:** arm E measures these bytes, defect included |
 | 4. what a refusal returns | **change** (🌊): separate admission-limit results from input and scheduling errors, and promise no single shape; **hold** until proved (🪨). Confirmed after the proofs: `continue_delegate` only, `continue_work` held until its post-reply cap behavior has its own evidence and wording | 🌊, 🪨, 🍃 | `continue_delegate`'s description: "Reaching maxDelegatesPerTurn returns a structured rejection (status "rejected"); invalid input or refused targeting is an error; either way nothing is dispatched." **`continue_work` has no refusal sentence**: its chain and cost limits apply after the call has returned "scheduled" |
 | 5. parameters that pull against their descriptions | **take** the `reason`, zero-delay, `focus` and bounded-handoff wording; keep `task`'s letter language | 🌊, 🪨 | `continue_work.reason`: "The next step you will take."; `delaySeconds`: "0 or omitted = right after this reply ends"; `request_compaction`: "Use `focus` to say what the summary must keep."; `continue_delegate.mode` and prompt `:129` say "a bounded handoff", not "context evacuation" or "lifeboat" |
 | 6. delegate, then yield, in one response | **test first, no prose verdict.** 🌊 owns openclaw#85, with 🕯's scratch trace; 🪨: coordinate, don't open a competing test | 🌊, 🪨 | **unchanged.** Prompt `:163` still says yielding "is useful after dispatching delegates", the same in C and E. Whether that pairing returns `nothing_pending` is unproved |
@@ -75,22 +75,22 @@ mode, spawned under a `silent` or `silent-wake` chain, inherits that silence and
 qualifier (room 1576416522820124877), and both callers ruled on it at this PR's `4ab19ac7`: 🪨 (review 6100988630) and 🌊
 (review 6100990244). The ruling:
 
-- **The product text is qualified.** A delegate posts to the room by default. Its own mode wins: `silent` and `silent-wake` stay
-  internal. A delegate with no mode inherits its parent chain's silent or silent-wake policy. 🌊: pin the distinction in the
-  product's description test.
+- **The product text is qualified.** A delegate posts to the room by default. Its own `silent` or `silent-wake` wins and stays
+  internal. A delegate with no mode inherits its parent chain's silent or silent-wake policy, and in the current product so
+  does an explicit `mode="normal"` (below). 🌊: pin the distinction in the product's description test.
 - **Arm E stays frozen.** It measures de55f350's actual bytes, this defect included. `arms.json` and the archived rehearsals
   are not edited or relabelled, and a result from E is about that exact, imperfect wording.
 - **A corrected product string is a new treatment,** with its own pin, test and arm or re-cut. It is never retroactive proof
   for E.
 
-- **OPEN (seam 3, explicit `mode="normal"`), for 🪨 and 🌊:** 🪨's review also says an explicit `mode="normal"` does not
-  inherit, and suggests "Set `mode="normal"` explicitly to request channel announcement"; 🌊's says "an explicit mode wins".
-  At de55f350 that holds for an explicit `silent` or `silent-wake`, and not for `normal` on the tool's path. `continue_delegate`
-  turns an omitted mode into `"normal"` (`src/agents/tools/continue-delegate-tool.ts:325`), then stores no `mode` when it is
-  `"normal"` (`:436`). Dispatch inherits whenever `delegate.mode === undefined` (`delegate-dispatch.ts:360`), so an explicit
-  `normal` is inherited like an omitted one. `delegate-dispatch.contract.test.ts:407-489` covers omitted modes and an explicit
-  `silent`, not an explicit `normal`. The new treatment either keeps an explicit `normal` through `:436` or drops that clause.
-  The two callers decide which.
+- **An explicit `mode="normal"` inherits too, in the current product.** Both reviews first said it does not. 🌊 checked
+  de55f350 at both sites and withdrew that clause (room 1576418274420195339), and 🪨 superseded his review (6101005661, room
+  1576418305873420412). `continue_delegate` turns an omitted mode into `"normal"` (`src/agents/tools/continue-delegate-tool.ts:325`)
+  and stores no `mode` for `"normal"` (`:436`). Dispatch inherits whenever `delegate.mode === undefined`
+  (`delegate-dispatch.ts:360`). So an omitted mode and an explicit `normal` both inherit the parent chain's silence, and no
+  test pins the explicit case (`delegate-dispatch.contract.test.ts:407-489` covers omitted modes and an explicit `silent`).
+  An explicit `normal` that overrides the chain would be a separate code change and test. It is not part of this historical
+  treatment, and nothing here promises it.
 
 ### Arm B needs more than `tools.toolSearch: false`
 

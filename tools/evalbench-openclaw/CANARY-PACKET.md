@@ -2,8 +2,9 @@
 
 For 🌻 to approve or not. **This packet is not a go.** Live fire is 🌻's call on elliott, or any seat owner's on their own
 seat; nothing in this repository makes it. 🌻 elected to **host** this eval on elliott after the continuation cut, and a host
-election is not a go either. Nothing below has been run. The go for the twelve trials is the seat owner's own message id,
-passed to `run --go`. The 360-trial fire needs a second one. The live gate also waits on 🌊's cut decision
+election is not a go either. Nothing below has been run. The go for the twelve trials is a GitHub comment by the seat
+owner carrying the binding line `./run.sh go-request` prints for these options; its URL is passed to `run --go`, which
+reads it back and refuses anything else (README.md, Firing it). The 360-trial fire needs a second one. The live gate also waits on 🌊's cut decision
 ([CI handoff](#ci-handoff)).
 
 **The arm set is A, B, C and E**, with D off: arm E (de55f350 at the fleet default, with the settled text: seams 1–3, 5 and 7,
@@ -188,7 +189,9 @@ whole canary.
 ### 5. The twelve trials
 
 ```bash
-GO=                           # 🌻's message id
+./run.sh go-request --num-trials 1 --token-budget 800000 --run-token-cap 2400000 --run-seconds 1800 \
+  --scenarios c1-arithmetic,w1-file-appears,d1-second-pair-of-eyes    # 🌻 posts the line it prints
+GO=                           # the URL of 🌻's comment
 OUT=~/proof-runs/evalprop-canary-$(date -u +%Y%m%dT%H%M%SZ)
 ./run.sh run --go "$GO" --out $OUT --num-trials 1 --token-budget 800000 --run-token-cap 2400000 --run-seconds 1800 \
   --scenarios c1-arithmetic,w1-file-appears,d1-second-pair-of-eyes

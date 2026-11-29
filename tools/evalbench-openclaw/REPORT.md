@@ -36,6 +36,38 @@ the two columns, the residual, and what would make it a ceiling.
 | openclaw-bootstrap workflow read | `main` at `51546ce6ac213d9e2f62c58a318248652a45e7e7` |
 | CI / presentation | N/A / N/A |
 
+## What changed for 🪨's review (follow-up 6)
+
+🪨 reviewed the harness at `6d7d8b5b` (reviews 6101018789 and 6101021006, changes requested) and found five holes. Each
+now has its negative tests, written first and RED against `6d7d8b5b`'s code, then GREEN. Each fix was also undone alone
+and its own tests went RED again (the revert proof). Nothing was fired, no model or gateway was reached, and no test starts a
+systemd unit.
+
+| # | finding | fix | RED at `6d7d8b5b` | GREEN; revert proof |
+| --- | --- | --- | --- | --- |
+| 1 | a direct continuation tool with no `summaryHash` passed as `verified` | `surface_verdict`: no description hash is `unreadable`, so the trial is unscored | `('verified', None)` in all 4 cases (`test_arms`), and the fake's `unhashed` turn was scored (`test_trial`) | 5/5; reverted, 5 fail |
+| 2 | a held-surface contrast compared each arm's *sets*, so C and E with the same mixed sets reported an effect | `report.py`: B → D and C → E are not reportable unless each arm's counted trials all measured one count and one names hash | read `effect` with no blockers (`test_report`) | 1/1; reverted, 1 fails |
+| 3 | `--go` took any 17–20 digits | `go.py`: the go is a GitHub comment read back with `gh`, by the seat's owner, carrying this run's binding line (`./run.sh go-request`), spent once | a made-up id reached the tripwire past the go; the URL cases have no lookup (old format refusal) and `go-request` didn't exist (`test_go`) | 8/8; reverted, 8 fail |
+| 4 | no exclusive lease: two runs could arm supervisors on one gateway's units | `lease.py`: an flock per unit and per port, held from before the unit checks to after stop and readback; a crashed holder's lease waits for its supervisor unit to be gone | a second run on a held unit, and on a held port, reached the tripwire; the race and crash tests had no lease to take (`test_lease`) | 5/5; reverted, 3 fail (unit, port, race) |
+| 5 | `--run-token-cap` and `--run-seconds` had no ceiling | above the fire's documented 75 M / 4 h the go needs a second line that states the caps; past 150 M / 8 h, `run` and `go-request` refuse | both oversized caps reached the tripwire; the caps-line and `go-request` tests had no `go-request` (`test_go`) | 4/4; reverted, both ceiling tests fail |
+
+Choices for the reviewers to check:
+- **The ceiling is twice the fire's documented caps** (`HARD_RUN_TOKENS`, `HARD_RUN_SECONDS` in `__main__.py`). That number
+  is mine; 🪨 and the seat owners can move it.
+- **Seat owners are `<seat>-dandelion-cult`, by this host's short name** (`go.SEAT_OWNERS`). A host with any other name has
+  no owner, and `run` refuses there.
+- **The go is a GitHub comment, not a Discord message.** `gh` is on every seat, and a comment's author is a GitHub login,
+  so a lookup needs no Discord credential on the firing seat.
+- **`arms.json` is unchanged**, and so are both archives. The report change adds no field, and both archived reports rebuild
+  equal: every arm in them measured one surface.
+- The existing CLI tests that reached a later refusal with a digits `--go` now take a verified go from a fixture. Leases and
+  the ledger live in each test's own directory (`conftest.py`).
+
+| ref | value |
+| --- | --- |
+| reviewed head | `6d7d8b5b28bb9e86f720b6f2679919e28b5a5197` |
+| harness suite, without `test_units.py` | **636 passed, none skipped** (612 + 24 new) |
+
 ## What changed for the seven rulings (follow-up 5)
 
 Arm E's bytes did not change. de55f350's descriptions still hash to `arms.json`'s, and `arms.json` is byte for byte the file

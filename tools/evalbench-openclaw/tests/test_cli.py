@@ -17,6 +17,20 @@ def tokens(tmp_path, monkeypatch):
     return tmp_path
 
 
+@pytest.fixture
+def go_passes(monkeypatch):
+    """A verified go for every run, each from a comment of its own (a go is one run's): these tests are about what comes after."""
+    made = []
+
+    def verified(*_args):
+        made.append(len(made) + 1)
+        comment = f"karmaterminal/openclaw#{made[-1]}"
+        return {"url": f"https://github.com/karmaterminal/openclaw/issues/1#issuecomment-{made[-1]}", "comment": comment,
+                "author": "elliott-dandelion-cult", "token": "t"}
+    monkeypatch.setattr(cli, "_verify_go", verified)
+    return made
+
+
 @pytest.fixture(autouse=True)
 def no_jobs(monkeypatch):
     async def never(*_args, **_kwargs):
@@ -24,7 +38,8 @@ def no_jobs(monkeypatch):
     monkeypatch.setattr(cli, "run_jobs", never)
 
 
-@pytest.mark.parametrize("go", [None, "", "yes", "12345", "15730862113863844950000"])
+@pytest.mark.parametrize("go", [None, "", "yes", "12345", "15730862113863844950000", "1573086211386384495",
+                                "https://github.com/someone-else/openclaw/issues/1#issuecomment-1"])
 def test_run_refuses_without_an_owner_message_id(tokens, go):
     argv = ["run", "--out", str(tokens / "out")] + (["--go", go] if go is not None else [])
     with pytest.raises(SystemExit, match="--go"):
@@ -39,7 +54,7 @@ def test_run_refuses_a_live_or_remote_gateway(tokens, url):
     assert not (tokens / "out").exists()
 
 
-def test_run_refuses_a_gateway_a_supervisor_stopped(tokens, monkeypatch):
+def test_run_refuses_a_gateway_a_supervisor_stopped(tokens, monkeypatch, go_passes):
     monkeypatch.setenv("HOME", str(tokens))
     stopped = tokens / "proof-gw/comp-706a2c56"
     stopped.mkdir(parents=True)
@@ -49,13 +64,13 @@ def test_run_refuses_a_gateway_a_supervisor_stopped(tokens, monkeypatch):
     assert not (tokens / "out").exists()
 
 
-def test_run_refuses_a_missing_token_file(tokens, monkeypatch):
+def test_run_refuses_a_missing_token_file(tokens, monkeypatch, go_passes):
     monkeypatch.delenv("OPENCLAW_EVAL_TOKEN_FILE_B")
     with pytest.raises(SystemExit, match="OPENCLAW_EVAL_TOKEN_FILE_B"):
         cli.main(["run", "--go", "1573086211386384495", "--out", str(tokens / "out")])
 
 
-def test_run_and_offline_refuse_a_used_directory(tokens):
+def test_run_and_offline_refuse_a_used_directory(tokens, go_passes):
     for argv in (["run", "--go", "1573086211386384495", "--out", str(tokens)], ["offline", "--out", str(tokens)]):
         with pytest.raises(SystemExit, match="never reuses"):
             cli.main(argv)
@@ -113,7 +128,7 @@ def test_build_configs_holds_no_token_and_keeps_repository_paths_relative(tokens
     assert all(c["num_trials"] == 2 and c["scenarios"] == ["c1-arithmetic"] and c["dataset_config"].startswith("datasets/") for c in configs.values())
 
 
-def test_arm_d_runs_only_when_named(tokens, monkeypatch):
+def test_arm_d_runs_only_when_named(tokens, monkeypatch, go_passes):
     seen = []
 
     async def jobs(_out, run_configs, **_kwargs):

@@ -114,6 +114,27 @@ def _direct_tools(trials, crowded_above):
             "crowdedAbove": crowded_above, "crowded": bool(values) and max(values) > crowded_above}
 
 
+def _surfaces(trials):
+    """How many counted trials measured each (direct-tool count, names hash) surface; (None, None) for none measured."""
+    surfaces = Counter()
+    for trial in trials:
+        surface = trial["meta"].get("surface") or {}
+        count, names = surface.get("directTools"), surface.get("directToolNamesSha256")
+        surfaces[(count, names) if count is not None and names is not None else (None, None)] += 1
+    return surfaces
+
+
+def _one_surface(name, surfaces):
+    """None when an arm's counted trials all measured one surface; otherwise the blocker for a contrast that holds it."""
+    unmeasured = surfaces.get((None, None), 0)
+    distinct = len(surfaces) - (1 if unmeasured else 0)
+    if distinct == 1 and not unmeasured:
+        return None
+    none = f", and {unmeasured} counted trial{'s' if unmeasured != 1 else ''} that measured none" if unmeasured else ""
+    return (f"it holds the surface fixed, and arm {name} measured {distinct} direct-tool surface{'s' if distinct != 1 else ''} among its "
+            f"counted trials{none}; a held surface is one count and one set of names in each arm")
+
+
 def _arm(trials, scenarios, repetitions, crowded_above):
     kinds = {s["id"]: s["kind"] for s in scenarios}
     per_prompt = {s["id"]: {"kind": s["kind"], "expected": [t.split("__")[-1] for t in s["expected_trajectory"]],
@@ -210,7 +231,7 @@ def _arm(trials, scenarios, repetitions, crowded_above):
     }
 
 
-def _compare(arms_out, spec):
+def _compare(arms_out, spec, surfaces=None):
     a, b = arms_out[spec["from"]], arms_out[spec["to"]]
     ea, eb = a["eligible"], b["eligible"]
     counts = lambda arm: {p: (e["elected"], e["scored"]) for p, e in arm["perPrompt"].items() if e["kind"] == "eligible"}
@@ -230,8 +251,13 @@ def _compare(arms_out, spec):
         blockers.append(f"arms {spec['from']} and {spec['to']} ran on different runtimes")
     if spec.get("holdsDirectTools"):
         seen, names = (a["directTools"]["values"], b["directTools"]["values"]), (a["directTools"]["names"], b["directTools"]["names"])
+        # Equal sets across the arms are not enough: within each arm every counted trial must be on one surface, or C's
+        # elections can sit on one surface and E's on the other (🪨, docs#631 review 6101018789).
+        mixed = [b for b in (_one_surface(n, (surfaces or {}).get(n) or {}) for n in (spec["from"], spec["to"])) if b]
         if not all(seen):
             blockers.append("it holds the surface fixed, and an arm measured no direct tools to hold it by")
+        elif mixed:
+            blockers += mixed
         elif seen[0] != seen[1]:
             blockers.append(f"it holds the surface fixed, and arm {spec['from']} measured {_counted_tools(seen[0])} direct tools, "
                             f"arm {spec['to']} {_counted_tools(seen[1])}")
@@ -276,7 +302,8 @@ def build_report(jobs, *, arms=None, scenarios=None, manifest=None, awareness=No
         declared = arms["arms"].get(name) or {}
         out[name] = {"productSha": declared.get("productSha"), "descriptions": declared.get("descriptions"),
                      "continuationTools": declared.get("surface"), **_arm(trials, scenarios, arms["repetitions"], crowded_above)}
-    comparisons = [_compare(out, c) for c in arms["comparisons"] if c["from"] in out and c["to"] in out]
+    surfaces = {name: _surfaces(counted(trials, scenarios)) for name, trials in read.items()}
+    comparisons = [_compare(out, c, surfaces) for c in arms["comparisons"] if c["from"] in out and c["to"] in out]
     kinds = {s["id"]: s["kind"] for s in scenarios}
     items = awareness_module.sample({n: counted(t, scenarios) for n, t in read.items()}, arms, kinds)
     judged = awareness_module.summary(items, awareness, arms, offline=bool((manifest or {}).get("offline")), wilson=stats.wilson)

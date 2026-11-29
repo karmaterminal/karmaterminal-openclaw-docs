@@ -91,6 +91,11 @@ def make_plan(private, *, offline, limits, urls, token_files, units):
     return path, plan
 
 
+def supervisor_unit(plan):
+    """The transient unit a live run's supervisor runs in."""
+    return f"{OWN_UNITS}supervisor-{plan['run']}"
+
+
 def _module(*args):
     return [sys.executable, "-m", "openclaw_evalbench", *args]
 
@@ -116,7 +121,7 @@ def launch_live(path, plan):
     after = int(plan["limits"]["runSeconds"]) + DEADMAN_MARGIN_SECONDS
     _systemd_run([*common, f"--unit={plan['deadman']}", f"--on-active={after}s", "--timer-property=AccuracySec=1s", "/bin/sh", "-c", f"{kill}; exec {stop}"])
     try:
-        _systemd_run([*common, f"--unit={OWN_UNITS}supervisor-{plan['run']}", f"--property=StandardOutput=append:{plan['log']}", "--property=StandardError=inherit",
+        _systemd_run([*common, f"--unit={supervisor_unit(plan)}", f"--property=StandardOutput=append:{plan['log']}", "--property=StandardError=inherit",
                       *_module("supervise", "--plan", str(path))])
     except SupervisorError:
         disarm_deadman(plan)

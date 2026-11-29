@@ -44,7 +44,11 @@ def read_surface(report, descriptions):
 
 
 def surface_verdict(surface, expected):
-    """("verified" | "mismatch" | "unreadable", reason). `expected` is "direct" or "deferred" for all three tools."""
+    """("verified" | "mismatch" | "unreadable", reason). `expected` is "direct" or "deferred" for all three tools.
+
+    A direct continuation tool whose report gives no description hash leaves the arm's text unestablished, so the surface
+    is unreadable, never verified: the trial is not scored (🪨, docs#631 review 6101018789).
+    """
     if surface is None:
         return "unreadable", "the gateway returned no prompt report for this turn"
     # request_compaction registers only where the runtime supplies its callbacks, so its absence contradicts no arm.
@@ -53,4 +57,7 @@ def surface_verdict(surface, expected):
     wrong += [f"{tool}'s description is not the arm's text" for tool, text in surface["descriptionText"].items() if text == "differs"]
     if wrong:
         return "mismatch", f"expected every continuation tool {expected}, with the arm's own text: " + ", ".join(wrong)
+    unhashed = [tool for tool, text in surface["descriptionText"].items() if text == "unreported"]
+    if unhashed:
+        return "unreadable", f"the prompt report gives no description hash for {', '.join(unhashed)}, so the arm's text is not established"
     return "verified", None

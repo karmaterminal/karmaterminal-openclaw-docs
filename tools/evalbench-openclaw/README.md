@@ -541,6 +541,25 @@ of their own; no OpenClaw and no unit of a run is involved. `uv` must be on `PAT
 **Not without a go.** A live fire spends provider quota and needs the seat owner's own sign-in. 🌿 brings the plan
 to the frond. Never point an arm at a live gateway: the adapter refuses port 18789 and any gateway with a channel.
 
+**What `run` checks before it sends anything** (🪨's review of docs#631, 6101018789 and 6101021006):
+
+- **The go is read back, and is the owner's, for this run.** `--go` is the URL of a GitHub comment on a karmaterminal issue
+  or pull request. `run` reads it with this host's `gh` and refuses unless its author is the seat's owner
+  (`<seat>-dandelion-cult`, by this host's name) and it carries, on a line of its own, the binding line
+  `./run.sh go-request` prints for the same options. That line is a sha256 of the harness commit (the tree must be clean),
+  the seat, the arms and their gateways, the model, the trials and prompts, and every budget and cap. A canary's go is not
+  the fire's, a go for one commit is not a go for the next, and a go is spent by the run that uses it (`go-ledger.jsonl`
+  beside the leases). A comment that cannot be read is no go: with no lookup there is no live run.
+- **One run at a time on a gateway.** `run` leases every unit and port it uses, from before it checks them until the
+  supervisor has stopped them and the results are read back. A second run on any of them is refused, so no two runs
+  split a budget or stop each other's gateways. The lease is an flock (`~/.local/state/openclaw-evalbench/locks`), which
+  the kernel releases however a run ends. A crashed run's lease is taken over only once its supervisor unit is gone.
+- **The caps have a ceiling.** `--run-token-cap` and `--run-seconds` above the fire's documented 75 M and 4 h need a second
+  line in the go that states them (`go-request` prints it), and nothing passes 150 M or 8 h, go or not.
+- **Each trial's treatment is established.** A direct continuation tool whose prompt report has no description hash
+  makes the surface unreadable, and that trial is not scored. A contrast that holds the surface (B → D, C → E) is not
+  reportable unless every counted trial in each arm measured one and the same direct-tool count and names.
+
 The first fire is the canary on elliott. [`CANARY-PACKET.md`](CANARY-PACKET.md) has its exact commands, what it creates and
 how each piece is removed, its spend, and its pass and stop rules. In outline, for any seat:
 
@@ -592,7 +611,10 @@ how each piece is removed, its spend, and its pass and stop rules. In outline, f
    supervisor's, and stop what is running:
 
    ```bash
-   ./run.sh run --go <owner-message-id> --out ~/proof-runs/evalprop-canary --num-trials 1 --token-budget 800000 \
+   ./run.sh go-request --num-trials 1 --token-budget 800000 \
+     --run-token-cap 2400000 --run-seconds 1800 --scenarios c1-arithmetic,w1-file-appears,d1-second-pair-of-eyes
+   # the owner posts the printed line(s) in a comment of his own; that comment's URL is the go
+   ./run.sh run --go <go-comment-url> --out ~/proof-runs/evalprop-canary --num-trials 1 --token-budget 800000 \
      --run-token-cap 2400000 --run-seconds 1800 --scenarios c1-arithmetic,w1-file-appears,d1-second-pair-of-eyes
    ```
 
@@ -600,7 +622,8 @@ how each piece is removed, its spend, and its pass and stop rules. In outline, f
    options a run has the canary's, and stops there.
 
    ```bash
-   ./run.sh run --go <owner-message-id> --out ~/proof-runs/evalprop-$(date -u +%Y%m%dT%H%M%SZ) \
+   ./run.sh go-request --run-token-cap 75000000 --run-seconds 14400
+   ./run.sh run --go <go-comment-url> --out ~/proof-runs/evalprop-$(date -u +%Y%m%dT%H%M%SZ) \
      --run-token-cap 75000000 --run-seconds 14400
    ```
 
@@ -608,7 +631,9 @@ how each piece is removed, its spend, and its pass and stop rules. In outline, f
    stop (for what a person may have left) and its `finish` for each gateway.
    Read `evals.csv` before publishing it. It holds the models' replies and shell commands, and so does `private/`.
 
-`--go` takes the message id of the owner's go, and it is written into the run's manifest. Without it, `run` refuses.
+`--go` takes the URL of the owner's GitHub comment. `run` refuses without it, and refuses any comment that is not the
+owner's go for exactly this run (above). The receipt (author, times, the body's sha256 and what it binds) goes into the
+run's manifest.
 
 ### Cost of one full fire
 
@@ -631,7 +656,7 @@ A run leaves its gateways stopped. `login-finish` starts one again on the sign-i
 reason or in the middle of a trial: that one is shredded and set up again.
 
 ```bash
-./run.sh run --go <id> --out <new-dir> --num-trials 1 --scenarios <prompts below 5 scored trials> --arms <arm>
+./run.sh run --go <go-comment-url> --out <new-dir> --num-trials 1 --scenarios <prompts below 5 scored trials> --arms <arm>    # a go of its own
 ./run.sh report --job A=<dir>/results/<job> --job A=<top-up>/results/<job> --job B=… --job C=… --job E=… \
   --manifest <dir>/manifest.json --csv <dir>/report.csv --judge-input <dir>/private/awareness-judge-input-topped-up.jsonl
 ./run.sh report --job A=… --job B=… --job C=… --job E=… --manifest <dir>/manifest.json --awareness <labels.jsonl>    # a judge's labels

@@ -9,8 +9,8 @@ import json
 import logging
 import os
 import pathlib
-import re
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -27,6 +27,9 @@ TOKEN_BUDGET_RULE = "per arm, checked between trials; not a ceiling, the trial i
 OFFLINE_DEADLINE_SECONDS = 1.0
 # The totals of a full fire (README.md, Cost); arms.json has the canary's, which `run` takes unless told otherwise.
 FULL_RUN_TOKENS, FULL_RUN_SECONDS = 75_000_000, 4 * 3600
+# No go raises a live run's totals past these (🪨, docs#631 review 6101021006). Between the fire's and these, the go has to
+# state the caps in a line of its own (go.py).
+HARD_RUN_TOKENS, HARD_RUN_SECONDS = 2 * FULL_RUN_TOKENS, 2 * FULL_RUN_SECONDS
 OFFLINE_POLL_SECONDS = 0.2
 INTERRUPTS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
 # EvalBench drops a session three hours after it starts and ends the job without a result (util/sessionmgr.py ttl).
@@ -307,35 +310,117 @@ def _declared_judge_prompt(arms):
         raise SystemExit(f"refusing: {error}") from None
 
 
-def cmd_run(args):
-    from .supervision import SupervisorError, launch_live, limits_for, make_plan, stopped_before, systemd_units
-    if not re.fullmatch(r"\d{17,20}", args.go or ""):
-        raise SystemExit("refusing: --go needs the message id of the seat owner's go (README.md, Firing it)")
-    arms, urls = load_arms(), gateway_urls(args.arms, args.gateway_url)
-    _declared_judge_prompt(arms)
+def _check_caps(args):
+    """Refuse a live run's totals past the hard ceiling, whatever go it has."""
+    for flag, value, ceiling in (("--run-token-cap", args.run_token_cap, HARD_RUN_TOKENS), ("--run-seconds", args.run_seconds, HARD_RUN_SECONDS)):
+        if value > ceiling:
+            raise SystemExit(f"refusing: {flag} {value} is above the hard ceiling of {ceiling}, which no go raises (README.md, Firing it)")
+
+
+def _this_seat():
+    return socket.gethostname().split(".")[0].lower()
+
+
+def _harness_head():
+    """The commit a go binds. A tree with changes is no commit anyone reviewed."""
+    head, changes = _git("rev-parse", "HEAD"), _git("status", "--porcelain", "--", ".")
+    if not head or changes is None:
+        raise SystemExit("refusing: the harness's commit cannot be read, and a go binds a commit")
+    if changes:
+        raise SystemExit("refusing: the harness has uncommitted changes, and a go binds a commit")
+    return head
+
+
+def _fetch_comment(owner, repo, comment_id):
+    from .go import fetch_comment
+    return fetch_comment(owner, repo, comment_id)
+
+
+def _bound(args, arms, urls):
+    from .go import binding
+    return binding(harness_head=_harness_head(), seat=_this_seat(), arms=args.arms, gateway_urls=urls, model=arms["model"],
+                   num_trials=args.num_trials, scenarios=args.scenarios, token_budget=args.token_budget,
+                   run_tokens=args.run_token_cap, run_seconds=args.run_seconds, documented=(FULL_RUN_TOKENS, FULL_RUN_SECONDS))
+
+
+def _verify_go(args, arms, urls):
+    """The receipt of the seat owner's go for exactly this run, read back from GitHub; refuses otherwise (go.py)."""
+    from . import go
+    try:
+        go.parse_reference(args.go)  # a made-up id is refused before anything is read
+        return go.verify(args.go, _bound(args, arms, urls), fetch=_fetch_comment)
+    except go.GoRefused as error:
+        raise SystemExit(f"refusing: {error}") from None
+
+
+def _live_urls(args, arms):
+    urls = gateway_urls(args.arms, args.gateway_url)
     for url in urls.values():
         try:
             arms_module.check_url(url)
         except arms_module.ArmMismatch as error:
             raise SystemExit(f"refusing {url}: {error}") from None
+    return urls
+
+
+def cmd_go_request(args):
+    """What the seat owner posts to give this run its go. It sends nothing and starts nothing."""
+    from .go import SEAT_OWNERS, lines
+    _check_caps(args)
+    arms = load_arms()
+    bound = _bound(args, arms, _live_urls(args, arms))
+    owner = SEAT_OWNERS.get(bound["seat"])
+    if not owner:
+        raise SystemExit(f"refusing: this host, {bound['seat']}, is not a seat with an owner, so nobody here can give a go")
+    print("This go would approve exactly this run:")
+    print(json.dumps(bound, indent=2))
+    if bound["aboveDocumentedCaps"]:
+        print(f"Its caps are above the documented ones ({FULL_RUN_TOKENS} tokens, {FULL_RUN_SECONDS} s): the second line says so.")
+    print(f"To give it, {owner} posts these lines, as they are, in a comment of his own on a karmaterminal issue or pull request,")
+    print("and the run is started with --go <that comment's URL>:")
+    for line in lines(bound):
+        print(line)
+    return 0
+
+
+def cmd_run(args):
+    from . import go
+    from .lease import LeaseRefused, hold, lock_directory
+    from .supervision import SupervisorError, launch_live, limits_for, make_plan, stopped_before, supervisor_unit, systemd_units
+    _check_caps(args)
+    arms = load_arms()
+    urls = _live_urls(args, arms)
+    _declared_judge_prompt(arms)
     if SCRATCH_PATH.exists():
         raise SystemExit(f"refusing: {SCRATCH_PATH} exists; the prompts need it absent")
+    receipt = _verify_go(args, arms, urls)
     units = systemd_units(arms, urls)
-    if before := stopped_before(units):
-        raise SystemExit(f"refusing: a supervisor stopped {', '.join(before)} before; shred it and set it up again")
-    tokens, out = _token_files(args.arms), _new_out(args.out)
-    manifest = _manifest(args, arms, urls, offline=False)
-    with _logging_to(out / "evalbench.log"):
-        run_configs = build_configs(out, args.arms, model=arms["model"], gateway_urls=urls, num_trials=args.num_trials, scenarios=args.scenarios)
-        path, plan = make_plan(_private(out), offline=False, urls=urls, units=units,
-                               limits=limits_for(arms, run_tokens=args.run_token_cap, run_seconds=args.run_seconds),
-                               token_files={n: pathlib.Path(os.environ[f"OPENCLAW_EVAL_TOKEN_FILE_{n}"]).expanduser().resolve() for n in args.arms})
-        try:
-            results, manifest["supervision"] = asyncio.run(_supervised(path, plan, launch_live, lambda supervision: run_jobs(
-                out, run_configs, arms=arms, tokens=tokens, token_budget=args.token_budget, supervision=supervision)))
-        except SupervisorError as error:
-            raise SystemExit(f"refusing: the supervisor is not armed, so nothing was sent: {error}") from None
-    return _finish(out, results, manifest, arms)
+    try:
+        # From here until the supervisor has stopped every gateway and the results are read back, no other run may use
+        # these units or ports (lease.py).
+        with hold(units, run=args.out) as leased:
+            try:
+                go.spend(receipt, lock_directory(), run=args.out)
+            except go.GoRefused as error:
+                raise SystemExit(f"refusing: {error}") from None
+            if before := stopped_before(units):
+                raise SystemExit(f"refusing: a supervisor stopped {', '.join(before)} before; shred it and set it up again")
+            tokens, out = _token_files(args.arms), _new_out(args.out)
+            manifest = {**_manifest(args, arms, urls, offline=False), "go": receipt}
+            with _logging_to(out / "evalbench.log"):
+                run_configs = build_configs(out, args.arms, model=arms["model"], gateway_urls=urls, num_trials=args.num_trials, scenarios=args.scenarios)
+                path, plan = make_plan(_private(out), offline=False, urls=urls, units=units,
+                                       limits=limits_for(arms, run_tokens=args.run_token_cap, run_seconds=args.run_seconds),
+                                       token_files={n: pathlib.Path(os.environ[f"OPENCLAW_EVAL_TOKEN_FILE_{n}"]).expanduser().resolve() for n in args.arms})
+                leased.note(supervisor=supervisor_unit(plan))
+                try:
+                    results, manifest["supervision"] = asyncio.run(_supervised(path, plan, launch_live, lambda supervision: run_jobs(
+                        out, run_configs, arms=arms, tokens=tokens, token_budget=args.token_budget, supervision=supervision)))
+                except SupervisorError as error:
+                    raise SystemExit(f"refusing: the supervisor is not armed, so nothing was sent: {error}") from None
+            return _finish(out, results, manifest, arms)
+    except LeaseRefused as error:
+        raise SystemExit(f"refusing: {error}") from None
 
 
 def cmd_offline(args):
@@ -474,15 +559,17 @@ def _positive(text):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="run.sh")
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, handler, live in (("preflight", cmd_preflight, True), ("run", cmd_run, True), ("offline", cmd_offline, False)):
+    for name, handler, live in (("preflight", cmd_preflight, True), ("run", cmd_run, True), ("offline", cmd_offline, False),
+                                ("go-request", cmd_go_request, True)):
         command = commands.add_parser(name)
         command.set_defaults(handler=handler)
         command.add_argument("--arms", type=_arm_list, default=default_arms(load_arms()),
                              help="comma-separated; the default leaves out the optional arms")
         if live:
             command.add_argument("--gateway-url", action="append", metavar="ARM=URL")
-        if name != "preflight":
+        if name in ("run", "offline"):
             command.add_argument("--out", required=True)
+        if name != "preflight":
             command.add_argument("--num-trials", type=_positive, default=load_arms()["repetitions"])
             command.add_argument("--scenarios", type=_scenario_list)
             command.add_argument("--token-budget", type=_positive, default=DEFAULT_TOKEN_BUDGET, help=f"metered tokens, cache reads included: {TOKEN_BUDGET_RULE}")
@@ -492,7 +579,7 @@ def main(argv=None):
             command.add_argument("--run-seconds", type=_positive, default=totals["seconds"],
                                  help="wall clock of the whole run; the supervisor stops every gateway there (default: %(default)s)")
         if name == "run":
-            command.add_argument("--go", help="message id of the seat owner's go")
+            command.add_argument("--go", help="URL of the GitHub comment that is the seat owner's go for this run (go-request prints what it says)")
     command = commands.add_parser("report")
     command.set_defaults(handler=cmd_report)
     command.add_argument("--job", action="append", required=True, metavar="ARM=DIR")

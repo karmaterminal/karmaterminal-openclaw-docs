@@ -64,6 +64,15 @@ What the documents now say:
 - **`arms.json` keeps its notes.** Its `settled-wording` note lists the five lines and names no seam for any of them, and README
   does the attributing. Changing a byte of it would leave both archives naming an `arms.json` that no longer exists.
 
+Validation, local, at the merge `bd42dc174f5f5128729fe75db732e89b697870b2` (this section's own commit changes only this file):
+
+| what | result |
+| --- | --- |
+| `./run.sh test --ignore=tests/test_units.py` | **612 passed, none skipped**, after a fresh `./bootstrap.sh` into an empty scratch `OPENCLAW_EVALBENCH_HOME`. The 36 tests in `tests/test_units.py` (612 + 36 = 648) were not run: they start real `systemd-run --user` units in the host's user manager, and this host is ronan, a seat. This change is three Markdown files, and none of those tests reads them |
+| `node --test tools/k6-proofs/tests/*.test.mjs` | 630/630, main's tree merged in |
+| `node --test tools/k6-proofs/scripts/__tests__/*.test.mjs` | 1283/1286. The three failures (`current-corpus-active-scope` ×2, `harness-provenance-runner` "a mutated proof corpus cannot produce a candidate verdict") fail the same at `main` `7663eeb2`. Nothing outside `tools/evalbench-openclaw/` differs from main |
+| PR checks | none: the repository's three workflows are `workflow_dispatch` only, and none was dispatched |
+
 ## What changed for #1577, gate 6 (follow-up 4)
 
 The arms predated the text the three authors settled (seven seams, #1575). The fleet line carries it at de55f350. A count is

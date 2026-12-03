@@ -169,6 +169,13 @@ on those files; the skill's "empty diff" rule does not apply. Reported to #sprit
 2026-12-03. The protected gates ref `a329243b` is on a separate lineage and is not a transposition target
 from here.
 
+**🌊's ruling (2026-12-03 16:01Z, #sprites msg 1578078680725594184):** the diff is material for proof binding, since
+prompt/compaction phases and gateway lifecycle can affect continuation even with the core files unchanged.
+- Treat any k6 verdict on deployed `abd870c5` as **composite-only**.
+- Don't carry it to pure `cont-v9` or the protected `a329243b` by lineage or by assumption.
+- Those heads need a **fresh target-bound run**, or a **scoped differential proof** that 🌊 reviews before accepting
+  any transfer.
+
 ## 3. Seat prerequisites (read-only, 2026-12-03 ~15:30Z)
 
 Checked with `ssh <seat> bash -s <<'EOF'` (the seats run fish); outputs in

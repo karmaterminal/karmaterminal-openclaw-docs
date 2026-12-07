@@ -59,14 +59,16 @@ existing `scripts/run-proofs.sh` gates.
 golden-path test. `smoke` writes a candidate-only fixture under a fresh
 temporary directory and prints its artifact path. `dry` exercises the selected
 matrix without gateway traffic. Add `--out-dir DIR` to `smoke`, `dry`, or
-`live` to choose an artifact root; otherwise each gets a fresh temporary root.
+`live` to choose an artifact root. Without it, `smoke` and `dry` use a fresh
+temporary root; `live` honors `K6_PROOF_OUT_DIR` or creates a fresh durable
+root under `$HOME/proof-runs/`. The chosen root is printed before dispatch.
 
 For a live row, export the explicit target, token, seat, unit, session, and depth
 bindings described below, then use an approved committed docs ref:
 
 ```bash
 ./tools/k6-proofs/proofs.sh live R-CW-2 <40-char-candidate-sha> \
-  --docs-ref <40-char-docs-sha> --out-dir /tmp/p81-r-cw-2
+  --docs-ref <40-char-docs-sha> --out-dir "$HOME/proof-runs/p81-r-cw-2"
 ```
 
 The wrapper does not infer target authority, credentials, or a docs ref.

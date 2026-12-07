@@ -53,6 +53,11 @@ case "$COMMAND" in
       die "offline golden-path tests failed"
     fi
     printf 'PASS offline golden-path tests\n'
+    if ! "$PROOFS_DIR/tests/test-proofs-output.sh" > "$CHECK_LOG" 2>&1; then
+      cat "$CHECK_LOG" >&2
+      die "proof output routing tests failed"
+    fi
+    printf 'PASS proof output routing tests\n'
     exit 0
     ;;
   smoke|dry|live) ;;
@@ -101,13 +106,23 @@ if [[ "$COMMAND" == "live" ]]; then
     die "live requires --session or an explicit OPENCLAW_SESSION_KEY; no ambient session is selected"
 fi
 
-if [[ -z "$OUT_DIR" ]]; then
+PASS_OUT_DIR=true
+if [[ -z "$OUT_DIR" && "$COMMAND" == "live" ]]; then
+  PASS_OUT_DIR=false
+  if [[ -n "${K6_PROOF_OUT_DIR:-}" ]]; then
+    OUT_DIR="$K6_PROOF_OUT_DIR"
+  else
+    [[ -n "${HOME:-}" ]] || die "live needs HOME, K6_PROOF_OUT_DIR, or --out-dir for durable evidence"
+    mkdir -p "$HOME/proof-runs"
+    OUT_DIR="$(mktemp -d "$HOME/proof-runs/live-${CANDIDATE_SHA:0:8}-$(date -u +%Y%m%dT%H%M%SZ).XXXXXX")"
+  fi
+elif [[ -z "$OUT_DIR" ]]; then
   OUT_DIR="$(mktemp -d "${TMPDIR:-/tmp}/k6-proofs-$COMMAND.XXXXXX")"
-else
-  mkdir -p "$OUT_DIR"
 fi
+mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd "$OUT_DIR" && pwd)"
 printf 'Candidate artifact root: %s\n' "$OUT_DIR"
+if [[ "$COMMAND" == "live" ]]; then export K6_PROOF_OUT_DIR="$OUT_DIR"; fi
 
 if [[ "$COMMAND" == "smoke" ]]; then
   # Synthetic identity makes the fixture's output legible and prevents it from
@@ -125,7 +140,8 @@ fi
 
 RUN_MODE_FLAG="--live"
 if [[ "$COMMAND" == "dry" ]]; then RUN_MODE_FLAG="--dry-run"; fi
-RUN_ARGS=("$RUN_MODE_FLAG" --out-dir "$OUT_DIR")
+RUN_ARGS=("$RUN_MODE_FLAG")
+if [[ "$PASS_OUT_DIR" == true ]]; then RUN_ARGS+=(--out-dir "$OUT_DIR"); fi
 if [[ "$COMMAND" == "live" ]]; then
   RUN_ARGS+=(--docs-ref "$DOCS_REF")
   [[ -z "$SESSION" ]] || RUN_ARGS+=(--session "$SESSION")

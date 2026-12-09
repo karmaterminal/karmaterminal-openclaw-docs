@@ -414,7 +414,7 @@ function helloOk(auth) {
 
 // A target that answers connect the way openclaw ab5a30ea does for a device-less operator
 // (see ab5aDeviceLessOperatorAdmission); `connectResponse` overrides that answer.
-function ab5aTarget({ authMode, locality, token = values.signingKey, connectResponse = null }) {
+function ab5aTarget({ authMode, locality, token = values.signingKey, connectResponse = null, configResponse = readyConfig }) {
   const methods = [];
   class Ab5aWebSocket {
     constructor() {
@@ -442,7 +442,7 @@ function ab5aTarget({ authMode, locality, token = values.signingKey, connectResp
             }
           : { type: 'res', id: frame.id, ok: false, error: admission.error });
       } else {
-        response = { type: 'res', id: frame.id, ok: true, payload: readyConfig };
+        response = { type: 'res', id: frame.id, ok: true, payload: configResponse };
       }
       queueMicrotask(() => this.onmessage({ data: JSON.stringify(response) }));
     }
@@ -451,6 +451,73 @@ function ab5aTarget({ authMode, locality, token = values.signingKey, connectResp
   }
   return { WebSocketImpl: Ab5aWebSocket, methods };
 }
+
+test('admin config.get returns only readiness fields and yields READY', async () => {
+  const { WebSocketImpl, methods } = ab5aTarget({ authMode: 'token' });
+  const result = await inspectTarget(values.gatewayWs, values.signingKey, { WebSocketImpl, timeoutMs: 100 });
+  assert.deepEqual(result.requestIdentity.scopes, ['operator.admin']);
+  assert.deepEqual(result.responseIdentity.authScopes, ['operator.admin']);
+  assert.equal(result.responseIdentity.disclosureTier, 'admin');
+  assert.deepEqual(result.depths, { configured: 5, effective: 5 });
+  assert.deepEqual(result.continuation, {
+    configured: { enabled: true, defaultsPresent: true },
+    effective: { enabled: true, defaultsPresent: true },
+  });
+  assert.deepEqual(methods, ['connect', 'config.get']);
+  assert.deepEqual(targetNotes(result), []);
+});
+
+test('public config.get tier refuses without a false depth verdict', async () => {
+  const publicConfig = {
+    ...readyConfig,
+    raw: null,
+    parsed: null,
+    sourceConfig: { agents: { defaults: { subagents: { model: 'test-model' } } } },
+    config: { agents: { defaults: { subagents: { model: 'test-model' } } } },
+  };
+  const { WebSocketImpl } = ab5aTarget({ authMode: 'token', configResponse: publicConfig });
+  const result = await inspectTarget(values.gatewayWs, values.signingKey, { WebSocketImpl, timeoutMs: 100 });
+  assert.equal(result.responseIdentity.disclosureTier, 'public');
+  assert.deepEqual(targetNotes(result), ['config-disclosure-public-only']);
+});
+
+test('admin answer with missing continuation is a config verdict', async () => {
+  const configResponse = structuredClone(readyConfig);
+  delete configResponse.sourceConfig.agents.defaults.continuation;
+  delete configResponse.config.agents.defaults.continuation;
+  configResponse.parsed = {};
+  const { WebSocketImpl } = ab5aTarget({ authMode: 'token', configResponse });
+  const result = await inspectTarget(values.gatewayWs, values.signingKey, { WebSocketImpl, timeoutMs: 100 });
+  assert.equal(result.responseIdentity.disclosureTier, 'admin');
+  assert.ok(targetNotes(result).includes('configured-continuation-unready'));
+  assert.ok(!targetNotes(result).includes('config-disclosure-public-only'));
+});
+
+test('admin scope not granted refuses before config.get', async () => {
+  const { WebSocketImpl, methods } = ab5aTarget({
+    authMode: 'token',
+    connectResponse: (frame) => ({
+      type: 'res', id: frame.id, ok: true,
+      payload: helloOk({ method: 'token', role: 'operator', scopes: ['operator.read'] }),
+    }),
+  });
+  const result = await inspectTarget(values.gatewayWs, values.signingKey, { WebSocketImpl, timeoutMs: 100 });
+  assert.deepEqual(targetNotes(result), ['config-disclosure-public-only']);
+  assert.deepEqual(methods, ['connect']);
+});
+
+test('config.get secret sentinel is absent from retained result', async () => {
+  const sentinel = 'credential-canary-DO-NOT-RETAIN';
+  const configResponse = structuredClone(readyConfig);
+  configResponse.sourceConfig.gateway = { auth: { token: sentinel } };
+  configResponse.config.gateway = { auth: { token: sentinel } };
+  configResponse.raw = `token: ${sentinel}`;
+  configResponse.parsed = { gateway: { auth: { token: sentinel } } };
+  const { WebSocketImpl } = ab5aTarget({ authMode: 'token', configResponse });
+  const result = await inspectTarget(values.gatewayWs, values.signingKey, { WebSocketImpl, timeoutMs: 100 });
+  assert.equal(JSON.stringify(result).includes(sentinel), false);
+  assert.deepEqual(targetNotes(result), []);
+});
 
 function targetNotes(rpc) {
   return evaluateTarget({

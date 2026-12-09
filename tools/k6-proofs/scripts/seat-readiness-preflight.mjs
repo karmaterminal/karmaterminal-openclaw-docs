@@ -10,8 +10,6 @@ import {
   evaluateTarget,
   harnessClientOverrides,
   inspectTarget,
-  observedContinuation,
-  observedDepths,
   READINESS_SCHEMA,
   readinessBinding,
   sealReadinessReceipt,
@@ -172,12 +170,16 @@ async function main() {
     : {
         authenticated: false,
         error: 'gateway-check-disabled',
-        config: null,
+        depths: null,
+        continuation: null,
         requestIdentity: null,
         responseIdentity: null,
       };
-  const depths = observedDepths(rpc.config);
-  const continuation = observedContinuation(rpc.config);
+  const depths = rpc.depths ?? { configured: null, effective: null };
+  const continuation = rpc.continuation ?? {
+    configured: { enabled: null, defaultsPresent: false },
+    effective: { enabled: null, defaultsPresent: false },
+  };
   const targetCheck = evaluateTarget({
     wsUrl: gatewayWs,
     configuredDepth: depths.configured,

@@ -69,7 +69,10 @@ test('a re-signed v2 receipt from the cli identity is rejected', () => {
     version: 'k6-proof-readiness-v2',
     platform: 'node',
   };
+  unsigned.target.authentication.request.scopes = ['operator.read'];
+  unsigned.target.authentication.response.authScopes = ['operator.read'];
   delete unsigned.target.authentication.response.authMethod;
+  delete unsigned.target.authentication.response.disclosureTier;
   assert.deepEqual(
     verify(sealReadinessReceipt(unsigned, values.signingKey)),
     { valid: false, reason: 'invalid-receipt' },
@@ -210,7 +213,7 @@ test('protocol handshake uses the row scenarios\' backend identity and binds res
           { id: 'gateway-client', mode: 'backend' },
         );
         assert.equal(frame.params.role, 'operator');
-        assert.deepEqual(frame.params.scopes, ['operator.read']);
+        assert.deepEqual(frame.params.scopes, ['operator.admin']);
         assert.equal(frame.params.device, undefined);
         assert.equal(frame.params.auth.token, values.signingKey);
         queueMicrotask(() => this.onmessage({
@@ -229,7 +232,7 @@ test('protocol handshake uses the row scenarios\' backend identity and binds res
               },
               features: { methods: ['config.get'], events: ['connect.challenge'] },
               snapshot: {},
-              auth: { method: 'token', role: 'operator', scopes: ['operator.read'] },
+              auth: { method: 'token', role: 'operator', scopes: ['operator.admin'] },
               policy: { maxPayload: 1024, maxBufferedBytes: 2048, tickIntervalMs: 1000 },
             },
           }),
@@ -290,7 +293,7 @@ test('protocol handshake uses the row scenarios\' backend identity and binds res
   assert.equal(result.responseIdentity.authMethod, 'token');
   assert.equal(result.responseIdentity.protocol, 4);
   assert.match(result.responseIdentity.connectionIdHash, /^[a-f0-9]{64}$/u);
-  assert.deepEqual(observedContinuation(result.config), {
+  assert.deepEqual(result.continuation, {
     configured: { enabled: true, defaultsPresent: true },
     effective: { enabled: true, defaultsPresent: true },
   });
@@ -322,7 +325,7 @@ test('authenticated config.get rejects a revision not applied by the running tar
             },
             features: { methods: ['config.get'], events: ['connect.challenge'] },
             snapshot: {},
-            auth: { method: 'token', role: 'operator', scopes: ['operator.read'] },
+            auth: { method: 'token', role: 'operator', scopes: ['operator.admin'] },
             policy: { maxPayload: 1024, maxBufferedBytes: 2048, tickIntervalMs: 1000 },
           }
         : {
@@ -414,7 +417,7 @@ function helloOk(auth) {
 
 // A target that answers connect the way openclaw ab5a30ea does for a device-less operator
 // (see ab5aDeviceLessOperatorAdmission); `connectResponse` overrides that answer.
-function ab5aTarget({ authMode, locality, token = values.signingKey, connectResponse = null }) {
+function ab5aTarget({ authMode, locality, token = values.signingKey, connectResponse = null, configResponse = readyConfig }) {
   const methods = [];
   class Ab5aWebSocket {
     constructor() {
@@ -442,7 +445,7 @@ function ab5aTarget({ authMode, locality, token = values.signingKey, connectResp
             }
           : { type: 'res', id: frame.id, ok: false, error: admission.error });
       } else {
-        response = { type: 'res', id: frame.id, ok: true, payload: readyConfig };
+        response = { type: 'res', id: frame.id, ok: true, payload: configResponse };
       }
       queueMicrotask(() => this.onmessage({ data: JSON.stringify(response) }));
     }
@@ -451,6 +454,75 @@ function ab5aTarget({ authMode, locality, token = values.signingKey, connectResp
   }
   return { WebSocketImpl: Ab5aWebSocket, methods };
 }
+
+test('admin config.get returns only readiness fields and yields READY', async () => {
+  const { WebSocketImpl, methods } = ab5aTarget({ authMode: 'token' });
+  const result = await inspectTarget(values.gatewayWs, values.signingKey, { WebSocketImpl, timeoutMs: 100 });
+  assert.deepEqual(result.requestIdentity.scopes, ['operator.admin']);
+  assert.deepEqual(result.responseIdentity.authScopes, ['operator.admin']);
+  assert.equal(result.responseIdentity.disclosureTier, 'admin');
+  assert.deepEqual(result.depths, { configured: 5, effective: 5 });
+  assert.deepEqual(result.continuation, {
+    configured: { enabled: true, defaultsPresent: true },
+    effective: { enabled: true, defaultsPresent: true },
+  });
+  assert.deepEqual(methods, ['connect', 'config.get']);
+  assert.deepEqual(targetNotes(result), []);
+});
+
+test('public config.get tier refuses without a false depth verdict', async () => {
+  const publicConfig = {
+    ...readyConfig,
+    raw: null,
+    parsed: null,
+    sourceConfig: { agents: { defaults: { subagents: { model: 'test-model' } } } },
+    config: { agents: { defaults: { subagents: { model: 'test-model' } } } },
+  };
+  const { WebSocketImpl } = ab5aTarget({ authMode: 'token', configResponse: publicConfig });
+  const result = await inspectTarget(values.gatewayWs, values.signingKey, { WebSocketImpl, timeoutMs: 100 });
+  assert.equal(result.responseIdentity.disclosureTier, 'public');
+  assert.deepEqual(targetNotes(result), ['config-disclosure-public-only']);
+});
+
+test('admin answer with missing continuation is a config verdict', async () => {
+  const configResponse = structuredClone(readyConfig);
+  delete configResponse.sourceConfig.agents.defaults.continuation;
+  delete configResponse.config.agents.defaults.continuation;
+  configResponse.parsed = {};
+  const { WebSocketImpl } = ab5aTarget({ authMode: 'token', configResponse });
+  const result = await inspectTarget(values.gatewayWs, values.signingKey, { WebSocketImpl, timeoutMs: 100 });
+  assert.equal(result.responseIdentity.disclosureTier, 'admin');
+  assert.ok(targetNotes(result).includes('configured-continuation-unready'));
+  assert.ok(!targetNotes(result).includes('config-disclosure-public-only'));
+});
+
+test('admin scope not granted refuses before config.get', async () => {
+  const { WebSocketImpl, methods } = ab5aTarget({
+    authMode: 'token',
+    connectResponse: (frame) => ({
+      type: 'res', id: frame.id, ok: true,
+      payload: helloOk({ method: 'token', role: 'operator', scopes: ['operator.read'] }),
+    }),
+  });
+  const result = await inspectTarget(values.gatewayWs, values.signingKey, { WebSocketImpl, timeoutMs: 100 });
+  assert.deepEqual(targetNotes(result), ['config-disclosure-public-only']);
+  assert.deepEqual(result.responseIdentity.authScopes, ['operator.read']);
+  assert.equal(result.responseIdentity.disclosureTier, null);
+  assert.deepEqual(methods, ['connect']);
+});
+
+test('config.get secret sentinel is absent from retained result', async () => {
+  const sentinel = 'credential-canary-DO-NOT-RETAIN';
+  const configResponse = structuredClone(readyConfig);
+  configResponse.sourceConfig.gateway = { auth: { token: sentinel } };
+  configResponse.config.gateway = { auth: { token: sentinel } };
+  configResponse.raw = `token: ${sentinel}`;
+  configResponse.parsed = { gateway: { auth: { token: sentinel } } };
+  const { WebSocketImpl } = ab5aTarget({ authMode: 'token', configResponse });
+  const result = await inspectTarget(values.gatewayWs, values.signingKey, { WebSocketImpl, timeoutMs: 100 });
+  assert.equal(JSON.stringify(result).includes(sentinel), false);
+  assert.deepEqual(targetNotes(result), []);
+});
 
 function targetNotes(rpc) {
   return evaluateTarget({
@@ -461,7 +533,7 @@ function targetNotes(rpc) {
     expectedDepth: 5,
     rpc,
     runtimeSha: values.runtimeSha,
-    continuation: observedContinuation(rpc.config),
+    continuation: rpc.continuation,
   }).notes;
 }
 
@@ -492,7 +564,7 @@ test('an auth.mode=none target admits readiness and the receipt records auth met
   assert.equal(result.authenticated, true, result.error);
   assert.deepEqual(result.requestIdentity.client, READINESS_CLIENT);
   assert.equal(result.responseIdentity.authMethod, 'none');
-  assert.deepEqual(result.responseIdentity.authScopes, ['operator.read']);
+  assert.deepEqual(result.responseIdentity.authScopes, ['operator.admin']);
   assert.deepEqual(methods, ['connect', 'config.get']);
   assert.deepEqual(targetNotes(result), []);
 });
@@ -518,7 +590,7 @@ test('a refused connect fails closed before config.get and names the Gateway ref
       assert.equal(result.authenticated, false);
       assert.equal(result.error, 'gateway-auth-rejected');
       assert.equal(result.rejection, rejection);
-      assert.equal(result.config, null);
+      assert.equal(result.depths, null);
       assert.equal(result.requestIdentity, null);
       assert.equal(result.responseIdentity, null);
       assert.deepEqual(methods, ['connect']);
@@ -529,12 +601,14 @@ test('a refused connect fails closed before config.get and names the Gateway ref
   }
 });
 
-test('an admission that drops the read scope fails closed before config.get', async () => {
+test('an admission that drops the admin scope names disclosure refusal before config.get', async () => {
   // A remote device-less operator on a token target is admitted with its scopes cleared.
   const { WebSocketImpl, methods } = ab5aTarget({ authMode: 'token', locality: 'remote' });
   const result = await inspectTarget(values.gatewayWs, values.signingKey, { WebSocketImpl, timeoutMs: 100 });
-  assert.equal(result.authenticated, false);
-  assert.equal(result.error, 'gateway-auth-rejected');
+  assert.equal(result.authenticated, true);
+  assert.equal(result.error, 'config-disclosure-public-only');
+  assert.deepEqual(result.responseIdentity.authScopes, []);
+  assert.equal(result.responseIdentity.disclosureTier, null);
   assert.equal(result.rejection, null);
   assert.deepEqual(methods, ['connect']);
 });
@@ -548,7 +622,7 @@ test('a hello without a readiness auth method fails closed before config.get', a
           type: 'res',
           id: frame.id,
           ok: true,
-          payload: helloOk({ method, role: 'operator', scopes: ['operator.read'] }),
+          payload: helloOk({ method, role: 'operator', scopes: ['operator.admin'] }),
         }),
       });
       const result = await inspectTarget(values.gatewayWs, values.signingKey, { WebSocketImpl, timeoutMs: 100 });

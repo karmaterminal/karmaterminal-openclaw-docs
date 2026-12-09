@@ -147,7 +147,7 @@ their v2 receipts re-verifiable (below). It records:
 - k6 binary path and version, compared to the centralized policy expectation (`tools/k6-proofs/seat-readiness.policy.json`; override with `OPENCLAW_EXPECTED_K6_VERSION` or `--expected-k6-version` only when the row issue says so)
 - every binary candidate checked (`/home/figs/bin/k6`, common system paths, and `K6_BIN` when set)
 - the canonical gateway URL fingerprint and authenticated `config.get` request/response identity,
-  including the client identity it connected as and the auth method the gateway reported (below)
+  including the client identity, requested and granted scopes, auth method, and disclosure tier (below)
 - configured depth from target `sourceConfig` and effective depth from target
   runtime `config`; host configuration is never read
 - candidate/runtime/docs SHA, seat, unit, selected rows, and required/expected
@@ -168,7 +168,8 @@ Readiness connects with the row scenarios' client identity, `{ id: 'gateway-clie
 'backend' }`. The identity lives in `lib/gateway-client-identity.mjs`, which `lib/gateway-ws.js`
 `connectFrame()` and the return-covenant restart control
 (`scripts/run-return-covenant-restart-control.mjs`) also import. Readiness asks for role
-`operator` and scope `operator.read` only, and sends the gateway token and no device identity. Up
+`operator` and scope `operator.admin` for a read-only `config.get`, and sends the gateway token and
+no device identity. Other RPCs are not sent. Up
 to receipt v2 it connected as `{ id: 'cli', mode: 'cli' }`. An `auth.mode=none` gateway refuses
 that device-less `cli` connect with `NOT_PAIRED` "device identity required". Pairing cannot help,
 because the connect carries no device (lane k6-proofs-ab5a-v2).
@@ -212,16 +213,23 @@ Some refusals don't depend on the identity, and refuse the rows the same way:
 - Operator access policies refuse a connect with no user profile (`connect-operator-access.ts:26-27`).
 - A gateway still starting refuses operator connects (`connect-admission.ts:238-241`).
 
-`authenticated: true` means the gateway admitted the connect and answered `config.get`.
-`response.authMethod` says how:
+`authenticated: true` means the gateway admitted the connect. The receipt records the granted
+`response.authScopes`. If `operator.admin` was not granted, readiness stops before `config.get` and
+records `config-disclosure-public-only`. If `config.get` returns the public projection, readiness
+records the same refusal instead of reporting missing depth or continuation. An admin answer that
+genuinely lacks continuation records `configured-continuation-unready`. Only the required depth and
+continuation fields are retained; source text and the full config response are discarded.
+`response.disclosureTier` records `admin` or `public`, or `null` when no config request was sent;
+`response.authMethod` says how the connect
+was admitted:
 
 - `token`: the gateway verified the shared token.
 - `none`: the gateway verified no credential. The token then only keys the receipt signature
   (`hmac-sha256-gateway-token-v1`).
 
-A passing receipt says nothing about `operator.write`. Readiness asks for `operator.read`, and the
-row scenarios ask for `operator.read` and `operator.write` (`lib/gateway-ws.js` `connectFrame()`),
-so a gateway that would grant read but not write still passes readiness. That gap predates v3.
+A passing receipt says nothing about `operator.write`. Readiness asks for `operator.admin` only to
+read the private config fields, while row scenarios request their own scopes through
+`lib/gateway-ws.js` `connectFrame()`.
 
 Any other auth method fails closed as `gateway-auth-method-unexpected`. That includes `password`:
 a password-mode gateway would take the token field as its password (`auth.ts:131-137`), but no seat

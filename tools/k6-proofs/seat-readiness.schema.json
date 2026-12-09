@@ -101,7 +101,7 @@
               "properties": {
                 "authMethod": { "enum": ["none", "token"] },
                 "authScopes": { "type": "array", "items": { "type": "string" } },
-                "disclosureTier": { "enum": ["admin", "public"] }
+                "disclosureTier": { "enum": ["admin", "public", null] }
               }
             }
           }

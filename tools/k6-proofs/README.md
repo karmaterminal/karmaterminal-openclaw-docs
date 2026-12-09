@@ -219,7 +219,8 @@ records `config-disclosure-public-only`. If `config.get` returns the public proj
 records the same refusal instead of reporting missing depth or continuation. An admin answer that
 genuinely lacks continuation records `configured-continuation-unready`. Only the required depth and
 continuation fields are retained; source text and the full config response are discarded.
-`response.disclosureTier` records `admin` or `public`; `response.authMethod` says how the connect
+`response.disclosureTier` records `admin` or `public`, or `null` when no config request was sent;
+`response.authMethod` says how the connect
 was admitted:
 
 - `token`: the gateway verified the shared token.

@@ -298,7 +298,7 @@ export async function inspectTarget(wsUrl, token, {
             depths: null,
             continuation: null,
             requestIdentity: null,
-            responseIdentity: { ...hello, disclosureTier: 'public' },
+            responseIdentity: { ...hello, disclosureTier: null },
           });
           return;
         }

@@ -108,7 +108,7 @@ test('seat readiness schema v3 records the backend client identity and the Gatew
   });
   assert.deepEqual(authentication.response.properties.authMethod, { enum: ['none', 'token'] });
   assert.deepEqual(authentication.request.properties.scopes.items, { const: 'operator.admin' });
-  assert.deepEqual(authentication.response.properties.disclosureTier, { enum: ['admin', 'public'] });
+  assert.deepEqual(authentication.response.properties.disclosureTier, { enum: ['admin', 'public', null] });
 });
 
 test('workflow and matrix runner cannot fall through failed readiness or ambient host config', async () => {

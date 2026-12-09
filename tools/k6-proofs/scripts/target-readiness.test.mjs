@@ -506,6 +506,8 @@ test('admin scope not granted refuses before config.get', async () => {
   });
   const result = await inspectTarget(values.gatewayWs, values.signingKey, { WebSocketImpl, timeoutMs: 100 });
   assert.deepEqual(targetNotes(result), ['config-disclosure-public-only']);
+  assert.deepEqual(result.responseIdentity.authScopes, ['operator.read']);
+  assert.equal(result.responseIdentity.disclosureTier, null);
   assert.deepEqual(methods, ['connect']);
 });
 
@@ -606,6 +608,7 @@ test('an admission that drops the admin scope names disclosure refusal before co
   assert.equal(result.authenticated, true);
   assert.equal(result.error, 'config-disclosure-public-only');
   assert.deepEqual(result.responseIdentity.authScopes, []);
+  assert.equal(result.responseIdentity.disclosureTier, null);
   assert.equal(result.rejection, null);
   assert.deepEqual(methods, ['connect']);
 });

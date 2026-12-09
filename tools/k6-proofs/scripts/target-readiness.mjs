@@ -135,7 +135,6 @@ function validHello(hello) {
     typeof hello.snapshot === 'object' &&
     hello.auth?.role === 'operator' &&
     Array.isArray(hello.auth?.scopes) &&
-    (hello.auth.scopes.includes('operator.read') || hello.auth.scopes.includes('operator.admin')) &&
     Number.isInteger(hello.policy?.maxPayload) &&
     Number.isInteger(hello.policy?.maxBufferedBytes) &&
     Number.isInteger(hello.policy?.tickIntervalMs)
@@ -169,10 +168,29 @@ function failure(reason, rejection = null) {
     authenticated: false,
     error: reason,
     rejection,
-    config: null,
+    depths: null,
+    continuation: null,
     requestIdentity: null,
     responseIdentity: null,
   };
+}
+
+function hasReadinessField(payload) {
+  return ['sourceConfig', 'config'].some((surface) => {
+    const defaults = payload?.[surface]?.agents?.defaults;
+    return Object.hasOwn(defaults?.subagents ?? {}, 'maxSpawnDepth') ||
+      Object.hasOwn(defaults ?? {}, 'continuation');
+  });
+}
+
+// At the pinned product SHA the read projection has null raw/parsed and omits both
+// readiness fields. Admin snapshots retain parsed config, even when continuation is
+// genuinely absent. The fallback covers fixtures and older responses without parsed.
+function disclosureTier(payload) {
+  if (hasReadinessField(payload)) return 'admin';
+  if (payload?.raw === null && payload?.parsed === null) return 'public';
+  if (!Object.hasOwn(payload, 'parsed')) return 'public';
+  return 'admin';
 }
 
 /**
@@ -246,7 +264,7 @@ export async function inspectTarget(wsUrl, token, {
             maxProtocol: 4,
             client: READINESS_CLIENT,
             role: 'operator',
-            scopes: ['operator.read'],
+            scopes: ['operator.admin'],
             caps: [],
             commands: [],
             permissions: {},
@@ -271,7 +289,19 @@ export async function inspectTarget(wsUrl, token, {
           finish(failure('gateway-auth-method-unexpected'));
           return;
         }
-        hello = frame.payload;
+        hello = publicServerIdentity(frame.payload);
+        if (!hello.authScopes.includes('operator.admin')) {
+          finish({
+            authenticated: true,
+            error: 'config-disclosure-public-only',
+            rejection: null,
+            depths: null,
+            continuation: null,
+            requestIdentity: null,
+            responseIdentity: { ...hello, disclosureTier: 'public' },
+          });
+          return;
+        }
         socket.send(JSON.stringify({
           type: 'req',
           id: configRequestId,
@@ -296,21 +326,25 @@ export async function inspectTarget(wsUrl, token, {
           finish(failure('config-get-rejected'));
           return;
         }
+        const tier = disclosureTier(frame.payload);
         finish({
           authenticated: true,
-          error: null,
-          config: frame.payload,
+          error: tier === 'admin' ? null : 'config-disclosure-public-only',
+          rejection: null,
+          depths: tier === 'admin' ? observedDepths(frame.payload) : null,
+          continuation: tier === 'admin' ? observedContinuation(frame.payload) : null,
           requestIdentity: {
             connectRequestId,
             configRequestId,
             method: 'config.get',
             client: READINESS_CLIENT,
             role: 'operator',
-            scopes: ['operator.read'],
+            scopes: ['operator.admin'],
             challengeHash,
           },
           responseIdentity: {
-            ...publicServerIdentity(hello),
+            ...hello,
+            disclosureTier: tier,
             connectResponseId: connectRequestId,
             configResponseId: configRequestId,
             configRevisionHash: typeof frame.payload.configRevisionHash === 'string'
@@ -343,26 +377,30 @@ export function evaluateTarget({
   if (!fingerprint) notes.push('gateway-url-invalid');
   if (rpc?.authenticated !== true) notes.push(rpc?.error || 'target-rpc-unreachable');
   if (rpc?.authenticated !== true && rpc?.rejection) notes.push(`gateway-rejection:${rpc.rejection}`);
-  if (!positiveInteger(configuredDepth)) notes.push('configured-depth-unknown');
-  if (!positiveInteger(effectiveDepth)) notes.push('effective-depth-unknown');
-  if (
-    continuation?.configured?.enabled !== true ||
-    continuation.configured.defaultsPresent !== true
-  ) {
-    notes.push('configured-continuation-unready');
-  }
-  if (
-    continuation?.effective?.enabled !== true ||
-    continuation.effective.defaultsPresent !== true
-  ) {
-    notes.push('effective-continuation-unready');
+  const disclosureRefused = rpc?.error === 'config-disclosure-public-only';
+  if (disclosureRefused) notes.push('config-disclosure-public-only');
+  if (!disclosureRefused) {
+    if (!positiveInteger(configuredDepth)) notes.push('configured-depth-unknown');
+    if (!positiveInteger(effectiveDepth)) notes.push('effective-depth-unknown');
+    if (
+      continuation?.configured?.enabled !== true ||
+      continuation.configured.defaultsPresent !== true
+    ) {
+      notes.push('configured-continuation-unready');
+    }
+    if (
+      continuation?.effective?.enabled !== true ||
+      continuation.effective.defaultsPresent !== true
+    ) {
+      notes.push('effective-continuation-unready');
+    }
   }
   if (!required) notes.push('required-depth-invalid');
   if (!expected) notes.push('expected-depth-invalid');
-  if (positiveInteger(effectiveDepth) && required && effectiveDepth < required) {
+  if (!disclosureRefused && positiveInteger(effectiveDepth) && required && effectiveDepth < required) {
     notes.push('effective-depth-insufficient');
   }
-  if (positiveInteger(effectiveDepth) && expected && effectiveDepth !== expected) {
+  if (!disclosureRefused && positiveInteger(effectiveDepth) && expected && effectiveDepth !== expected) {
     notes.push('effective-depth-unexpected');
   }
   const serverBuildId = rpc?.responseIdentity?.buildId;
@@ -426,11 +464,15 @@ function equalJson(left, right) {
 const V3_RECEIPT = Object.freeze({
   schema: READINESS_SCHEMA,
   client: READINESS_CLIENT,
+  scope: 'operator.admin',
+  disclosureTier: 'admin',
   authMethodValid: (response) => READINESS_AUTH_METHODS.includes(response.authMethod),
 });
 const PRE_V3_RECEIPT = Object.freeze({
   schema: PRE_V3_READINESS_SCHEMA,
   client: PRE_V3_READINESS_CLIENT,
+  scope: 'operator.read',
+  disclosureTier: undefined,
   authMethodValid: (response) => !Object.hasOwn(response, 'authMethod'),
 });
 
@@ -521,7 +563,7 @@ function validateReceiptShape(receipt, shape, {
     receipt.target?.authentication?.request?.client?.mode !== shape.client.mode ||
     receipt.target?.authentication?.request?.client?.version !== shape.client.version ||
     receipt.target?.authentication?.request?.role !== 'operator' ||
-    !equalJson(receipt.target?.authentication?.request?.scopes, ['operator.read']) ||
+    !equalJson(receipt.target?.authentication?.request?.scopes, [shape.scope]) ||
     !DIGEST.test(receipt.target?.authentication?.request?.challengeHash || '') ||
     receipt.target?.authentication?.request?.method !== 'config.get' ||
     receipt.target?.authentication?.response?.connectResponseId !==
@@ -534,7 +576,10 @@ function validateReceiptShape(receipt, shape, {
     !shape.authMethodValid(receipt.target.authentication.response) ||
     receipt.target?.authentication?.response?.authRole !== 'operator' ||
     !Array.isArray(receipt.target?.authentication?.response?.authScopes) ||
-    !receipt.target.authentication.response.authScopes.includes('operator.read') ||
+    !receipt.target.authentication.response.authScopes.includes(shape.scope) ||
+    (shape.disclosureTier === undefined
+      ? Object.hasOwn(receipt.target.authentication.response, 'disclosureTier')
+      : receipt.target.authentication.response.disclosureTier !== shape.disclosureTier) ||
     typeof receipt.target?.authentication?.response?.configRevisionHash !== 'string' ||
     receipt.target.authentication.response.configRevisionHash.length === 0 ||
     receipt.target.authentication.response.configRevisionHash !==

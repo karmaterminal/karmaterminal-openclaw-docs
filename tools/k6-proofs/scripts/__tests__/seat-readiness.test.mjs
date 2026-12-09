@@ -107,6 +107,8 @@ test('seat readiness schema v3 records the backend client identity and the Gatew
     mode: { const: 'backend' },
   });
   assert.deepEqual(authentication.response.properties.authMethod, { enum: ['none', 'token'] });
+  assert.deepEqual(authentication.request.properties.scopes.items, { const: 'operator.admin' });
+  assert.deepEqual(authentication.response.properties.disclosureTier, { enum: ['admin', 'public'] });
 });
 
 test('workflow and matrix runner cannot fall through failed readiness or ambient host config', async () => {
@@ -240,7 +242,7 @@ async function withAb5aTarget(target, fn, { preflightEnv = {}, verifyEnv = {} } 
     const server = createServer((request, response) => {
       response.writeHead(request.url === '/health' ? 200 : 404).end('{}');
     });
-    const { connects } = attachReadinessGateway(server, {
+    const { connects, calls } = attachReadinessGateway(server, {
       token,
       runtimeSha: candidateSha,
       requireClient: null,
@@ -273,12 +275,59 @@ async function withAb5aTarget(target, fn, { preflightEnv = {}, verifyEnv = {} } 
         [join(repoRoot, 'tools/k6-proofs/scripts/verify-seat-readiness.mjs'), receiptPath],
         { ...env, ...verifyEnv },
       );
-      await fn({ preflight, verify, connects, token });
+      await fn({ preflight, verify, connects, calls, token, receiptPath });
     } finally {
       await new Promise((resolve) => server.close(resolve));
     }
   });
 }
+
+test('public config.get response records only the disclosure refusal in the receipt', async () => {
+  const payload = {
+    valid: true,
+    raw: null,
+    parsed: null,
+    sourceConfig: { agents: { defaults: { subagents: { model: 'fixture-model' } } } },
+    config: { agents: { defaults: { subagents: { model: 'fixture-model' } } } },
+    configRevisionHash: 'fixture-applied',
+    appliedConfigHash: 'fixture-applied',
+  };
+  await withAb5aTarget({ methods: { 'config.get': () => ({ ok: true, payload }) } },
+    async ({ preflight, verify, calls }) => {
+      assert.equal(preflight.status, 2);
+      const receipt = JSON.parse(preflight.stdout);
+      assert.equal(receipt.outcome, 'PARTIAL-candidate');
+      assert.deepEqual(receipt.notes, ['config-disclosure-public-only']);
+      assert.equal(receipt.target.authentication.response.disclosureTier, 'public');
+      assert.deepEqual(receipt.target.authentication.response.authScopes, ['operator.admin']);
+      assert.deepEqual(calls.map((call) => call.method), ['config.get']);
+      assert.equal(verify.status, 2);
+    });
+});
+
+test('secret-shaped config response is absent from readiness outputs and receipt artifact', async () => {
+  const sentinel = 'credential-canary-DO-NOT-RETAIN';
+  const continuation = { enabled: true, maxChainLength: 3, maxDelegatesPerTurn: 3, costCapTokens: 1000 };
+  const defaults = { subagents: { maxSpawnDepth: 5 }, continuation };
+  const payload = {
+    valid: true,
+    raw: `token: ${sentinel}`,
+    parsed: { gateway: { auth: { token: sentinel } } },
+    sourceConfig: { agents: { defaults }, gateway: { auth: { token: sentinel } } },
+    config: { agents: { defaults }, gateway: { auth: { token: sentinel } } },
+    configRevisionHash: 'fixture-applied',
+    appliedConfigHash: 'fixture-applied',
+  };
+  await withAb5aTarget({ methods: { 'config.get': () => ({ ok: true, payload }) } },
+    async ({ preflight, verify, calls, receiptPath }) => {
+      assert.equal(preflight.status, 0, preflight.stderr);
+      assert.equal(verify.status, 0, verify.stderr);
+      assert.deepEqual(calls.map((call) => call.method), ['config.get']);
+      const outputs = [preflight.stdout, preflight.stderr, verify.stdout, verify.stderr,
+        await readFile(receiptPath, 'utf8')];
+      assert.ok(outputs.every((output) => !output.includes(sentinel)));
+    });
+});
 
 for (const [authMode, seats] of [['none', 'emeric, elliott, silas'], ['token', 'cael, rune, ronan']]) {
   test(`readiness on an auth.mode=${authMode} target (${seats}) passes as the row scenarios' backend identity`, async () => {
@@ -297,15 +346,16 @@ for (const [authMode, seats] of [['none', 'emeric, elliott, silas'], ['token', '
         version: 'k6-proof-readiness-v3',
         platform: 'node',
       });
-      assert.deepEqual(authentication.request.scopes, ['operator.read']);
+      assert.deepEqual(authentication.request.scopes, ['operator.admin']);
       assert.equal(authentication.response.authMethod, authMode);
-      assert.deepEqual(authentication.response.authScopes, ['operator.read']);
+      assert.deepEqual(authentication.response.authScopes, ['operator.admin']);
+      assert.equal(authentication.response.disclosureTier, 'admin');
       assert.match(receipt.integrity.signature, /^[a-f0-9]{64}$/u);
       assert.equal(verify.status, 0, verify.stderr);
       assert.deepEqual(connects, [{
         client: { id: 'gateway-client', mode: 'backend' },
         role: 'operator',
-        scopes: ['operator.read'],
+        scopes: ['operator.admin'],
         device: false,
         tokenMatches: true,
       }]);

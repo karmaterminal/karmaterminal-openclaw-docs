@@ -69,7 +69,10 @@ test('a re-signed v2 receipt from the cli identity is rejected', () => {
     version: 'k6-proof-readiness-v2',
     platform: 'node',
   };
+  unsigned.target.authentication.request.scopes = ['operator.read'];
+  unsigned.target.authentication.response.authScopes = ['operator.read'];
   delete unsigned.target.authentication.response.authMethod;
+  delete unsigned.target.authentication.response.disclosureTier;
   assert.deepEqual(
     verify(sealReadinessReceipt(unsigned, values.signingKey)),
     { valid: false, reason: 'invalid-receipt' },
@@ -210,7 +213,7 @@ test('protocol handshake uses the row scenarios\' backend identity and binds res
           { id: 'gateway-client', mode: 'backend' },
         );
         assert.equal(frame.params.role, 'operator');
-        assert.deepEqual(frame.params.scopes, ['operator.read']);
+        assert.deepEqual(frame.params.scopes, ['operator.admin']);
         assert.equal(frame.params.device, undefined);
         assert.equal(frame.params.auth.token, values.signingKey);
         queueMicrotask(() => this.onmessage({
@@ -229,7 +232,7 @@ test('protocol handshake uses the row scenarios\' backend identity and binds res
               },
               features: { methods: ['config.get'], events: ['connect.challenge'] },
               snapshot: {},
-              auth: { method: 'token', role: 'operator', scopes: ['operator.read'] },
+              auth: { method: 'token', role: 'operator', scopes: ['operator.admin'] },
               policy: { maxPayload: 1024, maxBufferedBytes: 2048, tickIntervalMs: 1000 },
             },
           }),
@@ -290,7 +293,7 @@ test('protocol handshake uses the row scenarios\' backend identity and binds res
   assert.equal(result.responseIdentity.authMethod, 'token');
   assert.equal(result.responseIdentity.protocol, 4);
   assert.match(result.responseIdentity.connectionIdHash, /^[a-f0-9]{64}$/u);
-  assert.deepEqual(observedContinuation(result.config), {
+  assert.deepEqual(result.continuation, {
     configured: { enabled: true, defaultsPresent: true },
     effective: { enabled: true, defaultsPresent: true },
   });
@@ -322,7 +325,7 @@ test('authenticated config.get rejects a revision not applied by the running tar
             },
             features: { methods: ['config.get'], events: ['connect.challenge'] },
             snapshot: {},
-            auth: { method: 'token', role: 'operator', scopes: ['operator.read'] },
+            auth: { method: 'token', role: 'operator', scopes: ['operator.admin'] },
             policy: { maxPayload: 1024, maxBufferedBytes: 2048, tickIntervalMs: 1000 },
           }
         : {
@@ -528,7 +531,7 @@ function targetNotes(rpc) {
     expectedDepth: 5,
     rpc,
     runtimeSha: values.runtimeSha,
-    continuation: observedContinuation(rpc.config),
+    continuation: rpc.continuation,
   }).notes;
 }
 
@@ -559,7 +562,7 @@ test('an auth.mode=none target admits readiness and the receipt records auth met
   assert.equal(result.authenticated, true, result.error);
   assert.deepEqual(result.requestIdentity.client, READINESS_CLIENT);
   assert.equal(result.responseIdentity.authMethod, 'none');
-  assert.deepEqual(result.responseIdentity.authScopes, ['operator.read']);
+  assert.deepEqual(result.responseIdentity.authScopes, ['operator.admin']);
   assert.deepEqual(methods, ['connect', 'config.get']);
   assert.deepEqual(targetNotes(result), []);
 });
@@ -585,7 +588,7 @@ test('a refused connect fails closed before config.get and names the Gateway ref
       assert.equal(result.authenticated, false);
       assert.equal(result.error, 'gateway-auth-rejected');
       assert.equal(result.rejection, rejection);
-      assert.equal(result.config, null);
+      assert.equal(result.depths, null);
       assert.equal(result.requestIdentity, null);
       assert.equal(result.responseIdentity, null);
       assert.deepEqual(methods, ['connect']);
@@ -596,12 +599,13 @@ test('a refused connect fails closed before config.get and names the Gateway ref
   }
 });
 
-test('an admission that drops the read scope fails closed before config.get', async () => {
+test('an admission that drops the admin scope names disclosure refusal before config.get', async () => {
   // A remote device-less operator on a token target is admitted with its scopes cleared.
   const { WebSocketImpl, methods } = ab5aTarget({ authMode: 'token', locality: 'remote' });
   const result = await inspectTarget(values.gatewayWs, values.signingKey, { WebSocketImpl, timeoutMs: 100 });
-  assert.equal(result.authenticated, false);
-  assert.equal(result.error, 'gateway-auth-rejected');
+  assert.equal(result.authenticated, true);
+  assert.equal(result.error, 'config-disclosure-public-only');
+  assert.deepEqual(result.responseIdentity.authScopes, []);
   assert.equal(result.rejection, null);
   assert.deepEqual(methods, ['connect']);
 });
@@ -615,7 +619,7 @@ test('a hello without a readiness auth method fails closed before config.get', a
           type: 'res',
           id: frame.id,
           ok: true,
-          payload: helloOk({ method, role: 'operator', scopes: ['operator.read'] }),
+          payload: helloOk({ method, role: 'operator', scopes: ['operator.admin'] }),
         }),
       });
       const result = await inspectTarget(values.gatewayWs, values.signingKey, { WebSocketImpl, timeoutMs: 100 });

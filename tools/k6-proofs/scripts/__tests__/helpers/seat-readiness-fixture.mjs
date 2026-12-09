@@ -19,7 +19,10 @@ export function preV3ReadinessShape(unsigned) {
     version: 'k6-proof-readiness-v2',
     platform: 'node',
   };
+  unsigned.target.authentication.request.scopes = ['operator.read'];
+  unsigned.target.authentication.response.authScopes = ['operator.read'];
   delete unsigned.target.authentication.response.authMethod;
+  delete unsigned.target.authentication.response.disclosureTier;
   return unsigned;
 }
 
@@ -77,7 +80,7 @@ export function signedSeatReadinessFixture({
           method: 'config.get',
           client: READINESS_CLIENT,
           role: 'operator',
-          scopes: ['operator.read'],
+          scopes: ['operator.admin'],
           challengeHash: sha256('fixture-challenge'),
         },
         response: {
@@ -88,7 +91,8 @@ export function signedSeatReadinessFixture({
           connectionIdHash: sha256('fixture-connection'),
           authMethod,
           authRole: 'operator',
-          authScopes: ['operator.read'],
+          authScopes: ['operator.admin'],
+          disclosureTier: 'admin',
           connectResponseId: connectRequestId,
           configResponseId: configRequestId,
           configRevisionHash: 'fixture-applied-config',

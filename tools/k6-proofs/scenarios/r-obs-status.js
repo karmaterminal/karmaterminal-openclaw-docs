@@ -40,6 +40,7 @@ const manifest = loadManifestFromEnv();
 const prefetchedSourcePath = __ENV.OPENCLAW_STATUS_SOURCE_PATH || '';
 const prefetchedSource = prefetchedSourcePath ? open(prefetchedSourcePath) : '';
 const FORMATTER_SIGNATURE_END = '}): string | undefined {';
+const SESSION_FORMATTER_SIGNATURE_END = '}): string | null {';
 
 function fail(message) {
   console.error(message);
@@ -47,23 +48,43 @@ function fail(message) {
 }
 
 function extractFormatter(source) {
-  const body = extractExportedFunctionBody(
-    source,
-    'formatStatusTextContinuationLine',
-    FORMATTER_SIGNATURE_END,
-  );
-
-  // The extracted formatter is dependency-free by design. Executing precisely
-  // this candidate-owned body prevents the harness from re-implementing the
-  // predicate it is meant to test.
-  return new Function('params', `'use strict';\n${body}`);
+  if (/^export\s+function\s+formatContinuationStatusLine\s*\(/m.test(source)) {
+    const body = extractExportedFunctionBody(
+      source, 'formatContinuationStatusLine', SESSION_FORMATTER_SIGNATURE_END,
+    );
+    // Supply only dependency values for the fixture state. The predicate and
+    // rendering remain the exact candidate-owned exported function body.
+    const format = new Function(
+      'args', 'resolveContinuationRuntimeConfig', 'pendingDelegateCount',
+      'stagedPostCompactionDelegateCount', 'getVolitionalCompactionCount',
+      `'use strict';\n${body}`,
+    );
+    return (state) => format(
+      {
+        config: { agents: { defaults: { continuation: { enabled: true } } } },
+        sessionKey: 'fixture-session',
+        sessionEntry: { continuationChainCount: state.chainCount },
+      },
+      () => ({ maxChainLength: state.maxChainLength }),
+      () => state.pending,
+      () => state.staged,
+      () => state.volitional,
+    );
+  }
+  if (/^export\s+function\s+formatStatusTextContinuationLine\s*\(/m.test(source)) {
+    const body = extractExportedFunctionBody(
+      source, 'formatStatusTextContinuationLine', FORMATTER_SIGNATURE_END,
+    );
+    return new Function('params', `'use strict';\n${body}`);
+  }
+  throw new Error('R-OBS-STATUS formatter export missing: formatContinuationStatusLine or formatStatusTextContinuationLine');
 }
 
 export default function () {
   const candidateSha = (manifest && manifest.candidateSha) || __ENV.OPENCLAW_CANDIDATE_SHA || '';
-  const sourcePath =
+  const sourcePath = __ENV.OPENCLAW_STATUS_SOURCE_RELATIVE_PATH ||
     (manifest && manifest.sourceContract && manifest.sourceContract.path) ||
-    'src/status/status-continuation-line.ts';
+    'src/status/status-session-lines.ts';
   const sourceRepo =
     (manifest && manifest.sourceContract && manifest.sourceContract.repository) ||
     'karmaterminal/openclaw';
@@ -128,7 +149,7 @@ export default function () {
         volitional: 0,
       });
 
-      evidence.clean_session_continuation_line_absent = clean === undefined;
+      evidence.clean_session_continuation_line_absent = clean === undefined || clean === null;
       evidence.active_continuation_line_present = active === '🔄 Continuation: chain 1/8';
       if (!evidence.clean_session_continuation_line_absent) {
         fail('clean all-zero status state rendered a continuation line');

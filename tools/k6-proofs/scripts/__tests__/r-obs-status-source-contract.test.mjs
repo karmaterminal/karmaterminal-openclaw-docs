@@ -5,12 +5,14 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { extractExportedFunctionBody } from '../../lib/source-function-extractor.js';
+import { runK6Scenario } from '../../tests/helpers/k6-node-runtime.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const proofsRoot = path.resolve(here, '../..');
 const manifestPath = path.join(proofsRoot, 'manifests/r-obs-status.json');
 const scenarioPath = path.join(proofsRoot, 'scenarios/r-obs-status.js');
 const signatureEnd = '}): string | undefined {';
+const candidateSha = 'a5866bd24865a556b2e38768fa39826189b1ae87';
 
 const splitModuleSource = `
 export function formatStatusTextContinuationLine(params: {
@@ -32,11 +34,77 @@ export function formatStatusTextContinuationLine(params: {
 }
 `;
 
-test('R-OBS-STATUS fetches the candidate-owned split formatter module', () => {
+const sessionModuleSource = `
+export function formatContinuationStatusLine(args: {
+  config?: OpenClawConfig;
+  sessionKey?: string;
+  sessionEntry?: SessionEntry;
+}): string | null {
+  const continuation = args.config?.agents?.defaults?.continuation;
+  if (!continuation?.enabled || !args.sessionKey) return null;
+  const { maxChainLength } = resolveContinuationRuntimeConfig(args.config);
+  const chainCount = args.sessionEntry?.continuationChainCount ?? 0;
+  let pending = 0;
+  let staged = 0;
+  let volitional = 0;
+  try { pending = pendingDelegateCount(args.sessionKey); } catch {}
+  try { staged = stagedPostCompactionDelegateCount(args.sessionKey); } catch {}
+  try { volitional = getVolitionalCompactionCount(args.sessionKey); } catch {}
+  if (chainCount === 0 && pending === 0 && staged === 0 && volitional === 0) return null;
+  const parts = [\`chain \${chainCount}/\${maxChainLength}\`];
+  if (pending > 0) parts.push(\`\${pending} \${pending === 1 ? "delegate" : "delegates"} pending\`);
+  if (staged > 0) parts.push(\`\${staged} post-compaction staged\`);
+  if (volitional > 0) parts.push(\`volitional: \${volitional}\`);
+  return \`🔄 Continuation: \${parts.join(" | ")}\`;
+}
+`;
+
+async function runSource(source) {
+  const temp = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'r-obs-status-source-'));
+  const sourcePath = path.join(temp, 'source.ts');
+  try {
+    fs.writeFileSync(sourcePath, source);
+    const result = await runK6Scenario({
+      scenarioPath,
+      env: { OPENCLAW_CANDIDATE_SHA: candidateSha, OPENCLAW_STATUS_SOURCE_PATH: sourcePath },
+      gateway: () => [],
+    });
+    return result;
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+}
+
+test('R-OBS-STATUS executes the P exported formatter from the exact source bytes', async () => {
+  const result = await runSource(sessionModuleSource);
+  assert.equal(result.checks.filter((entry) => !entry.passed).length, 0, result.log);
+  assert.doesNotMatch(result.log, /candidate status formatter contract evaluation failed/);
+});
+
+test('R-OBS-STATUS keeps the older exported formatter path', async () => {
+  const result = await runSource(splitModuleSource);
+  assert.equal(result.checks.filter((entry) => !entry.passed).length, 0, result.log);
+});
+
+test('R-OBS-STATUS names a missing formatter and fails closed', async () => {
+  const result = await runSource('export const unrelated = true;');
+  assert.match(result.log, /R-OBS-STATUS formatter export missing/);
+  assert.ok(result.checks.some((entry) => !entry.passed));
+});
+
+test('R-OBS-STATUS source contract names both candidate paths for exact-SHA fallback', () => {
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const runner = fs.readFileSync(path.join(proofsRoot, 'scripts/run-proofs.sh'), 'utf8');
+  assert.equal(manifest.sourceContract.path, 'src/status/status-session-lines.ts');
+  assert.equal(manifest.sourceContract.legacyPath, 'src/status/status-continuation-line.ts');
+  assert.match(runner, /SOURCE_CONTRACT_LEGACY_PATH/);
+});
+
+test('R-OBS-STATUS fetches the candidate-owned exported formatter module', () => {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   const scenario = fs.readFileSync(scenarioPath, 'utf8');
-  assert.equal(manifest.sourceContract.path, 'src/status/status-continuation-line.ts');
-  assert.match(scenario, /src\/status\/status-continuation-line\.ts/);
+  assert.equal(manifest.sourceContract.path, 'src/status/status-session-lines.ts');
+  assert.match(scenario, /src\/status\/status-session-lines\.ts/);
   assert.doesNotMatch(scenario, /src\/status\/status-text\.ts/);
 });
 

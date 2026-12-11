@@ -1654,9 +1654,13 @@ for ROW_ID in "${ROW_ARRAY[@]}"; do
     if [[ "$SOURCE_CONTRACT_TRANSPORT" == "github-source-contract" ]]; then
       SOURCE_CONTRACT_REPOSITORY="$(jq -r '.sourceContract.repository // empty' "$MANIFEST_FILE")"
       SOURCE_CONTRACT_PATH="$(jq -r '.sourceContract.path // empty' "$MANIFEST_FILE")"
+      SOURCE_CONTRACT_LEGACY_PATH="$(jq -r 'if .rowId == "R-OBS-STATUS" then .sourceContract.legacyPath // empty else empty end' "$MANIFEST_FILE")"
       if [[ ! "$SOURCE_CONTRACT_REPOSITORY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ||
             ! "$SOURCE_CONTRACT_PATH" =~ ^[A-Za-z0-9_./-]+$ ||
-            "$SOURCE_CONTRACT_PATH" == *".."* ]]; then
+            "$SOURCE_CONTRACT_PATH" == *".."* ||
+            ( -n "$SOURCE_CONTRACT_LEGACY_PATH" &&
+              ( ! "$SOURCE_CONTRACT_LEGACY_PATH" =~ ^[A-Za-z0-9_./-]+$ ||
+                "$SOURCE_CONTRACT_LEGACY_PATH" == *".."* ) ) ]]; then
         echo "[$ROW_ID] SOURCE CONTRACT CONFIG INVALID; running k6 as BAD_PROOF." >&2
         SOURCE_CONTRACT_FILE="$(mktemp "${TMPDIR:-/tmp}/openclaw-k6-source.XXXXXX")"
         : > "$SOURCE_CONTRACT_FILE"
@@ -1664,13 +1668,25 @@ for ROW_ID in "${ROW_ARRAY[@]}"; do
         SOURCE_CONTRACT_FILE="$(mktemp "${TMPDIR:-/tmp}/openclaw-k6-source.XXXXXX")"
         SOURCE_CONTRACT_URL="https://raw.githubusercontent.com/${SOURCE_CONTRACT_REPOSITORY}/${OPENCLAW_CANDIDATE_SHA}/${SOURCE_CONTRACT_PATH}"
         if ! curl --fail --silent --show-error --location --max-time 20 "$SOURCE_CONTRACT_URL" > "$SOURCE_CONTRACT_FILE"; then
-          echo "[$ROW_ID] EXACT CANDIDATE SOURCE PREFETCH FAILED; running k6 as BAD_PROOF." >&2
-          : > "$SOURCE_CONTRACT_FILE"
+          if [[ -n "$SOURCE_CONTRACT_LEGACY_PATH" ]]; then
+            SOURCE_CONTRACT_URL="https://raw.githubusercontent.com/${SOURCE_CONTRACT_REPOSITORY}/${OPENCLAW_CANDIDATE_SHA}/${SOURCE_CONTRACT_LEGACY_PATH}"
+            if curl --fail --silent --show-error --location --max-time 20 "$SOURCE_CONTRACT_URL" > "$SOURCE_CONTRACT_FILE"; then
+              SOURCE_CONTRACT_PATH="$SOURCE_CONTRACT_LEGACY_PATH"
+            else
+              echo "[$ROW_ID] EXACT CANDIDATE SOURCE PREFETCH FAILED; running k6 as BAD_PROOF." >&2
+              : > "$SOURCE_CONTRACT_FILE"
+            fi
+          else
+            echo "[$ROW_ID] EXACT CANDIDATE SOURCE PREFETCH FAILED; running k6 as BAD_PROOF." >&2
+            : > "$SOURCE_CONTRACT_FILE"
+          fi
         fi
       fi
       export OPENCLAW_STATUS_SOURCE_PATH="$SOURCE_CONTRACT_FILE"
+      export OPENCLAW_STATUS_SOURCE_RELATIVE_PATH="$SOURCE_CONTRACT_PATH"
     else
       unset OPENCLAW_STATUS_SOURCE_PATH
+      unset OPENCLAW_STATUS_SOURCE_RELATIVE_PATH
     fi
     POSTPROCESS_RC=0
     # Last budget check before dispatch. The run directory holds no evidence

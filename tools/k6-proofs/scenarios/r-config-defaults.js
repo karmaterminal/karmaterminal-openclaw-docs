@@ -48,7 +48,8 @@ export default function () {
     row: 'R-CONFIG-DEFAULTS', manifest_loaded: !!manifest, seat,
     candidateSha: manifest?.candidateSha || __ENV.OPENCLAW_CANDIDATE_SHA || 'unset',
     started: new Date().toISOString(),
-    rpc: { method: 'config.get', operator_surface: true, response_ok: false,
+    rpc: { method: 'config.get', operator_surface: true,
+      requested_scopes: ['operator.admin'], granted_scopes: null, response_ok: false,
       response_shape: { config_present: false, continuation_present: false } },
     config_read: false, enabled: null, max_chain_length: null,
     max_delegates_per_turn: null, cost_cap_tokens: null,
@@ -58,14 +59,29 @@ export default function () {
   const started = Date.now();
   const res = ws.connect(url, {}, (socket) => {
     const tracker = new RequestTracker();
+    let connectId = null;
     socket.on('open', () => {
-      socket.send(connectFrame(token));
-      socket.setTimeout(() => tracker.send(socket, 'config.get', {}), 300);
+      const connect = JSON.parse(connectFrame(token));
+      connect.params.scopes = evidence.rpc.requested_scopes;
+      connectId = connect.id;
+      socket.send(JSON.stringify(connect));
       socket.setTimeout(() => socket.close(), 15000);
     });
     socket.on('message', (raw) => {
       try {
-        const classified = tracker.classify(JSON.parse(raw));
+        const frame = JSON.parse(raw);
+        if (frame.type === 'res' && frame.id === connectId) {
+          const scopes = frame.payload?.auth?.scopes;
+          evidence.rpc.granted_scopes = Array.isArray(scopes) ? scopes : null;
+          if (frame.ok !== true || !evidence.rpc.granted_scopes?.includes('operator.admin')) {
+            failures.add(1);
+            socket.close();
+            return;
+          }
+          tracker.send(socket, 'config.get', {});
+          return;
+        }
+        const classified = tracker.classify(frame);
         evidence.redacted_events.push({ ts: Date.now(), kind: classified.kind, method: classified.method || null,
           event: classified.event || null, ok: classified.ok !== undefined ? classified.ok : null,
           data: classified.payload ? redactEvent(classified.payload) : null });

@@ -18,14 +18,12 @@ function evidenceFrom(log) {
   throw new Error(`scenario evidence missing: ${log}`);
 }
 
-async function runConfigScenario(file, grantedScopes, config) {
-  let connectId;
+async function runConfigScenario(file, grantedScopes, config, sha = candidateSha) {
   return runK6Scenario({
     scenarioPath: path.join(root, 'tools/k6-proofs/scenarios', file),
-    env: { OPENCLAW_GATEWAY_TOKEN: 'fixture-token', OPENCLAW_CANDIDATE_SHA: candidateSha },
+    env: { OPENCLAW_GATEWAY_TOKEN: 'fixture-token', OPENCLAW_CANDIDATE_SHA: sha },
     gateway(frame) {
       if (frame.method === 'connect') {
-        connectId = frame.id;
         return [{ type: 'res', id: frame.id, ok: true, payload: {
           type: 'hello-ok', auth: { role: 'operator', scopes: grantedScopes },
         } }];
@@ -58,6 +56,23 @@ for (const file of ['r-config-defaults.js', 'r-config-intersession.js']) {
     const evidence = evidenceFrom(result.log);
     assert.equal(evidence.config_read, false);
     assert.deepEqual(evidence.rpc.granted_scopes, ['operator.read']);
+    assert.equal(result.frames.some((frame) => frame.method === 'config.get'), false);
+  });
+
+  test(`${file} retains older-SHA full config observation`, async () => {
+    const result = await runConfigScenario(
+      file, ['operator.admin'], fullConfig, '266b38ceb7dd555a7a94226cc3d0a33032da04e9',
+    );
+    const evidence = evidenceFrom(result.log);
+    assert.equal(evidence.config_read, true);
+    assert.equal(result.frames.filter((frame) => frame.method === 'config.get').length, 1);
+  });
+
+  test(`${file} keeps a missing continuation partial after admin grant`, async () => {
+    const result = await runConfigScenario(file, ['operator.admin'], { agents: { defaults: {} } });
+    const evidence = evidenceFrom(result.log);
+    assert.equal(evidence.config_read, false);
+    assert.deepEqual(evidence.rpc.granted_scopes, ['operator.admin']);
   });
 }
 

@@ -5,7 +5,8 @@
  * proves transport health, not the user-visible status-text behavior fixed by
  * #1172. Instead it evaluates exact candidate source prefetched by the runner
  * from its immutable GitHub SHA (the k6 sandbox itself has no outbound network),
- * extracts the dependency-free status-row formatter, and executes its two
+ * extracts the exported status-row formatter, supplies deterministic dependency
+ * values for the fixture state, and executes its two
  * public-safe contract cases:
  *
  * - an active continuation state renders the continuation line; and

@@ -1,4 +1,8 @@
 /**
+ * INFRASTRUCTURE-ONLY LEGACY SCENARIO: it never invokes continuation, and its
+ * "PASS (infrastructure)" earns no behavioral proof credit. run-proof.sh refuses
+ * it without OPENCLAW_PROOFS_ALLOW_INFRASTRUCTURE_ONLY=1 (scripts/scenario-credit.mjs).
+ *
  * k6 PROOFS — R-CW (combined): continue_work rows overview scenario.
  * Issue #117: Covers R-CW-1 through R-CW-7 infrastructure verification.
  *

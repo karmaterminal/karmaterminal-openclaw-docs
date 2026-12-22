@@ -67,6 +67,27 @@ if [[ ! -f "$SCENARIO_FILE" ]]; then
   exit 1
 fi
 
+# Behavioral credit. The manifestless legacy scenarios (scenarios/r-cw-1.js,
+# scenarios/r-cw.js) print "PASS (infrastructure)" without invoking any
+# continuation, so selecting one by basename must never stand in for the row
+# (openclaw-bootstrap#1974, 🌻 finding 1). Refuse them unless the operator
+# explicitly asks for the infrastructure smoke, and then say it earns nothing.
+set +e
+CREDIT_NOTE="$(node "${SCRIPT_DIR}/scripts/scenario-credit.mjs" --scenario-file "$(basename "$SCENARIO_FILE")")"
+CREDIT_RC=$?
+set -e
+if [[ "$CREDIT_RC" -eq 3 ]]; then
+  if [[ "${OPENCLAW_PROOFS_ALLOW_INFRASTRUCTURE_ONLY:-}" != "1" ]]; then
+    echo "ERROR: ${CREDIT_NOTE}" >&2
+    echo "ERROR: refusing to run it; set OPENCLAW_PROOFS_ALLOW_INFRASTRUCTURE_ONLY=1 only for an infrastructure smoke, which is never row evidence" >&2
+    exit 3
+  fi
+  echo "NOTICE: NO BEHAVIORAL CREDIT: ${CREDIT_NOTE}"
+elif [[ "$CREDIT_RC" -ne 0 ]]; then
+  echo "ERROR: scenario credit check failed for ${SCENARIO_FILE}" >&2
+  exit 1
+fi
+
 # Auto-detect seat and SHA. Prefer OPENCLAW_* names used by manifests/workflow,
 # but keep legacy PROOF_* as compatibility aliases.
 SEAT="${OPENCLAW_SEAT_NAME:-${PROOF_SEAT:-$(hostname)}}"

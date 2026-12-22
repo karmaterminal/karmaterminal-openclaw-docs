@@ -1817,7 +1817,9 @@ for ROW_ID in "${ROW_ARRAY[@]}"; do
     SUMMARY_FILES_JSON="[]"
     if find "$RUN_DIR" -maxdepth 1 -type f -name '*summary.json' | grep -q .; then
       SUMMARY_FILES_JSON="$(find "$RUN_DIR" -maxdepth 1 -type f -name '*summary.json' -print0 | xargs -0 -r -n1 basename | jq -R . | jq -s .)"
-      SUMMARY_FILE_VERDICT="$(find "$RUN_DIR" -maxdepth 1 -type f -name '*summary.json' -print0 | xargs -0 -r jq -r 'select(.verdict != null) | .verdict' | head -n 1)"
+      # Only the candidate vocabulary counts: a legacy infrastructure-only
+      # summary (r-cw-1-summary.json, verdict "PASS") is never a row verdict.
+      SUMMARY_FILE_VERDICT="$(find "$RUN_DIR" -maxdepth 1 -type f -name '*summary.json' -print0 | xargs -0 -r jq -r 'select((.verdict | type) == "string" and (.verdict | test("^(PASS|PARTIAL|HONEST-LIMIT|FAIL)-candidate$"))) | .verdict' | head -n 1)"
       if [[ -z "$SUMMARY_FILE_VERDICT" ]]; then SUMMARY_FILE_VERDICT="unknown"; fi
     fi
     if [[ -n "$VU_LOG_VERDICT" ]]; then

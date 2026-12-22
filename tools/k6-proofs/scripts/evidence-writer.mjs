@@ -28,6 +28,7 @@ import { join } from 'node:path';
 import { isRcd2AuthorityRequired } from '../lib/r-cd-2-authority-context.mjs';
 import { sanitizeEvidenceRecords } from './sanitize-k6-artifacts.mjs';
 import { harnessClientOverrides, validateReadinessReceipt } from './target-readiness.mjs';
+import { hasInfrastructureOnlyVerdict } from './scenario-credit.mjs';
 
 function parseArgs(argv) {
   const out = {};
@@ -69,6 +70,14 @@ if (manifest && (manifest.review?.foldRequiresReview !== true || manifest.liveRu
 }
 
 const raw = readFileSync(args.input, 'utf-8');
+
+// A legacy infrastructure-only scenario (scenarios/r-cw-1.js, r-cw.js) prints
+// "VERDICT: PASS (infrastructure)" without invoking continuation; its output is
+// never row evidence (openclaw-bootstrap#1974).
+if (hasInfrastructureOnlyVerdict(raw)) {
+  console.error('ERROR: the k6 output carries an infrastructure-only verdict ("PASS (infrastructure)"); it earns no behavioral proof credit. Run the row\'s manifest scenario.');
+  process.exit(1);
+}
 
 // Extract the evidence JSON block from k6 console output.
 //

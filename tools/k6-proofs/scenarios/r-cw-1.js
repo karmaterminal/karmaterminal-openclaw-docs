@@ -1,4 +1,8 @@
 /**
+ * INFRASTRUCTURE-ONLY LEGACY SCENARIO: it never invokes continuation, and its
+ * "PASS (infrastructure)" earns no behavioral proof credit. run-proof.sh refuses
+ * it without OPENCLAW_PROOFS_ALLOW_INFRASTRUCTURE_ONLY=1 (scripts/scenario-credit.mjs).
+ *
  * k6 PROOFS — R-CW-1: continue_work() tool-form schedule + wake
  * Issue #117: continue_work chain/caps/tracing rows.
  *

@@ -351,7 +351,14 @@ GitHub Actions workflow choices. Current workflow-runnable basenames are:
 - `r-obs-2`
 - `r-rc-1`
 - `r-rc-2-delegate-request-compaction`
-- `r-cw`
+
+The manifestless legacy scenarios `scenarios/r-cw-1.js` and `scenarios/r-cw.js` print
+`VERDICT: PASS (infrastructure)` without invoking any continuation. They earn no behavioral
+credit: `run-proof.sh` refuses them unless `OPENCLAW_PROOFS_ALLOW_INFRASTRUCTURE_ONLY=1`
+(and then prints `NO BEHAVIORAL CREDIT`), `k6-proof.yml` no longer offers them,
+`evidence-writer.mjs` refuses their output and `run-proofs.sh` never takes a bare `PASS`
+summary verdict (`scripts/scenario-credit.mjs`). R-CW-1 is proved by
+`r-cw-1-tool-schedule-wake` through `manifests/r-cw-1.json`.
 
 Example:
 

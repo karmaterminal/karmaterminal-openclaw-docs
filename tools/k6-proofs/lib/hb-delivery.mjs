@@ -33,8 +33,10 @@
 //      rules out only two things. A mutation acknowledged with the stored
 //      route unchanged FAILs (the no-op), and a visibly misordered one stays
 //      unproven. Everything else is capped, and the row is
-//      HONEST-LIMIT-candidate at best. A refusal on these cases (the RED) is
-//      still real evidence, because the guard text names the change;
+//      HONEST-LIMIT-candidate at best. A refusal on these cases (the RED)
+//      shows the guard fired in that run. On its own it does not attribute
+//      the refusal, or the original heartbeat failure, to the account
+//      mismatch (🩸, 46f92463);
 //    - cleanup is part of the verdict (🩸's P2): every scheduled job must be
 //      removed (cron.remove ok, removed not false) AND a cron.get read-back
 //      must answer "not found"; anything else FAILs the case;

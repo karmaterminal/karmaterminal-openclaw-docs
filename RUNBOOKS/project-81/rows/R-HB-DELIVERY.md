@@ -69,8 +69,11 @@ RED is `8e3278a0` (refuses `omitted-to-default`), GREEN is `e8a8cb11`.
   precede the message. So this evidence rules out only two things. A mutation
   acknowledged with the stored route unchanged **fails** (the no-op
   negative), and a visibly misordered case stays unproven. A refusal on
-  these cases is still real evidence, since the guard text names the change:
-  that is the RED at `8e3278a0`. With the cases as they stand, the row is
+  these cases (the RED at `8e3278a0`) shows the guard fired in that run. On
+  its own it does not attribute that refusal, or the original heartbeat
+  failure, to the omitted-vs-`"default"` account mismatch (🩸's verification
+  at `46f92463`). That attribution and the live RED/GREEN stay open. With the
+  cases as they stand, the row is
   `HONEST-LIMIT-candidate` at best until the product emits same-run
   resolution evidence.
 - A rejected route mutation means the case never ran against a changed route.

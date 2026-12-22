@@ -45,7 +45,7 @@
     {
       "name": "work-woke-event",
       "required": true,
-      "description": "Session wake event delivered after delaySeconds"
+      "description": "Session wake event delivered after delaySeconds: CW-WOKE <nonce> in the [continuation:wake] turn, from a row whose __openclaw.runId differs from the sessions.send run (docs#638)."
     },
     {
       "name": "trace-id",
@@ -73,7 +73,7 @@
   "review": {
     "candidateOnly": true,
     "foldRequiresReview": true,
-    "notes": "Tool-form continue_work. PASS-candidate requires dispatch accepted + observable scheduled tool result + wake event. Detector must ignore [k6-proof-harness] prompt echoes; do not require an event name that the seat does not emit. Expected PARTIAL cause (harness review N7, openclaw-bootstrap#1727): when the wake matures while another run is active in the session, the product folds it into that run as a [system:continuation-note] (src/auto-reply/continuation/work-dispatch.ts:614-640, work-dispatch-execution.ts:234-235) and writes no [continuation:wake] row; the transcript chain then fails closed with chain_reason naming the missing wake. Run in an idle or disposable session."
+    "notes": "Tool-form continue_work. PASS-candidate requires dispatch accepted + observable scheduled tool result + a wake answered from a run other than the dispatch run. Detector must ignore [k6-proof-harness] prompt echoes; do not require an event name that the seat does not emit. Fold and abort are FAIL-candidate, not PARTIAL (docs#638): when the wake matures while another run is active in the session, the product folds it into that run as a [system:continuation-note] (src/auto-reply/continuation/work-dispatch.ts:614-640, work-dispatch-execution.ts:234-235) and writes no [continuation:wake] row; the scenario FAILs on that note, on an aborted or errored end of another run in the session, and on a CW-WOKE in the dispatch run, and run-proofs.sh FAILs the row on a work-folded-active, \"Embedded agent failed before reply\" or work-reply-run-failed journal line (scripts/grade-idle-wake.mjs --row R-CW-1). R-CW-1 does not prove an idle wake: its electing socket stays open and its delay is 5 s; R-CW-IDLE-WAKE owns that. Run in an idle or disposable session. The manifestless legacy scenarios/r-cw-1.js is infrastructure-only and earns no credit for this row (scripts/scenario-credit.mjs)."
   },
   "telemetryContract": {
     "schema": "openclaw.k6.row-telemetry-contract.v1",
@@ -220,8 +220,8 @@
     "verdictAuthority": {
       "passScope": "behavioral-only",
       "pass": "Dispatch accepted, observable scheduled tool result, wake event, and a trace receipt. Behavioral only.",
-      "partial": "The trace receipt is missing or the backend is degraded or partial; a disposable-session run that stops at scheduled-only is PARTIAL, never PASS.",
-      "fail": "The scheduled sentinel appears without a wake, or the wake fires without an accepted schedule."
+      "partial": "The trace receipt is missing or the backend is degraded or partial; a disposable-session run that stops at scheduled-only is PARTIAL, never PASS. A CW-WOKE row that carries no run id, or a send response with none, cannot be bound to a separate wake run and stays PARTIAL.",
+      "fail": "The scheduled sentinel appears without a wake, or the wake fires without an accepted schedule; or the wake was folded ([system:continuation-note], work-folded-active), aborted (an aborted wake-run end, \"Embedded agent failed before reply\", work-reply-run-failed), or answered in the dispatch run (docs#638)."
     },
     "execution": {
       "deterministicK6": "r-cw-1-tool-schedule-wake.js embeds the wake sentinel instruction in the continue_work reason so the wake turn can be recognised.",

@@ -9,7 +9,15 @@
  *      turn answers CW-WOKE (work-woke-event)
  *
  * Both receipts are bound by turn order in the session's own transcript
- * (lib/continue-work-chain.mjs). The reason no longer carries the wake
+ * (lib/continue-work-chain.mjs), and the CW-WOKE row must also come from a run
+ * other than the sessions.send run (its __openclaw.runId): a wake answered in
+ * the dispatch run is not a separate wake (docs#638).
+ *
+ * Fold and abort are FAIL-candidate, not PARTIAL (docs#638): a
+ * [system:continuation-note] carrying the nonce (a fold), a lifecycle end of
+ * another run in the session that is aborted or errored, or a CW-WOKE in the
+ * dispatch run. run-proofs.sh also joins the gateway journal and FAILs the row
+ * on a fold or abort line (scripts/grade-idle-wake.mjs --row R-CW-1). The reason no longer carries the wake
  * sentinel: the wake input quotes the reason, and at F′ the event stream
  * credited that echo as the woken agent (openclaw-bootstrap#1727). Event-text
  * sightings are kept only as diagnostics.
@@ -28,6 +36,8 @@ import crypto from 'k6/crypto';
 import { connectFrame, nonce, RequestTracker, redactEvent } from '../lib/gateway-ws.js';
 import { loadManifestFromEnv, validateManifest } from '../lib/manifest-loader.js';
 import { continueWorkChain } from '../lib/continue-work-chain.mjs';
+import { gatewayLifecyclePhase, gatewayLifecycleRunId, gatewayLifecycleSessionKey } from '../lib/gateway-lifecycle.js';
+import { isFoldNoteFor } from '../lib/idle-wake-journal.mjs';
 
 import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
 export const options = {
@@ -47,6 +57,8 @@ export const options = {
 
 const failures = new Counter('proof_failures');
 const duration = new Trend('r_cw_1_duration');
+// A fold, an aborted wake or a wake in the dispatch run: FAIL, not PARTIAL.
+const failVerdicts = new Counter('r_cw_1_fail_verdicts');
 
 const manifest = loadManifestFromEnv();
 const DEFAULTS = {
@@ -112,6 +124,15 @@ export default function () {
     continue_work_tool_result_scheduled: false,
     work_woke_event: false,
     chain_reason: null,
+    // Wake identity (docs#638): the CW-WOKE row's run must differ from the send run.
+    accepted_run_captured: false,
+    accepted_run_fingerprint: null,
+    wake_run_fingerprint: null,
+    wake_run_distinct: false,
+    wake_same_run: false,
+    fold_observed: false,
+    wake_aborted_observed: false,
+    fail_reason: null,
     history_reads: 0,
     // Diagnostics only: sentinel text seen anywhere on the event stream.
     scheduled_text_seen: false,
@@ -127,9 +148,18 @@ export default function () {
 
   const started = Date.now();
 
+  let acceptedRunId = null;
   const res = ws.connect(url, {}, (socket) => {
     const tracker = new RequestTracker();
     let historyScheduled = false;
+    let closeScheduled = false;
+
+    // A FAIL is settled: read the transcript once more, then close.
+    function closeSoon() {
+      if (closeScheduled) return;
+      closeScheduled = true;
+      socket.setTimeout(() => socket.close(), k6TimeoutMs(3000));
+    }
 
     // The session's own transcript decides both receipts; events only prompt a read.
     function requestHistory(delayMs) {
@@ -145,18 +175,41 @@ export default function () {
     function onHistory(messages) {
       const chain = continueWorkChain(messages, { nonce: rowNonce, scheduledMarkers: ['CW-SCHEDULED'], doneMarker: 'CW-WOKE' });
       evidence.chain_reason = chain.reason;
+      if (messages.some((m) => isFoldNoteFor(m, rowNonce)) && !evidence.fold_observed) {
+        evidence.fold_observed = true;
+        evidence.fail_reason = evidence.fail_reason || 'fold: a [system:continuation-note] carries the nonce';
+        console.error('✗ the wake was folded into an active turn ([system:continuation-note])');
+        closeSoon();
+      }
       if (chain.scheduled >= 1 && !evidence.continue_work_tool_result_scheduled) {
         evidence.continue_work_tool_result_scheduled = true;
         evidence.scheduled_result_at_ms = Date.now();
         console.log('✓ continue_work toolResult scheduled, CW-SCHEDULED in that turn (transcript)');
       }
-      if (chain.complete && !evidence.work_woke_event) {
+      if (chain.complete && !evidence.work_woke_event && !evidence.wake_same_run) {
         const hop = chain.hops[0];
         const resultAt = messages[hop.resultIndex]?.timestamp;
         const wokeAt = messages[chain.doneIndex]?.timestamp;
+        const wokeRunId = messages[chain.doneIndex]?.__openclaw?.runId || null;
+        if (acceptedRunId && wokeRunId && wokeRunId === acceptedRunId) {
+          evidence.wake_same_run = true;
+          evidence.fail_reason = evidence.fail_reason || 'CW-WOKE came from the sessions.send run, not a separate wake run';
+          console.error('✗ CW-WOKE is in the dispatch run: the wake did not run separately');
+          closeSoon();
+          return;
+        }
+        if (!acceptedRunId || !wokeRunId) {
+          evidence.chain_reason = !acceptedRunId
+            ? 'the sessions.send response carried no run id, so the wake run cannot be told apart'
+            : 'the CW-WOKE row carries no run id, so it cannot be bound to a separate wake run';
+          requestHistory(5000);
+          return;
+        }
+        evidence.wake_run_distinct = true;
+        evidence.wake_run_fingerprint = crypto.sha256(String(wokeRunId), 'hex').slice(0, 16);
         evidence.work_woke_event = true;
         evidence.wake_delay_ms = Number.isFinite(resultAt) && Number.isFinite(wokeAt) ? wokeAt - resultAt : null;
-        console.log('✓ [continuation:wake] turn answered CW-WOKE (transcript)');
+        console.log('✓ [continuation:wake] turn answered CW-WOKE from a run other than the dispatch run (transcript)');
         return;
       }
       requestHistory(5000);
@@ -236,6 +289,9 @@ export default function () {
           if (classified.ok) {
             evidence.tool_invoke_accepted = true;
             evidence.dispatch_accepted_at_ms = Date.now();
+            acceptedRunId = gatewayLifecycleRunId(classified.payload);
+            evidence.accepted_run_captured = Boolean(acceptedRunId);
+            if (acceptedRunId) evidence.accepted_run_fingerprint = crypto.sha256(String(acceptedRunId), 'hex').slice(0, 16);
             if (classified.payload?.traceId) evidence.trace_id = classified.payload.traceId;
             console.log('✓ sessions.send accepted — agent turn triggered (will call continue_work)');
             requestHistory(5000);
@@ -257,6 +313,22 @@ export default function () {
           if (eventStr.includes(`CW-SCHEDULED ${rowNonce}`) && !eventStr.includes(HARNESS_MARKER)) evidence.scheduled_text_seen = true;
           if (eventStr.includes(`CW-WOKE ${rowNonce}`) && !eventStr.includes(HARNESS_MARKER)) evidence.woke_text_seen = true;
           if (classified.event === 'session.message') requestHistory(1500);
+          // An aborted or errored end of another run in this session is an aborted wake.
+          if (classified.event === 'agent' && acceptedRunId) {
+            const runId = gatewayLifecycleRunId(eventData);
+            const data = eventData.data || {};
+            if (runId && runId !== acceptedRunId &&
+                gatewayLifecyclePhase(eventData) === 'end' &&
+                gatewayLifecycleSessionKey(eventData) === sessionKey &&
+                (data.aborted === true || data.error !== undefined) &&
+                !evidence.wake_aborted_observed) {
+              evidence.wake_aborted_observed = true;
+              evidence.fail_reason = evidence.fail_reason || 'a run other than the dispatch run ended aborted or with an error in the session';
+              console.error('✗ the wake run ended aborted');
+              requestHistory(1000);
+              closeSoon();
+            }
+          }
         }
 
         // Early close when all required evidence collected
@@ -290,13 +362,15 @@ export default function () {
     failures.add(1);
   }
 
-  const passed = (!createDisposableSession || evidence.session_created) &&
+  const failed = evidence.fold_observed || evidence.wake_aborted_observed || evidence.wake_same_run;
+  const passed = !failed && (!createDisposableSession || evidence.session_created) &&
     evidence.tool_invoke_accepted && evidence.continue_work_tool_result_scheduled && evidence.work_woke_event;
+  if (failed) failVerdicts.add(1);
 
   console.log(`\n--- R-CW-1 EVIDENCE SUMMARY ---`);
   console.log(JSON.stringify(evidence, null, 2));
   console.log(`--- END EVIDENCE ---`);
-  console.log(`\n[R-CW-1] VERDICT: ${passed ? 'PASS-candidate' : 'PARTIAL-candidate'}`);
+  console.log(`\n[R-CW-1] VERDICT: ${failed ? 'FAIL-candidate' : passed ? 'PASS-candidate' : 'PARTIAL-candidate'}`);
 }
 
 export function handleSummary(data) {
@@ -307,7 +381,7 @@ export function handleSummary(data) {
     sha: __ENV.OPENCLAW_CANDIDATE_SHA || 'unset',
     seat: __ENV.OPENCLAW_SEAT_NAME || 'cael-dgx',
     timestamp,
-    verdict: passRate ? 'PASS-candidate' : 'PARTIAL-candidate',
+    verdict: (data.metrics.r_cw_1_fail_verdicts?.values?.count || 0) > 0 ? 'FAIL-candidate' : passRate ? 'PASS-candidate' : 'PARTIAL-candidate',
     metrics: {
       duration_ms: data.metrics.r_cw_1_duration?.values || null,
       failures: data.metrics.proof_failures?.values?.count || 0,

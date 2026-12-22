@@ -79,7 +79,10 @@ delay; the tool call comes later, so the real dueAt is never earlier.
   uses. RED there means the bug is latent, and the 10-30 PASS was timing.
   GREEN there means a runtime-only change in `f15237ec..8e3278a0`, and this
   row bisects that range. Fire it with the same drain-bound shape as the
-  `8e3278a0` RED.
+  `8e3278a0` RED. Reading rule (🌿, review 6469688095): it counts as
+  **latent** only if both drain receipts hold and the case fails on the abort
+  line itself. A fold, a missing drain receipt or any other failure is
+  **unproven**: fire it again.
 
 Publish under `PROOFS/<sha>/` with both SHAs, then baseline in #587. Nothing
 fires before the isolated host's owner says yes (plan on docs#638).

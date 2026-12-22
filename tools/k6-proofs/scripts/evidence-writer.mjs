@@ -136,6 +136,15 @@ if (String(args.row).toUpperCase() === 'R-CW-IDLE-WAKE' || evidence?.journal_gra
   );
 }
 
+// R-HB-DELIVERY's verdict is its own per-case grade with a destination
+// read-back (lib/hb-delivery.mjs); the writer's generic flags would credit a
+// run that never read the destination (docs#638).
+if (String(args.row).toUpperCase() === 'R-HB-DELIVERY') {
+  throw new Error(
+    'R-HB-DELIVERY is graded only by its scenario\'s per-case grade with destination read-back (lib/hb-delivery.mjs); evidence-writer cannot emit this row',
+  );
+}
+
 let readiness;
 if (!args['seat-readiness']) {
   throw new Error('seat readiness receipt is required');

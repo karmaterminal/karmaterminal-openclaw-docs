@@ -36,9 +36,10 @@ function k6LogLine(level, args) {
  * @param {string} options.scenarioPath absolute path of the scenario under test
  * @param {Record<string, string>} options.env the k6 __ENV the scenario sees
  * @param {(frame: object) => object[]} options.gateway replies for each frame the scenario sends
+ * @param {(url: string, params: object) => object} [options.http] k6/http GET responses; absent, any GET fails
  * @returns {Promise<{log: string, frames: object[], checks: object[]}>}
  */
-export async function runK6Scenario({ scenarioPath, env, gateway }) {
+export async function runK6Scenario({ scenarioPath, env, gateway, http }) {
   registerK6Modules();
   const frames = [];
   const checks = [];
@@ -48,6 +49,7 @@ export async function runK6Scenario({ scenarioPath, env, gateway }) {
   globalThis.__ITER = 0;
   globalThis.open = (file) => readFileSync(file, 'utf8');
   globalThis.__k6NodeRuntime = {
+    httpGet: http || null,
     record(kind, name, value) {
       if (kind === 'check') checks.push({ name, passed: value });
     },

@@ -60,9 +60,17 @@ function sha256(input, encoding = 'hex') {
   return createHash('sha256').update(typeof input === 'string' ? input : Buffer.from(input)).digest(encoding);
 }
 
-// One default export serves both `import ws from 'k6/ws'` and
-// `import crypto from 'k6/crypto'`.
-export default { connect, sha256 };
+// k6/http: get(url, params) answered by the runtime's scripted `http`
+// handler; a scenario that reaches http without one fails the test.
+function get(url, params) {
+  const handler = runtime().httpGet;
+  if (!handler) throw new Error(`k6/http GET ${url} reached with no scripted http handler`);
+  return handler(url, params);
+}
+
+// One default export serves `import ws from 'k6/ws'`,
+// `import crypto from 'k6/crypto'` and `import http from 'k6/http'`.
+export default { connect, sha256, get };
 
 // k6/websockets: the event-loop WebSocket (`new WebSocket(url)` with
 // onopen/onmessage/onclose/onerror, send(), close()). Only

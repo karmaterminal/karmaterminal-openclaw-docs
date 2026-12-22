@@ -103,6 +103,12 @@
       <Evidence>Electing end + elector close before dueAt; lifecycle start of a different run that ends clean and answers CW-IDLE-WOKE; journal idle drain (work-idle-retry-fired trigger=reply-run-ended before work-hedge-fired) with no work-folded-active, "Embedded agent failed before reply" or work-reply-run-failed (lib/idle-wake-journal.mjs, scripts/grade-idle-wake.mjs)</Evidence>
       <Constraint>Any failed predicate is FAIL-candidate, never PARTIAL. RED 8e3278a0, GREEN e8a8cb11. Token form (CONTINUE_WORK:N) owed separately or named as an honest limit.</Constraint>
     </Row>
+    <Row id="R-HB-DELIVERY" owner="gloss" forms="tool" issue="638">
+      <Behavior>A scheduled (cron/heartbeat) delivery survives the queue-time vs run-time route recheck (omitted and "default" account are the same route), and a real route change (account, recipient, channel, thread) is still refused (src/cron/session-run.ts:167-203)</Behavior>
+      <FireMethod>Manual k6 run of scenarios/r-hb-delivery.js on an isolated proof gateway with a scratch Discord sender, scratch channel and reader bot; refuses without OPENCLAW_HB_SCRATCH_CONFIG and the exact OPENCLAW_HB_SCRATCH_FIRE_ACK. Per case: anchor, cron.add, cron.run force, configured route mutation, cron.runs until finished, destination read-back, cron.remove</FireMethod>
+      <Evidence>Positives: run finished ok and the case nonce read back from the destination after the anchor, authored by the scratch sender. Refusals: the route-changed guard text, deliveryStatus not delivered, and a complete bounded read-back with no nonce (lib/hb-delivery.mjs)</Evidence>
+      <Constraint>Not fireable: no scratch channel exists. Route-change mechanisms for the RED and the refusal controls are UNVERIFIED; an unbuilt case caps the row at HONEST-LIMIT-candidate. RED 8e3278a0, GREEN e8a8cb11.</Constraint>
+    </Row>
     <Row id="R-CW-TOKEN" owner="cael" forms="token-only" issue="102">
       <Behavior>CONTINUE_WORK / CONTINUE_WORK:N token at end of reply DRIVES continuation</Behavior>
       <FireMethod>Agent emits bare CONTINUE_WORK token as terminal text</FireMethod>

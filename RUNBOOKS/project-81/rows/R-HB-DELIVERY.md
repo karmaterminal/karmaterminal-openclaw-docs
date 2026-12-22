@@ -55,8 +55,23 @@ RED is `8e3278a0` (refuses `omitted-to-default`), GREEN is `e8a8cb11`.
   original destination (the whole window, no failed page) finds no nonce. If
   the guard text is there but the read-back is incomplete, the case is
   unproven. A nonce at the destination or a `delivered` status fails it.
+- **Positive with a mutation** (`omitted-to-default`, `default-to-omitted`)
+  also needs observed transition evidence (🩸's P1 on docs#639). An
+  acknowledged mutation proves nothing. The scenario reads the job back with
+  `cron.get` before `cron.run` and again after the mutation. The raw stored
+  route must differ (omitted and `"default"` stay distinct here), and the order
+  must be observed: the run's `runAtMs` comes before the mutation was sent (so
+  the run snapshotted the old route), and the changed route was read back
+  before the delivered message's timestamp (so the pre-delivery recheck saw
+  the new one). A mutation acknowledged with the stored route unchanged
+  **fails** (the no-op negative). A missing or misordered time leaves the case
+  unproven.
 - A rejected route mutation means the case never ran against a changed route.
   It is unproven, never pass or fail.
+- **Cleanup is part of the verdict** (🩸's P2). Every scheduled job is removed
+  with `cron.remove`. The removal must answer ok, must not say
+  `removed: false`, and a `cron.get` read-back must answer "not found".
+  Anything else fails the case, whatever its other outcome.
 - **Not built:** a case whose route change has no configured, verified
   mechanism.
 - **Row:** any fail → `FAIL-candidate`; else any unproven →
@@ -115,6 +130,14 @@ with `verified: true` builds its case.
   `beforeDeliver` depends on the agent turn's length. A refusal control that
   delivers anyway is a FAIL by this grade, so an owner must check that the
   mutation landed in time before reading such a FAIL as a product fault.
+  The positive ordering compares the gateway's `runAtMs`, k6's clock and
+  Discord's message timestamp. They are three clocks, so run k6 on the proof
+  gateway's host, with NTP synced. Each case records both gaps
+  (`ordering_ms`) so a reviewer can see the margin.
+- **Read view.** That `cron.get` returns the job's raw `delivery.accountId`
+  (omitted stays omitted) is unverified at the candidate. If the view
+  normalizes it, the positives grade as the no-op FAIL, which is visible and
+  never a false PASS.
 - **Scopes.** Which operator scopes `cron.add`, `cron.run` and `cron.remove`
   need is unverified. The scenario requests `operator.read` and
   `operator.write` unless the config's `gatewayScopes` says otherwise.

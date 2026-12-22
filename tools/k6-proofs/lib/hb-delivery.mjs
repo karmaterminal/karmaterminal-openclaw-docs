@@ -22,6 +22,16 @@
 //    - a positive case PASSes only when the run finished ok AND the reader
 //      found the case's nonce in the destination channel (or thread), from
 //      the scratch sender, after the anchor taken before the fire;
+//    - a positive case with a route mutation also needs observed transition
+//      evidence (🩸's P1 on docs#639): the job's stored route read back
+//      before and after the mutation, the raw route different (a mutation
+//      acknowledged but not applied is FAIL), and the ordering
+//      runAtMs < mutation sent and after-read-back < the delivered message's
+//      timestamp. Without that ordering the case stays unproven: the route
+//      may have changed before the run snapshotted it, or after the recheck;
+//    - cleanup is part of the verdict (🩸's P2): every scheduled job must be
+//      removed (cron.remove ok, removed not false) AND a cron.get read-back
+//      must answer "not found"; anything else FAILs the case;
 //    - a refusal control PASSes only when the run error carries the guard
 //      text, deliveryStatus is not "delivered", AND a complete bounded
 //      read-back of the destination found no nonce (absence of output alone
@@ -124,13 +134,74 @@ export function readbackChannelId(config) {
   return String(config?.to || '').replace(/^channel:/, '');
 }
 
+/** The raw route as the job stores it: omitted and "default" stay distinct here. */
+export function rawRouteKey(delivery) {
+  if (!delivery || typeof delivery !== 'object') return null;
+  const field = (v) => (v === undefined || v === null || v === '' ? null : String(v));
+  return JSON.stringify([field(delivery.channel), field(delivery.to), field(delivery.accountId), field(delivery.threadId)]);
+}
+
+const finite = (v) => typeof v === 'number' && Number.isFinite(v);
+
+/**
+ * Transition evidence for a positive case with a mutation (🩸's P1):
+ *   { before, after }            the job's delivery read back (cron.get) before and after the mutation
+ *   { mutationSentAtMs }         when the mutation was sent: the earliest it can have applied
+ *   { afterObservedAtMs }        when the changed route was read back: the latest it can have applied
+ *   { runAtMs }                  the run's start (cron.runs runAtMs), when the route was snapshotted
+ *   { deliveredAtMs }            the destination message's timestamp, after the pre-delivery recheck
+ * Returns { state: 'proven'|'noop'|'unobserved'|'unordered', reason }.
+ */
+export function gradeTransition(t) {
+  if (!t || typeof t !== 'object') return { state: 'unobserved', reason: 'no route read-back around the mutation was recorded' };
+  const before = rawRouteKey(t.before);
+  const after = rawRouteKey(t.after);
+  if (before === null || after === null) return { state: 'unobserved', reason: 'the job route was not read back both before and after the mutation' };
+  if (before === after) return { state: 'noop', reason: 'the mutation was acknowledged but the stored route did not change' };
+  if (![t.mutationSentAtMs, t.afterObservedAtMs, t.runAtMs, t.deliveredAtMs].every(finite)) {
+    return { state: 'unordered', reason: 'the route changed, but the run start, mutation and delivery times were not all observed' };
+  }
+  if (!(t.runAtMs < t.mutationSentAtMs)) return { state: 'unordered', reason: 'the mutation was not sent after the run started, so the run may have snapshotted the changed route' };
+  if (!(t.afterObservedAtMs < t.deliveredAtMs)) return { state: 'unordered', reason: 'the changed route was not observed before the delivered message, so the recheck may have seen the old route' };
+  return { state: 'proven', reason: null };
+}
+
+/**
+ * Cleanup evidence (🩸's P2): { required, removeOk, removedFlag, absentAfter }.
+ * Verified only when cron.remove answered ok, did not say removed:false, and a
+ * cron.get read-back answered not found.
+ */
+export function cleanupVerified(cleanup) {
+  if (!cleanup || cleanup.required !== true) return { ok: true, reason: null };
+  if (cleanup.removeOk !== true) return { ok: false, reason: 'cron.remove was rejected; the job was left behind' };
+  if (cleanup.removedFlag === false) return { ok: false, reason: 'cron.remove answered ok but removed:false; the job was left behind' };
+  if (cleanup.absentAfter !== true) return { ok: false, reason: 'the job list read-back did not confirm the job is gone' };
+  return { ok: true, reason: null };
+}
+
 /**
  * Grade one case result:
- *   { id, kind, built, mutationOk?, run: { finished, status, error, deliveryStatus },
+ *   { id, kind, built, mutationOk?, transition?, cleanup?,
+ *     run: { finished, status, error, deliveryStatus },
  *     readback: { complete, found, authorMatches, channelMatches } }
+ * `hasMutation` (default: from HB_CASES) says whether the case changes the route.
  * Returns { id, kind, outcome: 'pass'|'fail'|'unproven'|'not-built', reason }.
  */
 export function gradeHbCase(result = {}) {
+  const graded = gradeHbCaseOutcome(result);
+  if (graded.outcome === 'not-built') return graded;
+  const cleanup = cleanupVerified(result.cleanup);
+  if (cleanup.ok) return graded;
+  return { ...graded, outcome: 'fail', reason: graded.outcome === 'fail' ? `${graded.reason}; ${cleanup.reason}` : cleanup.reason };
+}
+
+function caseHasMutation(result) {
+  if (typeof result.hasMutation === 'boolean') return result.hasMutation;
+  const spec = HB_CASES.find((c) => c.id === result.id);
+  return Boolean(spec && spec.mutation);
+}
+
+function gradeHbCaseOutcome(result) {
   const base = { id: result.id, kind: result.kind };
   if (result.built !== true) return { ...base, outcome: 'not-built', reason: 'no verified mechanism is configured for this route change' };
   const run = result.run || {};
@@ -141,7 +212,11 @@ export function gradeHbCase(result = {}) {
   if (result.kind === 'positive') {
     if (run.status !== 'ok') return { ...base, outcome: 'fail', reason: `the run finished ${run.status || 'without a status'}${run.error && String(run.error).includes(ROUTE_CHANGED_TEXT) ? ' with the route-changed refusal' : ''}` };
     if (readback.found === true && readback.authorMatches === true && readback.channelMatches === true) {
-      return { ...base, outcome: 'pass', reason: null };
+      if (!caseHasMutation(result)) return { ...base, outcome: 'pass', reason: null };
+      const transition = gradeTransition(result.transition);
+      if (transition.state === 'proven') return { ...base, outcome: 'pass', reason: null };
+      if (transition.state === 'noop') return { ...base, outcome: 'fail', reason: `delivered, but ${transition.reason}: the case never ran against a changed route` };
+      return { ...base, outcome: 'unproven', reason: `delivered, but ${transition.reason}` };
     }
     if (readback.complete === true) {
       return { ...base, outcome: 'fail', reason: run.deliveryStatus === 'delivered'

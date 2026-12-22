@@ -14,7 +14,9 @@ import {
   HB_SCRATCH_CONFIG_ENV,
   HB_SCRATCH_CONFIG_SCHEMA,
   ROUTE_CHANGED_TEXT,
+  cleanupVerified,
   gradeHbCase,
+  gradeTransition,
   gradeHbDelivery,
   resolveScratchDeliveryConfig,
 } from '../lib/hb-delivery.mjs';
@@ -146,6 +148,56 @@ test('grade: a refusal passes only with the guard text, no delivery and a comple
   assert.equal(gradeHbCase({ id: 'r', kind: 'refusal', built: true, run: { finished: false }, readback: read(false) }).outcome, 'unproven');
 });
 
+// 🩸's P1 (docs#639): an acknowledged mutation is not a changed route.
+const T0 = 1_800_000_000_000;
+const NAMED = { channel: 'discord', to: 'channel:x', accountId: 'named' };
+const OMITTED = { channel: 'discord', to: 'channel:x' };
+const DEFAULT = { channel: 'discord', to: 'channel:x', accountId: 'default' };
+const proven = (before = OMITTED, after = DEFAULT) => ({ before, after, runAtMs: T0, mutationSentAtMs: T0 + 10, afterObservedAtMs: T0 + 20, deliveredAtMs: T0 + 5000 });
+const cleaned = { required: true, removeOk: true, removedFlag: true, absentAfter: true };
+
+test('transition: proven only with a raw route change, ordered run start < mutation sent and read-back < delivered', () => {
+  assert.equal(gradeTransition(proven()).state, 'proven');
+  assert.equal(gradeTransition(proven(DEFAULT, OMITTED)).state, 'proven');
+  assert.equal(gradeTransition(proven(OMITTED, { ...OMITTED })).state, 'noop', 'acknowledged, nothing changed');
+  assert.equal(gradeTransition(null).state, 'unobserved');
+  assert.equal(gradeTransition({ ...proven(), after: null }).state, 'unobserved');
+  assert.equal(gradeTransition({ ...proven(), runAtMs: null }).state, 'unordered');
+  assert.equal(gradeTransition({ ...proven(), runAtMs: T0 + 10 }).state, 'unordered', 'run start not before the mutation');
+  assert.equal(gradeTransition({ ...proven(), deliveredAtMs: T0 + 20 }).state, 'unordered', 'delivery not after the changed read-back');
+  // omitted and "default" are the same route to the fixed guard but different raw routes here.
+  assert.notEqual(JSON.stringify(OMITTED), JSON.stringify(DEFAULT));
+});
+
+test('grade: a positive with a mutation passes only on proven transition evidence; a no-op mutation FAILs', () => {
+  const base = { id: 'omitted-to-default', kind: 'positive', built: true, mutationOk: true, run: finished('ok'), readback: read(true) };
+  assert.equal(gradeHbCase({ ...base, transition: proven() }).outcome, 'pass');
+  const noop = gradeHbCase({ ...base, transition: proven(OMITTED, OMITTED) });
+  assert.equal(noop.outcome, 'fail');
+  assert.match(noop.reason, /acknowledged but the stored route did not change/);
+  assert.equal(gradeHbCase({ ...base }).outcome, 'unproven', 'no transition recorded');
+  assert.equal(gradeHbCase({ ...base, transition: { ...proven(), runAtMs: T0 + 50 } }).outcome, 'unproven', 'mutation before the run started');
+  // the unchanged case has no mutation and needs no transition
+  assert.equal(gradeHbCase({ ...base, id: 'unchanged-named-account' }).outcome, 'pass');
+});
+
+test('grade: cleanup is part of the verdict (🩸 P2)', () => {
+  assert.equal(cleanupVerified(cleaned).ok, true);
+  assert.equal(cleanupVerified({ required: false }).ok, true);
+  assert.match(cleanupVerified({ ...cleaned, removeOk: false }).reason, /rejected/);
+  assert.match(cleanupVerified({ ...cleaned, removedFlag: false }).reason, /removed:false/);
+  assert.match(cleanupVerified({ ...cleaned, absentAfter: false }).reason, /did not confirm/);
+  assert.match(cleanupVerified({ ...cleaned, absentAfter: null }).reason, /did not confirm/);
+  const passing = { id: 'unchanged-named-account', kind: 'positive', built: true, run: finished('ok'), readback: read(true) };
+  assert.equal(gradeHbCase({ ...passing, cleanup: cleaned }).outcome, 'pass');
+  const left = gradeHbCase({ ...passing, cleanup: { ...cleaned, removedFlag: false } });
+  assert.equal(left.outcome, 'fail');
+  assert.match(left.reason, /removed:false/);
+  const guardError = `${ROUTE_CHANGED_TEXT}; inspect the run`;
+  const refusal = gradeHbCase({ id: 'changed-recipient', kind: 'refusal', built: true, run: finished('error', { error: guardError }), readback: read(false, false), cleanup: { ...cleaned, removeOk: false } });
+  assert.equal(refusal.outcome, 'fail', 'an unproven case with a job left behind is FAIL');
+});
+
 test('grade: the row is never PASS with an unbuilt case', () => {
   assert.equal(gradeHbDelivery([]).verdict, 'HONEST-LIMIT-candidate');
   const onlyUnchanged = gradeHbDelivery([{ id: 'unchanged-named-account', kind: 'positive', built: true, run: finished('ok'), readback: read(true) }]);
@@ -153,11 +205,13 @@ test('grade: the row is never PASS with an unbuilt case', () => {
   assert.equal(onlyUnchanged.redCaseBuilt, false);
   const guardError = ROUTE_CHANGED_TEXT;
   const all = HB_CASES.map((c) => (c.kind === 'positive'
-    ? { id: c.id, kind: c.kind, built: true, run: finished('ok'), readback: read(true) }
-    : { id: c.id, kind: c.kind, built: true, run: finished('error', { error: guardError }), readback: read(false) }));
+    ? { id: c.id, kind: c.kind, built: true, run: finished('ok'), readback: read(true), transition: c.mutation ? proven() : null, cleanup: cleaned }
+    : { id: c.id, kind: c.kind, built: true, run: finished('error', { error: guardError }), readback: read(false), cleanup: cleaned }));
   assert.equal(gradeHbDelivery(all).verdict, 'PASS-candidate');
   assert.equal(gradeHbDelivery(all.map((r, i) => (i === 3 ? { ...r, readback: read(false, false) } : r))).verdict, 'PARTIAL-candidate');
   assert.equal(gradeHbDelivery(all.map((r, i) => (i === 1 ? { ...r, readback: read(false) } : r))).verdict, 'FAIL-candidate');
+  assert.equal(gradeHbDelivery(all.map((r, i) => (i === 1 ? { ...r, transition: null } : r))).verdict, 'PARTIAL-candidate');
+  assert.equal(gradeHbDelivery(all.map((r, i) => (i === 0 ? { ...r, cleanup: { ...cleaned, removeOk: false } } : r))).verdict, 'FAIL-candidate');
 });
 
 // --- scenario ----------------------------------------------------------------
@@ -191,13 +245,23 @@ test('scenario: without the scratch config it throws before any socket or HTTP r
  * run time matches the stored one as the fixed guard compares it (omitted and
  * "default" equal), and otherwise records the route-changed refusal.
  * `liar` reports delivered without posting anything; `red` compares accountId
- * raw, as before the fix (openclaw 8e3278a0).
+ * raw, as before the fix (openclaw 8e3278a0). 🩸's controls (docs#639):
+ * `noopMutation` acknowledges the mutation and changes nothing;
+ * `remove` 'reject' | 'removed-false' | 'lies' leaves the job behind
+ * (rejected, ok with removed:false, or ok with removed:true while cron.get
+ * still finds it). The run is dated 1 s before cron.run answers and the
+ * reply 5 s after, as an agent turn would; `runStartsLate` dates the run
+ * after the mutation, `deliveredEarly` dates the reply before the read-back.
  */
-function product({ liar = false, refuseMutation = false, red = false } = {}) {
+function product({ liar = false, refuseMutation = false, red = false, noopMutation = false, remove = 'ok', runStartsLate = false, deliveredEarly = false } = {}) {
   const jobs = new Map();
   const destination = [];
   let nextId = 5000;
-  const post = (content) => destination.push({ id: String((nextId += 1)), content, channel_id: CHANNEL, author: { id: SENDER_AUTHOR } });
+  const post = (content) => destination.push({
+    id: String((nextId += 1)), content, channel_id: CHANNEL, author: { id: SENDER_AUTHOR },
+    timestamp: new Date(Date.now() + (deliveredEarly ? -60_000 : 5000)).toISOString(),
+  });
+  const notFound = (frame, id) => [{ type: 'res', id: frame.id, ok: false, error: { code: 'INVALID_REQUEST', message: `cron job not found: ${id}. List automations and retry with a current job id.` } }];
   post('an older message before the anchor');
   const gateway = (frame) => {
     if (frame?.type !== 'req') return [];
@@ -208,13 +272,21 @@ function product({ liar = false, refuseMutation = false, red = false } = {}) {
       case 'cron.add': {
         const id = `job-${jobs.size + 1}`;
         const nonce = /HB-DELIVERY (\S+)/.exec(p.payload.message)[1];
-        jobs.set(id, { stored: p.delivery, runtime: { ...p.delivery }, nonce, runs: [] });
+        jobs.set(id, { stored: p.delivery, runtime: { ...p.delivery }, nonce, runs: [], runAtMs: null });
         return ok({ id });
       }
-      case 'cron.run': return ok({ ok: true, ran: true, runId: `run-${p.id}` });
+      case 'cron.get': {
+        const job = jobs.get(p.id);
+        return job ? ok({ id: p.id, delivery: { ...job.runtime } }) : notFound(frame, p.id);
+      }
+      case 'cron.run': {
+        jobs.get(p.id).runAtMs = Date.now() + (runStartsLate ? 60_000 : -1000);
+        return ok({ ok: true, ran: true, runId: `run-${p.id}` });
+      }
       case 'fixture.route.mutate': {
         if (refuseMutation) return [{ type: 'res', id: frame.id, ok: false, error: { code: 'INVALID_REQUEST', message: 'no' } }];
         const job = jobs.get(p.id);
+        if (noopMutation) return ok({ ok: true });
         const r = job.runtime;
         if (p.change === 'omitted-to-default') r.accountId = 'default';
         if (p.change === 'default-to-omitted') delete r.accountId;
@@ -232,13 +304,18 @@ function product({ liar = false, refuseMutation = false, red = false } = {}) {
           const same = a.channel === b.channel && a.to === b.to && (red ? a.accountId === b.accountId : (a.accountId ?? 'default') === (b.accountId ?? 'default')) && (a.threadId ?? null) === (b.threadId ?? null);
           if (same && !liar) post(`HB-DELIVERY ${job.nonce}`);
           job.runs.push(same
-            ? { action: 'finished', status: 'ok', deliveryStatus: 'delivered', runId: `run-${p.id}` }
-            : { action: 'finished', status: 'error', error: `${ROUTE_CHANGED_TEXT}; inspect the run and retry with the current destination`, deliveryStatus: 'not-delivered', runId: `run-${p.id}` });
+            ? { action: 'finished', status: 'ok', deliveryStatus: 'delivered', runId: `run-${p.id}`, runAtMs: job.runAtMs }
+            : { action: 'finished', status: 'error', error: `${ROUTE_CHANGED_TEXT}; inspect the run and retry with the current destination`, deliveryStatus: 'not-delivered', runId: `run-${p.id}`, runAtMs: job.runAtMs });
           return ok({ entries: [] }); // first poll: still running
         }
         return ok({ entries: job.runs });
       }
-      case 'cron.remove': return ok({ ok: true, removed: jobs.delete(p.id) });
+      case 'cron.remove': {
+        if (remove === 'reject') return [{ type: 'res', id: frame.id, ok: false, error: { code: 'INVALID_REQUEST', message: 'remove refused (fixture)' } }];
+        if (remove === 'removed-false') return ok({ ok: true, removed: false });
+        if (remove === 'lies') return ok({ ok: true, removed: true });
+        return ok({ ok: true, removed: jobs.delete(p.id) });
+      }
       default: return [{ type: 'res', id: frame.id, ok: false, error: { code: 'INVALID_REQUEST', message: frame.method } }];
     }
   };
@@ -266,7 +343,13 @@ test('scenario: every case built and the fixed guard behaving: PASS-candidate, j
   assert.equal(verdict, 'PASS-candidate', JSON.stringify(evidence?.grade, null, 2));
   assert.deepEqual(evidence.grade.cases.map((c) => c.outcome), HB_CASES.map(() => 'pass'));
   assert.equal(jobs.size, 0, 'every job removed');
-  assert.ok(evidence.cleanup.every((c) => c.removed));
+  assert.equal(evidence.cleanup.length, HB_CASES.length);
+  assert.ok(evidence.cleanup.every((c) => c.verified && c.absent_after === true));
+  const transitions = evidence.cases.filter((c) => c.transition);
+  // positives: proven; refusals have no delivered message to order against, but the route did change
+  assert.deepEqual(transitions.filter((c) => c.kind === 'positive').map((c) => c.transition.state), ['proven', 'proven']);
+  assert.ok(transitions.every((c) => c.transition.route_before_fingerprint && c.transition.route_before_fingerprint !== c.transition.route_after_fingerprint));
+  assert.deepEqual(transitions.slice(0, 2).map((c) => [c.transition.account_before, c.transition.account_after]), [['omitted', 'default'], ['default', 'omitted']]);
   for (const secret of [READER_TOKEN, 'hb-gateway-fixture-token', CHANNEL, SENDER_AUTHOR, 'scratch-sender-fixture', 'job-1', 'run-job-1']) {
     assert.ok(!log.includes(secret), `${secret} leaked into the output`);
   }
@@ -278,6 +361,46 @@ test('scenario: the RED guard (raw accountId compare) FAILs omitted-to-default a
   const failed = evidence.grade.cases.filter((c) => c.outcome === 'fail').map((c) => c.id);
   assert.deepEqual(failed, ['omitted-to-default', 'default-to-omitted']);
   assert.match(evidence.grade.cases[1].reason, /route-changed refusal/);
+});
+
+// 🩸's controls (docs#639 review, 22:07Z): before the fix all seven of these PASSed.
+test('scenario P1 control: RED comparator with no-op mutations is never PASS; the no-op positives FAIL', async () => {
+  const { verdict, evidence } = await fire(baseConfig({ mutations: MUTATIONS }), { red: true, noopMutation: true });
+  assert.equal(verdict, 'FAIL-candidate');
+  const byId = Object.fromEntries(evidence.grade.cases.map((c) => [c.id, c]));
+  for (const id of ['omitted-to-default', 'default-to-omitted']) {
+    assert.equal(byId[id].outcome, 'fail', id);
+    assert.match(byId[id].reason, /acknowledged but the stored route did not change/);
+  }
+  for (const id of ['changed-named-account', 'changed-recipient', 'changed-channel', 'changed-thread']) assert.equal(byId[id].outcome, 'fail', id);
+  assert.equal(byId['unchanged-named-account'].outcome, 'pass');
+});
+
+test('scenario P1 control: a no-op mutation under the FIXED comparator still FAILs the positives', async () => {
+  const { verdict, evidence } = await fire(baseConfig({ mutations: { omittedToDefault: MUTATIONS.omittedToDefault, defaultToOmitted: MUTATIONS.defaultToOmitted } }), { noopMutation: true });
+  assert.equal(verdict, 'FAIL-candidate');
+  assert.deepEqual(evidence.grade.cases.filter((c) => c.outcome === 'fail').map((c) => c.id), ['omitted-to-default', 'default-to-omitted']);
+});
+
+test('scenario P1: a mutation sent before the run started, or a reply dated before the read-back, leaves the case unproven', async () => {
+  const positives = { omittedToDefault: MUTATIONS.omittedToDefault, defaultToOmitted: MUTATIONS.defaultToOmitted };
+  for (const option of [{ runStartsLate: true }, { deliveredEarly: true }]) {
+    const { verdict, evidence } = await fire(baseConfig({ mutations: positives }), option);
+    assert.equal(verdict, 'PARTIAL-candidate', JSON.stringify(option));
+    const outcomes = evidence.grade.cases.filter((c) => c.id === 'omitted-to-default' || c.id === 'default-to-omitted');
+    assert.deepEqual(outcomes.map((c) => c.outcome), ['unproven', 'unproven']);
+    assert.ok(outcomes.every((c) => /not sent after the run started|not observed before the delivered message/.test(c.reason)));
+  }
+});
+
+test('scenario P2 control: a rejected, removed:false or lying cron.remove FAILs the row and the job read-back shows it', async () => {
+  for (const remove of ['reject', 'removed-false', 'lies']) {
+    const { verdict, evidence, jobs } = await fire(baseConfig({ mutations: MUTATIONS }), { remove });
+    assert.equal(verdict, 'FAIL-candidate', remove);
+    assert.equal(jobs.size, HB_CASES.length, `${remove}: every job left behind`);
+    assert.ok(evidence.grade.cases.every((c) => c.outcome === 'fail'), remove);
+    assert.ok(evidence.cleanup.every((c) => c.verified === false && c.absent_after === false), remove);
+  }
 });
 
 test('scenario: no mutation configured: only the unchanged case runs and the row is HONEST-LIMIT', async () => {

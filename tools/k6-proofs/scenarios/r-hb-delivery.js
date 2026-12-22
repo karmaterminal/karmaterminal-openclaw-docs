@@ -30,15 +30,21 @@
  *      replies HB-DELIVERY <case nonce>, delivery {mode announce, channel
  *      discord, to, accountId per the case's route (named / "default" /
  *      omitted), threadId when configured};
- *   3. cron.run {mode force};
- *   4. the configured route mutation, if the case has one (UNVERIFIED: the
+ *   3. cron.get: the stored route before any change;
+ *   4. cron.run {mode force};
+ *   5. the configured route mutation, if the case has one (UNVERIFIED: the
  *      survey found no verified mechanism for changing a queued run's route,
- *      so the config must supply it and mark it verified at the candidate);
- *   5. cron.runs until the run reports finished;
- *   6. read-back after the anchor: a positive polls until the nonce appears
+ *      so the config must supply it and mark it verified at the candidate),
+ *      then cron.get again: the route after it, with the send and read-back
+ *      times (🩸's P1: a positive passes only on an observed transition,
+ *      ordered run start < mutation sent and read-back < delivered message);
+ *   6. cron.runs until the run reports finished (its runAtMs is kept);
+ *   7. read-back after the anchor: a positive polls until the nonce appears
  *      from the scratch sender or the window ends; a refusal reads the whole
  *      window, and only a window read without a failed request is complete;
- *   7. cron.remove.
+ *   8. cron.remove, then cron.get must answer not found (🩸's P2: cleanup
+ *      is part of the verdict; a rejected remove, removed:false or a job
+ *      still listed FAILs the case).
  * A case without a configured mutation is not built; the row is then
  * HONEST-LIMIT-candidate at best, never PASS.
  *
@@ -55,7 +61,9 @@ import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
 import {
   HB_CASES,
   HB_ROW,
+  cleanupVerified,
   gradeHbDelivery,
+  gradeTransition,
   readbackChannelId,
   resolveScratchDeliveryConfig,
 } from '../lib/hb-delivery.mjs';
@@ -132,6 +140,12 @@ function makeReader(config) {
   };
 }
 
+/** The delivery a cron.get answer carries (the job read view, or a wrapped job). */
+function jobDelivery(payload) {
+  const delivery = payload?.delivery ?? payload?.job?.delivery;
+  return delivery && typeof delivery === 'object' ? delivery : null;
+}
+
 function routeFor(spec, config) {
   const delivery = { mode: 'announce', channel: config.channel, to: config.to };
   if (spec.route === 'named') delivery.accountId = config.senderAccountId;
@@ -184,10 +198,38 @@ export default function () {
       socket.setTimeout(fn, k6TimeoutMs(ms));
     };
 
-    function finishCase(extra = {}) {
+    function finishCase() {
       const c = current;
+      if (!c.jobId) {
+        recordCase(c);
+        return;
+      }
+      // Cleanup is part of the verdict: remove, then read the job back.
+      c.cleanup.required = true;
+      send('cron.remove', { id: c.jobId }, (r) => {
+        c.cleanup.removeOk = r.ok === true;
+        c.cleanup.removedFlag = r.payload && typeof r.payload.removed === 'boolean' ? r.payload.removed : null;
+        send('cron.get', { id: c.jobId }, (g) => {
+          const message = String(g.error?.message || '');
+          c.cleanup.absentAfter = !g.ok && /not found/i.test(message);
+          recordCase(c);
+        });
+      });
+    }
+
+    function recordCase(c) {
       current = null;
-      results.push({ id: c.spec.id, kind: c.spec.kind, built: true, mutationOk: c.mutationOk, run: c.run, readback: c.readback, ...extra });
+      const transition = c.spec.mutation ? {
+        before: c.routeBefore,
+        after: c.routeAfter,
+        mutationSentAtMs: c.mutationSentAtMs,
+        afterObservedAtMs: c.afterObservedAtMs,
+        runAtMs: c.run.runAtMs,
+        deliveredAtMs: c.readback.deliveredAtMs,
+      } : null;
+      const result = { id: c.spec.id, kind: c.spec.kind, built: true, mutationOk: c.mutationOk, transition, cleanup: c.cleanup, run: c.run, readback: c.readback };
+      results.push(result);
+      const routeFp = (route) => (route ? fp(JSON.stringify(route)) : null);
       evidence.cases.push({
         id: c.spec.id,
         kind: c.spec.kind,
@@ -198,16 +240,24 @@ export default function () {
         mutation_ok: c.mutationOk,
         run: { finished: c.run.finished, status: c.run.status || null, delivery_status: c.run.deliveryStatus || null, route_changed_refusal: c.run.routeChangedRefusal },
         readback: { anchored: c.anchor !== null, complete: c.readback.complete, found: c.readback.found, pages_failed: c.readback.pagesFailed },
+        transition: transition ? {
+          route_before_fingerprint: routeFp(transition.before),
+          route_after_fingerprint: routeFp(transition.after),
+          account_before: transition.before ? (transition.before.accountId === undefined ? 'omitted' : transition.before.accountId === 'default' ? 'default' : 'named') : null,
+          account_after: transition.after ? (transition.after.accountId === undefined ? 'omitted' : transition.after.accountId === 'default' ? 'default' : 'named') : null,
+          state: gradeTransition(transition).state,
+          ordering_ms: {
+            run_start_to_mutation_sent: transition.runAtMs != null && transition.mutationSentAtMs != null ? transition.mutationSentAtMs - transition.runAtMs : null,
+            after_read_to_delivered: transition.afterObservedAtMs != null && transition.deliveredAtMs != null ? transition.deliveredAtMs - transition.afterObservedAtMs : null,
+          },
+        } : null,
         note: c.note || null,
       });
-      if (c.jobId) {
-        send('cron.remove', { id: c.jobId }, (r) => {
-          evidence.cleanup.push({ id: c.spec.id, removed: r.ok });
-          nextCase();
-        });
-      } else {
-        nextCase();
+      if (c.cleanup.required) {
+        const verified = cleanupVerified(c.cleanup);
+        evidence.cleanup.push({ id: c.spec.id, remove_ok: c.cleanup.removeOk, removed_flag: c.cleanup.removedFlag, absent_after: c.cleanup.absentAfter, verified: verified.ok });
       }
+      nextCase();
     }
 
     function readback() {
@@ -217,6 +267,8 @@ export default function () {
       const hit = page.messages.find((m) => String(m.content || '').includes(c.caseNonce));
       if (hit) {
         c.readback.found = true;
+        const at = Date.parse(String(hit.timestamp || ''));
+        c.readback.deliveredAtMs = Number.isFinite(at) ? at : null;
         c.readback.authorMatches = String(hit.author?.id || '') === String(config.reader.expectedAuthorId);
         c.readback.channelMatches = String(hit.channel_id || reader.channelId) === reader.channelId;
       }
@@ -241,6 +293,7 @@ export default function () {
           c.run.status = done.status;
           c.run.error = typeof done.error === 'string' ? done.error : null;
           c.run.deliveryStatus = done.deliveryStatus || null;
+          c.run.runAtMs = typeof done.runAtMs === 'number' ? done.runAtMs : null;
           c.run.routeChangedRefusal = Boolean(c.run.error && c.run.error.includes('route changed while queued'));
           if (!c.run.runId && done.runId) c.run.runId = done.runId;
           wait(POLL_MS, readback);
@@ -260,21 +313,31 @@ export default function () {
       const mutation = config.mutations[c.spec.mutation];
       c.mutationSent = true;
       const params = substitute(mutation.params, { jobId: c.jobId, caseNonce: c.caseNonce, deliverySessionKey: config.deliverySessionKey });
+      c.mutationSentAtMs = Date.now();
       send(mutation.method, params, (r) => {
         c.mutationOk = r.ok;
         if (!r.ok) {
           c.note = `the configured route mutation ${mutation.method} was rejected`;
           console.error(`✗ ${c.spec.id}: ${c.note}`);
+          pollRuns();
+          return;
         }
-        pollRuns();
+        // The route as stored after the mutation, and the latest moment it can have applied.
+        send('cron.get', { id: c.jobId }, (g) => {
+          c.afterObservedAtMs = Date.now();
+          c.routeAfter = g.ok ? jobDelivery(g.payload) : null;
+          pollRuns();
+        });
       });
     }
 
     function startCase(spec) {
       const caseNonce = `${runNonce}-${spec.id}`;
       current = { spec, caseNonce, jobId: null, anchor: null, elapsedMs: 0, readbackElapsedMs: 0, mutationSent: false, mutationOk: null, note: null,
-        run: { finished: false, status: null, error: null, deliveryStatus: null, runId: null, routeChangedRefusal: false },
-        readback: { complete: false, found: false, authorMatches: false, channelMatches: false, pagesFailed: 0 } };
+        routeBefore: null, routeAfter: null, mutationSentAtMs: null, afterObservedAtMs: null,
+        cleanup: { required: false, removeOk: null, removedFlag: null, absentAfter: null },
+        run: { finished: false, status: null, error: null, deliveryStatus: null, runId: null, runAtMs: null, routeChangedRefusal: false },
+        readback: { complete: false, found: false, authorMatches: false, channelMatches: false, pagesFailed: 0, deliveredAtMs: null } };
       current.anchor = reader.anchor();
       if (current.anchor === null) {
         current.note = 'the destination could not be read before scheduling; nothing was scheduled';
@@ -301,16 +364,23 @@ export default function () {
           return;
         }
         current.jobId = jobId;
-        send('cron.run', { id: jobId, mode: 'force' }, (run) => {
-          if (!run.ok) {
-            current.note = 'cron.run was rejected';
-            finishCase();
-            return;
-          }
-          current.run.runId = run.payload?.runId || null;
-          if (spec.mutation) mutate();
-          else pollRuns();
+        send('cron.get', { id: jobId }, (g) => {
+          current.routeBefore = g.ok ? jobDelivery(g.payload) : null;
+          startRun(spec, jobId);
         });
+      });
+    }
+
+    function startRun(spec, jobId) {
+      send('cron.run', { id: jobId, mode: 'force' }, (run) => {
+        if (!run.ok) {
+          current.note = 'cron.run was rejected';
+          finishCase();
+          return;
+        }
+        current.run.runId = run.payload?.runId || null;
+        if (spec.mutation) mutate();
+        else pollRuns();
       });
     }
 

@@ -118,6 +118,15 @@ if (isRcd2AuthorityRequired({
   );
 }
 
+// R-CW-IDLE-WAKE's verdict needs its journal half (lib/idle-wake-journal.mjs),
+// which only run-proofs.sh captures and joins. A writer run would credit the
+// observation half alone, so it refuses the row (docs#638).
+if (String(args.row).toUpperCase() === 'R-CW-IDLE-WAKE' || evidence?.journal_grade_required === true) {
+  throw new Error(
+    'R-CW-IDLE-WAKE is graded only by run-proofs.sh, which joins the gateway journal (scripts/grade-idle-wake.mjs); evidence-writer cannot emit this row',
+  );
+}
+
 let readiness;
 if (!args['seat-readiness']) {
   throw new Error('seat readiness receipt is required');

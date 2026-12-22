@@ -343,7 +343,7 @@ test('every trace-required continue_work row persists the safe fingerprint contr
     }
   }
 
-  assert.deepEqual(rows.sort(), ['R-CW-1', 'R-CW-2', 'R-CW-3', 'R-CW-4']);
+  assert.deepEqual(rows.sort(), ['R-CW-1', 'R-CW-2', 'R-CW-3', 'R-CW-4', 'R-CW-IDLE-WAKE']);
   assert.deepEqual(debt.sort(), [...WORK_FINGERPRINT_DEBT].sort(), 'every debt row is still a trace-required continue_work row');
 });
 

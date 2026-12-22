@@ -97,6 +97,12 @@
       <Behavior>traceparent E2E propagation across continuation spans</Behavior>
       <Evidence>Same trace-tree in Tempo across parent→child hops (W3C traceparent preserved)</Evidence>
     </Row>
+    <Row id="R-CW-IDLE-WAKE" owner="gloss" forms="tool" issue="638">
+      <Behavior>continue_work() wake fires in its own run after the electing turn, request and connection are gone (C″ idle-wake abort regression)</Behavior>
+      <FireMethod>Observer socket subscribes first; elector sends one sessions.send (continue_work, delaySeconds=60) and closes on the electing run's lifecycle end; run through run-proofs.sh on an isolated proof gateway</FireMethod>
+      <Evidence>Electing end + elector close before dueAt; lifecycle start of a different run that ends clean and answers CW-IDLE-WOKE; journal idle drain (work-idle-retry-fired trigger=reply-run-ended before work-hedge-fired) with no work-folded-active, "Embedded agent failed before reply" or work-reply-run-failed (lib/idle-wake-journal.mjs, scripts/grade-idle-wake.mjs)</Evidence>
+      <Constraint>Any failed predicate is FAIL-candidate, never PARTIAL. RED 8e3278a0, GREEN e8a8cb11. Token form (CONTINUE_WORK:N) owed separately or named as an honest limit.</Constraint>
+    </Row>
     <Row id="R-CW-TOKEN" owner="cael" forms="token-only" issue="102">
       <Behavior>CONTINUE_WORK / CONTINUE_WORK:N token at end of reply DRIVES continuation</Behavior>
       <FireMethod>Agent emits bare CONTINUE_WORK token as terminal text</FireMethod>

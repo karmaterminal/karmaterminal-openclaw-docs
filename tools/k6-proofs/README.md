@@ -1528,6 +1528,7 @@ true at `2273ef64d5`.
 | R-CW-DELEGATE-CHILD-LIVE | `static-corpus-row-validator` | offline/read-only | PASS-candidate; static committed-packet validator, no fresh gateway behavior |
 | R-CW-DELEGATE-SELF-CONTINUATION | `r-cw-delegate-self-continuation` | websocket/typed-tool | PASS-candidate; runnable candidate requiring row review |
 | R-CW-DELEGATE-TOKEN | `static-corpus-row-validator` | offline/read-only | PASS-candidate; static committed-packet validator, no fresh gateway behavior |
+| R-CW-IDLE-WAKE | `r-cw-idle-wake` | websocket/typed-tool (observer + elector sockets, journal join) | PASS-candidate only when every observation and journal predicate holds (`lib/idle-wake-journal.mjs`); any failed predicate is FAIL-candidate, never PARTIAL. Isolated proof gateway only; graded only by `run-proofs.sh` (`scripts/grade-idle-wake.mjs`); see `RUNBOOKS/project-81/rows/R-CW-IDLE-WAKE.md` |
 | R-CW-MULTI | `static-corpus-row-validator` | offline/read-only | PASS-candidate; static committed-packet validator, no fresh gateway behavior |
 | R-CW-MULTI-COLLAPSE | `static-corpus-row-validator` | offline/read-only | PASS-candidate; static committed-packet validator, no fresh gateway behavior |
 | R-CW-TOKEN | `r-cw-token-bracket` | websocket/bracket-token | PASS-candidate; runnable candidate requiring row review |

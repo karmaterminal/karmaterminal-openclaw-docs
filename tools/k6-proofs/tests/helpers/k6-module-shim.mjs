@@ -63,3 +63,25 @@ function sha256(input, encoding = 'hex') {
 // One default export serves both `import ws from 'k6/ws'` and
 // `import crypto from 'k6/crypto'`.
 export default { connect, sha256 };
+
+// k6/websockets: the event-loop WebSocket (`new WebSocket(url)` with
+// onopen/onmessage/onclose/onerror, send(), close()). Only
+// k6-event-loop-runtime.mjs provides it; it wires send/close and drives the
+// handlers in virtual time.
+export class WebSocket {
+  constructor(url) {
+    this.url = url;
+    runtime().openWebSocket(url, this);
+  }
+}
+
+// k6/timers: setTimeout/clearTimeout on the runtime's virtual clock.
+function timerSetTimeout(fn, delayMs) {
+  return runtime().setTimeout(fn, delayMs);
+}
+
+function timerClearTimeout(id) {
+  return runtime().clearTimeout(id);
+}
+
+export { timerSetTimeout as setTimeout, timerClearTimeout as clearTimeout };

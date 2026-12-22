@@ -72,6 +72,14 @@ delay; the tool call comes later, so the real dueAt is never earlier.
   (aborted wake).
 - GREEN at `e8a8cb113fb4c9a8356e981899858aa12c4e9ac6` (openclaw#1618 head).
 - GREEN at the #129388 candidate once the idle-wake commit is on it.
+- Bisect point at `f15237ec921879d918482cdf372b0718d4c1aab9` (🌿, openclaw#1617
+  comment 7970188856): every piece of the abort path is already there,
+  unchanged. That includes `work-dispatch.ts` calling
+  `runWithGatewayIndependentRootWorkAdmission`, and the four RPCs this row
+  uses. RED there means the bug is latent, and the 10-30 PASS was timing.
+  GREEN there means a runtime-only change in `f15237ec..8e3278a0`, and this
+  row bisects that range. Fire it with the same drain-bound shape as the
+  `8e3278a0` RED.
 
 Publish under `PROOFS/<sha>/` with both SHAs, then baseline in #587. Nothing
 fires before the isolated host's owner says yes (plan on docs#638).

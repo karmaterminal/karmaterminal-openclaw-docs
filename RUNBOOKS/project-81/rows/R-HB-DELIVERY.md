@@ -56,16 +56,23 @@ RED is `8e3278a0` (refuses `omitted-to-default`), GREEN is `e8a8cb11`.
   the guard text is there but the read-back is incomplete, the case is
   unproven. A nonce at the destination or a `delivered` status fails it.
 - **Positive with a mutation** (`omitted-to-default`, `default-to-omitted`)
-  also needs observed transition evidence (🩸's P1 on docs#639). An
-  acknowledged mutation proves nothing. The scenario reads the job back with
-  `cron.get` before `cron.run` and again after the mutation. The raw stored
-  route must differ (omitted and `"default"` stay distinct here), and the order
-  must be observed: the run's `runAtMs` comes before the mutation was sent (so
-  the run snapshotted the old route), and the changed route was read back
-  before the delivered message's timestamp (so the pre-delivery recheck saw
-  the new one). A mutation acknowledged with the stored route unchanged
-  **fails** (the no-op negative). A missing or misordered time leaves the case
-  unproven.
+  is **capped**: unproved, never pass (🩸's P1 on docs#639, and his
+  re-review at `0bd5026e`). The guard compares two resolved targets inside one
+  run, the run-start resolution and the `beforeDeliver` recheck
+  (`src/cron/session-run.ts:181-203`). Nothing outside the product observes
+  either one. The run log's delivery trace carries a single `resolved` target
+  and the receipts. The scenario does read the job back with `cron.get`
+  before `cron.run` and after the mutation, and it records the order
+  `runAtMs` < mutation sent < read-back < delivered message. Both are
+  necessary but not sufficient. A stored route can change while the resolved
+  route stays the same, and a mutation can land after the recheck and still
+  precede the message. So this evidence rules out only two things. A mutation
+  acknowledged with the stored route unchanged **fails** (the no-op
+  negative), and a visibly misordered case stays unproven. A refusal on
+  these cases is still real evidence, since the guard text names the change:
+  that is the RED at `8e3278a0`. With the cases as they stand, the row is
+  `HONEST-LIMIT-candidate` at best until the product emits same-run
+  resolution evidence.
 - A rejected route mutation means the case never ran against a changed route.
   It is unproven, never pass or fail.
 - **Cleanup is part of the verdict** (🩸's P2). Every scheduled job is removed
@@ -75,8 +82,8 @@ RED is `8e3278a0` (refuses `omitted-to-default`), GREEN is `e8a8cb11`.
 - **Not built:** a case whose route change has no configured, verified
   mechanism.
 - **Row:** any fail → `FAIL-candidate`; else any unproven →
-  `PARTIAL-candidate`; else any not built → `HONEST-LIMIT-candidate`; else
-  `PASS-candidate`.
+  `PARTIAL-candidate`; else any not built or capped →
+  `HONEST-LIMIT-candidate`; else `PASS-candidate`.
 
 `evidence-writer.mjs` refuses this row. The verdict is the scenario's own
 grade.

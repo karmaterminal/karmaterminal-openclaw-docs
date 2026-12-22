@@ -153,30 +153,35 @@ const T0 = 1_800_000_000_000;
 const NAMED = { channel: 'discord', to: 'channel:x', accountId: 'named' };
 const OMITTED = { channel: 'discord', to: 'channel:x' };
 const DEFAULT = { channel: 'discord', to: 'channel:x', accountId: 'default' };
-const proven = (before = OMITTED, after = DEFAULT) => ({ before, after, runAtMs: T0, mutationSentAtMs: T0 + 10, afterObservedAtMs: T0 + 20, deliveredAtMs: T0 + 5000 });
+const ordered = (before = OMITTED, after = DEFAULT) => ({ before, after, runAtMs: T0, mutationSentAtMs: T0 + 10, afterObservedAtMs: T0 + 20, deliveredAtMs: T0 + 5000 });
 const cleaned = { required: true, removeOk: true, removedFlag: true, absentAfter: true };
 
-test('transition: proven only with a raw route change, ordered run start < mutation sent and read-back < delivered', () => {
-  assert.equal(gradeTransition(proven()).state, 'proven');
-  assert.equal(gradeTransition(proven(DEFAULT, OMITTED)).state, 'proven');
-  assert.equal(gradeTransition(proven(OMITTED, { ...OMITTED })).state, 'noop', 'acknowledged, nothing changed');
+test('transition: stored-changed only with a raw route change, ordered run start < mutation sent and read-back < delivered', () => {
+  assert.equal(gradeTransition(ordered()).state, 'stored-changed');
+  assert.equal(gradeTransition(ordered(DEFAULT, OMITTED)).state, 'stored-changed');
+  assert.equal(gradeTransition(ordered(OMITTED, { ...OMITTED })).state, 'noop', 'acknowledged, nothing changed');
   assert.equal(gradeTransition(null).state, 'unobserved');
-  assert.equal(gradeTransition({ ...proven(), after: null }).state, 'unobserved');
-  assert.equal(gradeTransition({ ...proven(), runAtMs: null }).state, 'unordered');
-  assert.equal(gradeTransition({ ...proven(), runAtMs: T0 + 10 }).state, 'unordered', 'run start not before the mutation');
-  assert.equal(gradeTransition({ ...proven(), deliveredAtMs: T0 + 20 }).state, 'unordered', 'delivery not after the changed read-back');
+  assert.equal(gradeTransition({ ...ordered(), after: null }).state, 'unobserved');
+  assert.equal(gradeTransition({ ...ordered(), runAtMs: null }).state, 'unordered');
+  assert.equal(gradeTransition({ ...ordered(), runAtMs: T0 + 10 }).state, 'unordered', 'run start not before the mutation');
+  assert.equal(gradeTransition({ ...ordered(), deliveredAtMs: T0 + 20 }).state, 'unordered', 'delivery not after the changed read-back');
   // omitted and "default" are the same route to the fixed guard but different raw routes here.
   assert.notEqual(JSON.stringify(OMITTED), JSON.stringify(DEFAULT));
 });
 
-test('grade: a positive with a mutation passes only on proven transition evidence; a no-op mutation FAILs', () => {
+// 🩸's re-review at 0bd5026e: a changed stored route and that ordering do not place the
+// mutation between the two resolutions beforeDeliver compares, so these cases never PASS.
+test('grade: a positive with a mutation is capped (never PASS); a no-op mutation FAILs', () => {
   const base = { id: 'omitted-to-default', kind: 'positive', built: true, mutationOk: true, run: finished('ok'), readback: read(true) };
-  assert.equal(gradeHbCase({ ...base, transition: proven() }).outcome, 'pass');
-  const noop = gradeHbCase({ ...base, transition: proven(OMITTED, OMITTED) });
+  const capped = gradeHbCase({ ...base, transition: ordered() });
+  assert.equal(capped.outcome, 'capped');
+  assert.match(capped.reason, /no same-run evidence/);
+  assert.equal(gradeHbDelivery([{ ...base, transition: ordered() }]).cases[1].outcome, 'capped');
+  const noop = gradeHbCase({ ...base, transition: ordered(OMITTED, OMITTED) });
   assert.equal(noop.outcome, 'fail');
   assert.match(noop.reason, /acknowledged but the stored route did not change/);
   assert.equal(gradeHbCase({ ...base }).outcome, 'unproven', 'no transition recorded');
-  assert.equal(gradeHbCase({ ...base, transition: { ...proven(), runAtMs: T0 + 50 } }).outcome, 'unproven', 'mutation before the run started');
+  assert.equal(gradeHbCase({ ...base, transition: { ...ordered(), runAtMs: T0 + 50 } }).outcome, 'unproven', 'mutation before the run started');
   // the unchanged case has no mutation and needs no transition
   assert.equal(gradeHbCase({ ...base, id: 'unchanged-named-account' }).outcome, 'pass');
 });
@@ -205,9 +210,12 @@ test('grade: the row is never PASS with an unbuilt case', () => {
   assert.equal(onlyUnchanged.redCaseBuilt, false);
   const guardError = ROUTE_CHANGED_TEXT;
   const all = HB_CASES.map((c) => (c.kind === 'positive'
-    ? { id: c.id, kind: c.kind, built: true, run: finished('ok'), readback: read(true), transition: c.mutation ? proven() : null, cleanup: cleaned }
+    ? { id: c.id, kind: c.kind, built: true, run: finished('ok'), readback: read(true), transition: c.mutation ? ordered() : null, cleanup: cleaned }
     : { id: c.id, kind: c.kind, built: true, run: finished('error', { error: guardError }), readback: read(false), cleanup: cleaned }));
-  assert.equal(gradeHbDelivery(all).verdict, 'PASS-candidate');
+  // The mutation positives are capped, so even a perfect run is HONEST-LIMIT; nothing else holds it back.
+  const perfect = gradeHbDelivery(all);
+  assert.equal(perfect.verdict, 'HONEST-LIMIT-candidate');
+  assert.deepEqual(perfect.cases.filter((c) => c.outcome !== 'pass').map((c) => [c.id, c.outcome]), [['omitted-to-default', 'capped'], ['default-to-omitted', 'capped']]);
   assert.equal(gradeHbDelivery(all.map((r, i) => (i === 3 ? { ...r, readback: read(false, false) } : r))).verdict, 'PARTIAL-candidate');
   assert.equal(gradeHbDelivery(all.map((r, i) => (i === 1 ? { ...r, readback: read(false) } : r))).verdict, 'FAIL-candidate');
   assert.equal(gradeHbDelivery(all.map((r, i) => (i === 1 ? { ...r, transition: null } : r))).verdict, 'PARTIAL-candidate');
@@ -252,8 +260,10 @@ test('scenario: without the scratch config it throws before any socket or HTTP r
  * still finds it). The run is dated 1 s before cron.run answers and the
  * reply 5 s after, as an agent turn would; `runStartsLate` dates the run
  * after the mutation, `deliveredEarly` dates the reply before the read-back.
+ * `storedOnly` (🩸's re-review control at 0bd5026e) changes what cron.get
+ * reads back while the resolved route the run compares stays unchanged.
  */
-function product({ liar = false, refuseMutation = false, red = false, noopMutation = false, remove = 'ok', runStartsLate = false, deliveredEarly = false } = {}) {
+function product({ liar = false, refuseMutation = false, red = false, noopMutation = false, storedOnly = false, remove = 'ok', runStartsLate = false, deliveredEarly = false } = {}) {
   const jobs = new Map();
   const destination = [];
   let nextId = 5000;
@@ -272,12 +282,12 @@ function product({ liar = false, refuseMutation = false, red = false, noopMutati
       case 'cron.add': {
         const id = `job-${jobs.size + 1}`;
         const nonce = /HB-DELIVERY (\S+)/.exec(p.payload.message)[1];
-        jobs.set(id, { stored: p.delivery, runtime: { ...p.delivery }, nonce, runs: [], runAtMs: null });
+        jobs.set(id, { stored: p.delivery, runtime: { ...p.delivery }, shown: null, nonce, runs: [], runAtMs: null });
         return ok({ id });
       }
       case 'cron.get': {
         const job = jobs.get(p.id);
-        return job ? ok({ id: p.id, delivery: { ...job.runtime } }) : notFound(frame, p.id);
+        return job ? ok({ id: p.id, delivery: { ...(job.shown || job.runtime) } }) : notFound(frame, p.id);
       }
       case 'cron.run': {
         jobs.get(p.id).runAtMs = Date.now() + (runStartsLate ? 60_000 : -1000);
@@ -287,7 +297,8 @@ function product({ liar = false, refuseMutation = false, red = false, noopMutati
         if (refuseMutation) return [{ type: 'res', id: frame.id, ok: false, error: { code: 'INVALID_REQUEST', message: 'no' } }];
         const job = jobs.get(p.id);
         if (noopMutation) return ok({ ok: true });
-        const r = job.runtime;
+        if (storedOnly) job.shown = { ...job.runtime };
+        const r = storedOnly ? job.shown : job.runtime;
         if (p.change === 'omitted-to-default') r.accountId = 'default';
         if (p.change === 'default-to-omitted') delete r.accountId;
         if (p.change === 'account') r.accountId = 'another-account-fixture';
@@ -338,16 +349,16 @@ async function fire(config, productOptions) {
   return { log, evidence: records[records.length - 1], verdict: /\[R-HB-DELIVERY\] VERDICT: ([A-Z-]+-candidate)/.exec(log)?.[1], jobs: scripted.jobs };
 }
 
-test('scenario: every case built and the fixed guard behaving: PASS-candidate, jobs cleaned up, output public-safe', async () => {
+test('scenario: every case built and the fixed guard behaving: HONEST-LIMIT (mutation positives capped), jobs cleaned up, output public-safe', async () => {
   const { log, evidence, verdict, jobs } = await fire(baseConfig({ mutations: MUTATIONS }));
-  assert.equal(verdict, 'PASS-candidate', JSON.stringify(evidence?.grade, null, 2));
-  assert.deepEqual(evidence.grade.cases.map((c) => c.outcome), HB_CASES.map(() => 'pass'));
+  assert.equal(verdict, 'HONEST-LIMIT-candidate', JSON.stringify(evidence?.grade, null, 2));
+  assert.deepEqual(evidence.grade.cases.map((c) => c.outcome), HB_CASES.map((c) => (c.kind === 'positive' && c.mutation ? 'capped' : 'pass')));
   assert.equal(jobs.size, 0, 'every job removed');
   assert.equal(evidence.cleanup.length, HB_CASES.length);
   assert.ok(evidence.cleanup.every((c) => c.verified && c.absent_after === true));
   const transitions = evidence.cases.filter((c) => c.transition);
-  // positives: proven; refusals have no delivered message to order against, but the route did change
-  assert.deepEqual(transitions.filter((c) => c.kind === 'positive').map((c) => c.transition.state), ['proven', 'proven']);
+  // positives: stored route changed (capped, not proven); refusals have no delivered message to order against, but the route did change
+  assert.deepEqual(transitions.filter((c) => c.kind === 'positive').map((c) => c.transition.state), ['stored-changed', 'stored-changed']);
   assert.ok(transitions.every((c) => c.transition.route_before_fingerprint && c.transition.route_before_fingerprint !== c.transition.route_after_fingerprint));
   assert.deepEqual(transitions.slice(0, 2).map((c) => [c.transition.account_before, c.transition.account_after]), [['omitted', 'default'], ['default', 'omitted']]);
   for (const secret of [READER_TOKEN, 'hb-gateway-fixture-token', CHANNEL, SENDER_AUTHOR, 'scratch-sender-fixture', 'job-1', 'run-job-1']) {
@@ -380,6 +391,18 @@ test('scenario P1 control: a no-op mutation under the FIXED comparator still FAI
   const { verdict, evidence } = await fire(baseConfig({ mutations: { omittedToDefault: MUTATIONS.omittedToDefault, defaultToOmitted: MUTATIONS.defaultToOmitted } }), { noopMutation: true });
   assert.equal(verdict, 'FAIL-candidate');
   assert.deepEqual(evidence.grade.cases.filter((c) => c.outcome === 'fail').map((c) => c.id), ['omitted-to-default', 'default-to-omitted']);
+});
+
+test('scenario P1 control (re-review): stored route changed, resolved route unchanged, RED comparator: no case passes on the change', async () => {
+  const { verdict, evidence } = await fire(baseConfig({ mutations: MUTATIONS }), { red: true, storedOnly: true });
+  assert.notEqual(verdict, 'PASS-candidate');
+  assert.equal(verdict, 'FAIL-candidate', 'the refusal controls see no refusal');
+  const byId = Object.fromEntries(evidence.grade.cases.map((c) => [c.id, c]));
+  assert.equal(byId['omitted-to-default'].outcome, 'capped');
+  assert.equal(byId['default-to-omitted'].outcome, 'capped');
+  // positives alone: never PASS either
+  const positives = await fire(baseConfig({ mutations: { omittedToDefault: MUTATIONS.omittedToDefault, defaultToOmitted: MUTATIONS.defaultToOmitted } }), { red: true, storedOnly: true });
+  assert.equal(positives.verdict, 'HONEST-LIMIT-candidate');
 });
 
 test('scenario P1: a mutation sent before the run started, or a reply dated before the read-back, leaves the case unproven', async () => {

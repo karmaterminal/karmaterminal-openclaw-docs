@@ -22,13 +22,19 @@
 //    - a positive case PASSes only when the run finished ok AND the reader
 //      found the case's nonce in the destination channel (or thread), from
 //      the scratch sender, after the anchor taken before the fire;
-//    - a positive case with a route mutation also needs observed transition
-//      evidence (🩸's P1 on docs#639): the job's stored route read back
-//      before and after the mutation, the raw route different (a mutation
-//      acknowledged but not applied is FAIL), and the ordering
-//      runAtMs < mutation sent and after-read-back < the delivered message's
-//      timestamp. Without that ordering the case stays unproven: the route
-//      may have changed before the run snapshotted it, or after the recheck;
+//    - a positive case with a route mutation is CAPPED, never PASS (🩸's P1
+//      on docs#639, re-review at 0bd5026e). The guard compares two resolved
+//      targets inside one run: the run-start resolution and the
+//      beforeDeliver recheck. Nothing outside the product observes either.
+//      Two things are necessary but not sufficient: a changed stored route
+//      (cron.get before and after the mutation), and the order runAtMs <
+//      mutation sent < read-back < delivered message. The mutation can still
+//      land after the recheck and before the message. So the transition gate
+//      rules out only two things. A mutation acknowledged with the stored
+//      route unchanged FAILs (the no-op), and a visibly misordered one stays
+//      unproven. Everything else is capped, and the row is
+//      HONEST-LIMIT-candidate at best. A refusal on these cases (the RED) is
+//      still real evidence, because the guard text names the change;
 //    - cleanup is part of the verdict (🩸's P2): every scheduled job must be
 //      removed (cron.remove ok, removed not false) AND a cron.get read-back
 //      must answer "not found"; anything else FAILs the case;
@@ -39,8 +45,8 @@
 //    - a case whose route change has no configured, verified mechanism is
 //      "not-built". The row is then HONEST-LIMIT-candidate, never PASS.
 //    Row: any failed case FAIL-candidate; else any unproven case
-//    PARTIAL-candidate; else any not-built case HONEST-LIMIT-candidate; else
-//    PASS-candidate.
+//    PARTIAL-candidate; else any not-built or capped case
+//    HONEST-LIMIT-candidate; else PASS-candidate.
 //
 // Outputs are public-safe: ids are never echoed, only fingerprints computed
 // by the caller.
@@ -150,7 +156,8 @@ const finite = (v) => typeof v === 'number' && Number.isFinite(v);
  *   { afterObservedAtMs }        when the changed route was read back: the latest it can have applied
  *   { runAtMs }                  the run's start (cron.runs runAtMs), when the route was snapshotted
  *   { deliveredAtMs }            the destination message's timestamp, after the pre-delivery recheck
- * Returns { state: 'proven'|'noop'|'unobserved'|'unordered', reason }.
+ * Returns { state: 'stored-changed'|'noop'|'unobserved'|'unordered', reason }.
+ * 'stored-changed' is necessary, never sufficient: it says nothing about the two resolutions the guard compares.
  */
 export function gradeTransition(t) {
   if (!t || typeof t !== 'object') return { state: 'unobserved', reason: 'no route read-back around the mutation was recorded' };
@@ -163,7 +170,7 @@ export function gradeTransition(t) {
   }
   if (!(t.runAtMs < t.mutationSentAtMs)) return { state: 'unordered', reason: 'the mutation was not sent after the run started, so the run may have snapshotted the changed route' };
   if (!(t.afterObservedAtMs < t.deliveredAtMs)) return { state: 'unordered', reason: 'the changed route was not observed before the delivered message, so the recheck may have seen the old route' };
-  return { state: 'proven', reason: null };
+  return { state: 'stored-changed', reason: null };
 }
 
 /**
@@ -185,7 +192,7 @@ export function cleanupVerified(cleanup) {
  *     run: { finished, status, error, deliveryStatus },
  *     readback: { complete, found, authorMatches, channelMatches } }
  * `hasMutation` (default: from HB_CASES) says whether the case changes the route.
- * Returns { id, kind, outcome: 'pass'|'fail'|'unproven'|'not-built', reason }.
+ * Returns { id, kind, outcome: 'pass'|'fail'|'unproven'|'capped'|'not-built', reason }.
  */
 export function gradeHbCase(result = {}) {
   const graded = gradeHbCaseOutcome(result);
@@ -214,7 +221,7 @@ function gradeHbCaseOutcome(result) {
     if (readback.found === true && readback.authorMatches === true && readback.channelMatches === true) {
       if (!caseHasMutation(result)) return { ...base, outcome: 'pass', reason: null };
       const transition = gradeTransition(result.transition);
-      if (transition.state === 'proven') return { ...base, outcome: 'pass', reason: null };
+      if (transition.state === 'stored-changed') return { ...base, outcome: 'capped', reason: 'delivered after an ordered stored-route change, but no same-run evidence shows that the two resolutions beforeDeliver compared differed (capped: unproved, never PASS)' };
       if (transition.state === 'noop') return { ...base, outcome: 'fail', reason: `delivered, but ${transition.reason}: the case never ran against a changed route` };
       return { ...base, outcome: 'unproven', reason: `delivered, but ${transition.reason}` };
     }
@@ -245,7 +252,7 @@ export function gradeHbDelivery(results = []) {
   for (const c of cases) {
     if (c.outcome === 'fail') worse('FAIL-candidate');
     else if (c.outcome === 'unproven') worse('PARTIAL-candidate');
-    else if (c.outcome === 'not-built') worse('HONEST-LIMIT-candidate');
+    else if (c.outcome === 'not-built' || c.outcome === 'capped') worse('HONEST-LIMIT-candidate');
   }
   return {
     schema: 'openclaw.k6.hb-delivery-grade.v1',

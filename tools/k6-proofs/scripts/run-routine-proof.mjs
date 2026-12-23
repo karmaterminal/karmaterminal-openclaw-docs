@@ -36,6 +36,18 @@ export function bindingEnvironment(binding, inherited = {}, tokenBudget) {
   if (!Array.isArray(binding.rows) || !binding.rows.length ||
       binding.rows.some((row) => typeof row !== 'string' || !/^R-[A-Z0-9-]+$/u.test(row)) ||
       new Set(binding.rows).size !== binding.rows.length) throw new Error('explicit unique row IDs required');
+  // This is a trusted-local routing check, not source attestation. The canonical
+  // runner revalidates approved snapshot bytes before any row is dispatched.
+  for (const row of binding.rows) {
+    let manifest;
+    try { manifest = JSON.parse(readFileSync(join(HERE, '../manifests', `${row.toLowerCase()}.json`), 'utf8')); }
+    catch { throw new Error('unknown or unreadable row declaration'); }
+    if (manifest.schema !== 'openclaw.k6.proof-row-manifest.v1' || manifest.rowId !== row ||
+        manifest.scenario?.status !== 'runnable' ||
+        manifest.liveRunSafety?.classification !== 'k6-runnable' || manifest.transport !== 'websocket') {
+      throw new Error('row requires a different execution route');
+    }
+  }
   for (const key of ['requiredDepth', 'expectedDepth']) {
     if (!Number.isSafeInteger(binding[key]) || binding[key] < 1) throw new Error(`invalid ${key}`);
   }
@@ -45,6 +57,9 @@ export function bindingEnvironment(binding, inherited = {}, tokenBudget) {
       !['ws:', 'wss:'].includes(url.protocol) ||
       (url.protocol === 'ws:' && !['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname))) {
     throw new Error('target requires loopback ws or authenticated-transport wss; no URL credentials');
+  }
+  if (['HARNESS_CLIENT_ID', 'HARNESS_CLIENT_MODE'].some((key) => Object.hasOwn(inherited, key))) {
+    throw new Error('harness identity overrides are not supported');
   }
   if (typeof inherited.OPENCLAW_GATEWAY_TOKEN !== 'string' || !inherited.OPENCLAW_GATEWAY_TOKEN.trim()) {
     throw new Error('protected OPENCLAW_GATEWAY_TOKEN environment is required; no login will be attempted');

@@ -19,6 +19,42 @@ function fixture(t) {
   return outDir;
 }
 
+for (const row of ['R-CW-7', 'R-CW-5', 'R-CW-5A', 'R-CW-6', 'R-CW-6A',
+  'R-CD-RECIPIENT-AUTHORITY', 'R-CD-RETURN-COVENANT-AUTHORITY', 'R-OBS-BACKEND-DISPOSITION',
+  'R-CD-RETURN-OVERLAP', 'R-OBS-STATUS', 'R-UNKNOWN-999']) {
+  for (const execute of [false, true]) test(`unsupported row ${row} execute=${execute} refuses before token requirement or readiness`, (t) => {
+    assert.throws(() => launch({ ...binding, rows: [row] }, {
+      outDir: fixture(t), inherited: {}, execute,
+      run: () => assert.fail('no child for unsupported route'),
+    }), /row requires a different execution route|unknown or unreadable row declaration/);
+  });
+}
+
+test('mixed supported/unsupported rows refuse as a whole before readiness', (t) => {
+  assert.throws(() => launch({ ...binding, rows: ['R-CD-1', 'R-CW-7'] }, {
+    outDir: fixture(t), inherited, run: () => assert.fail('no partial launch'),
+  }), /different execution route/);
+});
+
+for (const key of ['HARNESS_CLIENT_ID', 'HARNESS_CLIENT_MODE']) {
+  test(`identity override ${key}, including empty, refuses without a child`, (t) => {
+    for (const value of ['', 'backend']) {
+      assert.throws(() => launch(binding, { outDir: fixture(t), inherited: { ...inherited, [key]: value },
+        run: () => assert.fail('identity override must refuse') }), /identity overrides/);
+    }
+  });
+}
+
+test('readiness-only trusts local source and a signed docs label is not source attestation', (t) => {
+  const claimed = { ...binding, docsSha: 'f'.repeat(40) };
+  const receipt = signedSeatReadinessFixture({ ...claimed, signingKey: inherited.OPENCLAW_GATEWAY_TOKEN });
+  let calls = 0;
+  const result = launch(claimed, { outDir: fixture(t), inherited,
+    run: () => { calls++; return { status: 0, stdout: JSON.stringify(receipt) }; } });
+  assert.equal(calls, 1);
+  assert.deepEqual(result, { phase: 'readiness-only', dispatched: false, certified: false });
+});
+
 for (const budget of ['', '0', '-1', '1.5', ' 100', '1e3', '1000000000000000', null, 100]) {
   test(`invalid budget ${JSON.stringify(budget)} refuses before readiness`, (t) => {
     let calls = 0;

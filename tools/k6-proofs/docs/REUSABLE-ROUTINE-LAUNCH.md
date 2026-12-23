@@ -6,6 +6,12 @@ does **not** authenticate to a model provider. If that provider access is absent
 expired, stop and repair the specific access problem; do not renew OAuth for every
 row by default. Identity/renewal scenarios still need their own fixtures.
 
+Only catalog-declared runnable, `k6-runnable` **WebSocket** rows are supported.
+The launcher rejects unknown, offline, static, construct-only and dedicated
+orchestration routes before checking for a token or starting readiness, even
+in readiness-only mode. Use those rows' own orchestration instead. This local
+catalog routing check is not attestation of approved source bytes.
+
 Create one public, secret-free JSON binding for the exact authorized run:
 
 ```json
@@ -27,7 +33,25 @@ Candidate and runtime SHAs must be identical. The disposable session must alread
 by the row; this wrapper neither creates a gateway/session nor makes a live room
 safe. Supply `OPENCLAW_GATEWAY_TOKEN` through the existing protected environment.
 Never put it in the JSON, arguments, logs or shell history. The launcher forwards
-no provider credentials and does not inspect the live config or auth database.
+no provider credentials and does not read runner-local config/auth stores.
+Readiness does query the target gateway's config projection. Ambient
+`HARNESS_CLIENT_ID`/`HARNESS_CLIENT_MODE`, including empty values, are refused.
+
+## Credential/source trust boundary
+
+Before calling this launcher, trust the **local launcher and its imports,
+readiness implementation, manifest files, PATH/K6_BIN and toolchain** with the
+gateway credential. They execute before the canonical runner's approved-ref
+snapshot gate. Readiness-only mode never reaches that gate. A signed readiness
+receipt with a caller-supplied `docsSha` does **not** attest those local bytes,
+and readiness can succeed with a stale or dirty checkout or a different claimed
+docs SHA. It reports target readiness, not source approval.
+
+On `--execute`, the subsequent canonical runner enforces the approved docs ref,
+working-tree identity and snapshot before dispatching rows; a readiness-only
+success does not bypass that check. Do not use this wrapper to inspect untrusted
+source with a real credential. No pre-snapshot sandbox or credential isolation
+is claimed here.
 
 Readiness only (default):
 

@@ -2074,7 +2074,7 @@ explicit contract error, never a silently empty catalog.
 
 `scripts/run-proofs.sh` runs the three catalog validators as a preflight before
 any row executes. The validators run with the gateway token and session material
-stripped from their environment (unproven harness code must never see live
+stripped from their environment (these validators do not need live
 credentials), and their captured output is scrubbed of local filesystem
 locations before it is published as `catalog-preflight.log`. A preflight failure
 is classified as harness infrastructure: the runner writes one
@@ -2099,8 +2099,14 @@ to `git ls-tree` of the approved commit. `git status` is deliberately not used:
 it consults the index, so an `assume-unchanged` or `skip-worktree` entry could
 hide a modified shared library that a scenario imports.
 
-Verification runs in ordered stages so that no unproven byte is executed and no
-catalog is parsed before it is validated:
+The **canonical `run-proofs.sh` entrypoint** verifies in the following ordered
+stages before executing snapshot components or parsing its catalog. This is
+not a source-attestation claim for earlier processes: the optional
+`run-routine-proof.mjs` wrapper executes trusted-local imports, manifest routing,
+authenticated readiness and PATH/K6_BIN probes **before** this gate. Its default
+readiness-only mode never reaches this gate. Trust those local bytes/tools with
+the credential first; a readiness signature naming `docsSha` does not attest
+their source. See [the launcher trust boundary](docs/REUSABLE-ROUTINE-LAUNCH.md#credentialsource-trust-boundary).
 
 1. **byte-only identity** — ref shape, `HEAD` equality, candidate SHA shape,
    repository identity, and the full tracked-tree hash comparison. No manifest is

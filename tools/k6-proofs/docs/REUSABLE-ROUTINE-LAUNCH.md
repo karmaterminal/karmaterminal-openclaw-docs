@@ -12,6 +12,9 @@ The launcher rejects unknown, offline, static, construct-only and dedicated
 orchestration routes before checking for a token or starting readiness, even
 in readiness-only mode. Use those rows' own orchestration instead. This local
 catalog routing check is not attestation of approved source bytes.
+Rows resolve by the manifest's declared `rowId`, not its filename. Unreadable or
+malformed declarations and duplicate IDs (including case aliases) anywhere in
+the local catalog refuse before readiness; no declaration wins by file order.
 
 Create one public, secret-free JSON binding for the exact authorized run:
 

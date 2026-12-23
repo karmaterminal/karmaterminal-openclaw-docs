@@ -13,6 +13,28 @@ const ID = /^[a-zA-Z0-9][a-zA-Z0-9._:@/-]*$/u;
 const FIELDS = ['candidateSha', 'runtimeSha', 'docsSha', 'gatewayWs', 'unit', 'seat',
   'session', 'rows', 'requiredDepth', 'expectedDepth'];
 
+function rowDeclarations() {
+  const directory = join(HERE, '../manifests');
+  let files;
+  try { files = readdirSync(directory).filter((file) => file.endsWith('.json')).sort(); }
+  catch { throw new Error('unknown or unreadable row declaration'); }
+  const declarations = new Map();
+  for (const file of files) {
+    let manifest;
+    try { manifest = JSON.parse(readFileSync(join(directory, file), 'utf8')); }
+    catch { throw new Error('unknown or unreadable row declaration'); }
+    if (typeof manifest?.rowId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/u.test(manifest.rowId)) {
+      throw new Error('invalid row declaration');
+    }
+    // Match the canonical runner's case-insensitive identity, but require the
+    // exact selected spelling below. Never choose a winner for duplicate IDs.
+    const key = manifest.rowId.toUpperCase();
+    if (declarations.has(key)) throw new Error('duplicate row declaration');
+    declarations.set(key, manifest);
+  }
+  return declarations;
+}
+
 export function bindingEnvironment(binding, inherited = {}, tokenBudget) {
   if (Object.keys(inherited).some((key) => key.startsWith('OPENCLAW_PROOFS_TOKEN_BUDGET') &&
       key !== 'OPENCLAW_PROOFS_TOKEN_BUDGET')) throw new Error('unsupported token budget setting');
@@ -38,10 +60,10 @@ export function bindingEnvironment(binding, inherited = {}, tokenBudget) {
       new Set(binding.rows).size !== binding.rows.length) throw new Error('explicit unique row IDs required');
   // This is a trusted-local routing check, not source attestation. The canonical
   // runner revalidates approved snapshot bytes before any row is dispatched.
+  const declarations = rowDeclarations();
   for (const row of binding.rows) {
-    let manifest;
-    try { manifest = JSON.parse(readFileSync(join(HERE, '../manifests', `${row.toLowerCase()}.json`), 'utf8')); }
-    catch { throw new Error('unknown or unreadable row declaration'); }
+    const manifest = declarations.get(row);
+    if (!manifest) throw new Error('unknown or unreadable row declaration');
     if (manifest.schema !== 'openclaw.k6.proof-row-manifest.v1' || manifest.rowId !== row ||
         manifest.scenario?.status !== 'runnable' ||
         manifest.liveRunSafety?.classification !== 'k6-runnable' || manifest.transport !== 'websocket' ||

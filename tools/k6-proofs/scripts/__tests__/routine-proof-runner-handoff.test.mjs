@@ -55,9 +55,9 @@ test('removed budget handoff is caught by composed refusal control', { timeout: 
   }), /expected budget refusal before rows/);
 });
 
-test('real launcher supplies build stamp through real runner readiness and reaches stub k6', { timeout: 90000 }, async () => {
+for (const rowId of ['R-CD-1', 'R-CW-DELEGATE-SELF-CONTINUATION']) test(`real launcher supplies build stamp through real runner readiness and reaches stub k6: ${rowId}`, { timeout: 90000 }, async () => {
   const fixture = await runRowThroughRunner(root, {
-    rowId: 'R-CD-1', evidence: { row: 'R-CD-1' }, routineLauncher: true,
+    rowId, evidence: { row: rowId }, routineLauncher: true,
     tempo: (_url, response) => response.writeHead(200, { 'content-type': 'application/json' }).end('{"traces":[]}'),
   });
   try {

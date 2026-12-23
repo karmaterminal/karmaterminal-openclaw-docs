@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { bindingEnvironment, launch } from '../run-routine-proof.mjs';
@@ -18,6 +18,29 @@ function fixture(t) {
   t.after(() => rmSync(outDir, { recursive: true, force: true }));
   return outDir;
 }
+
+test('all existing catalog declarations retain their execution-class admission', (t) => {
+  const directory = new URL('../../manifests/', import.meta.url);
+  let admitted = 0;
+  let excluded = 0;
+  for (const file of readdirSync(directory).filter((name) => name.endsWith('.json'))) {
+    const manifest = JSON.parse(readFileSync(new URL(file, directory)));
+    const action = () => bindingEnvironment({ ...binding, rows: [manifest.rowId] }, inherited);
+    if (/^R-[A-Z0-9-]+$/u.test(manifest.rowId) &&
+        manifest.scenario?.status === 'runnable' && manifest.transport === 'websocket' &&
+        manifest.liveRunSafety?.classification === 'k6-runnable' &&
+        manifest.liveRunSafety?.requiresLiveGatewayToken === true) {
+      assert.equal(action().OPENCLAW_SELECTED_ROWS, manifest.rowId, file);
+      admitted++;
+    } else {
+      assert.throws(action, undefined, file);
+      excluded++;
+    }
+  }
+  assert.equal(admitted, 22);
+  assert.equal(excluded, 22);
+  t.diagnostic(`${admitted} admitted declarations; ${excluded} intended exclusions`);
+});
 
 for (const row of ['R-CW-7', 'R-CW-5', 'R-CW-5A', 'R-CW-6', 'R-CW-6A',
   'R-CD-RECIPIENT-AUTHORITY', 'R-CD-RETURN-COVENANT-AUTHORITY', 'R-OBS-BACKEND-DISPOSITION',

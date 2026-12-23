@@ -43,6 +43,20 @@ node tools/k6-proofs/scripts/run-routine-proof.mjs \
   --binding /private/run-binding.json --out-dir /private/new-proof-run --execute
 ```
 
+To budget execution, add `--token-budget 10000` or set
+`OPENCLAW_PROOFS_TOKEN_BUDGET=10000` in the protected invocation environment.
+The launcher validates a positive decimal integer of at most 15 digits and
+preserves it into the canonical runner. If both forms are supplied they must
+agree. Empty, malformed, conflicting or unsupported budget tuning settings
+refuse before readiness; they are never silently interpreted as unbudgeted.
+Other `OPENCLAW_PROOFS_TOKEN_BUDGET*` settings are unsupported by this wrapper;
+use the canonical runner directly if those controls are needed.
+
+The canonical runner must arm its usage meter before any row starts, otherwise
+it refuses with `BUDGET-UNENFORCEABLE` (exit 80). Its cutoff is **not a hard token
+ceiling**: in-flight work and drain can overshoot. Readiness-only mode dispatches
+no rows and does not establish that budget enforcement will be available.
+
 The wrapper verifies the existing signed readiness receipt with the complete run
 binding before invoking the canonical `run-proofs.sh`. The canonical runner still
 checks harness bytes, exact revisions, row preconditions, traces and terminal

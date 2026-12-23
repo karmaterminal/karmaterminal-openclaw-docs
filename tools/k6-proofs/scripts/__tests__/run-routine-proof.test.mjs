@@ -19,6 +19,46 @@ function fixture(t) {
   return outDir;
 }
 
+for (const budget of ['', '0', '-1', '1.5', ' 100', '1e3', '1000000000000000', null, 100]) {
+  test(`invalid budget ${JSON.stringify(budget)} refuses before readiness`, (t) => {
+    let calls = 0;
+    assert.throws(() => launch(binding, { outDir: fixture(t), execute: true,
+      inherited: { ...inherited, OPENCLAW_PROOFS_TOKEN_BUDGET: budget },
+      run: () => { calls++; } }), /token budget/);
+    assert.equal(calls, 0);
+  });
+}
+
+test('explicit option budget and environment budget must agree', () => {
+  assert.throws(() => bindingEnvironment(binding,
+    { ...inherited, OPENCLAW_PROOFS_TOKEN_BUDGET: '100' }, '200'), /conflicting/);
+  assert.equal(bindingEnvironment(binding,
+    { ...inherited, OPENCLAW_PROOFS_TOKEN_BUDGET: '100' }, '100').OPENCLAW_PROOFS_TOKEN_BUDGET, '100');
+});
+
+test('unsupported budget tuning and malformed option refuse before readiness', (t) => {
+  for (const options of [
+    { inherited: { ...inherited, OPENCLAW_PROOFS_TOKEN_BUDGET_DRAIN_SECONDS: '20' } },
+    { inherited, tokenBudget: '' },
+    { inherited, tokenBudget: '0' },
+  ]) {
+    assert.throws(() => launch(binding, { ...options, outDir: fixture(t),
+      run: () => assert.fail('must refuse before readiness') }), /token budget/);
+  }
+});
+
+for (const source of ['environment', 'option']) test(`preserves ${source} budget into both child environments`, (t) => {
+  const calls = [];
+  launch(binding, { outDir: fixture(t), execute: true,
+    inherited: source === 'environment' ? { ...inherited, OPENCLAW_PROOFS_TOKEN_BUDGET: '100' } : inherited,
+    tokenBudget: source === 'option' ? '100' : undefined,
+    verify: () => ({ valid: true }), run: (...args) => {
+      calls.push(args); return { status: 0, stdout: '{}' };
+    } });
+  assert.equal(calls.length, 2);
+  for (const call of calls) assert.equal(call[2].env.OPENCLAW_PROOFS_TOKEN_BUDGET, '100');
+});
+
 test('uses binding rather than ambient identity and does not forward provider credentials', () => {
   const env = bindingEnvironment(binding, inherited);
   assert.equal(env.OPENCLAW_RUNTIME_SHA, binding.runtimeSha);

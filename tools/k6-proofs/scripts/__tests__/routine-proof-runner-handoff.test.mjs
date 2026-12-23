@@ -7,6 +7,35 @@ import { RUNNER_CANDIDATE_SHA, runRowThroughRunner } from './helpers/row-runner-
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 
+for (const source of ['environment', 'flag']) test(`real launcher preserves ${source} budget: unavailable meter refuses before k6`, { timeout: 90000 }, async () => {
+  const fixture = await runRowThroughRunner(root, {
+    rowId: 'R-CD-1', evidence: { row: 'R-CD-1' }, routineLauncher: true,
+    tokenBudget: source === 'environment' ? '100' : undefined,
+    launcherArgs: source === 'flag' ? ['--token-budget', '100'] : [],
+    expectBudgetRefusal: true,
+    tempo: (_url, response) => response.writeHead(200).end('{"traces":[]}'),
+  });
+  try {
+    assert.match(fixture.result.stdout, /Token budget: 100/);
+    assert.equal(fixture.budgetReceipt.verdict, 'BUDGET-UNENFORCEABLE');
+  } finally { await fixture.cleanup(); }
+});
+
+test('removed budget handoff is caught by composed refusal control', { timeout: 90000 }, async () => {
+  await assert.rejects(runRowThroughRunner(root, {
+    rowId: 'R-CD-1', evidence: { row: 'R-CD-1' }, routineLauncher: true,
+    tokenBudget: '100', expectBudgetRefusal: true,
+    tempo: (_url, response) => response.writeHead(200).end('{"traces":[]}'),
+    beforeCommit: async ({ proofsDir }) => {
+      const file = join(proofsDir, 'scripts/run-routine-proof.mjs');
+      const original = await readFile(file, 'utf8');
+      const changed = original.replace('  if (budget !== undefined) env.OPENCLAW_PROOFS_TOKEN_BUDGET = budget;\n', '');
+      assert.notEqual(changed, original);
+      await writeFile(file, changed);
+    },
+  }), /expected budget refusal before rows/);
+});
+
 test('real launcher supplies build stamp through real runner readiness and reaches stub k6', { timeout: 90000 }, async () => {
   const fixture = await runRowThroughRunner(root, {
     rowId: 'R-CD-1', evidence: { row: 'R-CD-1' }, routineLauncher: true,

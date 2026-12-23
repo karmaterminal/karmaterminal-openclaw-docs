@@ -13,7 +13,14 @@ const ID = /^[a-zA-Z0-9][a-zA-Z0-9._:@/-]*$/u;
 const FIELDS = ['candidateSha', 'runtimeSha', 'docsSha', 'gatewayWs', 'unit', 'seat',
   'session', 'rows', 'requiredDepth', 'expectedDepth'];
 
-export function bindingEnvironment(binding, inherited = {}) {
+export function bindingEnvironment(binding, inherited = {}, tokenBudget) {
+  if (Object.keys(inherited).some((key) => key.startsWith('OPENCLAW_PROOFS_TOKEN_BUDGET') &&
+      key !== 'OPENCLAW_PROOFS_TOKEN_BUDGET')) throw new Error('unsupported token budget setting');
+  const suppliedBudgets = [inherited.OPENCLAW_PROOFS_TOKEN_BUDGET, tokenBudget]
+    .filter((value) => value !== undefined);
+  if (suppliedBudgets.some((value) => typeof value !== 'string' || !/^[1-9][0-9]{0,14}$/u.test(value)) ||
+      new Set(suppliedBudgets).size > 1) throw new Error('invalid or conflicting token budget');
+  const budget = suppliedBudgets[0];
   if (!binding || typeof binding !== 'object' || Array.isArray(binding) ||
       Object.keys(binding).some((key) => !FIELDS.includes(key))) throw new Error('invalid binding fields');
   for (const key of ['candidateSha', 'runtimeSha', 'docsSha']) {
@@ -47,6 +54,7 @@ export function bindingEnvironment(binding, inherited = {}) {
     'OPENCLAW_PROOFS_TEMPO_BASE_URL']) {
     if (inherited[key] !== undefined) env[key] = inherited[key];
   }
+  if (budget !== undefined) env.OPENCLAW_PROOFS_TOKEN_BUDGET = budget;
   return Object.assign(env, {
     OPENCLAW_GATEWAY_TOKEN: inherited.OPENCLAW_GATEWAY_TOKEN,
     OPENCLAW_CANDIDATE_SHA: binding.candidateSha, OPENCLAW_RUNTIME_SHA: binding.runtimeSha,
@@ -60,8 +68,8 @@ export function bindingEnvironment(binding, inherited = {}) {
 }
 
 export function launch(binding, { outDir, execute = false, inherited = process.env,
-  run = spawnSync, verify = validateReadinessReceipt } = {}) {
-  const env = bindingEnvironment(binding, inherited);
+  tokenBudget, run = spawnSync, verify = validateReadinessReceipt } = {}) {
+  const env = bindingEnvironment(binding, inherited, tokenBudget);
   if (!outDir) throw new Error('empty private output directory is required');
   const output = resolve(outDir);
   mkdirSync(output, { recursive: true, mode: 0o700 });
@@ -99,10 +107,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const options = {};
     for (let i = 0; i < args.length; i++) {
       if (args[i] === '--execute') options.execute = true;
-      else if (['--binding', '--out-dir'].includes(args[i]) && args[i + 1] && !args[i + 1].startsWith('--')) {
-        const name = args[i] === '--binding' ? 'binding' : 'outDir';
+      else if (['--binding', '--out-dir', '--token-budget'].includes(args[i]) && args[i + 1] && !args[i + 1].startsWith('--')) {
+        const name = { '--binding': 'binding', '--out-dir': 'outDir', '--token-budget': 'tokenBudget' }[args[i]];
+        if (options[name] !== undefined) throw new Error('duplicate option');
         options[name] = args[++i];
-      } else throw new Error('usage: run-routine-proof.mjs --binding file.json --out-dir empty-private-dir [--execute]');
+      } else throw new Error('usage: run-routine-proof.mjs --binding file.json --out-dir empty-private-dir [--token-budget tokens] [--execute]');
     }
     if (!options.binding) throw new Error('--binding is required');
     const binding = JSON.parse(readFileSync(options.binding, 'utf8'));
@@ -110,7 +119,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.log(JSON.stringify(result));
     process.exitCode = result.exitCode ?? 0;
   } catch {
-    console.error('routine proof launch refused; check binding, protected token, private output and readiness (no automatic login or retry)');
+    console.error('routine proof launch refused; check binding, budget, protected token, private output and readiness (no automatic login or retry)');
     process.exitCode = 2;
   }
 }

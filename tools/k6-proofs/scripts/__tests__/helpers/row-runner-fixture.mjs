@@ -46,7 +46,7 @@ function shellQuote(value) {
  * @param {(harness: {proofsDir: string}) => Promise<void>} [options.beforeCommit]
  *   edit the harness checkout before it is committed as the approved docs ref
  */
-export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict = 'PASS-candidate', tempo, beforeCommit = null, routineLauncher = false }) {
+export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict = 'PASS-candidate', tempo, beforeCommit = null, routineLauncher = false, tokenBudget, launcherArgs = [], expectBudgetRefusal = false }) {
   const root = await mkdtemp(path.join(tmpdir(), 'row-runner-fixture-'));
   const bin = path.join(root, 'bin');
   const out = path.join(root, 'out');
@@ -97,6 +97,8 @@ export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict
       OPENCLAW_SESSION_KEY: 'agent:main:row-runner-fixture',
       OPENCLAW_SEAT_NAME: SEAT,
     });
+    delete env.OPENCLAW_PROOFS_TOKEN_BUDGET;
+    if (tokenBudget !== undefined) env.OPENCLAW_PROOFS_TOKEN_BUDGET = tokenBudget;
     let result;
     let command = 'bash';
     let args = ['scripts/run-proofs.sh', '--live', '--docs-ref', harness.docsRef, '--out-dir', out, rowId, RUNNER_CANDIDATE_SHA];
@@ -113,7 +115,7 @@ export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict
       }));
       await chmod(out, 0o700);
       command = process.execPath;
-      args = ['scripts/run-routine-proof.mjs', '--binding', bindingFile, '--out-dir', out, '--execute'];
+      args = ['scripts/run-routine-proof.mjs', '--binding', bindingFile, '--out-dir', out, '--execute', ...launcherArgs];
     }
     try {
       const { stdout, stderr } = await run(
@@ -128,6 +130,13 @@ export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict
     }
     const runBase = path.join(out, ...(routineLauncher ? ['rows'] : []), RUNNER_CANDIDATE_SHA, rowId, SEAT);
     const runIds = await readdir(runBase).catch(() => []);
+    if (expectBudgetRefusal) {
+      if (result.code !== 80 || runIds.length !== 0) {
+        throw new Error(`expected budget refusal before rows, got ${result.code}/${runIds.length}\n${result.stdout}\n${result.stderr}`);
+      }
+      return { result, budgetReceipt: JSON.parse(await readFile(path.join(out, 'rows/token-budget-receipt.json'), 'utf8')),
+        cleanup: () => rm(root, { recursive: true, force: true }) };
+    }
     if (runIds.length !== 1) {
       throw new Error(`expected one ${rowId} run directory, found ${runIds.length}\n${result.stdout}\n${result.stderr}`);
     }

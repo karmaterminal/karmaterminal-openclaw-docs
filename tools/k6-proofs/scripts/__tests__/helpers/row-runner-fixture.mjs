@@ -46,7 +46,7 @@ function shellQuote(value) {
  * @param {(harness: {proofsDir: string}) => Promise<void>} [options.beforeCommit]
  *   edit the harness checkout before it is committed as the approved docs ref
  */
-export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict = 'PASS-candidate', tempo, beforeCommit = null }) {
+export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict = 'PASS-candidate', tempo, beforeCommit = null, routineLauncher = false }) {
   const root = await mkdtemp(path.join(tmpdir(), 'row-runner-fixture-'));
   const bin = path.join(root, 'bin');
   const out = path.join(root, 'out');
@@ -98,10 +98,27 @@ export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict
       OPENCLAW_SEAT_NAME: SEAT,
     });
     let result;
+    let command = 'bash';
+    let args = ['scripts/run-proofs.sh', '--live', '--docs-ref', harness.docsRef, '--out-dir', out, rowId, RUNNER_CANDIDATE_SHA];
+    if (routineLauncher) {
+      // The launcher, not the fixture environment, must supply the runner's build stamp.
+      delete env.OPENCLAW_RUNTIME_BUILD_SHA;
+      const bindingFile = path.join(root, 'binding.json');
+      await writeFile(bindingFile, JSON.stringify({
+        candidateSha: RUNNER_CANDIDATE_SHA, runtimeSha: RUNNER_CANDIDATE_SHA,
+        docsSha: harness.docsRef, gatewayWs: env.OPENCLAW_GATEWAY_WS,
+        unit: env.OPENCLAW_GATEWAY_UNIT, seat: SEAT,
+        session: 'agent:main:proof-disposable-runner-fixture', rows: [rowId],
+        requiredDepth: 2, expectedDepth: 5,
+      }));
+      await chmod(out, 0o700);
+      command = process.execPath;
+      args = ['scripts/run-routine-proof.mjs', '--binding', bindingFile, '--out-dir', out, '--execute'];
+    }
     try {
       const { stdout, stderr } = await run(
-        'bash',
-        ['scripts/run-proofs.sh', '--live', '--docs-ref', harness.docsRef, '--out-dir', out, rowId, RUNNER_CANDIDATE_SHA],
+        command,
+        args,
         { cwd: path.join(harness.checkout, 'tools/k6-proofs'), env, timeout: 90_000, maxBuffer: 16 * 1024 * 1024 },
       );
       result = { code: 0, stdout, stderr };
@@ -109,7 +126,7 @@ export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict
       if (typeof error.code !== 'number') throw error;
       result = { code: error.code, stdout: error.stdout, stderr: error.stderr };
     }
-    const runBase = path.join(out, RUNNER_CANDIDATE_SHA, rowId, SEAT);
+    const runBase = path.join(out, ...(routineLauncher ? ['rows'] : []), RUNNER_CANDIDATE_SHA, rowId, SEAT);
     const runIds = await readdir(runBase).catch(() => []);
     if (runIds.length !== 1) {
       throw new Error(`expected one ${rowId} run directory, found ${runIds.length}\n${result.stdout}\n${result.stderr}`);

@@ -43,12 +43,14 @@ export function bindingEnvironment(binding, inherited = {}) {
     throw new Error('protected OPENCLAW_GATEWAY_TOKEN environment is required; no login will be attempted');
   }
   const env = {};
-  for (const key of ['PATH', 'HOME', 'LANG', 'LC_ALL', 'TMPDIR', 'K6_BIN', 'TEMPO_URL', 'OPENCLAW_TEMPO_URL']) {
+  for (const key of ['PATH', 'HOME', 'LANG', 'LC_ALL', 'TMPDIR', 'K6_BIN',
+    'OPENCLAW_PROOFS_TEMPO_BASE_URL']) {
     if (inherited[key] !== undefined) env[key] = inherited[key];
   }
   return Object.assign(env, {
     OPENCLAW_GATEWAY_TOKEN: inherited.OPENCLAW_GATEWAY_TOKEN,
     OPENCLAW_CANDIDATE_SHA: binding.candidateSha, OPENCLAW_RUNTIME_SHA: binding.runtimeSha,
+    OPENCLAW_RUNTIME_BUILD_SHA: binding.runtimeSha,
     OPENCLAW_DOCS_SHA: binding.docsSha, OPENCLAW_GATEWAY_WS: binding.gatewayWs,
     OPENCLAW_GATEWAY_UNIT: binding.unit, OPENCLAW_SEAT_NAME: binding.seat,
     OPENCLAW_SESSION_KEY: binding.session, OPENCLAW_SELECTED_ROWS: binding.rows.join(','),

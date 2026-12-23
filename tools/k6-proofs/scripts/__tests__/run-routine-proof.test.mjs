@@ -22,6 +22,7 @@ function fixture(t) {
 test('uses binding rather than ambient identity and does not forward provider credentials', () => {
   const env = bindingEnvironment(binding, inherited);
   assert.equal(env.OPENCLAW_RUNTIME_SHA, binding.runtimeSha);
+  assert.equal(env.OPENCLAW_RUNTIME_BUILD_SHA, binding.runtimeSha);
   assert.equal(env.OPENCLAW_SESSION_KEY, binding.session);
   assert.equal(env.OPENAI_API_KEY, undefined);
   assert.equal(env.GITHUB_TOKEN, undefined);
@@ -121,6 +122,7 @@ test('explicit execution invokes existing runner once and preserves nonzero exit
   assert.ok(calls[1][1].includes(binding.docsSha));
   assert.ok(calls[1][1].includes(binding.candidateSha));
   assert.ok(calls[1][1].includes(binding.session));
+  assert.equal(calls[1][2].env.OPENCLAW_RUNTIME_BUILD_SHA, binding.runtimeSha);
   assert.equal(calls[1][1].includes(inherited.OPENCLAW_GATEWAY_TOKEN), false);
   assert.equal(result.exitCode, 7);
   assert.equal(result.certified, false);

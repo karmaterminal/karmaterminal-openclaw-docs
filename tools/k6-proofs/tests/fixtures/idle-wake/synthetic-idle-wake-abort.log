@@ -1,0 +1,11 @@
+2026-12-22T09:00:01.100100-08:00 proof-host node[4242]: 2026-12-22T09:00:01.100-08:00 [continuation:work-turn-end-parked-coalesced] session=agent:main:r-cw-idle-wake-fixture folded=0
+2026-12-22T09:00:01.100900-08:00 proof-host node[4242]: 2026-12-22T09:00:01.100-08:00 [continuation:work-parked-on-turn-end] session=agent:main:r-cw-idle-wake-fixture hop=1 reasonCategory=follow-up-work
+2026-12-22T09:00:01.101200-08:00 proof-host node[4242]: 2026-12-22T09:00:01.101-08:00 [continuation/work-dispatch] [continuation:work-idle-retry-armed] trigger=reply-run-ended session=agent:main:r-cw-idle-wake-fixture
+2026-12-22T09:00:01.104000-08:00 proof-host node[4242]: 2026-12-22T09:00:01.104-08:00 [continuation/work-dispatch] [continuation:work-hedge-armed] fireIn=86399992ms fireAt=1798045201096 session=agent:main:r-cw-idle-wake-fixture
+2026-12-22T09:00:03.412000-08:00 proof-host node[4242]: 2026-12-22T09:00:03.412-08:00 [continuation/work-dispatch] [continuation:work-idle-retry-fired] trigger=reply-run-ended waitMs=2311 session=agent:main:r-cw-idle-wake-fixture
+2026-12-22T09:00:03.420000-08:00 proof-host node[4242]: 2026-12-22T09:00:03.420-08:00 [continuation/work-dispatch] [continuation:work-hedge-armed] fireIn=57680ms fireAt=1797958861100 session=agent:main:r-cw-idle-wake-fixture
+2026-12-22T09:01:01.101000-08:00 proof-host node[4242]: 2026-12-22T09:01:01.101-08:00 [continuation/work-dispatch] [continuation:work-hedge-fired] session=agent:main:r-cw-idle-wake-fixture
+2026-12-22T09:01:01.110000-08:00 proof-host node[4242]: 2026-12-22T09:01:01.110-08:00 [continuation/work-dispatch] [continuation:work-hedge-armed] fireIn=59995ms fireAt=1797958921105 session=agent:main:r-cw-idle-wake-fixture
+2026-12-22T09:01:01.111000-08:00 proof-host node[4242]: 2026-12-22T09:01:01.111-08:00 [continuation/work-dispatch] [continuation:work-wake] hop=1/200 session=agent:main:r-cw-idle-wake-fixture reasonCategory=follow-up-work
+2026-12-22T09:01:01.402000-08:00 proof-host node[4242]: 2026-12-22T09:01:01.402-08:00 Embedded agent failed before reply: This operation was aborted
+2026-12-22T09:01:01.405000-08:00 proof-host node[4242]: 2026-12-22T09:01:01.405-08:00 [continuation/work-dispatch] [continuation:work-reply-run-failed] flowId=none session=agent:main:r-cw-idle-wake-fixture runId=wake-run-fixture terminal=aborted

@@ -28,6 +28,7 @@ import { join } from 'node:path';
 import { isRcd2AuthorityRequired } from '../lib/r-cd-2-authority-context.mjs';
 import { sanitizeEvidenceRecords } from './sanitize-k6-artifacts.mjs';
 import { harnessClientOverrides, validateReadinessReceipt } from './target-readiness.mjs';
+import { hasInfrastructureOnlyVerdict } from './scenario-credit.mjs';
 
 function parseArgs(argv) {
   const out = {};
@@ -69,6 +70,14 @@ if (manifest && (manifest.review?.foldRequiresReview !== true || manifest.liveRu
 }
 
 const raw = readFileSync(args.input, 'utf-8');
+
+// A legacy infrastructure-only scenario (scenarios/r-cw-1.js, r-cw.js) prints
+// "VERDICT: PASS (infrastructure)" without invoking continuation; its output is
+// never row evidence (openclaw-bootstrap#1974).
+if (hasInfrastructureOnlyVerdict(raw)) {
+  console.error('ERROR: the k6 output carries an infrastructure-only verdict ("PASS (infrastructure)"); it earns no behavioral proof credit. Run the row\'s manifest scenario.');
+  process.exit(1);
+}
 
 // Extract the evidence JSON block from k6 console output.
 //
@@ -115,6 +124,24 @@ if (isRcd2AuthorityRequired({
 })) {
   throw new Error(
     'R-CD-2 requires complete runner identity; evidence-writer cannot validate or emit this row',
+  );
+}
+
+// R-CW-IDLE-WAKE's verdict needs its journal half (lib/idle-wake-journal.mjs),
+// which only run-proofs.sh captures and joins. A writer run would credit the
+// observation half alone, so it refuses the row (docs#638).
+if (String(args.row).toUpperCase() === 'R-CW-IDLE-WAKE' || evidence?.journal_grade_required === true) {
+  throw new Error(
+    'R-CW-IDLE-WAKE is graded only by run-proofs.sh, which joins the gateway journal (scripts/grade-idle-wake.mjs); evidence-writer cannot emit this row',
+  );
+}
+
+// R-HB-DELIVERY's verdict is its own per-case grade with a destination
+// read-back (lib/hb-delivery.mjs); the writer's generic flags would credit a
+// run that never read the destination (docs#638).
+if (String(args.row).toUpperCase() === 'R-HB-DELIVERY') {
+  throw new Error(
+    'R-HB-DELIVERY is graded only by its scenario\'s per-case grade with destination read-back (lib/hb-delivery.mjs); evidence-writer cannot emit this row',
   );
 }
 

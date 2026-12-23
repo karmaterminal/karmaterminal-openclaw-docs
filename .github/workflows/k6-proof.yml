@@ -37,7 +37,6 @@ on:
           - r-cd-model-token
           - r-cd-token-bracket-delegate
           - r-config-defaults
-          - r-cw-1
           - r-cw-1-tool-schedule-wake
           - r-cw-2-immediate-wake
           - r-cw-3-reason-telemetry
@@ -46,7 +45,6 @@ on:
           - r-cw-token-bracket
           - r-obs-status
           - r-rc-1-threshold-reject
-          - r-cw
       row:
         description: "Row id for evidence (e.g. R-CD-1, R-CD-TOKEN). Ignored when dry_run=true."
         required: false
@@ -153,6 +151,19 @@ jobs:
           if [ ! -f "$scenario_file" ]; then
             echo "::error::scenario file not found: $scenario_file"
             exit 1
+          fi
+          # Infrastructure-only legacy scenarios (scenarios/r-cw-1.js, r-cw.js)
+          # never invoke continuation; they earn no behavioral credit, so a
+          # non-dry run of one is refused (openclaw-bootstrap#1974).
+          if [ "$DRY_RUN" != "true" ]; then
+            set +e
+            credit_note="$(node tools/k6-proofs/scripts/scenario-credit.mjs --scenario-file "${SCENARIO}.js")"
+            credit_rc=$?
+            set -e
+            if [ "$credit_rc" -ne 0 ]; then
+              echo "::error::${credit_note:-scenario credit check failed}"
+              exit 1
+            fi
           fi
           if [ -n "$MANIFEST_PATH" ] && [ ! -f "$MANIFEST_PATH" ]; then
             echo "::error::manifest path not found: $MANIFEST_PATH"

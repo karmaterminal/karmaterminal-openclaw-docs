@@ -76,6 +76,7 @@ bind_execution_roots() {
   INTERRUPTED_RESULT_WRITER="$SCRIPT_DIR/write-interrupted-run-result.mjs"
   R_CD_TOKEN_RECEIPT_RESOLVER="$SCRIPT_DIR/resolve-r-cd-token-authoritative-receipt.mjs"
   R_CW_3_REVIEW_HELPER="$SCRIPT_DIR/review-r-cw-3-reason-telemetry.mjs"
+  WAKE_JOURNAL_GRADER="$SCRIPT_DIR/grade-idle-wake.mjs"
 }
 bind_execution_roots
 PRIVATE_K6_LOG=""
@@ -1816,7 +1817,9 @@ for ROW_ID in "${ROW_ARRAY[@]}"; do
     SUMMARY_FILES_JSON="[]"
     if find "$RUN_DIR" -maxdepth 1 -type f -name '*summary.json' | grep -q .; then
       SUMMARY_FILES_JSON="$(find "$RUN_DIR" -maxdepth 1 -type f -name '*summary.json' -print0 | xargs -0 -r -n1 basename | jq -R . | jq -s .)"
-      SUMMARY_FILE_VERDICT="$(find "$RUN_DIR" -maxdepth 1 -type f -name '*summary.json' -print0 | xargs -0 -r jq -r 'select(.verdict != null) | .verdict' | head -n 1)"
+      # Only the candidate vocabulary counts: a legacy infrastructure-only
+      # summary (r-cw-1-summary.json, verdict "PASS") is never a row verdict.
+      SUMMARY_FILE_VERDICT="$(find "$RUN_DIR" -maxdepth 1 -type f -name '*summary.json' -print0 | xargs -0 -r jq -r 'select((.verdict | type) == "string" and (.verdict | test("^(PASS|PARTIAL|HONEST-LIMIT|FAIL)-candidate$"))) | .verdict' | head -n 1)"
       if [[ -z "$SUMMARY_FILE_VERDICT" ]]; then SUMMARY_FILE_VERDICT="unknown"; fi
     fi
     if [[ -n "$VU_LOG_VERDICT" ]]; then
@@ -2078,6 +2081,59 @@ for ROW_ID in "${ROW_ARRAY[@]}"; do
         SUMMARY_VERDICT="PARTIAL-candidate"
         SUMMARY_VERDICT_SOURCE="r-cd-token-authoritative-receipt-missing"
         POSTPROCESS_RC=1
+      fi
+    fi
+
+    # Wake journal join (docs#638).  R-CW-IDLE-WAKE's scenario grades only what
+    # its sockets saw; the idle drain (work-idle-retry-fired before the timer)
+    # and the absence of a fold, an "Embedded agent failed before reply" or a
+    # work-reply-run-failed live in the journal, which only exists here.  The
+    # grader reads the PRIVATE evidence and journal before redaction and writes
+    # a public-safe grade.  It can only lower the VU verdict: a FAIL-candidate
+    # grade replaces it, anything else leaves it.  R-CW-1 gets the same join
+    # for fold and abort lines only (its 5 s wake is not an idle wake).
+    WAKE_JOURNAL_GRADE=""
+    if [[ "$ROW_ID" == "R-CW-IDLE-WAKE" || "$ROW_ID" == "R-CW-1" ]]; then
+      if [[ "$ROW_ID" == "R-CW-IDLE-WAKE" ]]; then WAKE_JOURNAL_GRADE="idle-wake-grade.json"; else WAKE_JOURNAL_GRADE="wake-journal-grade.json"; fi
+      WAKE_GRADE_ARGS=(--row "$ROW_ID" --evidence "$PRIVATE_EVIDENCE_FILE" --out "$RUN_DIR/$WAKE_JOURNAL_GRADE")
+      if [[ "$GATEWAY_JOURNAL_STATUS" == "captured" ]]; then
+        WAKE_GRADE_ARGS+=(--journal "$PRIVATE_GATEWAY_LOG")
+      fi
+      WAKE_GRADE_VERDICT=""
+      if node "$WAKE_JOURNAL_GRADER" "${WAKE_GRADE_ARGS[@]}" \
+        > "$RUN_DIR/wake-journal-grade.stdout.json" 2> "$RUN_DIR/wake-journal-grade.error.log"; then
+        rm -f "$RUN_DIR/wake-journal-grade.error.log"
+        WAKE_GRADE_VERDICT="$(jq -r '.verdict // ""' "$RUN_DIR/$WAKE_JOURNAL_GRADE" 2>/dev/null || true)"
+      else
+        echo "[$ROW_ID] WAKE JOURNAL GRADE FAILED; see $RUN_DIR/wake-journal-grade.error.log" >&2
+        POSTPROCESS_RC=1
+        REVIEW_PENDING_RECEIPTS="$(jq -cn --argjson current "$REVIEW_PENDING_RECEIPTS" '$current + ["wake-journal-grade"] | unique')"
+        # The idle-wake row cannot pass without its journal half.
+        if [[ "$ROW_ID" == "R-CW-IDLE-WAKE" ]]; then WAKE_GRADE_VERDICT="FAIL-candidate"; fi
+      fi
+      if [[ "$WAKE_GRADE_VERDICT" == "FAIL-candidate" && "$SUMMARY_VERDICT" != "FAIL-candidate" ]]; then
+        WAKE_GRADE_PRIOR_VERDICT="$SUMMARY_VERDICT"
+        SUMMARY_VERDICT="FAIL-candidate"
+        SUMMARY_VERDICT_SOURCE="${SUMMARY_VERDICT_SOURCE}+wake-journal-grade"
+        jq -n \
+          --arg selected "$SUMMARY_VERDICT" \
+          --arg selectedSource "$SUMMARY_VERDICT_SOURCE" \
+          --arg vuLog "$VU_LOG_VERDICT" \
+          --arg summaryFile "$SUMMARY_FILE_VERDICT" \
+          --arg prior "$WAKE_GRADE_PRIOR_VERDICT" \
+          --arg grade "$WAKE_JOURNAL_GRADE" \
+          '{
+            schema: "openclaw.k6.verdict-reconciliation.v1",
+            selectedVerdict: $selected,
+            selectedSource: $selectedSource,
+            vuLogVerdict: $vuLog,
+            summaryFileVerdict: $summaryFile,
+            priorVerdict: $prior,
+            verdictPolicyApplied: true,
+            honestLimitPolicyApplied: false,
+            reason: ("the wake journal grade (" + $grade + ") failed a predicate: an aborted, folded or non-idle wake, or a missing journal half, is FAIL-candidate (docs#638)")
+          }' > "$RUN_DIR/verdict-reconciliation.json"
+        echo "[$ROW_ID] WAKE JOURNAL GRADE: FAIL-candidate ($RUN_DIR/$WAKE_JOURNAL_GRADE)"
       fi
     fi
 

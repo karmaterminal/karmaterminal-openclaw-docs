@@ -1,0 +1,304 @@
+{
+  "schema": "openclaw.k6.proof-row-manifest.v1",
+  "rowId": "R-CW-IDLE-WAKE",
+  "issue": 638,
+  "candidateSha": "${OPENCLAW_CANDIDATE_SHA}",
+  "seat": "${OPENCLAW_SEAT_NAME:-unset}",
+  "sessionKey": "${OPENCLAW_SESSION_KEY:-main}",
+  "transport": "websocket",
+  "toolSurface": "typed-tool",
+  "mutates": false,
+  "timeoutSeconds": 240,
+  "gateway": {
+    "wsEnv": "OPENCLAW_GATEWAY_WS",
+    "tokenEnv": "OPENCLAW_GATEWAY_TOKEN"
+  },
+  "scenario": {
+    "name": "r-cw-idle-wake",
+    "description": "Typed continue_work() idle wake after the electing request is gone. An observer socket subscribes first; the elector sends one sessions.send asking for continue_work with delaySeconds 60 and closes once the electing run ends, long before dueAt. PASS needs a lifecycle start of a different run that ends clean and answers the nonce, plus a journal with the idle drain and no fold, abort or reply-run failure.",
+    "methods": [
+      "sessions.create",
+      "sessions.messages.subscribe",
+      "sessions.send",
+      "chat.history"
+    ],
+    "status": "runnable",
+    "file": "r-cw-idle-wake.js"
+  },
+  "invocation": {
+    "tool": "continue_work",
+    "delaySeconds": 60,
+    "reason": "k6-proof-R-CW-IDLE-WAKE-{{nonce}}",
+    "idempotencyKeyPrefix": "R-CW-IDLE-WAKE",
+    "scheduledMarker": "CW-IDLE-SCHEDULED",
+    "doneMarker": "CW-IDLE-WOKE",
+    "journalGrader": "scripts/grade-idle-wake.mjs"
+  },
+  "expectedReceipts": [
+    {
+      "name": "tool-invoke-accepted",
+      "required": true,
+      "description": "sessions.send from the elector socket returned the electing run id."
+    },
+    {
+      "name": "continue-work-tool-result-scheduled",
+      "required": true,
+      "description": "In chat.history, the nonce-bound continue_work call's own toolResult reports scheduled and CW-IDLE-SCHEDULED follows in that turn (lib/continue-work-chain.mjs)."
+    },
+    {
+      "name": "electing-run-ended",
+      "required": true,
+      "description": "The observer saw the electing run's lifecycle end (not aborted, no error; a yielded end is allowed) before the earliest dueAt minus a 5 s margin."
+    },
+    {
+      "name": "electing-request-drained",
+      "required": true,
+      "description": "The electing request is gone before dueAt: its sessions.send response returned, and the elector socket that carried it was closed after the electing end and before dueAt minus the margin, with no frame sent after. Harness-side witness; the product emits no request-drain event (see review notes)."
+    },
+    {
+      "name": "idle-retry-fired",
+      "required": true,
+      "description": "Journal: for the session, work-parked-on-turn-end, then work-idle-retry-fired trigger=reply-run-ended, then work-hedge-fired, then work-wake, in that order (lib/idle-wake-journal.mjs). The idle retry fires only once the electing reply run has ended."
+    },
+    {
+      "name": "wake-run-distinct",
+      "required": true,
+      "description": "A lifecycle start for a run id other than the electing run, in the session, at or after the earliest dueAt and after the elector closed."
+    },
+    {
+      "name": "wake-run-succeeded",
+      "required": true,
+      "description": "That run's lifecycle end has aborted:false, no error, no yield and no failure status (gatewayLifecycleSucceeded)."
+    },
+    {
+      "name": "wake-nonce-reply",
+      "required": true,
+      "description": "CW-IDLE-WOKE <nonce> in assistant text after the nonce-bound [continuation:wake] row, in a row whose __openclaw.runId is the wake run."
+    },
+    {
+      "name": "no-fold",
+      "required": true,
+      "description": "No work-folded-active anywhere in the journal window, no work-superseded or fold-note-undelivered for the session, and no [system:continuation-note] carrying the nonce in the transcript."
+    },
+    {
+      "name": "no-abort",
+      "required": true,
+      "description": "No \"Embedded agent failed before reply\" and no work-reply-run-failed anywhere in the journal window, no drive-skip, cancel or error line for the session, and no aborted lifecycle end for either run."
+    },
+    {
+      "name": "idle-wake-grade",
+      "required": true,
+      "description": "idle-wake-grade.json: the joined observation + journal grade written by run-proofs.sh through scripts/grade-idle-wake.mjs; public-safe (no raw line, session key or run id)."
+    },
+    {
+      "name": "trace-id",
+      "required": true,
+      "description": "Unique safe-fingerprint correlation to a public-safe Tempo projection containing same-trace continue_work tool, continuation.work, and continuation.work.fire spans"
+    },
+    {
+      "name": "tempo-trace-json",
+      "required": true,
+      "description": "Public-safe Tempo trace JSON (tempo-trace-<id>.json) for the continue_work tool → continuation.work → continuation.work.fire topology, collected by collect-continuation-trace.mjs. Required for every continuation row (#600)."
+    },
+    {
+      "name": "continuation-trace-correlation",
+      "required": true,
+      "description": "continuation-trace-correlation.json: exactly one Tempo trace matched by the row’s reason hash and length, holding one continuation.work span, its continuation.work.fire span(s), and the originating continue_work tool span on one trace and chain."
+    }
+  ],
+  "artifactDestination": {
+    "root": "PROOFS",
+    "sha": "${OPENCLAW_CANDIDATE_SHA}",
+    "row": "R-CW-IDLE-WAKE",
+    "seat": "${OPENCLAW_SEAT_NAME:-unset}",
+    "runDirPrefix": "k6-run"
+  },
+  "review": {
+    "candidateOnly": true,
+    "foldRequiresReview": true,
+    "notes": "Regression row for the C″ idle-wake abort (docs#638, openclaw-bootstrap#1974): run on an isolated proof gateway only (composite-launcher.sh, its own unit, token and port, runner on the same host), never the live unit, because the journal window is graded whole. Controls: RED at 8e3278a05e3a300465d20a361029c2610a308fd3, GREEN at e8a8cb113fb4c9a8356e981899858aa12c4e9ac6, GREEN at the #129388 candidate once the idle-wake commit is on it. electing-request-drained is a harness-side witness (the request answered and the connection that carried it closed before dueAt); whether the inherited scope is the WS connection or the sessions.send request is unverified, so the row ends both. The token form (CONTINUE_WORK:N) of the idle wake is not covered by this row: it is owed as its own row or named as an honest limit at fold. Grade only through run-proofs.sh: evidence-writer.mjs refuses this row because it cannot join the journal."
+  },
+  "telemetryContract": {
+    "schema": "openclaw.k6.row-telemetry-contract.v1",
+    "census": {
+      "issue": "karmaterminal/openclaw#1254",
+      "reportCommit": "39803b297bd4786db3971eb82a3a7fd0b29bc643",
+      "productBasis": "6b09b1dbe938ab6b5f56eaf4e58f1ed243f89955",
+      "limits": "Only 8 continuation.work entry spans were accepted fleet-wide in 24h (182 in 7d). This row’s trace receipt joins the continue_work tool span to continuation.work and continuation.work.fire by shared trace, which is the only join available: the entry span carries no origin, session, turn, or run identity, and there is no proof marker separating this row’s fire from an organic one."
+    },
+    "enforcement": "advisory",
+    "rebindable": false,
+    "productInstrumentationPrerequisite": true,
+    "prerequisiteRows": [
+      "R-OBS-CONT-PROVENANCE",
+      "R-OBS-PROOF-MARKER",
+      "R-OBS-BACKEND-DISPOSITION"
+    ],
+    "rebindReceipts": [
+      "trace-id"
+    ],
+    "expectedTelemetry": {
+      "spans": [
+        {
+          "name": "continuation.work",
+          "role": "accepted-entry",
+          "emittedByProduct": true
+        },
+        {
+          "name": "continuation.work.fire",
+          "role": "fire",
+          "emittedByProduct": true
+        },
+        {
+          "name": "openclaw.tool.execution",
+          "role": "tool-execution",
+          "emittedByProduct": true
+        }
+      ],
+      "attributes": [
+        {
+          "key": "continuation.chain.id",
+          "purpose": "chain",
+          "emittedByProduct": true,
+          "publicSafeForm": "sha256-16",
+          "notes": "Emitted today and already asserted by the row’s trace-correlation resolver. It is the strongest join currently available and it is not an identity."
+        },
+        {
+          "key": "reason.hash",
+          "purpose": "reason",
+          "emittedByProduct": true,
+          "publicSafeForm": "sha256-16"
+        },
+        {
+          "key": "reason.length",
+          "purpose": "reason",
+          "emittedByProduct": true,
+          "publicSafeForm": "integer"
+        },
+        {
+          "key": "continuation.signal.origin",
+          "purpose": "origin",
+          "emittedByProduct": false,
+          "publicSafeForm": "enum",
+          "productIssue": "karmaterminal/openclaw#1254",
+          "notes": "Accepted entry spans carry no signal.kind on the census product basis; origin is contracted by R-OBS-CONT-PROVENANCE."
+        },
+        {
+          "key": "continuation.origin.run.fingerprint",
+          "purpose": "run",
+          "emittedByProduct": false,
+          "publicSafeForm": "salted-fingerprint",
+          "productIssue": "karmaterminal/openclaw#1254"
+        },
+        {
+          "key": "continuation.session.fingerprint",
+          "purpose": "session",
+          "emittedByProduct": false,
+          "publicSafeForm": "salted-fingerprint",
+          "productIssue": "karmaterminal/openclaw#1254"
+        },
+        {
+          "key": "continuation.turn.fingerprint",
+          "purpose": "turn",
+          "emittedByProduct": false,
+          "publicSafeForm": "salted-fingerprint",
+          "productIssue": "karmaterminal/openclaw#1254"
+        },
+        {
+          "key": "openclaw.proof.run_id",
+          "purpose": "proof-run",
+          "emittedByProduct": false,
+          "publicSafeForm": "sha256-16",
+          "productIssue": "karmaterminal/openclaw#1254",
+          "notes": "No k6/Project-81 resource or trace marker exists, so this row’s traffic cannot be separated from organic fleet traffic in a later census."
+        }
+      ]
+    },
+    "redaction": {
+      "rule": "The wake reason is published as a digest and a length. The raw reason, the wake sentinel instruction body, raw session keys, and tokens never enter the artifact.",
+      "forbiddenInArtifacts": [
+        "raw reason",
+        "prompt body",
+        "raw session key",
+        "gateway token"
+      ]
+    },
+    "controls": {
+      "positive": "The electing run ends and its socket closes well before dueAt, a different run starts after dueAt, ends clean and answers CW-IDLE-WOKE, and the journal shows the idle drain before the timer.",
+      "negative": "An aborted wake (C″ RED at 8e3278a0: \"Embedded agent failed before reply: This operation was aborted\"), a folded wake, a wake in the electing run, or a timer firing before the electing reply run drained is FAIL-candidate.",
+      "notes": "The trace receipt proves the continue_work → continuation.work → continuation.work.fire topology only; the idle-drain and no-abort predicates rest on lifecycle events and the journal, which have no telemetry expression."
+    },
+    "backendUnavailable": {
+      "disposition": "PARTIAL-candidate",
+      "treatZeroAsAbsence": false,
+      "requiredCompletenessKeys": [
+        "totalBlocks",
+        "completedJobs",
+        "inspectedBytes",
+        "tempoApiStatus"
+      ],
+      "rebindKeys": [
+        "candidate_sha",
+        "row_id",
+        "seat",
+        "run_id",
+        "window_start_utc",
+        "window_end_utc",
+        "traceql_query",
+        "continuation.chain.id",
+        "reason.hash"
+      ],
+      "notes": "A degraded Tempo makes the trace receipt unavailable. That is receipt debt, not evidence that no wake occurred."
+    },
+    "artifact": {
+      "schema": "openclaw.k6.proof-row-result.v1",
+      "requiredFiles": [
+        "EVIDENCE.md",
+        "row-result.json",
+        "k6-summary.json",
+        "seat-readiness.json",
+        "idle-wake-grade.json"
+      ]
+    },
+    "verdictAuthority": {
+      "passScope": "behavioral-only",
+      "pass": "Every observation and journal predicate holds (lib/idle-wake-journal.mjs) and the trace receipt is present. Behavioral only.",
+      "partial": "Only telemetry debt: the trace receipt is missing or the backend is degraded while every behavioral predicate holds. A missing behavioral predicate is never PARTIAL.",
+      "fail": "Any behavioral predicate fails: the electing run or request still alive at dueAt, no distinct wake run, an aborted or failed wake, a fold, a missing idle drain, a missing journal, or the nonce reply from another run."
+    },
+    "execution": {
+      "deterministicK6": "r-cw-idle-wake.js holds an observer and an elector socket (k6/websockets) and grades the observation half; scripts/grade-idle-wake.mjs joins the journal half inside run-proofs.sh.",
+      "manual": "None. A manual fire cannot grade the journal half and is not row evidence.",
+      "relationship": "Deterministic k6 plus the journal join is the verdict authority."
+    }
+  },
+  "liveRunSafety": {
+    "classification": "k6-runnable",
+    "requiresLiveGatewayToken": true,
+    "requiresTargetSessionKey": false,
+    "requiresCandidateSha": true,
+    "requiresExternalAgentOrToolInvocation": true,
+    "requiresDisposableSession": true,
+    "sameSessionConcurrencySafe": false,
+    "expectedArtifactClass": "PASS-candidate",
+    "requiredReceipts": [
+      "seat-readiness",
+      "tool-invoke-accepted",
+      "continue-work-tool-result-scheduled",
+      "electing-run-ended",
+      "electing-request-drained",
+      "idle-retry-fired",
+      "wake-run-distinct",
+      "wake-run-succeeded",
+      "wake-nonce-reply",
+      "no-fold",
+      "no-abort",
+      "idle-wake-grade",
+      "trace-id",
+      "tempo-trace-json",
+      "continuation-trace-correlation"
+    ],
+    "foldRequiresReview": true,
+    "notes": "Isolated proof gateway only. The scenario always creates a disposable session and never sends to the configured one. Serialize per session (sameSessionConcurrencySafe=false). PASS-candidate needs every receipt; any failed predicate is FAIL-candidate, never PARTIAL. The scenario prints the observation half; run-proofs.sh joins the journal half through scripts/grade-idle-wake.mjs and can only lower the verdict."
+  }
+}

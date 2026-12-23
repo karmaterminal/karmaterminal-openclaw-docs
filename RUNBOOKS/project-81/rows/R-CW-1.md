@@ -60,3 +60,28 @@ human-facing main lane as the target session.
 If `CW-SCHEDULED` appears but `CW-WOKE` does not, fold the run as
 `PARTIAL-candidate` unless session history independently proves the wake turn
 executed and emitted the exact sentinel.
+
+## Repairs — 2026-12-22 (docs#638)
+
+- **The wake is bound to a different run id.** `CW-WOKE <nonce>` counts only
+  from a row whose `__openclaw.runId` differs from the run `sessions.send`
+  returned. A `CW-WOKE` in the dispatch run is `FAIL-candidate`; a row (or a
+  send response) with no run id cannot be bound and stays `PARTIAL-candidate`.
+- **Fold and abort are FAIL, not PARTIAL.** The scenario fails on a
+  `[system:continuation-note]` carrying the nonce and on an aborted or errored
+  lifecycle end of another run in the session. `run-proofs.sh` joins the
+  gateway journal (`scripts/grade-idle-wake.mjs --row R-CW-1`) and fails the
+  row on `work-folded-active`, `Embedded agent failed before reply` or
+  `work-reply-run-failed` in the window. A missing journal leaves the
+  scenario's verdict alone for this row.
+- **The legacy `scenarios/r-cw-1.js` earns no credit.** It prints
+  `PASS (infrastructure)` without invoking `continue_work`. `run-proof.sh`
+  refuses it unless `OPENCLAW_PROOFS_ALLOW_INFRASTRUCTURE_ONLY=1`,
+  `k6-proof.yml` no longer offers it, and `evidence-writer.mjs` refuses its
+  output (`scripts/scenario-credit.mjs`).
+- **Not an idle-wake proof.** The electing socket stays open through the fire
+  and the delay is 5 s, so R-CW-1 cannot show that a wake survives the end of
+  the request that elected it. `R-CW-IDLE-WAKE` owns that.
+
+The repeatability note above ("fold the run as PARTIAL-candidate") now holds
+only for a missing `CW-WOKE` with no fold or abort observed.

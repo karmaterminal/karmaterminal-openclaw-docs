@@ -351,7 +351,14 @@ GitHub Actions workflow choices. Current workflow-runnable basenames are:
 - `r-obs-2`
 - `r-rc-1`
 - `r-rc-2-delegate-request-compaction`
-- `r-cw`
+
+The manifestless legacy scenarios `scenarios/r-cw-1.js` and `scenarios/r-cw.js` print
+`VERDICT: PASS (infrastructure)` without invoking any continuation. They earn no behavioral
+credit: `run-proof.sh` refuses them unless `OPENCLAW_PROOFS_ALLOW_INFRASTRUCTURE_ONLY=1`
+(and then prints `NO BEHAVIORAL CREDIT`), `k6-proof.yml` no longer offers them,
+`evidence-writer.mjs` refuses their output and `run-proofs.sh` never takes a bare `PASS`
+summary verdict (`scripts/scenario-credit.mjs`). R-CW-1 is proved by
+`r-cw-1-tool-schedule-wake` through `manifests/r-cw-1.json`.
 
 Example:
 
@@ -1528,6 +1535,8 @@ true at `2273ef64d5`.
 | R-CW-DELEGATE-CHILD-LIVE | `static-corpus-row-validator` | offline/read-only | PASS-candidate; static committed-packet validator, no fresh gateway behavior |
 | R-CW-DELEGATE-SELF-CONTINUATION | `r-cw-delegate-self-continuation` | websocket/typed-tool | PASS-candidate; runnable candidate requiring row review |
 | R-CW-DELEGATE-TOKEN | `static-corpus-row-validator` | offline/read-only | PASS-candidate; static committed-packet validator, no fresh gateway behavior |
+| R-CW-IDLE-WAKE | `r-cw-idle-wake` | websocket/typed-tool (observer + elector sockets, journal join) | PASS-candidate only when every observation and journal predicate holds (`lib/idle-wake-journal.mjs`); any failed predicate is FAIL-candidate, never PARTIAL. Isolated proof gateway only; graded only by `run-proofs.sh` (`scripts/grade-idle-wake.mjs`); see `RUNBOOKS/project-81/rows/R-CW-IDLE-WAKE.md` |
+| R-HB-DELIVERY | `r-hb-delivery` | websocket/typed-tool (cron.add/run/runs/remove + reader-bot destination read-back) | NOT FIREABLE: refuses without an explicit scratch-channel config and fire acknowledgement (`lib/hb-delivery.mjs`), and is orchestration-required. PASS-candidate only when every positive is read back from the destination and every refusal control shows the guard text with a complete bounded read-back; a case without a verified route-change mechanism caps the row at HONEST-LIMIT-candidate; see `RUNBOOKS/project-81/rows/R-HB-DELIVERY.md` |
 | R-CW-MULTI | `static-corpus-row-validator` | offline/read-only | PASS-candidate; static committed-packet validator, no fresh gateway behavior |
 | R-CW-MULTI-COLLAPSE | `static-corpus-row-validator` | offline/read-only | PASS-candidate; static committed-packet validator, no fresh gateway behavior |
 | R-CW-TOKEN | `r-cw-token-bracket` | websocket/bracket-token | PASS-candidate; runnable candidate requiring row review |

@@ -1,0 +1,122 @@
+{
+  "schema": "openclaw.k6.proof-row-manifest.v1",
+  "rowId": "R-HB-DELIVERY",
+  "issue": 638,
+  "candidateSha": "${OPENCLAW_CANDIDATE_SHA}",
+  "seat": "${OPENCLAW_SEAT_NAME:-isolated-proof-gateway}",
+  "sessionKey": "${OPENCLAW_SESSION_KEY:-unset}",
+  "transport": "websocket",
+  "toolSurface": "typed-tool",
+  "mutates": true,
+  "timeoutSeconds": 1800,
+  "scenario": {
+    "name": "r-hb-delivery",
+    "status": "runnable",
+    "file": "r-hb-delivery.js",
+    "description": "A scheduled (cron/heartbeat) delivery survives the queue-time vs run-time route recheck, and a real route change is still refused. The product guard (src/cron/session-run.ts:167-203) compares channel, recipient, (accountId ?? DEFAULT_ACCOUNT_ID) (the fix at :194-195) and thread before delivering; before the fix an omitted account at queue time and an explicit default at run time refused a delivery bound for the same place. PASS needs the nonce read back from the destination channel by an independent reader bot, not a delivered status (docs#638; 🌻's finding 3 on openclaw-bootstrap#1974).",
+    "methods": [
+      "cron.add",
+      "cron.run",
+      "cron.runs",
+      "cron.remove",
+      "GET /channels/{id}/messages (reader bot)"
+    ],
+    "notes": "NOT FIREABLE WITHOUT A SCRATCH CHANNEL. The isolated proof gateway carries no channels, and no scratch Discord sender account, scratch channel or reader bot exists for this row yet. The scenario refuses before opening any socket or making any HTTP request unless OPENCLAW_HB_SCRATCH_CONFIG names a scratch config (scratchOnly true, ownerGo named, never a prince room) and OPENCLAW_HB_SCRATCH_FIRE_ACK is exactly scratch-channel-only-owner-go-recorded, and the reader token env var it names is set. The config never enters the repository. The route-change mechanism for the RED (omitted-to-default) and for each refusal control is UNVERIFIED: the survey found no verified way to change a queued run's resolved route (session lastAccountId while queued, or cron.update re-resolution); each must be supplied by the config as a gateway RPC marked verified at the candidate, or that case is not built and the row is HONEST-LIMIT-candidate at best."
+  },
+  "invocation": {
+    "operatorProcedure": "manual k6 run of scenarios/r-hb-delivery.js on an isolated proof gateway, inside a recorded window",
+    "scratchConfigEnv": "OPENCLAW_HB_SCRATCH_CONFIG",
+    "fireAckEnv": "OPENCLAW_HB_SCRATCH_FIRE_ACK",
+    "fireAck": "scratch-channel-only-owner-go-recorded",
+    "scratchConfigSchema": "openclaw.k6.hb-scratch-delivery.v1",
+    "cases": [
+      "unchanged-named-account",
+      "omitted-to-default",
+      "default-to-omitted",
+      "changed-named-account",
+      "changed-recipient",
+      "changed-channel",
+      "changed-thread"
+    ],
+    "redCase": "omitted-to-default (refused at openclaw 8e3278a0, delivered at e8a8cb11)",
+    "doneMarker": "HB-DELIVERY",
+    "grader": "lib/hb-delivery.mjs gradeHbDelivery"
+  },
+  "expectedReceipts": [
+    {
+      "name": "scratch-config-guard",
+      "required": true,
+      "description": "The row fired only under an explicit scratch-channel config (OPENCLAW_HB_SCRATCH_CONFIG, schema openclaw.k6.hb-scratch-delivery.v1, scratchOnly true, ownerGo named) and the exact fire acknowledgement OPENCLAW_HB_SCRATCH_FIRE_ACK; the evidence carries the config and owner-go fingerprints only. Without them the scenario refuses before any socket or HTTP request (lib/hb-delivery.mjs resolveScratchDeliveryConfig)."
+    },
+    {
+      "name": "destination-anchor",
+      "required": true,
+      "description": "Before each case is scheduled, the reader bot reads the newest message id in the destination channel (or thread); read-back counts only messages after it."
+    },
+    {
+      "name": "cron-job-lifecycle",
+      "required": true,
+      "description": "cron.add (agentTurn on the disposable delivery session, delivery announce to the scratch route), cron.run mode force, cron.runs until the run reports finished, cron.remove; job and run ids appear only as sha256/16 fingerprints."
+    },
+    {
+      "name": "positive-destination-readback",
+      "required": true,
+      "description": "Each positive case (unchanged-named-account, omitted-to-default, default-to-omitted): the run finished ok AND the reader found HB-DELIVERY <case nonce> in the destination after the anchor, authored by the scratch sender. A cron.runs deliveryStatus of delivered alone is not delivery."
+    },
+    {
+      "name": "refusal-guard-text",
+      "required": true,
+      "description": "Each refusal control (changed-named-account, changed-recipient, changed-channel, changed-thread): the run error carries 'Automation delivery policy or route changed while queued' (src/cron/session-run.ts:200 at openclaw e8a8cb11) and deliveryStatus is not delivered."
+    },
+    {
+      "name": "refusal-complete-readback",
+      "required": true,
+      "description": "Each refusal control: a complete bounded read-back of the original destination over the whole window (every page read without a failed request) found no case nonce. A refusal without a complete read-back is PARTIAL, never PASS."
+    },
+    {
+      "name": "cleanup",
+      "required": true,
+      "description": "Every job the run added was removed (cron.remove), recorded per case."
+    },
+    {
+      "name": "hb-delivery-grade",
+      "required": true,
+      "description": "lib/hb-delivery.mjs gradeHbDelivery over every case: any failed case FAIL-candidate; any unproven case PARTIAL-candidate; any case without a configured, verified route mutation HONEST-LIMIT-candidate; else PASS-candidate."
+    }
+  ],
+  "artifactDestination": {
+    "root": "PROOFS",
+    "sha": "${OPENCLAW_CANDIDATE_SHA}",
+    "row": "R-HB-DELIVERY",
+    "seat": "${OPENCLAW_SEAT_NAME:-isolated-proof-gateway}",
+    "runDirPrefix": "hb-delivery"
+  },
+  "review": {
+    "candidateOnly": true,
+    "foldRequiresReview": true,
+    "notes": "Candidate receipts only; folding is a reviewed step. The row stays MISSING until an owner provisions a scratch Discord sender, scratch channel and reader bot on an isolated proof gateway and gives the go. RED at openclaw 8e3278a0 (omitted-to-default refused), GREEN at e8a8cb11. A case whose route change has no configured, verified mechanism is not built and caps the row at HONEST-LIMIT-candidate. evidence-writer.mjs refuses this row: its verdict is the scenario's own grade."
+  },
+  "liveRunSafety": {
+    "classification": "orchestration-required",
+    "requiresLiveGatewayToken": true,
+    "requiresTargetSessionKey": false,
+    "requiresCandidateSha": true,
+    "requiresExternalAgentOrToolInvocation": true,
+    "requiresHumanConfirmation": true,
+    "sameSessionConcurrencySafe": false,
+    "expectedArtifactClass": "PASS-candidate",
+    "requiredReceipts": [
+      "seat-readiness",
+      "scratch-config-guard",
+      "destination-anchor",
+      "cron-job-lifecycle",
+      "positive-destination-readback",
+      "refusal-guard-text",
+      "refusal-complete-readback",
+      "cleanup",
+      "hb-delivery-grade"
+    ],
+    "foldRequiresReview": true,
+    "notes": "run-proof.sh, run-proofs.sh and live-run-guard.mjs refuse orchestration-required rows, and the scenario itself refuses without the scratch config and fire acknowledgement (lib/hb-delivery.mjs). It sends real Discord messages to the scratch channel, so it runs only by hand, on an isolated gateway, with the owner's go recorded."
+  }
+}

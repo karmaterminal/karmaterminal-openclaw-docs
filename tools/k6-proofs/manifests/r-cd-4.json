@@ -106,7 +106,7 @@
   "review": {
     "candidateOnly": true,
     "foldRequiresReview": true,
-    "notes": "Cross-session targeted return. PASS-candidate requires a primed target, dispatch acceptance, a nonce-bound child identity, exact assistant acknowledgement TARGET-ACK {{nonce}} in the TARGET session after return consumption, and no matching parent acknowledgement. Raw child output, prompt echoes, unrelated messages, and nested session-key mentions fail closed."
+    "notes": "Cross-session targeted return. PASS-candidate requires a primed target, dispatch acceptance, the parent's own scheduled continue_delegate receipt for this target, a nonce-bound child identity, exact assistant acknowledgement TARGET-ACK {{nonce}} in the TARGET session after return consumption, and no matching parent acknowledgement. Raw child output, prompt echoes, unrelated messages, and nested session-key mentions fail closed."
   },
   "telemetryContract": {
     "schema": "openclaw.k6.row-telemetry-contract.v1",

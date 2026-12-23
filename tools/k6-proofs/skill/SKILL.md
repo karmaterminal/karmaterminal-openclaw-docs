@@ -235,8 +235,13 @@ The writer checks the receipt's signature with `OPENCLAW_GATEWAY_TOKEN`, compare
 gateway, unit, selected rows and spawn depths with the values still exported, and compares
 `--seat`, `--sha` and `--row` with its seat, candidate and selected rows; any difference rejects
 the receipt. The `outcome` the writer puts in `row-result.json` comes only from the delegate
-fields `tool_accepted`, `prompt_sent`, `task_created` and `child_spawned`, which R-CW-2 does not
-print, so for R-CW-2 it is `FAIL-candidate` whatever the run did; take that row's verdict from the
+fields: acceptance (`tool_accepted`, `prompt_sent`, or R-CD-4's `dispatch_send_accepted`, which
+only says the turn started), a child (`task_created`, `child_spawned`), and R-CD-4's
+`delegate_scheduled`. Acceptance alone is `PARTIAL-candidate`; acceptance and a child is
+`PASS-candidate`, except that R-CD-4, or evidence carrying either of its fields, also needs
+`delegate_scheduled: true` and otherwise stays `PARTIAL-candidate`. R-CW-2
+prints none of these, so for R-CW-2 it is `FAIL-candidate` whatever the run did, and R-CD-4 prints
+no child field, so for R-CD-4 it is at most `PARTIAL-candidate`; take those rows' verdicts from the
 scenario's `VERDICT:` line, as `tools/k6-proofs/scripts/run-proofs.sh` does. The writer refuses
 R-CD-2, which `run-proofs.sh` handles with its own authority context and receipt resolver.
 

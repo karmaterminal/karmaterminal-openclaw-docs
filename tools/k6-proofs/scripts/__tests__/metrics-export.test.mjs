@@ -246,6 +246,50 @@ test('requires enabled, not merely non-empty, cross-session targeting in public-
   });
 });
 
+test('R-CD-4: dispatch_send_accepted is dispatch-accepted only; delegate-scheduled follows the tool result', async () => {
+  const worlds = [
+    { name: 'scheduled', delegate: { delegate_scheduled: true }, scheduled: 'present', value: 1 },
+    { name: 'not-scheduled', delegate: { delegate_scheduled: false }, scheduled: 'missing', value: 0 },
+    { name: 'absent', delegate: {}, scheduled: 'unknown', value: 0 },
+  ];
+  for (const world of worlds) {
+    await withTmp(async (dir) => {
+      const runDir = join(dir, '20261223T010000Z-r-cd-4');
+      await mkdir(runDir, { recursive: true });
+      await writeFile(join(runDir, 'row-manifest.json'), `${JSON.stringify({
+        rowId: 'R-CD-4',
+        candidateSha: 'cea9e4296b7e5cd37f0a491d637ef8459ea2e737',
+        seat: 'emeric',
+        transport: 'websocket', toolSurface: 'typed-tool',
+        scenario: { name: 'r-cd-4', file: 'r-cd-4-target-session-key.js' },
+        liveRunSafety: { requiredReceipts: ['dispatch-accepted', 'tool-accepted', 'tool-invoke-accepted', 'delegate-scheduled'] },
+      }, null, 2)}\n`);
+      await writeReadiness(runDir, {
+        row: 'R-CD-4', scenario: 'r-cd-4-target-session-key.js',
+        candidateSha: 'cea9e4296b7e5cd37f0a491d637ef8459ea2e737', seat: 'emeric',
+      });
+      await writeFile(join(runDir, 'run-result.json'), `${JSON.stringify({
+        k6ExitCode: 0, candidateOnly: true, foldRequiresReview: true,
+        review: { status: 'ready-for-human-review', pendingReceipts: [] },
+      }, null, 2)}\n`);
+      await writeFile(join(runDir, 'evidence.jsonl'), `${JSON.stringify({ dispatch_send_accepted: true, ...world.delegate })}\n`);
+
+      const prom = join(dir, 'metrics.prom');
+      const run = runExporter(['--run-dir', runDir, '--prometheus-out', prom]);
+      assert.equal(run.status, 0, run.stderr || run.stdout);
+      const promText = await readFile(prom, 'utf8');
+      assert.match(promText, /receipt_name="dispatch-accepted"[^\n]*receipt_status="present"[^\n]*\} 1/, world.name);
+      assert.match(promText, /receipt_name="tool-accepted"[^\n]*receipt_status="unknown"[^\n]*\} 0/, world.name);
+      assert.match(promText, /receipt_name="tool-invoke-accepted"[^\n]*receipt_status="unknown"[^\n]*\} 0/, world.name);
+      assert.match(
+        promText,
+        new RegExp(`receipt_name="delegate-scheduled"[^\n]*receipt_status="${world.scheduled}"[^\n]*\\} ${world.value}`),
+        world.name,
+      );
+    });
+  }
+});
+
 test('metrics consumer rejects missing, stale, invalid, and mismatched readiness before output', async (t) => {
   for (const variant of ['missing', 'stale-v1', 'invalid-signature', 'mismatched-unit']) {
     await t.test(variant, async () => {

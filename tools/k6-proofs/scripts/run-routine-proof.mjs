@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+// Reuse an authenticated target. Never log in, copy provider credentials, or create sessions.
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, readFileSync, readdirSync, lstatSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { validateReadinessReceipt } from './target-readiness.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, '../../..');
+const SHA = /^[a-f0-9]{40}$/u;
+const ID = /^[a-zA-Z0-9][a-zA-Z0-9._:@/-]*$/u;
+const FIELDS = ['candidateSha', 'runtimeSha', 'docsSha', 'gatewayWs', 'unit', 'seat',
+  'session', 'rows', 'requiredDepth', 'expectedDepth'];
+
+export function bindingEnvironment(binding, inherited = {}) {
+  if (!binding || typeof binding !== 'object' || Array.isArray(binding) ||
+      Object.keys(binding).some((key) => !FIELDS.includes(key))) throw new Error('invalid binding fields');
+  for (const key of ['candidateSha', 'runtimeSha', 'docsSha']) {
+    if (!SHA.test(binding[key] ?? '')) throw new Error(`invalid ${key}`);
+  }
+  if (binding.candidateSha !== binding.runtimeSha) throw new Error('exact candidate runtime required');
+  for (const key of ['unit', 'seat', 'session']) {
+    if (!ID.test(binding[key] ?? '')) throw new Error(`invalid ${key}`);
+  }
+  if (!/^agent:[^:]+:proof-disposable[-:][A-Za-z0-9:_-]+$/u.test(binding.session)) {
+    throw new Error('an explicitly created proof-disposable session is required');
+  }
+  if (!Array.isArray(binding.rows) || !binding.rows.length ||
+      binding.rows.some((row) => typeof row !== 'string' || !/^R-[A-Z0-9-]+$/u.test(row)) ||
+      new Set(binding.rows).size !== binding.rows.length) throw new Error('explicit unique row IDs required');
+  for (const key of ['requiredDepth', 'expectedDepth']) {
+    if (!Number.isSafeInteger(binding[key]) || binding[key] < 1) throw new Error(`invalid ${key}`);
+  }
+  if (binding.expectedDepth < binding.requiredDepth) throw new Error('insufficient expected depth');
+  const url = new URL(binding.gatewayWs);
+  if (url.username || url.password || url.search || url.hash ||
+      !['ws:', 'wss:'].includes(url.protocol) ||
+      (url.protocol === 'ws:' && !['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname))) {
+    throw new Error('target requires loopback ws or authenticated-transport wss; no URL credentials');
+  }
+  if (typeof inherited.OPENCLAW_GATEWAY_TOKEN !== 'string' || !inherited.OPENCLAW_GATEWAY_TOKEN.trim()) {
+    throw new Error('protected OPENCLAW_GATEWAY_TOKEN environment is required; no login will be attempted');
+  }
+  const env = {};
+  for (const key of ['PATH', 'HOME', 'LANG', 'LC_ALL', 'TMPDIR', 'K6_BIN', 'TEMPO_URL', 'OPENCLAW_TEMPO_URL']) {
+    if (inherited[key] !== undefined) env[key] = inherited[key];
+  }
+  return Object.assign(env, {
+    OPENCLAW_GATEWAY_TOKEN: inherited.OPENCLAW_GATEWAY_TOKEN,
+    OPENCLAW_CANDIDATE_SHA: binding.candidateSha, OPENCLAW_RUNTIME_SHA: binding.runtimeSha,
+    OPENCLAW_DOCS_SHA: binding.docsSha, OPENCLAW_GATEWAY_WS: binding.gatewayWs,
+    OPENCLAW_GATEWAY_UNIT: binding.unit, OPENCLAW_SEAT_NAME: binding.seat,
+    OPENCLAW_SESSION_KEY: binding.session, OPENCLAW_SELECTED_ROWS: binding.rows.join(','),
+    OPENCLAW_REQUIRED_MAX_SPAWN_DEPTH: String(binding.requiredDepth),
+    OPENCLAW_EXPECTED_MAX_SPAWN_DEPTH: String(binding.expectedDepth),
+  });
+}
+
+export function launch(binding, { outDir, execute = false, inherited = process.env,
+  run = spawnSync, verify = validateReadinessReceipt } = {}) {
+  const env = bindingEnvironment(binding, inherited);
+  if (!outDir) throw new Error('empty private output directory is required');
+  const output = resolve(outDir);
+  mkdirSync(output, { recursive: true, mode: 0o700 });
+  const stat = lstatSync(output);
+  if (!stat.isDirectory() || stat.isSymbolicLink() || (stat.mode & 0o077) !== 0 ||
+      (process.getuid && stat.uid !== process.getuid()) || readdirSync(output).length) {
+    throw new Error('output must be an empty private directory owned by this user');
+  }
+  const ready = run(process.execPath, [join(HERE, 'seat-readiness-preflight.mjs'), '--json'], {
+    cwd: ROOT, env, encoding: 'utf8', timeout: 60000, maxBuffer: 2 * 1024 * 1024,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  // Do not forward child errors: even a failing binary must not leak credentials.
+  if (ready.error || ready.status !== 0) throw new Error('readiness failed; no rows dispatched');
+  let receipt;
+  try { receipt = JSON.parse(ready.stdout); } catch { throw new Error('invalid readiness output; no rows dispatched'); }
+  const verified = verify(receipt, {
+    signingKey: env.OPENCLAW_GATEWAY_TOKEN, candidateSha: binding.candidateSha,
+    runtimeSha: binding.runtimeSha, docsSha: binding.docsSha, gatewayWs: binding.gatewayWs,
+    seat: binding.seat, unit: binding.unit, rows: binding.rows,
+    requiredDepth: binding.requiredDepth, expectedDepth: binding.expectedDepth,
+  });
+  if (!verified.valid) throw new Error('readiness binding refused; no rows dispatched');
+  writeFileSync(join(output, 'seat-readiness.json'), JSON.stringify(receipt, null, 2), { mode: 0o600 });
+  if (!execute) return { phase: 'readiness-only', dispatched: false, certified: false };
+  const result = run('bash', [join(HERE, 'run-proofs.sh'), '--live', '--session', binding.session,
+    '--docs-ref', binding.docsSha, '--out-dir', join(output, 'rows'),
+    binding.rows.join(','), binding.candidateSha], { cwd: ROOT, env, stdio: 'inherit' });
+  return { phase: 'runner-finished', dispatched: true, certified: false, exitCode: result.status ?? 1 };
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    const args = process.argv.slice(2);
+    const options = {};
+    for (let i = 0; i < args.length; i++) {
+      if (args[i] === '--execute') options.execute = true;
+      else if (['--binding', '--out-dir'].includes(args[i]) && args[i + 1] && !args[i + 1].startsWith('--')) {
+        const name = args[i] === '--binding' ? 'binding' : 'outDir';
+        options[name] = args[++i];
+      } else throw new Error('usage: run-routine-proof.mjs --binding file.json --out-dir empty-private-dir [--execute]');
+    }
+    if (!options.binding) throw new Error('--binding is required');
+    const binding = JSON.parse(readFileSync(options.binding, 'utf8'));
+    const result = launch(binding, options);
+    console.log(JSON.stringify(result));
+    process.exitCode = result.exitCode ?? 0;
+  } catch {
+    console.error('routine proof launch refused; check binding, protected token, private output and readiness (no automatic login or retry)');
+    process.exitCode = 2;
+  }
+}

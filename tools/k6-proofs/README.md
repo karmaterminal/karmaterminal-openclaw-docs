@@ -41,6 +41,11 @@ tools/k6-proofs/
 
 ## Usage
 
+For repeat runs against an already authenticated target, see
+[`REUSABLE-ROUTINE-LAUNCH.md`](docs/REUSABLE-ROUTINE-LAUNCH.md). The launcher
+defaults to read-only readiness and never performs OAuth login or copies provider
+credentials. Gateway RPC authentication and model-provider access remain separate.
+
 ### R-CW-5: isolated typed-tool fixture
 
 `continue_work` is deliberately unavailable through the gateway/MCP loopback,

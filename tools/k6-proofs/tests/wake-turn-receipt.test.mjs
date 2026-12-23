@@ -211,7 +211,7 @@ test('event path negatives: window closed, priming run, another session, mixed s
 test('scenario wiring: R-CD-4 and CHAINED-DEPTH-2 feed both receipt paths', () => {
   const rcd4 = readFileSync(path.join(root, 'scenarios', 'r-cd-4-target-session-key.js'), 'utf8');
   assert.match(rcd4, /createHeartbeatAckTracker\(\{ sessionKey: targetSessionKey, marker: 'TARGET-ACK', nonce: rowNonce \}\)/);
-  assert.match(rcd4, /windowOpen: evidence\.target_primed && evidence\.tool_accepted/);
+  assert.match(rcd4, /windowOpen: evidence\.target_primed && evidence\.dispatch_send_accepted/);
   assert.match(rcd4, /excludeRunIds: \[evidence\.target_priming_run_id\]/);
   assert.match(rcd4, /createHeartbeatAckTracker\(\{ sessionKey, marker: 'TARGET-ACK', nonce: rowNonce \}\)/);
   const chain = readFileSync(path.join(root, 'scenarios', 'r-cd-chained-depth-2.js'), 'utf8');

@@ -43,7 +43,7 @@ function gatewayFor(world) {
       case 'sessions.send': {
         const message = String(frame.params?.message || '');
         task = JSON.parse(/task=("(?:[^"\\]|\\.)*")/.exec(message)[1]);
-        nonce = /Chain proof nonce (\S+)\./.exec(message)[1];
+        nonce = /(?:ROOT-READY|Chain proof nonce) (\S+)\./.exec(message)[1];
         const ackRun = world.ackRun === 'wake' ? 'run-w' : 'run-d';
         return [
           ...ok({ runId: 'run-d' }),

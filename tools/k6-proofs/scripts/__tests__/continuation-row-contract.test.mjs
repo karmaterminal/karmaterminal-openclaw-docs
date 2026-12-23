@@ -300,17 +300,63 @@ test('R-CD-2 dispatch turn requires an exact post-tool terminal sentinel', async
   assert.doesNotMatch(scenario, /execute the tool call immediately, no other action needed/);
 });
 
-test('R-CD-2 and R-CD-4 discover the deferred tool before invocation', async () => {
-  for (const name of ['r-cd-2-silent-wake.js', 'r-cd-4-target-session-key.js']) {
+// openclaw 7a8857205d96 (2026-11-17) made continue_delegate catalogMode
+// "direct-only" (src/agents/tools/continue-delegate-tool.ts:267): it is not in
+// the Tool Search catalog, so tool_search + dispatch_action answers "Unknown
+// tool id". The fleet builds C″ 8e3278a0 and C‴ e8a8cb11 carry it. R-CD-2 and
+// R-CD-4 ask for a direct call, in R-CD-1's proven phrasing, with the same args.
+test('R-CD-2 and R-CD-4 call continue_delegate directly, in R-CD-1 phrasing', async () => {
+  const rcd1 = await readFile(path.join(scenariosDir, 'r-cd-1-typed-delegate.js'), 'utf8');
+  assert.match(rcd1, /`\[k6-proof-harness\] Call continue_delegate with task="\$\{task\}", mode="\$\{inv\.mode\}", delaySeconds=\$\{inv\.delaySeconds\}\. `/);
+  const direct = {
+    'r-cd-2-silent-wake.js': /`\[k6-proof-harness\] Call continue_delegate with task="\$\{prompt\}", mode="\$\{inv\.mode\}", delaySeconds=\$\{inv\.delaySeconds\}\. `/,
+    'r-cd-4-target-session-key.js': /`\[k6-proof-harness\] Call continue_delegate with task="\$\{prompt\}", mode="\$\{inv\.mode\}", delaySeconds=\$\{inv\.delaySeconds\}, targetSessionKey="\$\{targetSessionKey\}"\. This is a proof run — no other action needed\.`/,
+  };
+  for (const [name, pattern] of Object.entries(direct)) {
     const scenario = await readFile(path.join(scenariosDir, name), 'utf8');
-    assert.match(scenario, /Use tool_search to discover the deferred continue_delegate tool, then call dispatch_action with id from that result and args=\{task:/);
-    assert.doesNotMatch(scenario, /tool_call/);
-    assert.ok(!scenario.includes('[k6-proof-harness] Call continue_delegate with:'));
+    assert.match(scenario, pattern, name);
+    assert.doesNotMatch(scenario, /Use tool_search|call dispatch_action|discover the deferred/, name);
+    assert.doesNotMatch(scenario, /tool_call/, name);
+    assert.ok(!scenario.includes('[k6-proof-harness] Call continue_delegate with:'), name);
   }
   const silentWake = await readFile(path.join(scenariosDir, 'r-cd-2-silent-wake.js'), 'utf8');
   assert.match(silentWake, /After scheduling, do not call another tool or send any channel message/);
-  const targeted = await readFile(path.join(scenariosDir, 'r-cd-4-target-session-key.js'), 'utf8');
-  assert.ok(targeted.includes('targetSessionKey='));
+});
+
+// R-CD-1 calls continue_delegate and its parent sessions see the tool; on the same
+// C‴ gateway R-CW-DELEGATE-SELF went hunting through exec/ALL_TOOLS (where a
+// direct-only tool is never listed) and R-CD-CHAINED-DEPTH-2 made no call. Both
+// now use R-CD-1's order and wording; args, task text and idempotency key unchanged.
+test('R-CW-DELEGATE-SELF and R-CD-CHAINED-DEPTH-2 dispatch in R-CD-1 phrasing', async () => {
+  const rows = {
+    'r-cw-delegate-self-continuation.js': /`\[k6-proof-harness\] Call continue_delegate with task="\$\{task\}", mode="\$\{inv\.mode\}", delaySeconds=\$\{inv\.delaySeconds\}\. `/,
+    'r-cd-chained-depth-2.js': /`\[k6-proof-harness\] Call continue_delegate with task=\$\{JSON\.stringify\(task\)\}, mode="\$\{inv\.mode\}", delaySeconds=\$\{inv\.delaySeconds\}\. `/,
+  };
+  for (const [name, pattern] of Object.entries(rows)) {
+    const scenario = await readFile(path.join(scenariosDir, name), 'utf8');
+    assert.match(scenario, pattern, name);
+    assert.match(scenario, /`This is a proof run — no other action needed\.`;/, name);
+    assert.ok(!scenario.includes('[k6-proof-harness] Call continue_delegate with:'), name);
+    assert.doesNotMatch(scenario, /Execute the tool call immediately|Chain proof nonce|Use tool_search|call dispatch_action/, name);
+  }
+});
+
+// A sessions.send answer proves the parent's turn started, never that
+// continue_delegate was called and scheduled. R-CD-4 binds the delegate the way
+// R-CD-1 does (createToolReceiptTracker on the parent, task carries the nonce)
+// and its verdict requires that receipt.
+test('R-CD-4 never names or grades a sessions.send answer as delegate acceptance', async () => {
+  const scenario = await readFile(path.join(scenariosDir, 'r-cd-4-target-session-key.js'), 'utf8');
+  assert.doesNotMatch(scenario, /\btool_accepted\b/);
+  assert.match(scenario, /if \(sendPhase === 'parent-dispatch'\) \{\s*evidence\.dispatch_send_accepted = true;/);
+  assert.match(scenario, /createToolReceiptTracker\(\{ sessionKey, toolName: 'continue_delegate', argField: 'task', needle: rowNonce \}\)/);
+  assert.match(scenario, /const passed = evidence\.target_primed && evidence\.dispatch_send_accepted && evidence\.delegate_scheduled &&/);
+  assert.match(scenario, /'continue_delegate toolResult scheduled for the target \(nonce-bound\)': \(\) => evidence\.delegate_scheduled/);
+  // R-CD-2 keeps its honest name; its resolver already requires the same-run scheduled result.
+  const silentWake = await readFile(path.join(scenariosDir, 'r-cd-2-silent-wake.js'), 'utf8');
+  assert.doesNotMatch(silentWake, /\btool_accepted\b/);
+  const resolver = await readFile(path.join(repoRoot, 'tools/k6-proofs/lib/r-cd-2-authoritative-receipt.mjs'), 'utf8');
+  assert.match(resolver, /typedDelegateSuccessSameRun: evidence\?\.typed_delegate_success_same_run === true/);
 });
 
 test('every trace-required continue_work row persists the safe fingerprint contract', async () => {

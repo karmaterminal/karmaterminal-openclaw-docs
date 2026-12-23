@@ -35,9 +35,27 @@ OPENCLAW_CANDIDATE_SHA=<candidate-sha> \
   k6 run scenarios/r-cd-4-target-session-key.js 2>&1 | tee /tmp/r-cd-4-k6.log
 ```
 
+## Dispatch prompt and the delegate receipt (2026-12-23)
+
+The parent is asked for a direct call, in R-CD-1's phrasing, with the row's args unchanged:
+
+```text
+[k6-proof-harness] Call continue_delegate with task="<task>", mode="silent-wake", delaySeconds=1, targetSessionKey="<target>". This is a proof run — no other action needed.
+```
+
+Since openclaw `7a8857205d96` (2026-11-17) `continue_delegate` is `catalogMode: "direct-only"` (`src/agents/tools/continue-delegate-tool.ts:267`): it is not in the Tool Search catalog, so the old "use tool_search … then call dispatch_action" prompt got "Unknown tool id" on C″ `8e3278a0` and C‴ `e8a8cb11`, and no child spawned.
+
+Evidence names:
+
+- `dispatch_send_accepted`: `sessions.send` answered OK for the parent dispatch. That proves the parent's turn started, nothing more. (This field was called `tool_accepted` before; the old name claimed more than it proved.)
+- `delegate_scheduled`: the parent's own `continue_delegate` call whose `task` carries the row nonce, paired by `toolCallId` with a non-error toolResult reporting `status: "scheduled"` and naming this row's target in `targetSessionKey`. Bound like R-CD-1 (`createToolReceiptTracker` on the parent's `session.message` events, with the parent `chat.history` as a fallback). `delegate_receipt` records the call id, status and run; `delegate_receipt_source` says which path bound it.
+
+PASS now also requires `delegate_scheduled`. When only `sessions.send` succeeded, the row stays `PARTIAL-candidate` and `verdict_reason` begins `no scheduled continue_delegate receipt:` followed by why (no call, an error result, another target).
+
 ## k6 covers
 
 - Dispatch request includes target session configuration.
+- The parent's `continue_delegate` toolResult reports `scheduled` for the target (`delegate_scheduled`).
 - Target and parent session streams are monitored for nonce-correlated delivery.
 - Candidate evidence distinguishes target delivery from parent delivery.
 
@@ -51,7 +69,7 @@ OPENCLAW_CANDIDATE_SHA=<candidate-sha> \
 
 ## Fold guidance
 
-PASS requires target receipt and no parent receipt for the return. Before unattended runner use, add `liveRunSafety` to the manifest with `requiresTargetSessionKey=true` and `sameSessionConcurrencySafe=false`.
+PASS requires a scheduled `continue_delegate` receipt for the target, the target receipt, and no parent receipt for the return. Before unattended runner use, add `liveRunSafety` to the manifest with `requiresTargetSessionKey=true` and `sameSessionConcurrencySafe=false`.
 
 ## Disposable parent/target mode
 
@@ -76,7 +94,7 @@ OPENCLAW_MIN_DELEGATE_DELAY_MS=5000 \
   ./scripts/run-proofs.sh --live --out-dir /tmp/p81-rcd4-disposable-repeat R-CD-4 71a1dfff040000ce8862d30d0587ebee044a23b3
 ```
 
-Results:
+Results (historical; `tool_accepted` there was the `sessions.send` answer, now named `dispatch_send_accepted`):
 
 ```text
 run=1 rc=0 verdict=PASS-candidate failures=0 duration_avg=8955ms  evidence=parent_created/target_created/tool_accepted/agent_turn/return_target true, return_parent false

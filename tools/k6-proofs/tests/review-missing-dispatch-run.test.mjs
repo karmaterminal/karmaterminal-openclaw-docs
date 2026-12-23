@@ -51,7 +51,7 @@ function gatewayFor(world) {
       case 'sessions.send': {
         const message = String(frame.params?.message || '');
         task = JSON.parse(/task=("(?:[^"\\]|\\.)*")/.exec(message)[1]);
-        nonce = /Chain proof nonce (\S+)\./.exec(message)[1];
+        nonce = /(?:ROOT-READY|Chain proof nonce) (\S+)\./.exec(message)[1];
         return [
           ...ok(world.sendRunId === undefined ? { status: 'started' } : { runId: world.sendRunId }),
           rootEvent({ role: 'assistant', content: [{ type: 'toolCall', id: 'cd-1', name: 'continue_delegate', arguments: { task, mode: 'silent-wake', delaySeconds: 1 } }], __openclaw: { runId: 'run-d' } }, 'run-d'),

@@ -2,7 +2,7 @@
 
 ## Status
 
-Runnable. Non-mutating readiness/inventory row.
+Runnable. Readiness/inventory row. Its only write is one disposable session when `OPENCLAW_CREATE_DISPOSABLE_SESSION(S)=true`.
 
 - Manifest: `tools/k6-proofs/manifests/preflight.example.json`
 - Scenario: `tools/k6-proofs/scenarios/preflight.js`
@@ -48,7 +48,8 @@ OPENCLAW_CANDIDATE_SHA=<candidate-sha> \
 
 - WebSocket connect/auth succeeds.
 - `sessions.list` accepted.
-- `tools.effective` accepted for the target session.
+- `tools.effective` accepted for the continuation-row session shape: with `OPENCLAW_CREATE_DISPOSABLE_SESSION(S)=true` the scenario first creates a disposable session exactly as the continuation rows do (`sessions.create { key, label: "k6 PREFLIGHT <nonce>" }`) and reads that; otherwise it reads `OPENCLAW_SESSION_KEY`. A key with no session behind it (for example the selector `agent:main:proof-disposable` when nothing created it) is refused by the gateway with `unknown session key`, and the row fails closed naming that.
+- Fails closed unless `continue_delegate` and `continue_work` are both in that session's effective tools: listed under `groups[].tools[]`, not `deniedBySession`, and not `excluded`/`unavailable` in `toolAccess.tools[]`. `tool_inventory_count` counts `groups[].tools[]` (the earlier `payload.tools` read counted 0 on every live answer). Evidence: `continuation_tools_ok`, `continuation_tools_present`, `continuation_tools_missing`, `continuation_tools_excluded`, `tool_profile`, `effective_session_key`, `verdict_reason`.
 - Redacted inventory evidence is printed as `PREFLIGHT_EVIDENCE`.
 
 ## Manual collection still needed

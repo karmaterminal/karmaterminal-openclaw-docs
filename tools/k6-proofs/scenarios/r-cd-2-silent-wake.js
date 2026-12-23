@@ -2,7 +2,11 @@
  * Scenario: R-CD-2 — continue_delegate(mode="silent-wake") full path.
  *
  * Verifies:
- *   1. Gateway accepts continue_delegate with mode=silent-wake
+ *   1. The parent's turn starts (sessions.send accepted: send_accepted) AND that
+ *      same send run's own continue_delegate call (task carries the nonce) gets a
+ *      toolResult reporting "scheduled" (typed_delegate_success_same_run,
+ *      lib/r-cd-2-same-run-delegate.mjs). send_accepted alone is never delegate
+ *      acceptance: the row-scoped resolver names it delegate-not-spawned.
  *   2. Child task spawns and completes
  *   3. Parent session wakes (receives internal context): a distinct lifecycle
  *      run in the row session, bound by that run's own nonce-bound answer
@@ -257,8 +261,11 @@ export default function () {
         evidence.reason_hash = crypto.sha256(prompt, 'hex').slice(0, 16);
         evidence.reason_length = prompt.length;
         evidence.delegate_mode = inv.mode;
+        // The proven R-CD-1 phrasing: a direct call. Since openclaw 7a8857205d96
+        // continue_delegate is catalogMode "direct-only": it is not in the Tool
+        // Search catalog, so tool_search + dispatch_action answers "Unknown tool id".
         const agentInstruction =
-          `[k6-proof-harness] Use tool_search to discover the deferred continue_delegate tool, then call dispatch_action with id from that result and args={task:"${prompt}", mode:"${inv.mode}", delaySeconds:${inv.delaySeconds}}. ` +
+          `[k6-proof-harness] Call continue_delegate with task="${prompt}", mode="${inv.mode}", delaySeconds=${inv.delaySeconds}. ` +
           `After the continue_delegate tool result reports scheduled, reply exactly RCD2-DELEGATE-SCHEDULED ${rowNonce}. ` +
           'After scheduling, do not call another tool or send any channel message. ' +
           `On a later turn, only after the delegate result returns to this session, reply exactly ${wakeAckSentinel}.`;

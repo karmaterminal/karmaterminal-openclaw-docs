@@ -297,3 +297,41 @@ export function rCd4ReturnReceipt(candidate, childSessionKey) {
   }
   return { ...candidate, childSessionKey };
 }
+
+export const R_CD_4_NO_DELEGATE_RECEIPT = 'no scheduled continue_delegate receipt';
+
+/**
+ * The delegate-scheduled receipt (docs: R-CD-4 row runbook). A sessions.send
+ * answer only proves the parent's turn started; it says nothing about
+ * continue_delegate. The receipt is the parent's own continue_delegate call
+ * whose task carries the row nonce, paired by toolCallId with its toolResult
+ * (lib/sentinel-binding.mjs createToolReceiptTracker / toolReceiptsFromHistory,
+ * the same binding R-CD-1 uses), reporting status "scheduled", not an error,
+ * and naming this row's target in targetSessionKey.
+ *
+ * receipts: what those helpers returned ({ toolCallId, status, isError, args, runId }).
+ * Returns { scheduled, receipt, reason }; reason is null only when scheduled.
+ */
+export function rCd4DelegateScheduledReceipt(receipts, { targetSessionKey }) {
+  const list = Array.isArray(receipts) ? receipts.filter((r) => r && typeof r === 'object') : [];
+  const scheduled = list.filter((r) => r.isError !== true && r.status === 'scheduled');
+  const bound = scheduled.find((r) => typeof targetSessionKey === 'string' && targetSessionKey.length > 0 &&
+    r.args?.targetSessionKey === targetSessionKey);
+  if (bound) {
+    return {
+      scheduled: true,
+      receipt: { toolCallId: bound.toolCallId, status: bound.status, runId: bound.runId || null, targetBound: true },
+      reason: null,
+    };
+  }
+  let detail;
+  if (list.length === 0) detail = 'no nonce-bound continue_delegate toolResult in the parent session';
+  else if (scheduled.length > 0) detail = 'continue_delegate was scheduled without this row\'s targetSessionKey';
+  else {
+    const last = list[list.length - 1];
+    detail = last.isError === true
+      ? 'the nonce-bound continue_delegate toolResult is an error'
+      : `the nonce-bound continue_delegate toolResult reports status ${last.status === null || last.status === undefined ? 'none' : JSON.stringify(last.status)}`;
+  }
+  return { scheduled: false, receipt: null, reason: `${R_CD_4_NO_DELEGATE_RECEIPT}: ${detail}` };
+}

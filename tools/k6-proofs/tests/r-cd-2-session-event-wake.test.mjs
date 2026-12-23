@@ -147,7 +147,7 @@ function scriptedGateway({ clock, wake = sessionEventWake, wakeAtMs = WAKE_AT_MS
       case 'sessions.send': {
         state.dispatch = frame.params.message;
         state.nonce = /RCD2-DELEGATE-SCHEDULED (\S+)\./u.exec(state.dispatch)?.[1];
-        const task = /task:"([^"]+)"/u.exec(state.dispatch)?.[1];
+        const task = /task[=:]"([^"]+)"/u.exec(state.dispatch)?.[1];
         assert.ok(state.nonce && task, 'the dispatch names its sentinel nonce and delegate task');
         state.sendRunId = frame.params.idempotencyKey;
         clock.set(ACCEPTED_AT_MS);
@@ -308,7 +308,9 @@ test('the wake acknowledgement must be the exact assistant answer, not echoed or
 });
 
 // Tool Search seat (run 44245772142, openclaw/openclaw#129388 H1). The dispatch
-// prompt itself asks for tool_search then dispatch_action (r-cd-2-silent-wake.js),
+// prompt then asked for tool_search then dispatch_action (it asks for a direct
+// call since continue_delegate became direct-only, openclaw 7a8857205d96; builds
+// before that may still route it through Tool Search),
 // so the send run's continue_delegate is dispatch_action { id, args } and its result
 // the { tool, result } envelope. Before the unwrap a bound call read as a failed
 // delegate (the adjudication's latent H1 behind R-CD-2's live delegate-not-spawned).
@@ -325,4 +327,34 @@ test('through Tool Search: an envelope naming another tool is never same-run del
   assert.notEqual(fired.evidence.typed_delegate_success_same_run, true);
   assert.notEqual(fired.receipt.failureCategory, 'missing-continuation-topology');
   assert.notEqual(fired.receipt.verdict, 'PASS-candidate');
+});
+
+// A sessions.send answer only proves the turn started. When the send run never
+// calls continue_delegate (C‴ e8a8cb11: the old tool_search/dispatch_action prompt
+// could not reach the direct-only tool), the row must not pass and must say why.
+test('fail closed: sessions.send accepted with no continue_delegate call is delegate-not-spawned', async () => {
+  const withoutDelegate = (gateway) => (frame) => {
+    const replies = gateway(frame);
+    if (frame?.method !== 'sessions.send') return replies;
+    return replies.filter((reply) => {
+      const content = reply?.payload?.message?.content;
+      const role = reply?.payload?.message?.role;
+      if (role === 'toolResult') return false;
+      return !(Array.isArray(content) && content.some((part) => part?.type === 'toolCall'));
+    });
+  };
+  const fired = await fireRcd2({ wrap: withoutDelegate });
+  assert.equal(fired.evidence.send_accepted, true);
+  assert.equal(fired.evidence.terminal_success_same_run, true);
+  assert.equal(fired.evidence.typed_delegate_attempted_same_run, false);
+  assert.notEqual(fired.evidence.typed_delegate_success_same_run, true);
+  assert.ok(fired.failing.includes('typedDelegateSuccessSameRun'), fired.failing.join(', '));
+  assert.equal(fired.receipt.failureCategory, 'delegate-not-spawned');
+  assert.notEqual(fired.receipt.verdict, 'PASS-candidate');
+});
+
+test('R-CD-2 dispatch asks for a direct continue_delegate call with the row args', async () => {
+  const fired = await fireRcd2();
+  assert.match(fired.dispatch, /^\[k6-proof-harness\] Call continue_delegate with task="[^"]+", mode="silent-wake", delaySeconds=1\. /);
+  assert.doesNotMatch(fired.dispatch, /tool_search|dispatch_action|deferred/);
 });

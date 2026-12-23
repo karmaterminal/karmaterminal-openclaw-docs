@@ -7,7 +7,7 @@
   "sessionKey": "${OPENCLAW_SESSION_KEY}",
   "transport": "websocket",
   "toolSurface": "read-only",
-  "mutates": false,
+  "mutates": true,
   "timeoutSeconds": 30,
   "gateway": {
     "wsEnv": "OPENCLAW_GATEWAY_WS",
@@ -15,11 +15,12 @@
   },
   "scenario": {
     "name": "preflight",
-    "description": "Authenticate/read-only gateway inventory plus seat-readiness contract: health/status, sessions.list, tools.effective, k6 version/path, env presence, and candidate metadata. Offline mode validates manifest shape without gateway traffic.",
+    "description": "Authenticate/gateway inventory plus seat-readiness contract: health/status, sessions.list, tools.effective, k6 version/path, env presence, and candidate metadata. Fails closed unless continue_delegate and continue_work are in the effective tools of the session shape the continuation rows use: with OPENCLAW_CREATE_DISPOSABLE_SESSION(S)=true it first creates one disposable session (sessions.create, label \"k6 PREFLIGHT <nonce>\") exactly as those rows do; otherwise it reads the configured session key. Offline mode validates manifest shape without gateway traffic.",
     "methods": [
       "health",
       "status",
       "sessions.list",
+      "sessions.create",
       "tools.effective"
     ],
     "status": "runnable",
@@ -39,7 +40,7 @@
       "seat-readiness"
     ],
     "foldRequiresReview": true,
-    "notes": "The live preflight is read-only and concurrency-safe, but it authenticates to the gateway. Use the documented runner command with an operator token; offline golden-path validation remains available without secrets."
+    "notes": "The live preflight authenticates to the gateway and is concurrency-safe. Its only write is one disposable session (label \"k6 PREFLIGHT <nonce>\") when OPENCLAW_CREATE_DISPOSABLE_SESSION(S)=true, created like every continuation row's so tools.effective reads the same session shape. Use the documented runner command with an operator token; offline golden-path validation remains available without secrets."
   },
   "expectedReceipts": [
     {
@@ -64,7 +65,7 @@
       "name": "tool-inventory",
       "required": false,
       "pathHint": "artifacts/tool-inventory.json",
-      "description": "Live preflight only: tools.effective inventory for the target session."
+      "description": "Live preflight only: tools.effective inventory (groups[].tools[] ids, toolAccess) for the continuation-row session shape; continue_delegate and continue_work must both be present."
     },
     {
       "name": "session-inventory",
@@ -83,6 +84,6 @@
   "review": {
     "candidateOnly": true,
     "foldRequiresReview": true,
-    "notes": "Preflight is non-mutating and should never write a final proof verdict by itself. k6 version/env/gateway mismatches are PARTIAL/setup candidates, not product failures."
+    "notes": "Preflight should never write a final proof verdict by itself. k6 version/env/gateway mismatches are PARTIAL/setup candidates, not product failures. Missing continuation tools in the row session shape fail the preflight closed."
   }
 }

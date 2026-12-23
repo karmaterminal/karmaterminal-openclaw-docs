@@ -295,13 +295,14 @@ export default function () {
         evidence.reason_hash = crypto.sha256(task, 'hex').slice(0, 16);
         evidence.reason_length = task.length;
         evidence.delegate_mode = inv.mode;
+        // The proven R-CD-1 phrasing (same args, same idempotency key): the call
+        // first, task first, and idempotencyKey outside the argument list,
+        // because continue_delegate has no idempotencyKey parameter.
         const agentInstruction =
-          `[k6-proof-harness] Call continue_delegate with: ` +
-          `mode="${inv.mode}", delaySeconds=${inv.delaySeconds}, ` +
-          `task="${task}", ` +
+          `[k6-proof-harness] Call continue_delegate with task="${task}", mode="${inv.mode}", delaySeconds=${inv.delaySeconds}. ` +
+          `Later, when the delegate's return arrives, reply exactly PARENT-RETURN ${rowNonce} TOKEN <the TOKEN value from that return>. ` +
           `idempotencyKey="${inv.idempotencyKeyPrefix}-${rowNonce}". ` +
-          `Execute the tool call immediately. This is a proof run. ` +
-          `Later, when the delegate's return arrives, reply exactly PARENT-RETURN ${rowNonce} TOKEN <the TOKEN value from that return>.`;
+          `This is a proof run — no other action needed.`;
         harnessTexts.push(agentInstruction, task);
         tracker.send(socket, 'sessions.send', {
           key: sessionKey,

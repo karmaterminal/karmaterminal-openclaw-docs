@@ -11,6 +11,16 @@
  * priming run, after the priming reply, on both the live and the transcript
  * path (openclaw-bootstrap#1727): the priming prompt names the ack, so the
  * priming run restating it used to satisfy the assistant-text path.
+ *
+ * Dispatch vs delegate. A sessions.send answer proves only that the parent's
+ * turn started (dispatch_send_accepted). The delegate counts only from the
+ * parent's own continue_delegate call (task carries the row nonce) paired by
+ * toolCallId with a non-error toolResult reporting status "scheduled" and
+ * naming this row's target (delegate_scheduled), the binding R-CD-1 uses. With
+ * only the send accepted, the row fails closed: "no scheduled continue_delegate
+ * receipt". The dispatch prompt asks for a direct call: since openclaw
+ * 7a8857205d96 continue_delegate is catalogMode "direct-only", absent from the
+ * Tool Search catalog, so tool_search/dispatch_action cannot reach it.
  */
 import ws from 'k6/ws';
 import { check } from 'k6';
@@ -23,6 +33,7 @@ import {
   R_CD_4_DURATION_THRESHOLD_MS,
   R_CD_4_OBSERVATION_WINDOW_MS,
   rCd4ChildAuthority,
+  rCd4DelegateScheduledReceipt,
   rCd4HistoryObservation,
   rCd4ReturnReceipt,
   rCd4SessionMessageObservation,
@@ -34,6 +45,7 @@ import {
 import { closeSocketAfterDelay } from '../lib/socket-close.js';
 import { createHeartbeatAckTracker, messageRunId } from '../lib/wake-turn-receipt.mjs';
 import { createChildObserver, createPreflightGate, failClosedVerdict, reconcileChildIdentity } from '../lib/child-observer.mjs';
+import { createToolReceiptTracker, toolReceiptsFromHistory } from '../lib/sentinel-binding.mjs';
 import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
 
 export const options = {
@@ -131,7 +143,13 @@ export default function () {
     created_target_session_key: null,
     candidateSha: manifest?.candidateSha || __ENV.OPENCLAW_CANDIDATE_SHA || 'unset',
     started: new Date().toISOString(),
-    tool_accepted: false,
+    // sessions.send answered OK for the parent dispatch: the turn started. Not delegate acceptance.
+    dispatch_send_accepted: false,
+    // The parent's nonce-bound continue_delegate toolResult reported "scheduled" for this target.
+    delegate_scheduled: false,
+    delegate_receipt: null,
+    delegate_receipt_source: null,
+    delegate_receipt_reason: null,
     agent_turn_observed: false,
     child_completed: false,
     child_session: null,
@@ -178,6 +196,24 @@ export default function () {
     let heartbeatParent = null;
     let parentDispatchStarted = false;
     let sendPhase = null;
+    // Created at dispatch, once the parent key is final (as R-CD-1 does).
+    let delegateTracker = null;
+    const historyDelegateReceipts = [];
+
+    function settleDelegateReceipt(source) {
+      if (evidence.delegate_scheduled) return;
+      const receipts = [
+        ...(delegateTracker ? delegateTracker.receipts() : []),
+        ...historyDelegateReceipts,
+      ];
+      const graded = rCd4DelegateScheduledReceipt(receipts, { targetSessionKey });
+      evidence.delegate_receipt_reason = graded.reason;
+      if (!graded.scheduled) return;
+      evidence.delegate_scheduled = true;
+      evidence.delegate_receipt = graded.receipt;
+      evidence.delegate_receipt_source = source;
+      console.log(`✓ continue_delegate toolResult scheduled for the target session (${source})`);
+    }
 
     function finalizeReturnReceipts() {
       evidence.target_return_receipt = rCd4ReturnReceipt(
@@ -234,7 +270,7 @@ export default function () {
     }
 
     function requestReturnHistories(delayMs) {
-      if (!evidence.tool_accepted || returnHistoryPollScheduled || returnHistoryPollInFlight) return;
+      if (!evidence.dispatch_send_accepted || returnHistoryPollScheduled || returnHistoryPollInFlight) return;
       returnHistoryPollScheduled = true;
       socket.setTimeout(() => {
         returnHistoryPollScheduled = false;
@@ -280,7 +316,9 @@ export default function () {
       evidence.reason_hash = crypto.sha256(prompt, 'hex').slice(0, 16);
       evidence.reason_length = prompt.length;
       evidence.delegate_mode = inv.mode;
-      const agentInstruction = `[k6-proof-harness] Use tool_search to discover the deferred continue_delegate tool, then call dispatch_action with id from that result and args={task:"${prompt}", mode:"${inv.mode}", delaySeconds:${inv.delaySeconds}, targetSessionKey:"${targetSessionKey}"}. This is a proof run — perform the discovery and call, then no other action.`;
+      // The proven R-CD-1 phrasing: a direct call (continue_delegate is direct-only since openclaw 7a8857205d96).
+      const agentInstruction = `[k6-proof-harness] Call continue_delegate with task="${prompt}", mode="${inv.mode}", delaySeconds=${inv.delaySeconds}, targetSessionKey="${targetSessionKey}". This is a proof run — no other action needed.`;
+      delegateTracker = createToolReceiptTracker({ sessionKey, toolName: 'continue_delegate', argField: 'task', needle: rowNonce });
       tracker.send(socket, 'sessions.send', {
         key: sessionKey,
         message: agentInstruction,
@@ -414,10 +452,10 @@ export default function () {
         if (classified.kind === 'response' && classified.method === 'sessions.send') {
           if (classified.ok && classified.payload) {
             if (sendPhase === 'parent-dispatch') {
-              evidence.tool_accepted = true;
+              evidence.dispatch_send_accepted = true;
               evidence.dispatch_accepted_at_ms = Date.now();
               if (classified.payload.traceId) evidence.trace_id = classified.payload.traceId;
-              console.log('✓ sessions.send accepted — agent turn triggered for R-CD-4 (targetSessionKey)');
+              console.log('✓ sessions.send accepted — parent turn started for R-CD-4 (not yet a delegate receipt)');
               requestReturnHistories(1000);
             } else {
               console.log('✓ target priming turn accepted');
@@ -434,6 +472,12 @@ export default function () {
             const messages = Array.isArray(classified.payload?.messages)
               ? classified.payload.messages
               : [];
+            if (returnHistoryPhase === 'parent') {
+              // Transcript fallback for the delegate receipt, same call/result binding.
+              historyDelegateReceipts.splice(0, historyDelegateReceipts.length,
+                ...toolReceiptsFromHistory(messages, { toolName: 'continue_delegate', argField: 'task', needle: rowNonce }));
+              settleDelegateReceipt('chat.history');
+            }
             applyReturnObservation(rCd4HistoryObservation({
               messages,
               sessionKey: polledSessionKey,
@@ -485,11 +529,13 @@ export default function () {
           }
           if (observedChildren.length) observeBoundChild();
 
-          if (eventName === 'agent' && evidence.tool_accepted) {
+          if (delegateTracker && delegateTracker.observe(eventName, eventData)) settleDelegateReceipt('session.message');
+
+          if (eventName === 'agent' && evidence.dispatch_send_accepted) {
             evidence.agent_turn_observed = true;
           }
 
-          if (eventName === 'session.message' && evidence.tool_accepted) {
+          if (eventName === 'session.message' && evidence.dispatch_send_accepted) {
             const elapsed = evidence.dispatch_accepted_at_ms ? Date.now() - evidence.dispatch_accepted_at_ms : 0;
             const observation = rCd4SessionMessageObservation({
               eventName,
@@ -507,10 +553,10 @@ export default function () {
             // after priming and dispatch, outside the priming run; in the parent
             // any nonce-bound heartbeat ack is a parent landing.
             const targetHeartbeat = heartbeatTarget ? heartbeatTarget.observe(eventData, {
-              windowOpen: evidence.target_primed && evidence.tool_accepted,
+              windowOpen: evidence.target_primed && evidence.dispatch_send_accepted,
               excludeRunIds: [evidence.target_priming_run_id],
             }) : null;
-            const parentHeartbeat = heartbeatParent ? heartbeatParent.observe(eventData, { windowOpen: evidence.tool_accepted }) : null;
+            const parentHeartbeat = heartbeatParent ? heartbeatParent.observe(eventData, { windowOpen: evidence.dispatch_send_accepted }) : null;
             if (targetHeartbeat && !observation.targetCandidate) observation.targetCandidate = targetHeartbeat;
             if (parentHeartbeat && !observation.parentCandidate) observation.parentCandidate = parentHeartbeat;
             applyReturnObservation(observation, 'session.message');
@@ -524,7 +570,7 @@ export default function () {
           }
         }
 
-        if (evidence.tool_accepted &&
+        if (evidence.dispatch_send_accepted &&
             rCd4ShouldScheduleEarlyClose({
               parentReturnReceipt: evidence.parent_return_receipt,
             }) &&
@@ -548,11 +594,15 @@ export default function () {
   evidence.preflight = gate.result;
   Object.assign(evidence, observer.summary());
   duration.add(evidence.duration_ms);
+  if (!evidence.delegate_scheduled && !evidence.delegate_receipt_reason) {
+    evidence.delegate_receipt_reason = rCd4DelegateScheduledReceipt([], { targetSessionKey }).reason;
+  }
 
   check(res, { 'websocket connected': (r) => r && r.status === 101 });
   check(null, {
     'target session primed': () => evidence.target_primed,
-    'dispatch accepted': () => evidence.tool_accepted,
+    'dispatch sessions.send accepted (turn started)': () => evidence.dispatch_send_accepted,
+    'continue_delegate toolResult scheduled for the target (nonce-bound)': () => evidence.delegate_scheduled,
     'dispatching agent turn observed': () => evidence.agent_turn_observed,
     'nonce-bound child identity observed': () => evidence.child_session !== null,
     'nonce-bound child identity is unambiguous': () => !evidence.child_session_ambiguous,
@@ -563,13 +613,15 @@ export default function () {
     'child observer not refused': () => !evidence.observation_refused,
   });
 
-  if (!evidence.target_primed || !evidence.tool_accepted || !evidence.agent_turn_observed || !evidence.child_session ||
+  if (!evidence.target_primed || !evidence.dispatch_send_accepted || !evidence.delegate_scheduled ||
+      !evidence.agent_turn_observed || !evidence.child_session ||
       evidence.child_session_ambiguous || evidence.child_session_invalid ||
       !evidence.target_return_receipt || evidence.parent_return_receipt) {
     failures.add(1);
   }
 
-  const passed = evidence.target_primed && evidence.tool_accepted && evidence.agent_turn_observed &&
+  const passed = evidence.target_primed && evidence.dispatch_send_accepted && evidence.delegate_scheduled &&
+    evidence.agent_turn_observed &&
     evidence.child_session !== null && !evidence.child_session_ambiguous &&
     !evidence.child_session_invalid &&
     evidence.target_return_receipt !== null &&
@@ -577,6 +629,10 @@ export default function () {
   const finalVerdict = failClosedVerdict(passed ? 'PASS-candidate' : 'PARTIAL-candidate', { gate, observer });
   evidence.verdict_reason = finalVerdict.reason;
   if (finalVerdict.reason) failures.add(1);
+  // A started turn is not a delegate: with no scheduled receipt the row names why.
+  if (!evidence.verdict_reason && evidence.dispatch_send_accepted && !evidence.delegate_scheduled) {
+    evidence.verdict_reason = evidence.delegate_receipt_reason;
+  }
 
   console.log(`R_CD_4_EVIDENCE ${JSON.stringify(evidence)}`);
   console.log(`\n--- R-CD-4 EVIDENCE SUMMARY ---`);

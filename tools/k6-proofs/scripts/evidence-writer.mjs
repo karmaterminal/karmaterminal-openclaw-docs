@@ -189,8 +189,12 @@ writeFileSync(join(outDir, 'evidence-redaction.json'), JSON.stringify({
 }, null, 2) + '\n');
 
 // Determine verdict
-const verdict = evidence.tool_accepted || evidence.prompt_sent
-  ? (evidence.task_created || evidence.child_spawned ? 'PASS-candidate' : 'PARTIAL-candidate')
+// dispatch_send_accepted (R-CD-4) is a started turn, the least this line has ever meant by accepted.
+const dispatchAccepted = Boolean(evidence.tool_accepted || evidence.prompt_sent || evidence.dispatch_send_accepted);
+// A row that reports its delegate as not scheduled (R-CD-4) is never a PASS, whatever child it saw.
+const childOrTask = Boolean(evidence.task_created || evidence.child_spawned) && evidence.delegate_scheduled !== false;
+const verdict = dispatchAccepted
+  ? (childOrTask ? 'PASS-candidate' : 'PARTIAL-candidate')
   : 'FAIL-candidate';
 
 // Write row-result.json
@@ -242,7 +246,7 @@ const md = `# ${args.row} — ${args.seat} — ${verdict}
 
 | Check | Result |
 |-------|--------|
-| Tool/prompt accepted | ${evidence.tool_accepted || evidence.prompt_sent ? '✓' : '✗'} |
+| Tool/prompt accepted | ${dispatchAccepted ? '✓' : '✗'} |${typeof evidence.delegate_scheduled === 'boolean' ? `\n| Delegate scheduled (tool result) | ${evidence.delegate_scheduled ? '✓' : '✗'} |` : ''}
 | Task/child created | ${evidence.task_created || evidence.child_spawned ? '✓' : '✗'} |
 | Parent return observed | ${evidence.parent_return ? '✓' : '✗'} |
 | Safe reason fingerprint | \`${summary.reason_hash || 'N/A'}\` / length \`${summary.reason_length || 'N/A'}\` |

@@ -201,7 +201,13 @@ function receiptStatusFromEvidence(name, evidenceRows, readinessVerified = false
     case 'dispatch-accepted':
     case 'tool-accepted':
     case 'tool-invoke-accepted':
-      return evidence.tool_accepted || evidence.prompt_sent ? 'present' : 'unknown';
+      // dispatch_send_accepted (R-CD-4) says only that the turn started; the tool's own receipt is delegate-scheduled.
+      return evidence.tool_accepted || evidence.prompt_sent || (safe === 'dispatch-accepted' && evidence.dispatch_send_accepted === true)
+        ? 'present'
+        : 'unknown';
+    case 'delegate-scheduled':
+      if (evidence.delegate_scheduled === true) return 'present';
+      return evidence.delegate_scheduled === false ? 'missing' : 'unknown';
     case 'parent-wake-event':
     case 'parent-return-event':
       return evidence.parent_wake_observed || evidence.parent_return ? 'present' : 'unknown';

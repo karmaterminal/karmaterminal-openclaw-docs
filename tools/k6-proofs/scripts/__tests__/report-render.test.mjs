@@ -200,3 +200,38 @@ test('falls back to raw trace debt while the raw sibling remains review-pending'
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('R-CD-4 receipts: a started turn is dispatch-accepted only, and delegate-scheduled reads the tool result', async () => {
+  const worlds = [
+    { name: 'scheduled', delegate: { delegate_scheduled: true }, scheduled: 'present' },
+    { name: 'not-scheduled', delegate: { delegate_scheduled: false }, scheduled: 'missing' },
+    { name: 'absent', delegate: {}, scheduled: 'unknown' },
+  ];
+  for (const world of worlds) {
+    const root = await mkdtemp(path.join(tmpdir(), 'k6-proof-r-cd-4-receipts-'));
+    try {
+      const runDir = path.join(root, 'b40e59', 'R-CD-4', 'emeric', 'k6-run-1');
+      await mkdir(runDir, { recursive: true });
+      await writeFile(path.join(runDir, 'row-manifest.json'), `${JSON.stringify({
+        rowId: 'R-CD-4',
+        scenario: { file: 'r-cd-4-target-session-key.js' },
+        liveRunSafety: { requiredReceipts: ['dispatch-accepted', 'tool-accepted', 'delegate-scheduled'] },
+      }, null, 2)}\n`);
+      await writeFile(path.join(runDir, 'run-result.json'), `${JSON.stringify({
+        k6ExitCode: 0, candidateOnly: true, foldRequiresReview: true,
+        review: { status: 'ready-for-human-review', pendingReceipts: [] },
+      }, null, 2)}\n`);
+      await writeFile(path.join(runDir, 'evidence.jsonl'), `${JSON.stringify({ dispatch_send_accepted: true, ...world.delegate })}\n`);
+
+      const out = path.join(root, 'report.html');
+      const run = spawnSync(process.execPath, [script, '--root', root, '--out', out], { encoding: 'utf8' });
+      assert.equal(run.status, 0, run.stderr);
+      const html = await readFile(out, 'utf8');
+      assert.match(html, /dispatch-accepted: present/, world.name);
+      assert.match(html, /tool-accepted: unknown/, world.name);
+      assert.match(html, new RegExp(`delegate-scheduled: ${world.scheduled}`), world.name);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }
+});

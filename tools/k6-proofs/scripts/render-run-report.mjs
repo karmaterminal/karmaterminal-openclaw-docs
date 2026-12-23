@@ -117,6 +117,9 @@ function receiptSummary({ manifest, runResult, evidenceRows, traceFindings }) {
   for (const receipt of receipts) {
     if (receipt.status !== 'unknown') continue;
     if ((receipt.name === 'dispatch-accepted' || receipt.name === 'tool-accepted') && (evidence.tool_accepted || evidence.prompt_sent)) receipt.status = 'present';
+    // dispatch_send_accepted (R-CD-4) says only that the turn started; the tool's own receipt is delegate-scheduled.
+    if (receipt.name === 'dispatch-accepted' && evidence.dispatch_send_accepted === true) receipt.status = 'present';
+    if (receipt.name === 'delegate-scheduled' && typeof evidence.delegate_scheduled === 'boolean') receipt.status = evidence.delegate_scheduled ? 'present' : 'missing';
     if ((receipt.name === 'parent-wake-event' || receipt.name === 'parent-return-event') && (evidence.parent_wake_observed || evidence.parent_return)) receipt.status = 'present';
     if (receipt.name === 'no-channel-delivery' && evidence.channel_message_observed === false) receipt.status = 'present';
     if ((receipt.name === 'trace-id' || receipt.name === 'tempo-trace-json') && evidence.trace_id) receipt.status = 'present';

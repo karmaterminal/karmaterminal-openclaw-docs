@@ -100,6 +100,21 @@ test('an R-CD-4 whose delegate was not scheduled is never PASS, whatever child i
   }
 });
 
+test('R-CD-4 needs an affirmative delegate_scheduled: absent, null or a truthy stand-in is never PASS', async () => {
+  const child = { child_spawned: true, task_created: true };
+  for (const evidence of [
+    { dispatch_send_accepted: true },
+    { dispatch_send_accepted: true, delegate_scheduled: null },
+    { dispatch_send_accepted: true, delegate_scheduled: 'true' },
+    { tool_accepted: true },
+    { prompt_sent: true },
+  ]) {
+    assert.equal((await writeEvidence('R-CD-4', { ...evidence, ...child })).outcome, 'PARTIAL-candidate', JSON.stringify(evidence));
+  }
+  assert.equal((await writeEvidence('r-cd-4', { dispatch_send_accepted: true, ...child })).outcome, 'PARTIAL-candidate');
+  assert.equal((await writeEvidence('R-CD-4', { dispatch_send_accepted: true, delegate_scheduled: true, ...child })).outcome, 'PASS-candidate');
+});
+
 test('control: rows without delegate_scheduled keep their verdicts', async () => {
   assert.equal((await writeEvidence('R-CD-1', { tool_accepted: true, child_spawned: true })).outcome, 'PASS-candidate');
   assert.equal((await writeEvidence('R-CD-1', { tool_accepted: true })).outcome, 'PARTIAL-candidate');

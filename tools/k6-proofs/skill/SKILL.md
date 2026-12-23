@@ -238,7 +238,8 @@ the receipt. The `outcome` the writer puts in `row-result.json` comes only from 
 fields: acceptance (`tool_accepted`, `prompt_sent`, or R-CD-4's `dispatch_send_accepted`, which
 only says the turn started), a child (`task_created`, `child_spawned`), and R-CD-4's
 `delegate_scheduled`. Acceptance alone is `PARTIAL-candidate`; acceptance and a child is
-`PASS-candidate` unless `delegate_scheduled` is `false`, which stays `PARTIAL-candidate`. R-CW-2
+`PASS-candidate`, except that R-CD-4, or evidence carrying either of its fields, also needs
+`delegate_scheduled: true` and otherwise stays `PARTIAL-candidate`. R-CW-2
 prints none of these, so for R-CW-2 it is `FAIL-candidate` whatever the run did, and R-CD-4 prints
 no child field, so for R-CD-4 it is at most `PARTIAL-candidate`; take those rows' verdicts from the
 scenario's `VERDICT:` line, as `tools/k6-proofs/scripts/run-proofs.sh` does. The writer refuses

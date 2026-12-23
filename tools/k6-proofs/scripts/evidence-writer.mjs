@@ -191,8 +191,12 @@ writeFileSync(join(outDir, 'evidence-redaction.json'), JSON.stringify({
 // Determine verdict
 // dispatch_send_accepted (R-CD-4) is a started turn, the least this line has ever meant by accepted.
 const dispatchAccepted = Boolean(evidence.tool_accepted || evidence.prompt_sent || evidence.dispatch_send_accepted);
-// A row that reports its delegate as not scheduled (R-CD-4) is never a PASS, whatever child it saw.
-const childOrTask = Boolean(evidence.task_created || evidence.child_spawned) && evidence.delegate_scheduled !== false;
+// R-CD-4, and any row that reports these fields, needs an affirmative scheduled receipt: a missing,
+// null or false one is never a PASS, whatever child the evidence names. Other rows are unchanged.
+const needsScheduledDelegate = args.row.toUpperCase() === 'R-CD-4'
+  || 'delegate_scheduled' in evidence || 'dispatch_send_accepted' in evidence;
+const childOrTask = Boolean(evidence.task_created || evidence.child_spawned)
+  && (!needsScheduledDelegate || evidence.delegate_scheduled === true);
 const verdict = dispatchAccepted
   ? (childOrTask ? 'PASS-candidate' : 'PARTIAL-candidate')
   : 'FAIL-candidate';

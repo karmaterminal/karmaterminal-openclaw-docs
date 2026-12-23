@@ -6,7 +6,8 @@ does **not** authenticate to a model provider. If that provider access is absent
 expired, stop and repair the specific access problem; do not renew OAuth for every
 row by default. Identity/renewal scenarios still need their own fixtures.
 
-Only catalog-declared runnable, `k6-runnable` **WebSocket** rows are supported.
+Only catalog-declared runnable, `k6-runnable` **WebSocket** rows that explicitly
+require the existing target token are supported.
 The launcher rejects unknown, offline, static, construct-only and dedicated
 orchestration routes before checking for a token or starting readiness, even
 in readiness-only mode. Use those rows' own orchestration instead. This local

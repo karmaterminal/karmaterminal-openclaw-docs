@@ -44,7 +44,8 @@ export function bindingEnvironment(binding, inherited = {}, tokenBudget) {
     catch { throw new Error('unknown or unreadable row declaration'); }
     if (manifest.schema !== 'openclaw.k6.proof-row-manifest.v1' || manifest.rowId !== row ||
         manifest.scenario?.status !== 'runnable' ||
-        manifest.liveRunSafety?.classification !== 'k6-runnable' || manifest.transport !== 'websocket') {
+        manifest.liveRunSafety?.classification !== 'k6-runnable' || manifest.transport !== 'websocket' ||
+        manifest.liveRunSafety?.requiresLiveGatewayToken !== true) {
       throw new Error('row requires a different execution route');
     }
   }

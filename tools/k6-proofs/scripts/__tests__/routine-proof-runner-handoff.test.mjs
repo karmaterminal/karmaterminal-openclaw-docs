@@ -7,6 +7,25 @@ import { RUNNER_CANDIDATE_SHA, runRowThroughRunner } from './helpers/row-runner-
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 
+test('real launcher refuses a row without declared token requirement before readiness', { timeout: 90000 }, async () => {
+  let fixture;
+  try {
+    await assert.rejects(async () => {
+      fixture = await runRowThroughRunner(root, {
+        rowId: 'R-CD-1', evidence: { row: 'R-CD-1' }, routineLauncher: true,
+        tempo: (_url, response) => response.writeHead(200).end('{"traces":[]}'),
+        beforeCommit: async ({ proofsDir }) => {
+          const file = join(proofsDir, 'manifests/r-cd-1.json');
+          const manifest = JSON.parse(await readFile(file, 'utf8'));
+          assert.equal(manifest.liveRunSafety.requiresLiveGatewayToken, true);
+          delete manifest.liveRunSafety.requiresLiveGatewayToken;
+          await writeFile(file, JSON.stringify(manifest));
+        },
+      });
+    }, /routine proof launch refused/);
+  } finally { await fixture?.cleanup(); }
+});
+
 for (const source of ['environment', 'flag']) test(`real launcher preserves ${source} budget: unavailable meter refuses before k6`, { timeout: 90000 }, async () => {
   const fixture = await runRowThroughRunner(root, {
     rowId: 'R-CD-1', evidence: { row: 'R-CD-1' }, routineLauncher: true,

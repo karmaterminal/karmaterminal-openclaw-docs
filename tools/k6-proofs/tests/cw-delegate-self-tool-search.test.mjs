@@ -38,7 +38,7 @@ function gatewayFor() {
       case 'sessions.messages.subscribe': return ok({ subscribed: true });
       case 'sessions.send': {
         const message = String(frame.params?.message || '');
-        task = /task="([\s\S]*?)", idempotencyKey=/.exec(message)?.[1] ?? null;
+        task = /task="([\s\S]*?)", (?:mode|idempotencyKey)=/.exec(message)?.[1] ?? null;
         nonce = /nonce (\S+):/.exec(task || '')?.[1] ?? null;
         return ok({ runId: 'run-d' });
       }

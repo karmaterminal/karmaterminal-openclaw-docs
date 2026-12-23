@@ -53,7 +53,12 @@
     {
       "name": "dispatch-accepted",
       "required": true,
-      "description": "Gateway accepted the dispatching sessions.send request that asks the agent to call continue_delegate with targetSessionKey"
+      "description": "Gateway accepted the dispatching sessions.send request that asks the agent to call continue_delegate with targetSessionKey (evidence dispatch_send_accepted). This proves the parent turn started, not that a delegate was scheduled."
+    },
+    {
+      "name": "delegate-scheduled",
+      "required": true,
+      "description": "The parent's own continue_delegate call (task carries the row nonce) paired by toolCallId with a non-error toolResult reporting status scheduled and naming this row's targetSessionKey (evidence delegate_scheduled, bound as in R-CD-1). Without it the row fails closed: no scheduled continue_delegate receipt."
     },
     {
       "name": "target-consumption-ack",
@@ -266,6 +271,7 @@
       "parent-session-created",
       "target-session-created",
       "dispatch-accepted",
+      "delegate-scheduled",
       "child-session-identity",
       "target-session-primed",
       "target-consumption-ack",

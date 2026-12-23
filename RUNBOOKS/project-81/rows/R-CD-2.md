@@ -61,7 +61,9 @@ OPENCLAW_CANDIDATE_SHA=<candidate-sha> \
 
 ## Fold guidance
 
-PASS requires dispatch accepted, parent wake/return observed, no visible channel delivery from the silent delegate, and trace/session receipts reviewed. Run serially per target session.
+The dispatch prompt asks for a direct call (`[k6-proof-harness] Call continue_delegate with task="<task>", mode="silent-wake", delaySeconds=1. …`), as R-CD-1 does: since openclaw `7a8857205d96` `continue_delegate` is `catalogMode: "direct-only"`, outside the Tool Search catalog, so the earlier tool_search/dispatch_action prompt could not reach it on C″/C‴.
+
+PASS requires the dispatch turn started (`send_accepted`) AND that same send run's own nonce-bound `continue_delegate` toolResult reporting `scheduled` (`typed_delegate_success_same_run`; the row-scoped resolver names a send with no such call `delegate-not-spawned`), parent wake/return observed, no visible channel delivery from the silent delegate, and trace/session receipts reviewed. Run serially per target session.
 
 ## Repeatability note — 2026-07-05 live lane test
 
@@ -115,7 +117,7 @@ OPENCLAW_MIN_DELEGATE_DELAY_MS=5000 \
   ./scripts/run-proofs.sh --live --out-dir /tmp/p81-rcd2-disposable-repeat R-CD-2 71a1dfff040000ce8862d30d0587ebee044a23b3
 ```
 
-Results:
+Results (historical, from a July scenario whose `tool_accepted` was the `sessions.send` answer; the current scenario names that `send_accepted` and grades the delegate by its scheduled toolResult):
 
 ```text
 run=1 rc=0 verdict=PASS-candidate failures=0 duration_avg=9084ms  evidence=session_created/tool_accepted/agent_turn/parent_wake true, channel_message false

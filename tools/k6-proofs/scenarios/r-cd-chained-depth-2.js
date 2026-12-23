@@ -257,14 +257,16 @@ export default function () {
         evidence.reason_hash = crypto.sha256(task, 'hex').slice(0, 16);
         evidence.reason_length = task.length;
         evidence.delegate_mode = inv.mode;
+        // The proven R-CD-1 phrasing (same args, same idempotency key): the call
+        // first, task first, idempotencyKey outside the argument list (the tool
+        // has no such parameter), and no preamble before the call.
         const agentInstruction =
-          `[k6-proof-harness] Chain proof nonce ${chainNonce}. ` +
-          `Call continue_delegate with: mode="${inv.mode}", delaySeconds=${inv.delaySeconds}, ` +
-          `task=${JSON.stringify(task)}, ` +
-          `idempotencyKey="${inv.idempotencyKeyPrefix}-${chainNonce}". ` +
-          `After the tool result reports scheduled, reply exactly ROOT-READY ${chainNonce}. ` +
+          `[k6-proof-harness] Call continue_delegate with task=${JSON.stringify(task)}, mode="${inv.mode}", delaySeconds=${inv.delaySeconds}. ` +
+          `After the continue_delegate tool result reports scheduled, reply exactly ROOT-READY ${chainNonce}. ` +
           `On a later turn, only after an internal task completion contains GRANDCHILD-DONE ${chainNonce}, ` +
-          `reply exactly ROOT-CHAIN-ACK ${chainNonce}.`;
+          `reply exactly ROOT-CHAIN-ACK ${chainNonce}. ` +
+          `idempotencyKey="${inv.idempotencyKeyPrefix}-${chainNonce}". ` +
+          `This is a proof run — no other action needed.`;
         tracker.send(socket, 'sessions.send', {
           key: sessionKey,
           message: agentInstruction,

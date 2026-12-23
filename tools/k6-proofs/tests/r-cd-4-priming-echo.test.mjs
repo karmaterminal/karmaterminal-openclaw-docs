@@ -44,12 +44,18 @@ function gatewayFor(world) {
           targetRows.push({ role: 'user', content: [{ type: 'text', text: message }] }, ready);
           return [...ok({ runId: 'run-prime' }), ev(TARGET, ready, 'run-prime')];
         }
-        task = /task:"([\s\S]*?)", mode:/.exec(message)[1];
+        task = /task[=:]"([\s\S]*?)", mode[=:]/.exec(message)[1];
         const ack = say(`TARGET-ACK ${nonce}`, world.ackRun === 'prime' ? 'run-prime' : 'run-wake');
         targetRows.push(ack);
+        // The dispatch run calls continue_delegate and its result reports
+        // scheduled: R-CD-4 binds the delegate to that receipt, never to the send answer.
+        const call = { role: 'assistant', content: [{ type: 'toolCall', id: 'call_rcd4', name: 'continue_delegate', arguments: { task, mode: 'silent-wake', delaySeconds: 1, targetSessionKey: TARGET } }], __openclaw: { runId: 'run-d' } };
+        const result = { role: 'toolResult', toolCallId: 'call_rcd4', toolName: 'continue_delegate', isError: false, content: [{ type: 'text', text: JSON.stringify({ status: 'scheduled', mode: 'silent-wake', delaySeconds: 1 }) }], __openclaw: { runId: 'run-d' } };
         return [
           ...ok({ runId: 'run-d' }),
           { type: 'event', event: 'agent', payload: { runId: 'run-d', sessionKey: PARENT, stream: 'lifecycle', data: { phase: 'start' } } },
+          ev(PARENT, call, 'run-d'),
+          ev(PARENT, result, 'run-d'),
           ev(TARGET, ack, ack.__openclaw.runId),
         ];
       }

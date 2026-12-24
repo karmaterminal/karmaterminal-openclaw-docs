@@ -12,7 +12,14 @@
 //     and kept by chat.history, chat-display-projection.sanitize.ts:173-245);
 //   - `message` is sent after the continuation call and carries the round's
 //     final sentinel, and it is not marked as progress (`final: false`);
+//   - the message was DELIVERED as the turn's final reply. A call proves only an
+//     attempt. A web session's delivered reply is saved by the product as its own
+//     row, `openclawDeliveryMirror: { kind: "message-tool-source-reply", final,
+//     toolCallId }` (src/infra/outbound/source-reply-mirror.ts:478-505,
+//     src/config/sessions/transcript.ts:337-339); that row is what counts here;
 //   - the continuation call's own result says "scheduled".
+//
+// The same holds for a wake answer or a return sent with `message`.
 //
 // Counting, not sighting: the seats' acceptance is exactly one wake and exactly
 // one return, so a second one fails the round.
@@ -58,10 +65,46 @@ function sentText(call) {
   return [call.args.message, call.args.text, call.args.content].find((value) => typeof value === 'string') ?? null;
 }
 
-/** Everything an assistant row tells the chat: its own text and its message sends. */
-function spokenTexts(message) {
-  const texts = calls(message).map(sentText);
+/** The product's own record of a delivered `message` reply, or null. */
+function deliveryRecord(message) {
+  if (role(message) !== 'assistant') return null;
+  const record = message.openclawDeliveryMirror;
+  if (!record || typeof record !== 'object' || record.kind !== 'message-tool-source-reply') return null;
+  return typeof record.toolCallId === 'string' && record.toolCallId ? record : null;
+}
+
+/** toolCallId -> { final } for every `message` reply the product delivered and whose own result is not an error. */
+function deliveredReplies(list) {
+  const failed = new Set(list.filter((m) => role(m) === 'toolresult' && m.isError === true).map((m) => m.toolCallId));
+  const delivered = new Map();
+  list.forEach((m) => {
+    const record = deliveryRecord(m);
+    if (record && !failed.has(record.toolCallId)) delivered.set(record.toolCallId, { final: record.final === true });
+  });
+  return delivered;
+}
+
+/**
+ * What an assistant row told the chat: its own text, and its `message` sends
+ * that were delivered. A delivery record itself never counts: its text is a
+ * copy of a send that is already counted by its call.
+ */
+function spokenTexts(message, delivered) {
+  if (message?.openclawDeliveryMirror) return [];
+  const texts = calls(message).filter((call) => delivered.has(call.id)).map(sentText);
   return [assistantText(message), ...texts].filter((text) => typeof text === 'string' && !text.includes(HARNESS_MARKER));
+}
+
+/**
+ * Whether the reply ended the turn while its script was still running: the
+ * script has no result, a "missing" error (afcbb3b8), or the product's note
+ * that it was interrupted (ccac823b). This is the moment the fault needs.
+ */
+function scriptInterrupted(turnRows, scriptId) {
+  const result = turnRows.find((m) => role(m) === 'toolresult' && m.toolCallId === scriptId);
+  if (!result) return true;
+  const text = textParts(result) || '';
+  return text.includes('Code Mode interrupted after ') || (result.isError === true && text.includes(`toolCallId=${scriptId}`));
 }
 
 function dispatchWindow(list, nonce) {
@@ -77,12 +120,12 @@ function dispatchWindow(list, nonce) {
 
 /**
  * Whether the dispatch turn did what the row asks for. Returns
- * { exercised, reason, scriptId, runId, windowEnd }.
+ * { exercised, reason, scriptId, runId, windowEnd, interrupted }.
  */
 export function messageFinalElection(messages, { kind, nonce } = {}) {
   const list = rows(messages);
   const spec = KINDS[kind];
-  const no = (reason) => ({ exercised: false, reason, scriptId: null, runId: null, windowEnd: -1 });
+  const no = (reason) => ({ exercised: false, reason, scriptId: null, runId: null, windowEnd: -1, interrupted: false });
   if (!spec || !nonce) return no('no round kind or nonce to bind');
   const window = dispatchWindow(list, nonce);
   if (!window) return no('no dispatch turn in the transcript');
@@ -106,17 +149,22 @@ export function messageFinalElection(messages, { kind, nonce } = {}) {
   if (final.args.final === false) return no('the message was marked as progress (final=false)');
   if (!elected.parent || elected.parent !== final.parent) return no(`${spec.tool} and message are not calls of one script`);
   if (final.order < elected.order) return no(`message was sent before ${spec.tool}`);
-  const result = list.slice(window.start + 1, window.end)
+  const turnRows = list.slice(window.start + 1, window.end);
+  const reply = deliveredReplies(list).get(final.id);
+  if (!reply) return no('the message was not delivered (no delivery record for it, or its result is an error)');
+  if (!reply.final) return no('the message was delivered, but not as the final reply');
+  const result = turnRows
     .find((m) => role(m) === 'toolresult' && m.toolCallId === elected.id);
   if (!result || result.isError === true || toolResultPayload(result, spec.tool)?.status !== 'scheduled') {
     return no(`the ${spec.tool} result is not "scheduled"`);
   }
-  return { exercised: true, reason: null, scriptId: elected.parent, runId: elected.runId, windowEnd: window.end };
+  return { exercised: true, reason: null, scriptId: elected.parent, runId: elected.runId, windowEnd: window.end, interrupted: scriptInterrupted(turnRows, elected.parent) };
 }
 
 /** Wakes of a `work` round: { wakes, folded, answered }. */
 export function countWakes(messages, { nonce, from }) {
   const list = rows(messages);
+  const delivered = deliveredReplies(list);
   let wakes = 0;
   let folded = 0;
   let answered = 0;
@@ -126,7 +174,7 @@ export function countWakes(messages, { nonce, from }) {
     if (!isContinuationWakeInput(list[i], nonce)) continue;
     wakes += 1;
     for (let j = i + 1; j < list.length && role(list[j]) !== 'user'; j += 1) {
-      if (spokenTexts(list[j]).some((t) => hasExactSentinelText(t, WOKE_MARKER, nonce))) { answered += 1; break; }
+      if (spokenTexts(list[j], delivered).some((t) => hasExactSentinelText(t, WOKE_MARKER, nonce))) { answered += 1; break; }
     }
   }
   return { wakes, folded, answered };
@@ -141,9 +189,10 @@ export function countWakes(messages, { nonce, from }) {
 export function countReturns(messages, { nonce, from, dispatchRunId, token }) {
   if (!token) return { returns: 0 };
   const list = rows(messages);
+  const delivered = deliveredReplies(list);
   const seen = new Set();
   for (let i = from; i < list.length; i += 1) {
-    const hit = spokenTexts(list[i]).some((t) => hasExactSentinelText(t, RETURN_MARKER, `${nonce} TOKEN ${token}`));
+    const hit = spokenTexts(list[i], delivered).some((t) => hasExactSentinelText(t, RETURN_MARKER, `${nonce} TOKEN ${token}`));
     if (!hit) continue;
     const runId = rowRunId(list[i]);
     if (runId && runId === dispatchRunId) continue;
@@ -163,7 +212,7 @@ export function childToken(childMessages, { nonce, sentTexts }) {
  */
 export function gradeRound({ kind, nonce, parent, children = [], sentTexts = [], settled = false } = {}) {
   const election = messageFinalElection(parent, { kind, nonce });
-  const base = { kind, election: election.reason ?? 'exercised' };
+  const base = { kind, election: election.reason ?? 'exercised', interrupted: election.interrupted };
   if (!election.exercised) return { ...base, verdict: 'NOT-EXERCISED', reason: election.reason };
   if (kind === 'work') {
     const counts = countWakes(parent, { nonce, from: election.windowEnd });
@@ -189,7 +238,9 @@ export function gradeRound({ kind, nonce, parent, children = [], sentTexts = [],
 /**
  * The row verdict. One failed round fails the row: the fault depends on timing,
  * so the passing rounds beside it are not evidence against it. A row passes only
- * when enough rounds of both kinds ran as described and every one passed.
+ * when enough rounds of both kinds ran as described and every one passed, and
+ * when at least one round of each kind had its script interrupted. Without that
+ * the fault had no chance to appear, and a pass would say nothing about it.
  */
 export function gradeRow(rounds, { minWork, minDelegate }) {
   const list = rows(rounds);
@@ -198,6 +249,10 @@ export function gradeRow(rounds, { minWork, minDelegate }) {
   const passed = (kind) => list.filter((r) => r.kind === kind && r.verdict === 'PASS').length;
   const work = passed('work');
   const delegate = passed('delegate');
-  if (work >= minWork && delegate >= minDelegate) return { verdict: 'PASS-candidate', reason: null };
+  const quiet = ['work', 'delegate'].filter((kind) => !list.some((r) => r.kind === kind && r.verdict === 'PASS' && r.interrupted));
+  if (work >= minWork && delegate >= minDelegate) {
+    if (quiet.length === 0) return { verdict: 'PASS-candidate', reason: null };
+    return { verdict: 'PARTIAL-candidate', reason: `no ${quiet.join(' or ')} round had its script interrupted by the reply, so the fault could not have shown` };
+  }
   return { verdict: 'PARTIAL-candidate', reason: `rounds that ran as described and passed: ${work} of ${minWork} work, ${delegate} of ${minDelegate} delegate` };
 }

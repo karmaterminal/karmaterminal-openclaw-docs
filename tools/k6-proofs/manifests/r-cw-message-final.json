@@ -43,7 +43,7 @@
     {
       "name": "continue-work-tool-result-scheduled",
       "required": true,
-      "description": "In one script (same parentToolCallId): a nonce-bound continue_work whose result says scheduled, then message(action=send) with CWMF-FINAL <nonce>"
+      "description": "In one script (same parentToolCallId): a nonce-bound continue_work whose result says scheduled, then message(action=send) with CWMF-FINAL <nonce>, delivered as the final reply (the product's own openclawDeliveryMirror row for that call)"
     },
     {
       "name": "work-woke-event",
@@ -222,8 +222,8 @@
     },
     "verdictAuthority": {
       "passScope": "behavioral-only",
-      "pass": "Every planned round ran as described and gave exactly one answered wake or exactly one bound return. Behavioral only.",
-      "partial": "A round did not run as described (no single script, plain-text answer, no minted token), or the trace receipt is missing.",
+      "pass": "Every planned round ran as described and gave exactly one answered wake or exactly one bound return, and at least one round of each kind had its script interrupted by the reply. Behavioral only.",
+      "partial": "A round did not run as described (no single script, plain-text answer, an undelivered message, no minted token), no script was ever interrupted by the reply, or the trace receipt is missing.",
       "fail": "In a round that ran as described the wake or return never came, came twice, was folded into another run, or the wake turn never answered."
     },
     "execution": {

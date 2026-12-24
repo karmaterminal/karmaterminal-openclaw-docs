@@ -22,24 +22,33 @@ const user = (text) => ({ role: 'user', content: [{ type: 'text', text }] });
 const say = (text, runId) => ({ role: 'assistant', content: [{ type: 'text', text }], ...at(runId) });
 const call = (id, name, args, runId, parentToolCallId) => ({ role: 'assistant', content: [{ type: 'toolCall', id, name, arguments: args, ...(parentToolCallId ? { parentToolCallId } : {}) }], ...at(runId) });
 const result = (toolCallId, toolName, body, runId, isError = false) => ({ role: 'toolResult', toolCallId, toolName, isError, content: [{ type: 'text', text: JSON.stringify(body) }], ...at(runId) });
+const REPLY = { api: 'openclaw-transcript', provider: 'openclaw', model: 'delivery-mirror' };
+/** The product's own row for a delivered message reply. */
+const deliveredRow = (toolCallId, text, final = true) => ({ role: 'assistant', content: [{ type: 'text', text }], ...REPLY, openclawDeliveryMirror: { kind: 'message-tool-source-reply', final, toolCallId } });
+/** A `message` send as the transcript shows it: call, delivery record, result. */
+const send = (id, text, runId, parent) => [call(id, 'message', { action: 'send', message: text }, runId, parent), deliveredRow(id, text), result(id, 'message', { ok: true }, runId)];
+const interrupted = { role: 'toolResult', toolCallId: 'call_s', toolName: 'exec', isError: false, content: [{ type: 'text', text: "Code Mode interrupted after message ended the turn. The script's final outcome is unknown." }] };
+const finished = result('call_s', 'exec', { status: 'completed' }, 'run-d');
 const wake = (n) => user(`[continuation:wake] Turn 1/200. Prior reason: "k6-proof-R-CW-MESSAGE-FINAL-${n}"`);
 
 /** The dispatch turn. `patch` swaps single rows to build the refused shapes. */
-function turn(kind, { n = N, final = {}, parent = 'call_s', messageParent = parent, status = 'scheduled', messageFirst = false } = {}) {
+function turn(kind, { n = N, final = {}, parent = 'call_s', messageParent = parent, status = 'scheduled', messageFirst = false, record, scriptResult = interrupted, messageError = false, messageResult = true } = {}) {
   const tool = kind === 'work' ? 'continue_work' : 'continue_delegate';
   const args = kind === 'work' ? { reason: `k6-proof-R-CW-MESSAGE-FINAL-${n}`, delaySeconds: 5 } : { task: `CWMF-CHILD ${n} TOKEN <that token>`, delaySeconds: 5 };
   const elect = [call('exec-1', tool, args, 'run-d', parent), result('exec-1', tool, { status }, 'run-d')];
-  const message = [call('exec-2', 'message', { action: 'send', message: `CWMF-FINAL ${n}`, ...final }, 'run-d', messageParent), result('exec-2', 'message', { ok: true }, 'run-d')];
-  return [user(`[k6-proof-harness] ${n}`), call('call_s', 'exec', { code: '…' }, 'run-d'), ...(messageFirst ? [...message, ...elect] : [...elect, ...message])];
+  const message = [call('exec-2', 'message', { action: 'send', message: `CWMF-FINAL ${n}`, ...final }, 'run-d', messageParent),
+    ...(record === null ? [] : [record ?? deliveredRow('exec-2', `CWMF-FINAL ${n}`)]),
+    ...(messageResult ? [result('exec-2', 'message', { ok: !messageError }, 'run-d', messageError)] : [])];
+  return [user(`[k6-proof-harness] ${n}`), call('call_s', 'exec', { code: '…' }, 'run-d'), ...(messageFirst ? [...message, ...elect] : [...elect, ...message]), ...(scriptResult ? [scriptResult] : [])];
 }
-const woke = (n = N, runId = 'run-w') => [wake(n), call('m-w', 'message', { action: 'send', message: `CWMF-WOKE ${n}` }, runId)];
+const woke = (n = N, runId = 'run-w') => [wake(n), ...send(`m-${runId}`, `CWMF-WOKE ${n}`, runId)];
 const child = (n = N) => [user('task'), say(`CWMF-CHILD ${n} TOKEN ${TOKEN}`, 'run-c')];
-const returned = (runId = 'run-r', n = N) => [user('[internal] result'), call(`m-${runId}`, 'message', { action: 'send', message: `CWMF-RETURN ${n} TOKEN ${TOKEN}` }, runId)];
+const returned = (runId = 'run-r', n = N) => [user('[internal] result'), ...send(`m-${runId}`, `CWMF-RETURN ${n} TOKEN ${TOKEN}`, runId)];
 const work = (parent, settled = true) => gradeRound({ kind: 'work', nonce: N, parent, settled });
 const delegate = (parent, children, settled = true) => gradeRound({ kind: 'delegate', nonce: N, parent, children, settled });
 
 test('a scheduled continue_work whose wake never comes fails the round (the seat fault)', () => {
-  assert.deepEqual(work(turn('work')), { kind: 'work', election: 'exercised', wakes: 0, folded: 0, answered: 0, verdict: 'FAIL', reason: 'the scheduled wake never came' });
+  assert.deepEqual(work(turn('work')), { kind: 'work', election: 'exercised', interrupted: true, wakes: 0, folded: 0, answered: 0, verdict: 'FAIL', reason: 'the scheduled wake never came' });
 });
 
 test('a missing wake is only a failure once the watch window has passed', () => {
@@ -70,6 +79,12 @@ for (const [name, parent, reason] of [
   ['calls outside any script', turn('work', { parent: null }), /not calls of one script/],
   ['message before the election', turn('work', { messageFirst: true }), /sent before continue_work/],
   ['a progress message', turn('work', { final: { final: false } }), /marked as progress/],
+  ['a final send that failed', turn('work', { messageError: true, record: null }), /was not delivered/],
+  ['a final send whose result is an error, whatever was saved', turn('work', { messageError: true }), /was not delivered/],
+  ['a final send that left no delivery record', turn('work', { record: null }), /was not delivered/],
+  ['a send with neither a result nor a record', turn('work', { record: null, messageResult: false }), /was not delivered/],
+  ['a delivery record for another call', turn('work', { record: deliveredRow('exec-9', 'x') }), /was not delivered/],
+  ['a reply that was not delivered as final', turn('work', { record: deliveredRow('exec-2', 'x', false) }), /not as the final reply/],
   ['an election that was refused', turn('work', { status: 'rejected' }), /not "scheduled"/],
 ]) {
   test(`${name} is not exercised: neither a pass nor a failure`, () => {
@@ -78,6 +93,25 @@ for (const [name, parent, reason] of [
     assert.match(graded.reason, reason);
   });
 }
+
+test('a wake answer that was not delivered is not an answer', () => {
+  const failed = [wake(N), call('m-w', 'message', { action: 'send', message: `CWMF-WOKE ${N}` }, 'run-w'), result('m-w', 'message', { ok: false }, 'run-w', true)];
+  assert.equal(work([...turn('work'), ...failed]).reason, 'the wake turn never answered');
+  assert.equal(work([...turn('work'), ...failed.slice(0, 2)]).reason, 'the wake turn never answered');
+});
+
+test('a return that was not delivered is not a return, and one delivered return is counted once', () => {
+  const [note, attempt] = returned();
+  assert.equal(delegate([...turn('delegate'), note, attempt], [child()]).returns, 0);
+  assert.equal(delegate([...turn('delegate'), ...returned()], [child()]).returns, 1);
+});
+
+test('a round knows whether the reply interrupted the script', () => {
+  const missing = { ...interrupted, isError: true, content: [{ type: 'text', text: 'no result toolCallId=call_s; toolName=exec' }] };
+  for (const [scriptResult, expected] of [[interrupted, true], [missing, true], [null, true], [finished, false]]) {
+    assert.equal(work([...turn('work', { scriptResult }), ...woke()]).interrupted, expected);
+  }
+});
 
 test('a delegate that never starts fails; one bound return passes; two fail', () => {
   assert.equal(delegate(turn('delegate'), []).reason, 'the scheduled delegate never started');
@@ -93,11 +127,14 @@ test('a return with a token the child never minted is not a return', () => {
 });
 
 test('the row: one failed round outweighs the passing ones, and a short count is PARTIAL', () => {
-  const pass = (kind) => ({ kind, verdict: 'PASS' });
+  const pass = (kind, raced = true) => ({ kind, verdict: 'PASS', interrupted: raced });
   const need = { minWork: 2, minDelegate: 1 };
   assert.equal(gradeRow([pass('work'), pass('work'), pass('delegate')], need).verdict, 'PASS-candidate');
   assert.equal(gradeRow([pass('work'), { kind: 'work', verdict: 'FAIL', reason: 'x' }, pass('delegate')], need).verdict, 'FAIL-candidate');
   assert.equal(gradeRow([pass('work'), { kind: 'work', verdict: 'NOT-EXERCISED' }, pass('delegate')], need).verdict, 'PARTIAL-candidate');
+  // Every round passed, but no reply ever cut a script short: the fault had no chance to show.
+  assert.match(gradeRow([pass('work', false), pass('work', false), pass('delegate')], need).reason, /no work round had its script interrupted/);
+  assert.equal(gradeRow([pass('work', false), pass('work'), pass('delegate')], need).verdict, 'PASS-candidate');
   assert.equal(gradeRow([], need).verdict, 'PARTIAL-candidate');
 });
 

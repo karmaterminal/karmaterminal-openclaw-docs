@@ -35,6 +35,7 @@ export const options = {
 };
 
 const failures = new Counter('proof_failures');
+const failedRounds = new Counter('failed_rounds');
 const duration = new Trend('r_cw_message_final_duration');
 const manifest = loadManifestFromEnv();
 
@@ -239,6 +240,7 @@ export default function () {
     'every delegate round returned exactly once': () => evidence.delegate_returned_exactly_once,
   });
   if (row.verdict !== 'PASS-candidate') failures.add(1);
+  if (row.verdict === 'FAIL-candidate') failedRounds.add(1);
 
   console.log(`\n--- ${ROW} EVIDENCE SUMMARY ---`);
   console.log(JSON.stringify(evidence, null, 2));
@@ -248,13 +250,14 @@ export default function () {
 
 export function handleSummary(data) {
   const passed = data.metrics.proof_failures?.values?.count === 0;
+  const failedRounds = (data.metrics.failed_rounds?.values?.count || 0) > 0;
   const summary = {
+    // The VU log's VERDICT line decides; k6 metrics only say that something was not a pass.
     row: ROW,
     sha: __ENV.OPENCLAW_CANDIDATE_SHA || 'unset',
     seat: __ENV.OPENCLAW_SEAT_NAME || 'cael-dgx',
     timestamp: new Date().toISOString(),
-    // k6 metrics can't tell a failed round from one that wasn't exercised; the evidence block's verdict does.
-    verdict: passed ? 'PASS-candidate' : 'PARTIAL-candidate',
+    verdict: passed ? 'PASS-candidate' : failedRounds ? 'FAIL-candidate' : 'PARTIAL-candidate',
     metrics: { duration_ms: data.metrics.r_cw_message_final_duration?.values || null, failures: data.metrics.proof_failures?.values?.count || 0 },
   };
   return {

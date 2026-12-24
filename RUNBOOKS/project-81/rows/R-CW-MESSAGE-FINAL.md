@@ -32,10 +32,16 @@ disposable session, and they run one after another. In each round:
    `message(action=send)` with `CWMF-FINAL <nonce>`.
 2. The row checks the transcript: both calls have the same `parentToolCallId`, they are in that
    order, and the continuation result says `scheduled`.
+   The message was also **delivered** as the final reply: the product saved its own delivery
+   record for that call. A call without that record proves only an attempt.
 3. It waits for the wake or the delegate's return, then watches 20 more seconds for a second
    one. A round ends after 150 seconds at the latest.
 
-A return counts only if the parent repeats the token that the delegate made up.
+A return counts only if the parent repeats the token that the delegate made up. A wake answer
+or a return sent with `message` counts only if it was delivered.
+
+Each round also records `interrupted`: whether the reply ended the turn while the script was
+still running. That is the moment the fault needs.
 
 `OPENCLAW_MESSAGE_FINAL_WORK_ROUNDS` and `OPENCLAW_MESSAGE_FINAL_DELEGATE_ROUNDS` change the
 number of rounds, but a manifest that sets `workRounds` and `delegateRounds` is what the row
@@ -46,8 +52,8 @@ declares. Say so in the evidence if a run used other numbers.
 | Verdict | When |
 | --- | --- |
 | FAIL-candidate | in any round that ran as described: no wake or return, more than one, a wake folded into another run, or a wake turn that never answered |
-| PASS-candidate | every planned round ran as described and passed |
-| PARTIAL-candidate | anything else, such as a plain-text answer, two scripts instead of one, or the wrong reply mode |
+| PASS-candidate | every planned round ran as described and passed, and at least one round of each kind was `interrupted` |
+| PARTIAL-candidate | anything else, such as a plain-text answer, a message that wasn't delivered, two scripts instead of one, the wrong reply mode, or no `interrupted` round |
 
 The fault is a race. One failed round fails the row, whatever the other rounds did.
 

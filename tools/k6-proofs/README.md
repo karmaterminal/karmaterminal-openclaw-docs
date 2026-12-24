@@ -342,6 +342,7 @@ GitHub Actions workflow choices. Current workflow-runnable basenames are:
 - `r-cw-7`
 - `r-cw-delegate-child-live`
 - `r-cw-delegate-token`
+- `r-cw-message-final`
 - `r-cw-multi`
 - `r-cw-delegate-self-continuation`
 - `r-cw-token-bracket`
@@ -1522,6 +1523,7 @@ true at `2273ef64d5`.
 | R-CW-2 | `r-cw-2-immediate-wake` | websocket/typed-tool | PASS-candidate; runnable candidate requiring row review |
 | R-CW-3 | `r-cw-3-reason-telemetry` | websocket/typed-tool | PARTIAL-candidate until reason telemetry/redaction review closes |
 | R-CW-4 | `r-cw-4-chain-depth` | websocket/typed-tool | PASS-candidate; runnable candidate requiring row review |
+| R-CW-MESSAGE-FINAL | `r-cw-message-final` | websocket/typed-tool | PASS-candidate only when all 13 rounds pass; one failed round is FAIL-candidate. Needs an isolated gateway with `messages.visibleReplies: "message_tool"`, otherwise PARTIAL-candidate at once |
 | R-CW-5 | `run-cost-cap-fixture.mjs` | process-local/typed-tool | PARTIAL-candidate (`verdictCap`: the fixture's behavioral PASS-candidate does not lift it); exact-candidate fixture, review required before fold |
 | R-CW-6 | `run-max-chain-fixture.mjs` | process-local/typed-tool | PARTIAL-candidate (`verdictCap`: the fixture's behavioral PASS-candidate does not lift it); manual-only exact-candidate fixture, review required before fold |
 | R-CW-7 | `static-corpus-row-validator` | offline/read-only | PASS-candidate; static committed-packet validator, no fresh gateway behavior |

@@ -69,6 +69,12 @@
       <TokenForm>CONTINUE_WORK or CONTINUE_WORK:N at end of reply</TokenForm>
       <Evidence>Successor turn fires; chain.step.remaining decrements; persists across gateway restart</Evidence>
     </Row>
+    <Row id="R-CW-MESSAGE-FINAL" owner="gloss" forms="tool" issue="645">
+      <Behavior>A continuation elected in a Code Mode script survives the final message that ends the turn (openclaw#1687)</Behavior>
+      <FireMethod>Isolated proof gateway with messages.visibleReplies="message_tool"; 10 continue_work and 3 continue_delegate rounds, one disposable session each</FireMethod>
+      <Evidence>Same script (parentToolCallId) for the election and message(action=send); exactly one answered wake, or one bound return, per round</Evidence>
+      <Constraint>One failed round is FAIL-candidate. RED afcbb3b8, GREEN ccac823b; both still owed.</Constraint>
+    </Row>
     <Row id="R-CW-2" owner="cael" forms="tool" issue="117">
       <Behavior>chain-counter accounting (embedded in R-CW-1)</Behavior>
       <Evidence>chain.step.remaining field in OTel span decrements per hop</Evidence>

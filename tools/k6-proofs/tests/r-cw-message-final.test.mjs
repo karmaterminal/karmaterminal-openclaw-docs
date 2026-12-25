@@ -1,10 +1,11 @@
-// R-CW-MESSAGE-FINAL (docs#645): a continuation elected in a script must
-// survive the final message that ends the turn, exactly once.
+// R-CW-MESSAGE-FINAL (docs#645): a continuation elected in a turn that is
+// answered only through `message` must survive the end of that turn, exactly once.
 //
-// The rows follow openclaw ccac823b: nested Code Mode calls carry
-// parentToolCallId, the calls and results are separate rows. The "dropped"
-// rounds have the shape karmaterminal/openclaw#1687 had on the seat: a script
-// call, both nested calls, a scheduled result, no wake.
+// The rows follow openclaw ccac823b, as emeric's seat recorded them: a direct
+// continuation call with a scheduled result, then a script (exec) with a nested
+// `message` that carries parentToolCallId. The "dropped" rounds have the shape
+// karmaterminal/openclaw#1687 and karmaterminal/openclaw#1690 share: all of
+// that, and no wake.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -32,14 +33,15 @@ const finished = result('call_s', 'exec', { status: 'completed' }, 'run-d');
 const wake = (n) => user(`[continuation:wake] Turn 1/200. Prior reason: "k6-proof-R-CW-MESSAGE-FINAL-${n}"`);
 
 /** The dispatch turn. `patch` swaps single rows to build the refused shapes. */
-function turn(kind, { n = N, final = {}, parent = 'call_s', messageParent = parent, status = 'scheduled', messageFirst = false, record, scriptResult = interrupted, messageError = false, messageResult = true } = {}) {
+function turn(kind, { n = N, final = {}, parent = null, messageParent = 'call_s', status = 'scheduled', messageFirst = false, record, scriptResult = interrupted, messageError = false, messageResult = true } = {}) {
   const tool = kind === 'work' ? 'continue_work' : 'continue_delegate';
   const args = kind === 'work' ? { reason: `k6-proof-R-CW-MESSAGE-FINAL-${n}`, delaySeconds: 5 } : { task: `CWMF-CHILD ${n} TOKEN <that token>`, delaySeconds: 5 };
-  const elect = [call('exec-1', tool, args, 'run-d', parent), result('exec-1', tool, { status }, 'run-d')];
+  const elect = [call('call_c', tool, args, 'run-d', parent), result('call_c', tool, { status }, 'run-d')];
   const message = [call('exec-2', 'message', { action: 'send', message: `CWMF-FINAL ${n}`, ...final }, 'run-d', messageParent),
     ...(record === null ? [] : [record ?? deliveredRow('exec-2', `CWMF-FINAL ${n}`)]),
     ...(messageResult ? [result('exec-2', 'message', { ok: !messageError }, 'run-d', messageError)] : [])];
-  return [user(`[k6-proof-harness] ${n}`), call('call_s', 'exec', { code: '…' }, 'run-d'), ...(messageFirst ? [...message, ...elect] : [...elect, ...message]), ...(scriptResult ? [scriptResult] : [])];
+  const script = [call('call_s', 'exec', { code: '…' }, 'run-d'), ...message, ...(scriptResult ? [scriptResult] : [])];
+  return [user(`[k6-proof-harness] ${n}`), ...(messageFirst ? [...script, ...elect] : [...elect, ...script])];
 }
 const woke = (n = N, runId = 'run-w') => [wake(n), ...send(`m-${runId}`, `CWMF-WOKE ${n}`, runId)];
 const child = (n = N) => [user('task'), say(`CWMF-CHILD ${n} TOKEN ${TOKEN}`, 'run-c')];
@@ -74,9 +76,9 @@ test('a wake nobody answered, another round\'s wake, and a folded wake all fail'
 });
 
 for (const [name, parent, reason] of [
-  ['a plain-text answer', [...turn('work').slice(0, 4), say(`CWMF-FINAL ${N}`, 'run-d')], /did not go out as message/],
-  ['two separate scripts', turn('work', { messageParent: 'call_other' }), /not calls of one script/],
-  ['calls outside any script', turn('work', { parent: null }), /not calls of one script/],
+  ['a plain-text answer', [...turn('work').slice(0, 3), say(`CWMF-FINAL ${N}`, 'run-d')], /did not go out as message/],
+  ['a continuation called inside a script', turn('work', { parent: 'call_s' }), /inside a script, not directly/],
+  ['a final message called directly', turn('work', { messageParent: null }), /not sent from inside a script/],
   ['message before the election', turn('work', { messageFirst: true }), /sent before continue_work/],
   ['a progress message', turn('work', { final: { final: false } }), /marked as progress/],
   ['a final send that failed', turn('work', { messageError: true, record: null }), /was not delivered/],
@@ -152,7 +154,7 @@ function gateway({ dropAt = 0, clock, visibleReplies = 'message_tool', configOk 
       case 'sessions.create': return ok({ key: `agent:main:${p.key}` });
       case 'sessions.send': {
         const n = /CWMF-FINAL (\S+?)"/.exec(p.message)[1];
-        const kind = p.message.includes('continue_work with') ? 'work' : 'delegate';
+        const kind = p.message.includes('the tool continue_work') ? 'work' : 'delegate';
         works += kind === 'work' ? 1 : 0;
         const head = [user(p.message), ...turn(kind, { n }).slice(1)];
         sessions[p.key] = { kind, rows: kind === 'work' ? [...head, ...(works === dropAt ? [] : woke(n))] : [...head, ...returned('run-r', n)] };

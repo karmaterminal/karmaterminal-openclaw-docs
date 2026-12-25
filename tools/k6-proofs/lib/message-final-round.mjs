@@ -1,13 +1,19 @@
-// Continuation elected inside a Code Mode script whose last call is the final
-// `message` (docs#645, karmaterminal/openclaw#1687).
+// A continuation elected directly, in a turn answered only through the final
+// `message` from inside a Code Mode script (docs#645).
 //
-// On a live seat the delivered `message` ended the turn while the script that
-// sent it was still running. The script then had no result, the turn was
-// recorded as failed, and the elected wake was dropped. That needs three
-// things in one turn, and a round only counts when the transcript shows all of
-// them; anything else is "not exercised", never a pass and never a fail:
-//   - the continuation tool and `message` are nested calls of the SAME script
-//     (toolCall.parentToolCallId, written by the Codex harness at ccac823b
+// Two faults were found with these calls on a live seat, one behind the other:
+//   - karmaterminal/openclaw#1687: the delivered `message` ended the turn while
+//     its script was still running, the turn was recorded as failed, and the
+//     elected wake was dropped;
+//   - karmaterminal/openclaw#1690: the turn ended cleanly, and the elected wake
+//     was dropped anyway, because the turn had no text and no error to match it
+//     by. That one doesn't need the script to be interrupted.
+// A round only counts when the transcript shows all of these; anything else is
+// "not exercised", never a pass and never a fail:
+//   - the continuation tool is a direct call (no parentToolCallId): the gateway
+//     doesn't offer it inside scripts (`tools.continue_work is not a function`);
+//   - `message` is a nested call of a script (toolCall.parentToolCallId, written
+//     by the Codex harness at ccac823b
 //     extensions/codex/src/app-server/event-projector-tool-transcript.ts:684-764
 //     and kept by chat.history, chat-display-projection.sanitize.ts:173-245);
 //   - `message` is sent after the continuation call and carries the round's
@@ -98,7 +104,7 @@ function spokenTexts(message, delivered) {
 /**
  * Whether the reply ended the turn while its script was still running: the
  * script has no result, a "missing" error (afcbb3b8), or the product's note
- * that it was interrupted (ccac823b). This is the moment the fault needs.
+ * that it was interrupted (ccac823b). This is the moment #1687 needs.
  */
 function scriptInterrupted(turnRows, scriptId) {
   const result = turnRows.find((m) => role(m) === 'toolresult' && m.toolCallId === scriptId);
@@ -147,7 +153,8 @@ export function messageFinalElection(messages, { kind, nonce } = {}) {
   if (!elected) return no(`no nonce-bound ${spec.tool} call in the dispatch turn`);
   if (!final) return no(`the final answer did not go out as message(action=send) with ${FINAL_MARKER}`);
   if (final.args.final === false) return no('the message was marked as progress (final=false)');
-  if (!elected.parent || elected.parent !== final.parent) return no(`${spec.tool} and message are not calls of one script`);
+  if (elected.parent) return no(`${spec.tool} was called inside a script, not directly`);
+  if (!final.parent) return no('the final message was not sent from inside a script');
   if (final.order < elected.order) return no(`message was sent before ${spec.tool}`);
   const turnRows = list.slice(window.start + 1, window.end);
   const reply = deliveredReplies(list).get(final.id);
@@ -158,7 +165,7 @@ export function messageFinalElection(messages, { kind, nonce } = {}) {
   if (!result || result.isError === true || toolResultPayload(result, spec.tool)?.status !== 'scheduled') {
     return no(`the ${spec.tool} result is not "scheduled"`);
   }
-  return { exercised: true, reason: null, scriptId: elected.parent, runId: elected.runId, windowEnd: window.end, interrupted: scriptInterrupted(turnRows, elected.parent) };
+  return { exercised: true, reason: null, scriptId: final.parent, runId: elected.runId, windowEnd: window.end, interrupted: scriptInterrupted(turnRows, final.parent) };
 }
 
 /** Wakes of a `work` round: { wakes, folded, answered }. */
@@ -240,7 +247,7 @@ export function gradeRound({ kind, nonce, parent, children = [], sentTexts = [],
  * so the passing rounds beside it are not evidence against it. A row passes only
  * when enough rounds of both kinds ran as described and every one passed, and
  * when at least one round of each kind had its script interrupted. Without that
- * the fault had no chance to appear, and a pass would say nothing about it.
+ * #1687 had no chance to appear, and a pass would say nothing about it.
  */
 export function gradeRow(rounds, { minWork, minDelegate }) {
   const list = rows(rounds);

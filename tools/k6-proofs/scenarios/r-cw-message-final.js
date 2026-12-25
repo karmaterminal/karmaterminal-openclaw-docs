@@ -1,12 +1,13 @@
 /**
  * Scenario: R-CW-MESSAGE-FINAL — a continuation survives the message that ends its turn.
  *
- * Each round asks the agent, in a fresh disposable session, for one Code Mode
- * script: the continuation tool first, `message(action=send)` with the final
- * text last. At openclaw afcbb3b8 that message could end the turn while the
- * script was still running, the turn was recorded as failed, and the wake was
- * dropped (karmaterminal/openclaw#1687). The race doesn't fire every time, so
- * the row runs many rounds and one failed round fails the row.
+ * Each round asks the agent, in a fresh disposable session, for two steps: a
+ * direct call of the continuation tool, then one Code Mode script that sends the
+ * final text with `message(action=send)`. At openclaw afcbb3b8 that message could
+ * end the turn while the script was still running, and the wake was dropped
+ * (karmaterminal/openclaw#1687). At ccac823b the turn ended cleanly and the wake
+ * was dropped every time (karmaterminal/openclaw#1690). One failed round fails
+ * the row.
  *
  * The gateway must run with `messages.visibleReplies: "message_tool"`. Without
  * it a web session answers in plain text, no round tests the fault, and the row
@@ -53,13 +54,13 @@ function count(name, fallback) {
 
 function instruction(round, delaySeconds) {
   const { kind, nonce: n, reason, task } = round;
-  const script = 'Run exactly one code-mode script (exec). Inside that one script make exactly two tool calls, in this order, and nothing after them: ';
-  const last = `(2) message with action="send" and message="${FINAL_MARKER} ${n}". That message is your final answer: do not write any other answer, and do not call another tool.`;
+  const first = 'Do exactly two things, in this order, and nothing after them: (1) call the tool ';
+  const last = `(2) after its result, run exactly one code-mode script (exec) whose only tool call is message with action="send" and message="${FINAL_MARKER} ${n}". That message is your final answer: do not write any other answer, and do not call another tool.`;
   if (kind === 'work') {
-    return `[k6-proof-harness] ${script}(1) continue_work with reason="${reason}" and delaySeconds=${delaySeconds}; ${last} ` +
+    return `[k6-proof-harness] ${first}continue_work directly, not from a script, with reason="${reason}" and delaySeconds=${delaySeconds}; ${last} ` +
       `When the continuation wakes you, send ${WOKE_MARKER} ${n} as your answer and stop. This is a proof run.`;
   }
-  return `[k6-proof-harness] ${script}(1) continue_delegate with task="${task}" and delaySeconds=${delaySeconds}; ${last} ` +
+  return `[k6-proof-harness] ${first}continue_delegate directly, not from a script, with task="${task}" and delaySeconds=${delaySeconds}; ${last} ` +
     `When the delegate's result comes back, send ${RETURN_MARKER} ${n} TOKEN followed by the token from that result as your answer, and stop. This is a proof run.`;
 }
 

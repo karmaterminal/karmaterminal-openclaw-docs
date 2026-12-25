@@ -15,7 +15,7 @@
   },
   "scenario": {
     "name": "r-cw-message-final",
-    "description": "A continuation elected in a Code Mode script survives the final message that ends the turn. 10 continue_work rounds and 3 continue_delegate rounds, each in its own disposable session, each counted: exactly one wake, exactly one return.",
+    "description": "A continuation elected by a direct call survives a turn that is answered only through message, sent from a Code Mode script. 10 continue_work rounds and 3 continue_delegate rounds, each in its own disposable session, each counted: exactly one wake, exactly one return.",
     "methods": [
       "config.get",
       "sessions.create",
@@ -43,7 +43,7 @@
     {
       "name": "continue-work-tool-result-scheduled",
       "required": true,
-      "description": "In one script (same parentToolCallId): a nonce-bound continue_work whose result says scheduled, then message(action=send) with CWMF-FINAL <nonce>, delivered as the final reply (the product's own openclawDeliveryMirror row for that call)"
+      "description": "A direct (no parentToolCallId), nonce-bound continue_work whose result says scheduled, then message(action=send) with CWMF-FINAL <nonce> from inside a script, delivered as the final reply (the product's own openclawDeliveryMirror row for that call)"
     },
     {
       "name": "work-woke-event",
@@ -184,8 +184,8 @@
       ]
     },
     "controls": {
-      "positive": "One script elects the continuation and sends the final message, and exactly one wake (or one bound return) follows.",
-      "negative": "A plain-text answer, a message sent outside the script or before the election, a progress message (final=false), and prompt echoes never count as an exercised round.",
+      "positive": "A direct call elects the continuation, a script sends the final message, and exactly one wake (or one bound return) follows.",
+      "negative": "A plain-text answer, a continuation called inside a script, a message sent outside a script or before the election, a progress message (final=false), and prompt echoes never count as an exercised round.",
       "notes": "The trace receipt covers one round. The count of wakes and returns comes from the transcripts, not from Tempo."
     },
     "backendUnavailable": {
@@ -223,11 +223,11 @@
     "verdictAuthority": {
       "passScope": "behavioral-only",
       "pass": "Every planned round ran as described and gave exactly one answered wake or exactly one bound return, and at least one round of each kind had its script interrupted by the reply. Behavioral only.",
-      "partial": "A round did not run as described (no single script, plain-text answer, an undelivered message, no minted token), no script was ever interrupted by the reply, or the trace receipt is missing.",
+      "partial": "A round did not run as described (the continuation not called directly, no script, plain-text answer, an undelivered message, no minted token), no script was ever interrupted by the reply, or the trace receipt is missing.",
       "fail": "In a round that ran as described the wake or return never came, came twice, was folded into another run, or the wake turn never answered."
     },
     "execution": {
-      "deterministicK6": "r-cw-message-final.js asks for one Code Mode script per round and grades the transcripts with lib/message-final-round.mjs.",
+      "deterministicK6": "r-cw-message-final.js asks for one direct continuation call and one Code Mode script per round and grades the transcripts with lib/message-final-round.mjs.",
       "manual": "A seat check after a deploy may repeat one round by hand in the seat's own room; it is not this row's evidence.",
       "relationship": "Deterministic k6 is the verdict authority; a manual round adds seat coverage only."
     }

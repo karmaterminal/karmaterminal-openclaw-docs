@@ -29,6 +29,7 @@ case passed.
 
 For each turn:
 
+- every step the case plans really ran, so a turn that ended early can't pass
 - the reply, the wake, the child run and the child's answer each happened exactly once
 - nothing happened a second time after a Gateway restart at the end
 - each continuation record ended without "failed", "cancelled", "interrupted", "lost" or "expired"

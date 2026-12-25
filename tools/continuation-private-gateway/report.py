@@ -20,7 +20,7 @@ CASES = {
     "prompt-del-empty": "delegate, turn ends with no final text",
     "dup-inbound": "the same message arrives twice",
     "restart-work": "Gateway restart while a wake is waiting",
-    "restart-child": "Gateway restart while the child is working",
+    "restart-child": "Gateway restart while the child is working: the parent is told on its next turn",
 }
 
 
@@ -40,6 +40,8 @@ def round_cell(results, number):
         return "untested"
     if row["pass"]:
         return "pass"
+    if row.get("missed"):
+        return "**NOT TESTED AS WRITTEN**: never ran " + ", ".join(row["missed"])
     why = []
     want, got = row["want"], row["after"]
     names = (("wake", "WOKE", "wakes"), ("child", None, "child runs"), ("ret", "RETURNED", "answers back"))
@@ -49,6 +51,8 @@ def round_cell(results, number):
             why.append(f"{name} {seen} of {want[key]}")
         elif post and got.get(post, 0) != want[key]:
             why.append(f"{name}: posted {got.get(post, 0)} of {want[key]}")
+    if want.get("told") and row.get("told") is not True:
+        why.append("the parent wasn't told once for each lost result")
     if got.get("DONE") != 1:
         why.append(f"reply posted {got.get('DONE')} times")
     if not row.get("noReplay"):

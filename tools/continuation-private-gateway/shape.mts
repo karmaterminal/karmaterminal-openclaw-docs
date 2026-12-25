@@ -51,12 +51,15 @@ const SHAPES = {
   "wake-empty": { prompt: [W, F], wake: [M, E], want: { wake: 1, child: 0, ret: 0 } },
   "prompt-empty": { prompt: [M, E], want: { wake: 0, child: 0, ret: 0 } },
   "restart-work": { prompt: [W, F], wake: [F], delay: 20, restartAt: "replied", want: { wake: 1, child: 0, ret: 0 } },
-  "restart-child": { prompt: [D, F], ret: [F], childMs: 25000, restartAt: "child", want: { wake: 0, child: 1, ret: 1 } },
+  "restart-child": { prompt: [D, F], childMs: 25000, restartAt: "child", want: { wake: 0, child: 1, ret: 0, told: 1 } },
   "dup-inbound": { prompt: [W, F], wake: [F], dup: true, want: { wake: 1, child: 0, ret: 0 } },
 };
 const S = SHAPES[shape];
 if (!S) throw new Error(`unknown shape ${shape}`);
+const NOTICE = "deliver a background task's result";
+const noticesSeen = [];
 const count = {};
+const acts = {};
 const bump = (key, what) => { count[key] ??= { wake: 0, child: 0, ret: 0, prompt: 0 }; count[key][what] += 1; };
 const textOf = (item) => typeof item?.content === "string" ? item.content : Array.isArray(item?.content) ? item.content.map((p) => p?.text ?? "").join("\n") : "";
 const toolNames = (body) => (Array.isArray(body.tools) ? body.tools : []).flatMap((t) => t.type === "namespace" ? (t.tools ?? []).map((c) => `${t.name}/${c.name}`) : [t.name ?? t.type]);
@@ -70,6 +73,7 @@ const dispatch = async ({ body }) => {
   }
   const input = Array.isArray(body.input) ? body.input : [];
   const at = input.findLastIndex((i) => i?.role === "user");
+  noticesSeen.push({ ms: Date.now(), n: JSON.stringify(input).split(NOTICE).length - 1 });
   const lastUser = at < 0 ? "" : textOf(input[at]);
   const mark = lastUser.lastIndexOf("Current user request:");
   const request = lastUser.slice(Math.max(0, mark));
@@ -87,7 +91,7 @@ const dispatch = async ({ body }) => {
     stream.tool({ type: "function_call", id: `fc_${i}`, call_id: `call_${i}`, name, ...(entry ? { namespace: entry.name } : {}), arguments: JSON.stringify(args) });
   };
   const post = (text, final) => {
-    const args = { action: "send", message: text, ...(final ? { final: true } : {}) };
+    const args = { action: "send", message: text, final };
     if (VIA === "script") { const i = id(); stream.tool({ type: "custom_tool_call", id: `ctc_${i}`, call_id: `call_${i}`, name: "exec", input: `const sent = await tools.message(${JSON.stringify(args)});\ntext(JSON.stringify(sent));` }); }
     else call("message", args);
   };
@@ -105,6 +109,7 @@ const dispatch = async ({ body }) => {
     if (step === 0) bump(key, role);
     const plan = S[role] ?? [T];
     act = plan[step] ?? "past the end";
+    ((acts[key] ??= {})[role] ??= new Set()).add(step);
     if (act === W) call("continue_work", { reason: `WAKE-${key}`, delaySeconds: S.delay ?? 5 });
     else if (act === D) call("continue_delegate", { task: `Answer with one line. CHILDTASK-${key}`, delaySeconds: 0 });
     else if (act === M) post(`${word} ${key}`, false);
@@ -280,6 +285,14 @@ try {
     contained(`round ${r + 1}`);
     row.endedAt = Date.now();
   }
+  if (S.want.told) {
+    const from = Date.now();
+    await transport.sendInbound({ accountId: "default", conversation, senderId: "tester", senderName: "Tester", text: "@openclaw hello" });
+    await sleep(20_000);
+    const last = noticesSeen.filter((x) => x.ms >= from);
+    note("notices in the parent's next turn", { seen: last.map((x) => x.n), rounds });
+    for (const row of results) row.told = last.length > 0 && last[0].n === rounds;
+  }
   await sleep(35_000);
   const tally = (row) => ({ ...count[row.key], DONE: posts(row.key, "DONE"), WOKE: posts(row.key, "WOKE"), RETURNED: posts(row.key, "RETURNED") });
   for (const row of results) row.before = tally(row);
@@ -328,7 +341,8 @@ try {
     const ok = (t) => t && t.DONE === 1 && t.wake === w.wake && t.WOKE === w.wake && t.child === w.child && t.ret === w.ret && t.RETURNED === w.ret;
     row.delivered = Boolean(ok(row.before)); row.noReplay = JSON.stringify(row.before) === JSON.stringify(row.after);
     row.recordsClean = row.records.length === w.wake + w.child && row.records.every((x) => !bad.test(x.status));
-    row.pass = row.delivered && Boolean(ok(row.after)) && row.recordsClean && row.spans > 0;
+    row.missed = [["prompt", 1], ["wake", w.wake], ["ret", w.ret]].flatMap(([role, wanted]) => wanted ? (S[role] ?? []).flatMap((act, step) => acts[row.key]?.[role]?.has(step) ? [] : [`${role} step ${step + 1} (${act})`]) : []);
+    row.pass = row.missed.length === 0 && (!w.told || row.told === true) && row.delivered && Boolean(ok(row.after)) && row.recordsClean && row.spans > 0;
   }
   const parents = sessions.filter((x) => x.session_key.includes("continuation-room") && !x.session_key.includes(":subagent:"));
   const complete = results.length === rounds && results.every((r) => r.after);

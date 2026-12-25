@@ -72,6 +72,13 @@ class Table(unittest.TestCase):
         text = self.table({"del-msg-direct": ([cut], 1, BUILD)})
         self.assertIn("untested | untested", self.line(text, "`continue_delegate`, message-only ending"))
 
+    def test_a_case_that_skipped_a_planned_step_says_so(self):
+        short = turn(1, False, missed=["prompt step 2 (delegate)"])
+        text = self.table({"del-msg-direct": ([short, turn(2)], 1, BUILD)})
+        row = self.line(text, "`continue_delegate`, message-only ending")
+        self.assertIn("**NOT TESTED AS WRITTEN**: never ran prompt step 2 (delegate) | pass", row)
+        self.assertIn("Not a full pass", text)
+
     def test_mixed_builds_are_called_out(self):
         text = self.table(
             {"del-msg-direct": ([turn(1)], 0, BUILD), "del-text-direct": ([turn(1)], 0, "b" * 40)}

@@ -62,7 +62,7 @@ if (!S) throw new Error(`unknown shape ${shape}`);
 const NOTICE = "deliver a background task's result";
 const noticesSeen = [];
 let otherTurns = 0;
-let childrenAnswering = 0;
+const childrenAnswering = new Set();
 const count = {};
 const acts = {};
 const bump = (key, what) => { count[key] ??= { wake: 0, child: 0, ret: 0, prompt: 0 }; count[key][what] += 1; };
@@ -107,7 +107,7 @@ const dispatch = async ({ body }) => {
   if (role === "child") {
     act = "child answer";
     if (step === 0) bump(key, "child");
-    if (S.childMs && count[key].child === 1) { childrenAnswering += 1; await sleep(S.childMs); childrenAnswering -= 1; }
+    if (S.childMs && count[key].child === 1) { childrenAnswering.add(key); await sleep(S.childMs); childrenAnswering.delete(key); }
     stream.message({ id: `msg_${randomUUID()}`, text: `CHILDDONE-${key}` });
   } else if (role === "unmatched") {
     act = "unmatched";
@@ -298,8 +298,8 @@ try {
       row.childSeen = await until(40_000, () => count[key].child > 0);
       await sleep(1_000);
       await restart("while the child is working", () => {
-        row.interrupted = row.childSeen && childrenAnswering === 1;
-        note("stopped", { key, childrenAnswering });
+        row.interrupted = row.childSeen && childrenAnswering.has(key);
+        note("stopped", { key, childAnswering: childrenAnswering.has(key), allAnswering: childrenAnswering.size });
       });
     }
     if (S.busyAt) {

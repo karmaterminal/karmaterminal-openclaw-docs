@@ -7,6 +7,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
 import { gunzipSync, zstdDecompressSync } from "node:zlib";
+import { missedSizes, missedVisit, PROMPT_LIMIT } from "./conditions.mjs";
 
 const [root, shape, roundsText, outFile] = process.argv.slice(2);
 const rounds = Number(roundsText);
@@ -17,8 +18,6 @@ if (interfaces() !== "lo") {
   process.exit(64);
 }
 const VIA = process.env.QA_VIA ?? "direct";
-// OpenClaw's own limit on the prompt text it will re-read when it asks a turn for its missing answer.
-const PROMPT_LIMIT = 512 * 1024;
 const LONG = process.env.QA_HISTORY === "1";
 const src = (p) => import(pathToFileURL(path.join(root, "extensions/qa-lab/src", p)).href);
 const { closeQaHttpServer, dispatchQaHttpRequest, startQaBusServer } = await src("bus-server.ts");
@@ -408,9 +407,12 @@ try {
       note("another message", { key, turnRanWhileWaiting: row.busy });
     }
     if (S.visitAt) {
-      row.wakeSeen = await until(40_000, () => waking.has(key));
+      await until(40_000, () => waking.has(key));
       await sleep(1_000);
+      const runningBefore = waking.has(key);
       await transport.sendInbound({ accountId: "default", conversation, senderId: "tester", senderName: "Tester", text: "@openclaw hello" });
+      row.visit = { runningBefore, runningAfter: waking.has(key) };
+      note("a person writes", { key, ...row.visit });
     }
     const w = S.want;
     row.settled = await until(Number(process.env.QA_WAIT ?? 75_000), () => count[key].wake >= w.wake && count[key].child >= w.child && count[key].cwake >= (w.cwake ?? 0) && count[key].ret >= w.ret && (!(w.woke ?? w.wake) || posts(key, "WOKE") >= (w.woke ?? w.wake)) && (!w.hello || posts(key, "HELLO") > 0) && (!w.ret || posts(key, "RETURNED") > 0));
@@ -482,8 +484,8 @@ try {
     row.missed = [["prompt", 1], ["wake", w.wake], ...(S.wakes ?? []).map((_, i) => [`wake${i + 1}`, 1]), ...(S.childPlan ?? []).map((_, i) => [i ? `cwake${i}` : "child", 1]), ["ret", w.ret]].flatMap(([role, wanted]) => wanted && (role === "prompt" || row.after?.[role.replace(/\d/, "")] > 0) ? ((role === "child" ? S.childPlan?.[0] : role.startsWith("cwake") ? S.childPlan[Number(role.slice(5))] : S.wakes?.[Number(role.slice(4)) - 1]) ?? S[role] ?? []).flatMap((act, step) => acts[row.key]?.[role]?.has(step) ? [] : [`${role} step ${step + 1} (${act})`]) : []);
     if (S.busyAt && !row.busy) row.missed.push("another turn while the work was waiting");
     if (S.restartAt && !row.interrupted) row.missed.push("a restart while the work was waiting");
-    if (LONG && !(row.sizes.find((x) => x.role === "prompt")?.bytes > 350_000)) row.missed.push("a room turn that carries the whole conversation");
-    if (LONG && row.after?.wake > 0 && !row.sizes.some((x) => x.role === "wake")) row.missed.push("the wake's prompt size");
+    if (S.visitAt) row.missed.push(...missedVisit(row.visit));
+    if (LONG) row.missed.push(...missedSizes(row.round, row.sizes, row.after?.wake ?? 0));
     row.pass = row.missed.length === 0 && (!w.told || row.told === true) && row.delivered && Boolean(ok(row.after)) && row.recordsClean && row.spans > 0;
   }
   const parents = sessions.filter((x) => x.session_key.includes("continuation-room") && !x.session_key.includes(":subagent:"));

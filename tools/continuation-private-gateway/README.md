@@ -43,6 +43,10 @@ For each turn:
 - nothing happened a second time after a Gateway restart at the end
 - in the restart cases, the wake or the child was still waiting when the Gateway stopped; if not, the
   row says "NOT TESTED AS WRITTEN"
+- in `wake-visited`, the wake was still running just before and just after the person's message was sent;
+  if not, the row says the same
+- with `--long-history`, the prompts really had the sizes listed under "Long conversations"; if not, the
+  row says the same, with the size it measured
 - each continuation record has an end time and says `succeeded`, or `failed` in `wake-error`
 - trace spans arrived at the local receiver
 - OpenClaw confirmed that the Gateway stopped
@@ -71,10 +75,14 @@ turn. It waits and gets a turn of its own. `wake-visited` checks that it gets on
 `--long-history` fills the room with long messages first. Then it runs four turns for each case, whose
 room turns have prompts of these sizes:
 
-1. about 409,000 bytes
-2. about 4,000 bytes below 524,288
-3. at 524,288 bytes, give or take a few hundred
-4. about 90,000 bytes above it
+| Turn | Aims at | Counts as tested |
+| --- | --- | --- |
+| 1 | about 409,000 bytes | 350,000 to 474,288 |
+| 2 | about 4,000 bytes below 524,288 | 514,288 to 523,288 |
+| 3 | 524,288 bytes | within 500 bytes of it, on either side |
+| 4 and later | about 90,000 bytes above it | 574,288 or more |
+
+The same sizes have to hold for the first wake's prompt, in the cases that have a wake.
 
 524,288 bytes is the most OpenClaw will read back when a turn ends without an answer and it asks for the
 missing one: the prompt and the turn's tool results together. OpenClaw limits the characters of history
@@ -136,9 +144,10 @@ the upgrade is still needed.
 | `run.sh` | checks the build, contains each case, writes `<case>.run.txt` |
 | `alive.sh` | checks that nothing of a case is still running |
 | `shape.mts` | one case: the Gateway, the scripted model, the trace receiver, the checks |
+| `conditions.mjs` | the prompt sizes and the timing a turn needs before it counts as tested |
 | `report.py` | the table |
 | `noopt.cjs` | used by `--no-opt`, which turns V8's optimiser off in every process |
-| `test_report.py`, `test_run.py` | tests for the table and for `run.sh`, without a Gateway: `python3 -m unittest discover -s tools/continuation-private-gateway` |
+| `test_report.py`, `test_run.py`, `test_conditions.py` | tests for the table, `run.sh` and `conditions.mjs`, without a Gateway: `python3 -m unittest discover -s tools/continuation-private-gateway` |
 
 The result files hold the scripted conversation and the private Gateway's log. Nothing in them comes
 from a real session.

@@ -146,7 +146,7 @@ for c in $cases; do
     echo "run=$run"
     echo "case=$shape:$via"
     echo "build=$sha"
-    echo "harness=$(sha256sum "$here/shape.mts" | cut -d' ' -f1)"
+    echo "harness=$(cat "$here/shape.mts" "$here/conditions.mjs" | sha256sum | cut -d' ' -f1)"
     echo "node=$("$node" --version)"
     echo "no_opt=$noopt parent_revision=${revision:-0} long_id=${longid:-0} long_history=${history:-0}"
     echo "started=$started"

@@ -212,6 +212,44 @@ export function countReturns(messages, { nonce, from, dispatchRunId, token }) {
   return { returns: seen.size };
 }
 
+// The texts the product puts in place of a row that is too large to send
+// (openclaw 3d6898c3 src/gateway/chat-history-budget.ts:31-33). Only the first
+// also marks the row as truncated.
+const LEFT_OUT = ['[chat.history omitted:', '[chat.history unavailable:'];
+
+/** Whether a row shows all it says. A cut tool result can't hide a wake, an answer or a return; any other cut row can. */
+function shownInFull(message) {
+  if (!message || typeof message !== 'object' || !role(message)) return false;
+  if (role(message) === 'toolresult') return true;
+  if (message.__openclaw?.truncated === true) return false;
+  const text = role(message) === 'assistant' ? assistantText(message) : textParts(message);
+  return !LEFT_OUT.some((start) => String(text || '').startsWith(start));
+}
+
+/**
+ * One `chat.history` answer: { messages, complete }. An answer can succeed and
+ * still leave rows out, and a row that wasn't shown is no evidence that no
+ * second wake came. It is complete only when the product says there is no older
+ * page and every row is shown in full. A round's session is a new one with a few
+ * dozen rows, so a second page is refused, not fetched.
+ * `messages` is null when the answer has none at all.
+ */
+export function readHistory(payload) {
+  if (!Array.isArray(payload?.messages)) return { messages: null, complete: false };
+  return { messages: payload.messages, complete: payload.hasMore === false && payload.messages.every(shownInFull) };
+}
+
+/**
+ * One `sessions.list` answer for a round's delegates: { keys, complete }. The
+ * gateway already filtered by parent, so a row that doesn't name that parent is
+ * one this row can't place, and the list isn't a complete answer.
+ */
+export function readDelegates(payload, parentKey) {
+  if (!Array.isArray(payload?.sessions)) return { keys: [], complete: false };
+  const own = payload.sessions.filter((s) => s?.spawnedBy === parentKey && typeof s.key === 'string' && s.key && s.key !== parentKey);
+  return { keys: own.map((s) => s.key), complete: payload.hasMore === false && own.length === payload.sessions.length };
+}
+
 export function childToken(childMessages, { nonce, sentTexts }) {
   return mintedTokenFromHistory(childMessages, { marker: CHILD_MARKER, nonce, sentTexts });
 }
@@ -228,10 +266,11 @@ export function gradeRound({ kind, nonce, parent, children = [], sentTexts = [],
   if (kind === 'work') {
     const counts = countWakes(parent, { nonce, from: election.windowEnd });
     if (counts.wakes > 1) return { ...base, ...counts, verdict: 'FAIL', reason: `${counts.wakes} wakes for one continue_work` };
+    if (counts.folded > 0) return { ...base, ...counts, verdict: 'FAIL', reason: counts.wakes === 0 ? 'the wake was folded into another run' : 'one wake came, and another was folded into another run' };
     if (counts.wakes === 1 && counts.answered === 1 && settled) return { ...base, ...counts, verdict: 'PASS', reason: null };
     if (!settled) return { ...base, ...counts, verdict: 'PENDING', reason: 'the watch window is still open' };
     if (counts.wakes === 1) return { ...base, ...counts, verdict: 'FAIL', reason: 'the wake turn never answered' };
-    return { ...base, ...counts, verdict: 'FAIL', reason: counts.folded > 0 ? 'the wake was folded into another run' : 'the scheduled wake never came' };
+    return { ...base, ...counts, verdict: 'FAIL', reason: 'the scheduled wake never came' };
   }
   const minted = children.map((rowsOfChild) => childToken(rowsOfChild, { nonce, sentTexts }).token).filter(Boolean);
   const spawned = children.length;

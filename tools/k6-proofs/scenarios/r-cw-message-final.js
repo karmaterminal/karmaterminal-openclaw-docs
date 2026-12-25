@@ -25,12 +25,15 @@ import { Counter, Trend } from 'k6/metrics';
 import crypto from 'k6/crypto';
 import { connectFrame, nonce, RequestTracker } from '../lib/gateway-ws.js';
 import { loadManifestFromEnv, validateManifest } from '../lib/manifest-loader.js';
-import { CHILD_MARKER, FINAL_MARKER, RETURN_MARKER, WOKE_MARKER, gradeRound, gradeRow } from '../lib/message-final-round.mjs';
+import { CHILD_MARKER, FINAL_MARKER, RETURN_MARKER, WOKE_MARKER, gradeRound, gradeRow, readDelegates, readHistory } from '../lib/message-final-round.mjs';
 import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
+
+/** k6 ends the run here, and then no evidence is written. No round starts that could still be open by then. */
+const RUN_LIMIT_MS = 40 * 60000;
 
 export const options = {
   scenarios: {
-    r_cw_message_final: { executor: 'shared-iterations', vus: 1, iterations: 1, maxDuration: '40m' },
+    r_cw_message_final: { executor: 'shared-iterations', vus: 1, iterations: 1, maxDuration: `${RUN_LIMIT_MS / 60000}m` },
   },
   thresholds: { proof_failures: ['count==0'] },
 };
@@ -48,6 +51,12 @@ const ROUND_LIMIT_MS = 150000;
 const EXTRA_WATCH_MS = 20000;
 /** How long after a round's watch window to keep asking for a complete read, before giving the round up as unobserved. */
 const OBSERVE_GRACE_MS = 60000;
+/** A poll whose reads aren't all back after this long is given up, and the next one starts. */
+const READ_LIMIT_MS = 15000;
+/** A request that starts the run or a round must be answered within this. */
+const SETUP_LIMIT_MS = 60000;
+/** The longest a round can take: two setup requests, its watch window and the grace after it. */
+const ROUND_MAX_MS = 2 * SETUP_LIMIT_MS + ROUND_LIMIT_MS + OBSERVE_GRACE_MS;
 
 function count(name, fallback) {
   const value = Number(__ENV[name] || manifest?.invocation?.[fallback.key] || fallback.value);
@@ -123,7 +132,16 @@ export default function () {
     let index = -1;
     let stopped = false;
 
-    const send = (method, params, meta) => { pending[tracker.send(socket, method, params)] = { method, ...meta }; };
+    const send = (method, params, meta) => {
+      const id = tracker.send(socket, method, params);
+      pending[id] = { method, ...meta };
+      return id;
+    };
+    // Nothing else is running while one of these is open, so without a limit a missing answer would hold the run.
+    const sendSetup = (method, params, meta) => {
+      const id = send(method, params, meta);
+      socket.setTimeout(() => { if (pending[id]) stop(`${method} was not answered within ${SETUP_LIMIT_MS / 1000} seconds`); }, k6TimeoutMs(SETUP_LIMIT_MS));
+    };
     const stop = (error) => {
       if (stopped) return;
       stopped = true;
@@ -134,51 +152,63 @@ export default function () {
     function nextRound() {
       index += 1;
       if (index >= plan.length) return stop(null);
+      if (Date.now() - startedAt + ROUND_MAX_MS >= RUN_LIMIT_MS) return stop(`out of time after ${index} of ${plan.length} rounds`);
       const kind = plan[index];
       const n = roundNonce(index);
       const reason = roundReason(index);
       // The child is asked for a token nobody else has written, so its return can be bound.
       const task = `Invent a random token of 12 lowercase letters and digits. Your whole result must be: ${CHILD_MARKER} ${n} TOKEN <that token>`;
-      current = { index, kind, nonce: n, reason, task, sessionKey: null, dispatchedAt: null, matchedAt: null, refused: 0, parent: [], children: {}, sentTexts: [] };
-      send('sessions.create', { key: `r-cw-message-final-${n}`.toLowerCase().replace(/[^a-z0-9-]/g, '-'), label: `k6 ${ROW} ${n}` }, { round: index });
+      current = { index, kind, nonce: n, reason, task, sessionKey: null, dispatchedAt: null, matchedAt: null, refused: 0, unanswered: 0, incomplete: 0, parent: [], children: {}, sentTexts: [] };
+      sendSetup('sessions.create', { key: `r-cw-message-final-${n}`.toLowerCase().replace(/[^a-z0-9-]/g, '-'), label: `k6 ${ROW} ${n}` }, { round: index });
       return undefined;
     }
 
     function finish(result) {
       const elapsed = Date.now() - current.dispatchedAt;
-      evidence.rounds.push({ round: index + 1, ...result, refused_reads: current.refused, elapsed_ms: elapsed });
+      evidence.rounds.push({ round: index + 1, ...result, refused_reads: current.refused, unanswered_reads: current.unanswered, incomplete_reads: current.incomplete, elapsed_ms: elapsed });
       console.log(`${result.verdict === 'PASS' ? '✓' : '✗'} round ${index + 1}/${plan.length} ${result.kind}: ${result.verdict}${result.reason ? ` (${result.reason})` : ''}`);
       nextRound();
     }
 
-    // One poll reads everything a round is graded on. It is graded once, when all of its reads are back.
+    const windowEnd = () => Math.min(current.dispatchedAt + ROUND_LIMIT_MS, current.matchedAt === null ? Infinity : current.matchedAt + EXTRA_WATCH_MS);
+    const giveUpAt = () => windowEnd() + OBSERVE_GRACE_MS;
+
+    // One poll reads everything a round is graded on. It is graded once: when all of its reads are back, or
+    // when its time is up. Its own timer sees to that, so a read that is never answered can't hold the round.
     function poll() {
       const children = Object.keys(current.children);
-      const batch = { sentAt: Date.now(), open: children.length + 2, complete: true };
+      const batch = { sentAt: Date.now(), open: children.length + 2, complete: true, closed: false };
+      socket.setTimeout(() => {
+        if (stopped || batch.closed) return;
+        current.unanswered += batch.open;
+        batch.complete = false;
+        grade(batch);
+      }, k6TimeoutMs(Math.min(READ_LIMIT_MS, giveUpAt() - batch.sentAt)));
       const read = (method, params, meta) => send(method, params, { round: index, batch, ...meta });
       read('sessions.list', { spawnedBy: current.sessionKey, limit: 20 });
       children.forEach((key) => read('chat.history', { sessionKey: key, limit: 200 }, { child: key }));
       read('chat.history', { sessionKey: current.sessionKey, limit: 200 });
     }
 
-    function readBack(batch, ok) {
-      if (!ok) { batch.complete = false; current.refused += 1; }
+    // `flaw` names what a read lacks: 'refused', or 'incomplete' for a good answer that leaves something out.
+    function readBack(batch, flaw) {
+      if (flaw) { batch.complete = false; current[flaw] += 1; }
       batch.open -= 1;
       if (batch.open === 0) grade(batch);
     }
 
-    // A round settles only on a complete poll that was sent after its watch window closed. A refused read
-    // leaves the last good rows in place, and those say nothing about a second wake that came after them.
+    // A round settles only on a complete poll that was sent after its watch window closed. Rows from any other
+    // poll can still show a second wake, and that fails the round at once. They can't show that none came.
     function grade(batch) {
+      batch.closed = true;
       const now = Date.now();
       const input = { kind: current.kind, nonce: current.nonce, parent: current.parent, children: Object.values(current.children), sentTexts: current.sentTexts };
       const early = gradeRound({ ...input, settled: false });
       if (early.verdict === 'FAIL') return finish(early);
       const matched = early.answered === 1 || early.returns === 1;
       if (matched && !current.matchedAt) current.matchedAt = now;
-      const windowEnd = Math.min(current.dispatchedAt + ROUND_LIMIT_MS, current.matchedAt === null ? Infinity : current.matchedAt + EXTRA_WATCH_MS);
-      if (batch.complete && batch.sentAt >= windowEnd) return finish(gradeRound({ ...input, settled: true }));
-      if (now >= windowEnd + OBSERVE_GRACE_MS) return finish({ ...early, verdict: 'NOT-OBSERVED', reason: 'the sessions could not be read after the watch window closed' });
+      if (batch.complete && batch.sentAt >= windowEnd()) return finish(gradeRound({ ...input, settled: true }));
+      if (now + POLL_MS >= giveUpAt()) return finish({ ...early, verdict: 'NOT-OBSERVED', reason: 'no complete read of the sessions after the watch window closed' });
       socket.setTimeout(poll, k6TimeoutMs(POLL_MS));
       return undefined;
     }
@@ -187,7 +217,7 @@ export default function () {
       socket.send(connectFrame(token));
       // Read the reply mode first: in the wrong one no round can test the fault.
       // A connection that may not read config still runs, and the transcripts decide.
-      socket.setTimeout(() => send('config.get', {}, { round: -1 }), 500);
+      socket.setTimeout(() => sendSetup('config.get', {}, { round: -1 }), 500);
     });
 
     socket.on('message', (raw) => {
@@ -197,6 +227,8 @@ export default function () {
       const classified = tracker.classify(msg);
       if (stopped || classified.kind !== 'response' || !meta || meta.round !== index) return;
       delete pending[msg.id];
+      // An answer to a poll that was given up: that poll is graded, and the next one reads the same things again.
+      if (meta.batch?.closed) return;
       if (meta.method === 'config.get') {
         const messages = classified.ok ? classified.payload?.config?.messages : null;
         evidence.visible_replies = classified.ok ? messages?.visibleReplies || 'unset' : 'unreadable';
@@ -208,7 +240,7 @@ export default function () {
         const text = `${meta.method} refused in round ${index + 1}: ${classified.error?.code || 'unknown'}`;
         // A read that failed once is read again; a round that can't start ends the run.
         if (meta.method === 'sessions.create' || meta.method === 'sessions.send') stop(text);
-        else if (meta.batch) readBack(meta.batch, false);
+        else if (meta.batch) readBack(meta.batch, 'refused');
         return;
       }
       if (meta.method === 'sessions.create') {
@@ -216,26 +248,24 @@ export default function () {
         if (!current.sessionKey) { stop('sessions.create returned no key'); return; }
         const text = instruction(current, delaySeconds);
         current.sentTexts.push(text);
-        send('sessions.send', { key: current.sessionKey, message: text, idempotencyKey: `${ROW}-${current.nonce}` }, { round: index });
+        sendSetup('sessions.send', { key: current.sessionKey, message: text, idempotencyKey: `${ROW}-${current.nonce}` }, { round: index });
       } else if (meta.method === 'sessions.send') {
         evidence.tool_invoke_accepted = true;
         current.dispatchedAt = Date.now();
         socket.setTimeout(poll, k6TimeoutMs(POLL_MS));
       } else if (meta.method === 'sessions.list') {
-        const list = Array.isArray(classified.payload?.sessions) ? classified.payload.sessions : [];
-        list.filter((s) => s?.spawnedBy === current.sessionKey && typeof s.key === 'string' && s.key !== current.sessionKey)
-          .forEach((s) => {
-            if (current.children[s.key]) return;
-            // Listed now, read in the next poll: this one hasn't seen it.
-            current.children[s.key] = [];
-            meta.batch.complete = false;
-          });
-        readBack(meta.batch, true);
+        const { keys, complete } = readDelegates(classified.payload, current.sessionKey);
+        keys.filter((key) => !current.children[key]).forEach((key) => {
+          // Listed now, read in the next poll: this one hasn't seen it.
+          current.children[key] = [];
+          meta.batch.complete = false;
+        });
+        readBack(meta.batch, complete ? null : 'incomplete');
       } else if (meta.method === 'chat.history') {
-        const messages = Array.isArray(classified.payload?.messages) ? classified.payload.messages : [];
-        if (meta.child) current.children[meta.child] = messages;
-        else current.parent = messages;
-        readBack(meta.batch, true);
+        const { messages, complete } = readHistory(classified.payload);
+        if (messages && meta.child) current.children[meta.child] = messages;
+        else if (messages) current.parent = messages;
+        readBack(meta.batch, complete ? null : 'incomplete');
       }
     });
 

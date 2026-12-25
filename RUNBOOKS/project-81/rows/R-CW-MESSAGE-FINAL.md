@@ -48,8 +48,20 @@ disposable session, and they run one after another. In each round:
 3. It waits for the wake or the delegate's return, then watches 20 more seconds for a second
    one. The watch ends 150 seconds after the start at the latest.
 4. It is graded on a complete read of the session, its delegates and the list of delegates, made
-   **after** the watch ended. A refused read is tried again for up to 60 seconds. If none succeeds,
-   the round is `NOT-OBSERVED`: old rows can't show that no second wake came.
+   **after** the watch ended. If there is none within 60 seconds, the round is `NOT-OBSERVED`:
+   rows that are old or left out can't show that no second wake came.
+
+A read is not complete if it was refused, wasn't answered within 15 seconds, or was answered but
+leaves something out: no rows at all, no `hasMore: false`, a row the Gateway cut or replaced
+because it was too large, or a listed session that doesn't name this round's session as its
+parent. A cut tool result is fine, because it can't hide a wake or a return. The row doesn't fetch
+further pages: a round's session is new, so everything fits on one. Each round records its
+`refused_reads`, `unanswered_reads` and `incomplete_reads`.
+
+What an incomplete read does show still counts. A second wake on it fails the round at once.
+
+k6 stops the row after 40 minutes and writes no evidence then, so no round starts that could still
+be running by that time. The row then ends as PARTIAL-candidate with the rounds it has.
 
 A return counts only if the parent repeats the token that the delegate made up. A wake answer
 or a return sent with `message` counts only if it was delivered.
@@ -65,9 +77,9 @@ declares. Say so in the evidence if a run used other numbers.
 
 | Verdict | When |
 | --- | --- |
-| FAIL-candidate | in any round that ran as described: no wake or return, more than one, a wake folded into another run, or a wake turn that never answered |
+| FAIL-candidate | in any round that ran as described: no wake or return, more than one, a wake folded into another run, even beside one that came, or a wake turn that never answered |
 | PASS-candidate | every planned round ran as described and passed, and at least one round of each kind was `interrupted` |
-| PARTIAL-candidate | anything else, such as a plain-text answer, a message that wasn't delivered, a continuation called from a script, plain text beside the message, a round that couldn't be read to its end, the wrong reply mode, or no `interrupted` round |
+| PARTIAL-candidate | anything else, such as a plain-text answer, a message that wasn't delivered, a continuation called from a script, plain text beside the message, a round without a complete read after its watch ended, a run that ran out of time, the wrong reply mode, or no `interrupted` round |
 
 One failed round fails the row, whatever the other rounds did. #1687 is a race, so it doesn't
 show in every round. #1690 showed in every round on `ccac823b`.

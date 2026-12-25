@@ -26,7 +26,7 @@ def turn(number, passed=True, **changes):
 
 
 CASES = "work-text work-msg wake-empty prompt-empty del-text del-msg wake-del-text wake-del-msg wake-del-empty \
-prompt-del-empty del-busy work-busy dup-inbound restart-work restart-child".split()
+prompt-del-empty del-busy work-busy dup-inbound restart-work restart-child wake-silent wake-bad-send wake-error wake-chain work-empty wake-visited child-wake-empty child-wake-never".split()
 
 
 class Table(unittest.TestCase):
@@ -35,9 +35,11 @@ class Table(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             pathlib.Path(tmp, "run.json").write_text(json.dumps({"run": "r1", "build": BUILD, "rounds": rounds}))
             for name, (rows, exit_code, changes) in cases.items():
-                facts = {"run": "r1", "build": BUILD, "exit": exit_code, "still_running": "no"}
+                facts = {"run": "r1", "build": BUILD, "exit": exit_code, "still_running": "no", "long_history": "0"}
                 facts.update({k: v for k, v in changes.items() if k in facts})
-                pathlib.Path(tmp, f"{name}.run.txt").write_text("".join(f"{k}={v}\n" for k, v in facts.items()))
+                lines = [f"{k}={v}\n" for k, v in facts.items() if k != "long_history"]
+                lines.append(f"no_opt=0 long_history={facts['long_history']}\n")
+                pathlib.Path(tmp, f"{name}.run.txt").write_text("".join(lines))
                 if rows is not None:
                     data = {"want": WANT, "results": rows, "pass": all(r["pass"] for r in rows), "cleaned": True}
                     data.update({k: v for k, v in changes.items() if k in data})
@@ -104,7 +106,7 @@ class Table(unittest.TestCase):
         lost = turn(2, False, after={**GOOD, "ret": 0, "RETURNED": 0})
         text = self.table({"del-msg-direct": ([turn(1), lost], 1, {})}, 1)
         row = self.line(text, "`continue_delegate`, message-only ending")
-        self.assertIn("| pass | **FAIL**: answers back 0 of 1 | delegate succeeded |", row)
+        self.assertIn("| pass | **FAIL**: answers back 0 of 1 | delegate succeeded | - |", row)
 
     def test_a_repeat_after_the_restart_is_named(self):
         twice = turn(1, False, after={**GOOD, "child": 2}, noReplay=False)
@@ -117,6 +119,22 @@ class Table(unittest.TestCase):
         del cut["after"]
         text = self.table({"del-msg-direct": ([cut], 1, {})}, 3)
         self.assertIn("untested | untested", self.line(text, "`continue_delegate`, message-only ending"))
+
+    def test_silence_passes_only_where_the_case_plans_it(self):
+        silent = {**GOOD, "wake": 1, "child": 0, "ret": 0, "RETURNED": 0}
+        for want, code in (({"woke": 0}, 3), ({}, 1)):
+            rows = [turn(n, code == 3, after=silent) for n in (1, 2)]
+            want = {"wake": 1, "child": 0, "ret": 0, **want}
+            text = self.table({"wake-silent-direct": (rows, 0 if code == 3 else 1, {"want": want})}, code)
+            row = self.line(text, "wake that chooses to say nothing")
+            self.assertIn("| 0 of 1 |", row)
+            self.assertEqual("wakes: posted 0 of 1" in row, code == 1)
+
+    def test_a_long_run_shows_each_prompt_and_thread(self):
+        sizes = [{"role": "prompt", "bytes": 834, "thread": "a"}, {"role": "wake", "bytes": 524288, "thread": "b"}, {"role": "wake", "bytes": 900, "thread": "b"}]
+        text = self.table({"wake-chain-direct": ([turn(1, sizes=sizes), turn(2)], 0, {"long_history": "1"})}, 3)
+        self.assertIn("| wake that asks for another wake | 1 | pass | 834 | 524,288, 900 | - | yes, no | ? |", text)
+        self.assertNotIn("Prompt sizes", self.table({"wake-chain-direct": ([turn(1), turn(2)], 0, {})}, 3))
 
     def test_a_case_that_skipped_a_planned_step_says_so(self):
         short = turn(1, False, missed=["prompt step 2 (delegate)"])

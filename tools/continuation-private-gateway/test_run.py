@@ -114,6 +114,14 @@ class Run(unittest.TestCase):
         self.info({"commit": "b" * 40, "note": self.sha})
         self.assertEqual(self.run_it("--cases", "work-text:direct").returncode, 8)
 
+    def test_a_long_history_runs_four_turns_and_not_fewer(self):
+        done = self.run_it("--cases", "wake-empty:direct", "--long-history")
+        self.assertEqual(done.returncode, 3, done.stdout + done.stderr)
+        self.assertEqual(json.loads((self.tmp / "out/run.json").read_text())["rounds"], 4)
+        self.assertIn("long_history=1", (self.tmp / "out/wake-empty-direct.run.txt").read_text())
+        few = self.run_it("--cases", "wake-empty:direct", "--long-history", "--rounds", "3", out="out2")
+        self.assertEqual(few.returncode, 2)
+
     def test_no_turns_and_unknown_cases_are_refused(self):
         for more in (("--rounds", "0"), ("--rounds", "x"), ("--cases", "nope:direct"), ("--cases", "work-text:other")):
             self.assertEqual(self.run_it(*more).returncode, 2, more)

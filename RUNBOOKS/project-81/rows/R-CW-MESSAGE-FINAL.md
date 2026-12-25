@@ -6,6 +6,10 @@ Catch karmaterminal/openclaw#1687: an agent's script called `continue_work` and 
 final answer with the `message` tool. The answer ended the turn while the script was still
 running, the turn was recorded as failed, and the scheduled wake was dropped.
 
+It also catches karmaterminal/openclaw#1690, which was hidden behind #1687: the turn ends cleanly,
+but its only answer went through `message`, so the product no longer finds the turn's request and
+drops it without a log line. The row grades by whether the wake came, so it needs no rule of its own.
+
 `R-CW-1` can't catch this. Its agent answers in plain text, and it stops at the first wake.
 
 - Manifest: `tools/k6-proofs/manifests/r-cw-message-final.json`
@@ -63,8 +67,9 @@ The Tempo receipt covers round 1 only. The counts come from the transcripts.
 
 No live run yet. Before the row is trusted, it needs both:
 
-- **a failing run** on `afcbb3b8eedf918962081070308aaa13d03566ba`, which has the fault, with at least 3 rounds
-- **a passing run** on `ccac823be2dba662ea6c5d8233f9db2dbe41de54`, which has the fix
+- **a failing run** on `ccac823be2dba662ea6c5d8233f9db2dbe41de54`, with at least 3 rounds. It has
+  the fix for #1687 and still has #1690, and a `continue_work` was lost on it on a real seat
+- **a passing run** on the commit that also has the fix for #1690
 
 If the first one passes, the row doesn't reproduce the fault yet, and a pass on the second
-proves nothing.
+proves nothing. `afcbb3b8eedf918962081070308aaa13d03566ba` has both faults.

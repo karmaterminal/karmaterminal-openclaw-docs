@@ -83,9 +83,11 @@ const dispatch = async ({ body }) => {
   const step = input.slice(at + 1).filter((i) => String(i?.type).endsWith("_output")).length;
   const find = (re, s = request) => re.exec(s)?.[1];
   const ret = find(/CHILDDONE-([0-9a-f]{8})/), wake = request.includes("[continuation:wake]") ? find(/WAKE-([0-9a-f]{8})/) : undefined;
-  const child = find(/CHILDTASK-([0-9a-f]{8})/), prompt = find(/PROMPT-([0-9a-f]{8})/);
-  const role = prompt ? "prompt" : ret ? "ret" : wake ? "wake" : child ? "child" : "unmatched";
-  const key = prompt ?? ret ?? wake ?? child;
+  // A parent turn can carry a note that names the child's task: only a turn with the subagent context is the child.
+  const child = lastUser.includes("[Subagent Context]") ? find(/CHILDTASK-([0-9a-f]{8})/) : undefined, prompt = find(/PROMPT-([0-9a-f]{8})/);
+  const hello = request.includes("@openclaw hello");
+  const role = prompt ? "prompt" : ret ? "ret" : wake ? "wake" : hello ? "other" : child ? "child" : "unmatched";
+  const key = prompt ?? ret ?? wake ?? (hello ? turn?.key : child);
   const names = toolNames(body);
   const id = () => randomUUID().replaceAll("-", "");
   const call = (name, args) => {
@@ -98,7 +100,7 @@ const dispatch = async ({ body }) => {
     if (VIA === "script") { const i = id(); stream.tool({ type: "custom_tool_call", id: `ctc_${i}`, call_id: `call_${i}`, name: "exec", input: `const sent = await tools.message(${JSON.stringify(args)});\ntext(JSON.stringify(sent));` }); }
     else call("message", args);
   };
-  const word = { prompt: "DONE", wake: "WOKE", ret: "RETURNED" }[role];
+  const word = { prompt: "DONE", wake: "WOKE", ret: "RETURNED", other: "HELLO" }[role];
   let act;
   if (role === "child") {
     act = "child answer";
@@ -107,11 +109,11 @@ const dispatch = async ({ body }) => {
     stream.message({ id: `msg_${randomUUID()}`, text: `CHILDDONE-${key}` });
   } else if (role === "unmatched") {
     act = "unmatched";
-    if (step === 0 && request.includes("@openclaw hello")) otherTurns += 1;
     stream.message({ id: `msg_${randomUUID()}`, text: "Nothing to do." });
   } else {
-    if (step === 0) bump(key, role);
-    const plan = S[role] ?? [T];
+    if (step === 0 && role === "other") otherTurns += 1;
+    else if (step === 0) bump(key, role);
+    const plan = role === "other" ? [F] : S[role] ?? [T];
     act = plan[step] ?? "past the end";
     ((acts[key] ??= {})[role] ??= new Set()).add(step);
     if (act === W) call("continue_work", { reason: `WAKE-${key}`, delaySeconds: S.delay ?? 5 });
@@ -286,7 +288,7 @@ try {
       if (S.busyAt === "child") row.childSeen = await until(40_000, () => count[key].child > 0);
       const before = otherTurns;
       await transport.sendInbound({ accountId: "default", conversation, senderId: "tester", senderName: "Tester", text: "@openclaw hello" });
-      row.busy = (await until(20_000, () => otherTurns > before)) && count[key].wake === 0 && count[key].ret === 0;
+      row.busy = (await until(20_000, () => otherTurns > before && posts(key, "HELLO") > 0)) && count[key].wake === 0 && count[key].ret === 0;
       note("another message", { key, turnRanWhileWaiting: row.busy });
     }
     const w = S.want;

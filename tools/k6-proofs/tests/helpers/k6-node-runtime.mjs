@@ -36,9 +36,10 @@ function k6LogLine(level, args) {
  * @param {string} options.scenarioPath absolute path of the scenario under test
  * @param {Record<string, string>} options.env the k6 __ENV the scenario sees
  * @param {(frame: object) => object[]} options.gateway replies for each frame the scenario sends
+ * @param {(ms: number) => void} [options.onTime] called with the virtual time, in ms since connect, before each callback
  * @returns {Promise<{log: string, frames: object[], checks: object[]}>}
  */
-export async function runK6Scenario({ scenarioPath, env, gateway }) {
+export async function runK6Scenario({ scenarioPath, env, gateway, onTime }) {
   registerK6Modules();
   const frames = [];
   const checks = [];
@@ -80,6 +81,7 @@ export async function runK6Scenario({ scenarioPath, env, gateway }) {
         queue.sort((a, b) => a.at - b.at || a.sequence - b.sequence);
         const next = queue.shift();
         now = next.at;
+        onTime?.(now);
         next.fn();
       }
       handlers.close?.();

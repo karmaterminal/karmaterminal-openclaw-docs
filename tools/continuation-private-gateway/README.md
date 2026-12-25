@@ -4,7 +4,7 @@ Runs `continue_work` and `continue_delegate` end to end on one built OpenClaw ch
 build goes to anyone's machine. It uses a real Gateway, the real Codex runtime, OpenClaw's own QA
 channel, and a scripted stand-in for the model.
 
-It needs no sign-in, no credentials and no network. A full set takes about 45 minutes.
+It needs no sign-in, no credentials and no network. A full set takes about an hour.
 
 ## Run it
 
@@ -38,12 +38,13 @@ For each turn:
 The first turn after start and the later turns are reported separately, because OpenClaw sets some
 things up during the first one.
 
-## Three faults it can show on demand
+## Four faults it can show on demand
 
 | Fault | Run | On a build that has it |
 | --- | --- | --- |
 | A delegate's answer never reaches a parent session that has no revision (karmaterminal/openclaw#1693) | `--cases "del-msg:direct"` | "answers back 0 of 1", while the record says succeeded |
 | A delegate's answer is queued and then thrown away when the parent session has a creator but no owner (karmaterminal/openclaw#1696) | `--cases "del-msg:direct" --parent-revision` | "answers back 0 of 1", and the child's row says `delivered` |
+| A delegate's answer is refused because the parent took another turn while the delegate worked (karmaterminal/openclaw#1699) | `--cases "del-busy:direct"` | "answers back 0 of 1", and `[continuation:return-refused]` in the Gateway log |
 | One old tool-call id over 256 characters makes turns with no final text fail (karmaterminal/openclaw#1695) | `--cases "wake-del-empty:script" --long-id 400` | the first turn finishes its work, the second ends with failed records |
 
 For the last fault, run the same case with `--long-id 20` too. That makes the same change to the
@@ -53,7 +54,7 @@ history and the same restart, but the id stays short, so it shows whether the le
 it the parent has none, like a session that was never reset. Either way the parent has a creator and
 no owner, because the QA channel records who sent the first message.
 
-**Don't trust "delivered".** Both delegate faults leave records that say the delegate succeeded. The
+**Don't trust "delivered".** The delegate faults leave records that say the delegate succeeded. The
 table counts the parent's own turn with the answer in it, and its own post in the room.
 
 ## Safety

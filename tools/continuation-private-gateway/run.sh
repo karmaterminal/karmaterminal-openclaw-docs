@@ -4,7 +4,7 @@
 set -uo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-all="work-text:direct work-msg:direct wake-empty:script prompt-empty:direct del-text:direct del-msg:direct wake-del-text:direct wake-del-msg:direct wake-del-empty:script prompt-del-empty:script dup-inbound:direct restart-work:direct restart-child:direct"
+all="work-text:direct work-msg:direct wake-empty:script prompt-empty:direct del-text:direct del-msg:direct wake-del-text:direct wake-del-msg:direct wake-del-empty:script prompt-del-empty:script del-busy:direct work-busy:direct dup-inbound:direct restart-work:direct restart-child:direct"
 build='' sha='' out='' work='' node='' cases='' rounds=2 limit=900 noopt=0 revision='' longid=''
 
 usage() {

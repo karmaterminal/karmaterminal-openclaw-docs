@@ -52,12 +52,15 @@ const SHAPES = {
   "prompt-empty": { prompt: [M, E], want: { wake: 0, child: 0, ret: 0 } },
   "restart-work": { prompt: [W, F], wake: [F], delay: 20, restartAt: "replied", want: { wake: 1, child: 0, ret: 0 } },
   "restart-child": { prompt: [D, F], childMs: 25000, restartAt: "child", want: { wake: 0, child: 1, ret: 0, told: 1 } },
+  "del-busy": { prompt: [D, F], ret: [F], childMs: 12000, busyAt: "child", want: { wake: 0, child: 1, ret: 1 } },
+  "work-busy": { prompt: [W, F], wake: [F], delay: 15, busyAt: "replied", want: { wake: 1, child: 0, ret: 0 } },
   "dup-inbound": { prompt: [W, F], wake: [F], dup: true, want: { wake: 1, child: 0, ret: 0 } },
 };
 const S = SHAPES[shape];
 if (!S) throw new Error(`unknown shape ${shape}`);
 const NOTICE = "deliver a background task's result";
 const noticesSeen = [];
+let otherTurns = 0;
 const count = {};
 const acts = {};
 const bump = (key, what) => { count[key] ??= { wake: 0, child: 0, ret: 0, prompt: 0 }; count[key][what] += 1; };
@@ -104,6 +107,7 @@ const dispatch = async ({ body }) => {
     stream.message({ id: `msg_${randomUUID()}`, text: `CHILDDONE-${key}` });
   } else if (role === "unmatched") {
     act = "unmatched";
+    if (step === 0 && request.includes("@openclaw hello")) otherTurns += 1;
     stream.message({ id: `msg_${randomUUID()}`, text: "Nothing to do." });
   } else {
     if (step === 0) bump(key, role);
@@ -278,6 +282,13 @@ try {
     row.repliedMs = Date.now() - row.startedAt;
     if (S.restartAt === "replied") { await sleep(2_000); await restart("before the wake is due"); }
     if (S.restartAt === "child") { row.childSeen = await until(40_000, () => count[key].child > 0); await sleep(1_000); await restart("while the child is working"); }
+    if (S.busyAt) {
+      if (S.busyAt === "child") row.childSeen = await until(40_000, () => count[key].child > 0);
+      const before = otherTurns;
+      await transport.sendInbound({ accountId: "default", conversation, senderId: "tester", senderName: "Tester", text: "@openclaw hello" });
+      row.busy = (await until(20_000, () => otherTurns > before)) && count[key].wake === 0 && count[key].ret === 0;
+      note("another message", { key, turnRanWhileWaiting: row.busy });
+    }
     const w = S.want;
     row.settled = await until(Number(process.env.QA_WAIT ?? 75_000), () => count[key].wake >= w.wake && count[key].child >= w.child && count[key].ret >= w.ret && (!w.wake || posts(key, "WOKE") > 0) && (!w.ret || posts(key, "RETURNED") > 0));
     row.settledMs = Date.now() - row.startedAt;
@@ -342,6 +353,7 @@ try {
     row.delivered = Boolean(ok(row.before)); row.noReplay = JSON.stringify(row.before) === JSON.stringify(row.after);
     row.recordsClean = row.records.length === w.wake + w.child && row.records.every((x) => !bad.test(x.status));
     row.missed = [["prompt", 1], ["wake", w.wake], ["ret", w.ret]].flatMap(([role, wanted]) => wanted ? (S[role] ?? []).flatMap((act, step) => acts[row.key]?.[role]?.has(step) ? [] : [`${role} step ${step + 1} (${act})`]) : []);
+    if (S.busyAt && !row.busy) row.missed.push("another turn while the work was waiting");
     row.pass = row.missed.length === 0 && (!w.told || row.told === true) && row.delivered && Boolean(ok(row.after)) && row.recordsClean && row.spans > 0;
   }
   const parents = sessions.filter((x) => x.session_key.includes("continuation-room") && !x.session_key.includes(":subagent:"));

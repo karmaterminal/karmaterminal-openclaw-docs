@@ -18,6 +18,8 @@ CASES = {
     "wake-del-msg": "wake, then delegate, message-only ending",
     "wake-del-empty": "wake, then delegate, turn ends with no final text",
     "prompt-del-empty": "delegate, turn ends with no final text",
+    "del-busy": "another message is answered while the delegate works",
+    "work-busy": "another message is answered while a wake is waiting",
     "dup-inbound": "the same message arrives twice",
     "restart-work": "Gateway restart while a wake is waiting",
     "restart-child": "Gateway restart while the child is working: the parent is told on its next turn",

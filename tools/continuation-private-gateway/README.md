@@ -1,0 +1,78 @@
+# Continuation on a private Gateway
+
+Runs `continue_work` and `continue_delegate` end to end on one built OpenClaw checkout, before that
+build goes to anyone's machine. It uses a real Gateway, the real Codex runtime, OpenClaw's own QA
+channel, and a scripted stand-in for the model.
+
+It needs no sign-in, no credentials and no network. A full set takes about 45 minutes.
+
+## Run it
+
+Build the checkout first with `OPENCLAW_BUILD_PRIVATE_QA=1`, then:
+
+```bash
+tools/continuation-private-gateway/run.sh \
+  --build /path/to/openclaw \
+  --sha  <the full 40-character commit> \
+  --out  /path/to/results \
+  --work /short/empty/dir
+```
+
+`--work` holds the Gateway's home directory and its sockets, so keep the path short.
+`--cases "del-msg:direct restart-work:direct"` runs only some cases.
+
+The last thing it prints is a table, also saved as `TABLE.md` in the results directory. **Every case
+has a row. One that didn't run or didn't finish says "untested".** The exit code is 0 only when every
+case passed.
+
+## What a pass means
+
+For each turn:
+
+- the reply, the wake, the child run and the child's answer each happened exactly once
+- nothing happened a second time after a Gateway restart at the end
+- each continuation record ended without "failed", "cancelled", "interrupted", "lost" or "expired"
+- trace spans arrived at the local receiver
+
+The first turn after start and the later turns are reported separately, because OpenClaw sets some
+things up during the first one.
+
+## Two faults it can show on demand
+
+| Fault | Run | On a build that has it |
+| --- | --- | --- |
+| A delegate's answer never reaches a parent session that has no revision (karmaterminal/openclaw#1693) | `--cases "del-msg:direct"` | "answers back 0 of 1", while the record says succeeded |
+| One old tool-call id over 256 characters makes turns with no final text fail (karmaterminal/openclaw#1695) | `--cases "wake-del-empty:script" --long-id 400` | the first turn finishes its work, the second ends with failed records |
+
+For the second fault, run the same case with `--long-id 10` too. That makes the same change to the
+history and the same restart, but the id stays short, so it shows whether the length is the cause.
+
+`--parent-revision` resets the parent session before the first turn, so it has a revision. Without
+it the parent has none, like a session that was never reset.
+
+## Safety
+
+- `run.sh` starts everything in a network namespace that has only loopback. `shape.mts` refuses to
+  start anywhere else, and checks every process of the run again during it. An earlier version had no
+  namespace, and a background job sent one request to a real model provider with a made-up key.
+- One case at a time, at idle priority, with a time limit for each.
+- It stops if a process of a finished case is still alive. It never kills by name.
+- It checks that the checkout is the commit you named, has no changed files, and was built from it.
+
+## What it doesn't show
+
+A real model, Discord, a seat's own data, or trace delivery to Tempo. One live test on the seat after
+the upgrade is still needed.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `run.sh` | checks the build, contains each case, writes `<case>.run.txt` |
+| `shape.mts` | one case: the Gateway, the scripted model, the trace receiver, the checks |
+| `report.py` | the table |
+| `noopt.cjs` | used by `--no-opt`, which turns V8's optimiser off in every process |
+| `test_report.py` | tests for the table: `python3 -m unittest discover -s tools/continuation-private-gateway` |
+
+The result files hold the scripted conversation and the private Gateway's log. Nothing in them comes
+from a real session.

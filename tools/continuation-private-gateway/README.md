@@ -29,7 +29,7 @@ has a row. One that didn't run or didn't finish says "untested".**
 | 0 | every case passed, on the first turn and on later turns |
 | 1 | something failed |
 | 3 | nothing failed, but something is untested: you chose only some cases or `--rounds 1`, or a case ran out of time |
-| 7 | processes of a case were still alive, or that couldn't be checked; the run stopped there |
+| 7 | a case was still running after its end, or that couldn't be checked; the run stopped there |
 | 2, 8, 9 | nothing ran: a wrong option, the wrong build, or another run using the same `--work` |
 
 `--out` has to be new or empty, so results from an earlier run can never count for this one.
@@ -76,8 +76,8 @@ table counts the parent's own turn with the answer in it, and its own post in th
   namespace, and a background job sent one request to a real model provider with a made-up key.
 - One case at a time, at idle priority, with a time limit for each.
 - Each case also has its own process namespace. When the case ends, the kernel ends every process in
-  it, even one that detached or changed its environment. `run.sh` then counts what is left by that
-  namespace, and stops if anything is alive or can't be checked. It never kills by name.
+  it, even one that detached or changed its environment. `run.sh` then checks that the namespace is gone,
+  and stops if it isn't or if that can't be checked. It never kills by name.
 - It checks that the checkout is the commit you named, has no changed files, and was built from it.
 
 ## What it doesn't show
@@ -90,6 +90,7 @@ the upgrade is still needed.
 | File | What it is |
 | --- | --- |
 | `run.sh` | checks the build, contains each case, writes `<case>.run.txt` |
+| `alive.sh` | checks that nothing of a case is still running |
 | `shape.mts` | one case: the Gateway, the scripted model, the trace receiver, the checks |
 | `report.py` | the table |
 | `noopt.cjs` | used by `--no-opt`, which turns V8's optimiser off in every process |

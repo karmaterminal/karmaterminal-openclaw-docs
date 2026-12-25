@@ -109,10 +109,10 @@ def main(directory):
             cells = [first, *(later.values() or ["untested"])]
             shown = cells[1] if len(set(cells[1:])) == 1 else "; ".join(f"{n}: {c}" for n, c in later.items())
             spans = "/".join(str(r.get("spans", 0)) for r in results) or "0"
-            if facts.get("processes_left") != "0":
-                cleaned = f"**NO**: {facts.get('processes_left', 'unknown')} processes left"
+            if facts.get("still_running") != "no":
+                cleaned = f"**NO**: still running: {facts.get('still_running', 'unknown')}"
             elif not path.exists():
-                cleaned = "no processes left"
+                cleaned = "nothing left running"
             else:
                 cleaned = "yes" if data.get("cleaned") is True else "**NO**: the Gateway's stop wasn't confirmed"
             ended = data.get("pass") is True and facts.get("exit") == "0"

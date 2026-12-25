@@ -66,7 +66,7 @@ class Run(unittest.TestCase):
     def test_a_chosen_case_that_passes_is_not_a_full_pass(self):
         done = self.run_it("--cases", "work-text:direct")
         self.assertEqual(done.returncode, 3, done.stdout + done.stderr)
-        self.assertIn("work-text direct: exit 0, 0 processes left", done.stdout)
+        self.assertIn("work-text direct: exit 0, still running: no", done.stdout)
         self.assertIn("Not a full pass", done.stdout)
 
     def test_a_process_that_detaches_and_changes_its_home_ends_with_the_case(self):
@@ -74,7 +74,7 @@ class Run(unittest.TestCase):
         loop = f"while :; do date +%s%N >{mark}; sleep 0.1; done"
         self.node(f"trap '' TERM; HOME=/elsewhere setsid bash -c \"trap '' TERM; {loop}\" </dev/null >/dev/null 2>&1 &\nsleep 1")
         done = self.run_it("--cases", "work-text:direct")
-        self.assertIn("exit 0, 0 processes left", done.stdout)
+        self.assertIn("exit 0, still running: no", done.stdout)
         seen = mark.read_text()
         self.assertTrue(seen)
         time.sleep(1)
@@ -84,7 +84,7 @@ class Run(unittest.TestCase):
         self.node("trap '' TERM; sleep 60")
         done = self.run_it("--cases", "work-text:direct", "--limit", "1")
         self.assertEqual(done.returncode, 3, done.stdout + done.stderr)
-        self.assertIn("exit 124, 0 processes left", done.stdout)
+        self.assertIn("exit 124, still running: no", done.stdout)
 
     def test_a_process_left_over_stops_the_run_and_the_next_one(self):
         fake, pid = self.tmp / "bin", self.tmp / "pid"
@@ -97,7 +97,7 @@ class Run(unittest.TestCase):
             shutil.copy(fake / "bwrap", self.tmp / "bwrap")
             done = self.run_it("--cases", "work-text:direct work-msg:direct", path=fake)
             self.assertEqual(done.returncode, 7, done.stdout + done.stderr)
-            self.assertIn("still alive", done.stderr)
+            self.assertIn("still running: yes", done.stderr)
             self.assertNotIn("work-msg direct:", done.stdout)
             again = self.run_it("--cases", "work-text:direct", out="out2")
             self.assertEqual(again.returncode, 7, again.stdout + again.stderr)
@@ -117,6 +117,46 @@ class Run(unittest.TestCase):
     def test_no_turns_and_unknown_cases_are_refused(self):
         for more in (("--rounds", "0"), ("--rounds", "x"), ("--cases", "nope:direct"), ("--cases", "work-text:other")):
             self.assertEqual(self.run_it(*more).returncode, 2, more)
+
+
+@unittest.skipIf(os.getuid() == 0, "root can read everything")
+class Alive(unittest.TestCase):
+    """alive.sh against a made-up /proc, for process 7 in namespace 42."""
+
+    def alive(self, status=None, ns=None, exists=True, args="7 42"):
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = pathlib.Path(tmp)
+            (proc / "self").mkdir()
+            if exists:
+                (proc / "7/ns").mkdir(parents=True)
+                (proc / "7/status").write_text(status or "")
+                if status is None:
+                    (proc / "7/status").chmod(0)
+                if ns:
+                    (proc / "7/ns/pid").symlink_to(f"pid:[{ns}]")
+            script = f'set -uo pipefail; . "{HERE}/alive.sh"; alive {args} "{proc}"'
+            return subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=True).stdout.strip()
+
+    def status(self, state="S (sleeping)", uid=os.getuid(), nested="\t1"):
+        return f"State:\t{state}\nUid:\t{uid}\t0\t0\t0\nNSpid:\t7{nested}\n"
+
+    def test_it_is_alive_while_its_first_process_is(self):
+        self.assertEqual(self.alive(self.status(), ns=42), "yes")
+        self.assertEqual(self.alive(None, ns=42), "yes")
+
+    def test_what_cannot_be_read_is_unknown(self):
+        self.assertEqual(self.alive(self.status()), "unknown")
+        self.assertEqual(self.alive(None), "unknown")
+        self.assertEqual(self.alive("Name:\tx\n"), "unknown")
+        for args in ("'' 42", "7 ''", "'' ''"):
+            self.assertEqual(self.alive(self.status(), ns=42, args=args), "unknown")
+
+    def test_only_a_fact_that_was_read_says_no(self):
+        self.assertEqual(self.alive(exists=False), "no")
+        self.assertEqual(self.alive(self.status(), ns=41), "no")
+        self.assertEqual(self.alive(self.status(state="Z (zombie)")), "no")
+        self.assertEqual(self.alive(self.status(uid=os.getuid() + 1)), "no")
+        self.assertEqual(self.alive(self.status(nested="")), "no")
 
 
 if __name__ == "__main__":

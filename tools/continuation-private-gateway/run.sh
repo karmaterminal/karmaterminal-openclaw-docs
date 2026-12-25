@@ -84,28 +84,15 @@ if [ "$built" != "$sha" ]; then
 fi
 
 # Each case gets its own process namespace. When the case ends, the kernel kills everything in it,
-# also processes that detached or changed their environment. This counts what is left, by namespace.
-# It prints a number, or "unknown" if a process that could belong to it can't be checked. A process
-# can't move itself to another top-level cgroup, so one that is in another (a pod, say) can't belong.
-slice() { sed -n 's,^0::/\([^/]*\).*,\1,p' "$1/cgroup" 2>/dev/null; }
-left() {
-  local ns=$1 n=0 unknown=0 p link own
-  own=$(slice /proc/self)
-  for p in /proc/[0-9]*; do
-    if link=$(readlink "$p/ns/pid" 2>/dev/null); then
-      [ "$link" != "pid:[$ns]" ] || n=$((n + 1))
-    elif awk -v me="$UID" '/^Uid:/ { mine = $2 == me } /^NSpid:/ { nested = NF > 2 } END { exit !(mine && nested) }' "$p/status" 2>/dev/null \
-      && [ "$(slice "$p")" = "$own" ]; then
-      unknown=$((unknown + 1))
-    fi
-  done
-  if [ "$n" = 0 ] && [ "$unknown" != 0 ]; then echo unknown; else echo "$n"; fi
-}
+# also processes that detached or changed their environment. alive.sh checks that it did.
+# shellcheck source=alive.sh
+. "$here/alive.sh"
 
 if [ -s "$work/namespace" ]; then
-  still=$(left "$(cat "$work/namespace")")
-  if [ "$still" != 0 ]; then
-    echo "stopping: processes of the last run in $work are still alive ($still)" >&2
+  read -r first ns <"$work/namespace"
+  still=$(alive "$first" "$ns")
+  if [ "$still" != no ]; then
+    echo "stopping: the last case run in $work may still be running (still running: $still)" >&2
     exit 7
   fi
 fi
@@ -140,13 +127,11 @@ for c in $cases; do
     >"$o.out.txt" 2>&1 8>"$o.namespace.json" 9>&-
   rc=$?
   sleep 2
-  ns=$(sed -n 's/.*"pid-namespace": *\([0-9][0-9]*\).*/\1/p' "$o.namespace.json")
-  if [ -n "$ns" ]; then
-    echo "$ns" >"$work/namespace"
-    still=$(left "$ns")
-  else
-    still=unknown
-  fi
+  field() { sed -n "s/.*\"$1\": *\([0-9][0-9]*\).*/\1/p" "$o.namespace.json"; }
+  first=$(field child-pid)
+  ns=$(field pid-namespace)
+  still=$(alive "$first" "$ns")
+  echo "$first $ns" >"$work/namespace"
   {
     echo "run=$run"
     echo "case=$shape:$via"
@@ -157,11 +142,11 @@ for c in $cases; do
     echo "started=$started"
     echo "ended=$(date -u +%FT%TZ)"
     echo "exit=$rc"
-    echo "processes_left=$still"
+    echo "still_running=$still"
   } >"$o.run.txt"
-  echo "$shape $via: exit $rc, $still processes left"
-  if [ "$still" != 0 ]; then
-    echo "stopping: processes of this case are still alive ($still)" >&2
+  echo "$shape $via: exit $rc, still running: $still"
+  if [ "$still" != no ]; then
+    echo "stopping: this case may still be running (still running: $still)" >&2
     break
   fi
 done
@@ -169,5 +154,5 @@ done
 python3 -I "$here/report.py" "$out" >"$out/TABLE.md"
 rc=$?
 cat "$out/TABLE.md"
-[ "${still:-unknown}" = 0 ] || exit 7
+[ "${still:-unknown}" = no ] || exit 7
 exit "$rc"

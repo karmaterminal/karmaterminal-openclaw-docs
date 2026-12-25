@@ -35,7 +35,7 @@ class Table(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             pathlib.Path(tmp, "run.json").write_text(json.dumps({"run": "r1", "build": BUILD, "rounds": rounds}))
             for name, (rows, exit_code, changes) in cases.items():
-                facts = {"run": "r1", "build": BUILD, "exit": exit_code, "processes_left": 0}
+                facts = {"run": "r1", "build": BUILD, "exit": exit_code, "still_running": "no"}
                 facts.update({k: v for k, v in changes.items() if k in facts})
                 pathlib.Path(tmp, f"{name}.run.txt").write_text("".join(f"{k}={v}\n" for k, v in facts.items()))
                 if rows is not None:
@@ -70,7 +70,7 @@ class Table(unittest.TestCase):
             self.assertEqual(self.full(rows).returncode, 1)
 
     def test_a_cleanup_that_was_not_confirmed_is_a_failure(self):
-        for changes in ({"cleaned": False}, {"processes_left": 1}, {"processes_left": "unknown"}):
+        for changes in ({"cleaned": False}, {"still_running": "yes"}, {"still_running": "unknown"}):
             done = self.full(**changes)
             self.assertEqual(done.returncode, 1, done.stdout)
             self.assertIn("**NO**", self.line(done.stdout, "`continue_delegate`, message-only ending"))

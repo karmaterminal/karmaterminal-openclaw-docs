@@ -46,7 +46,10 @@ disposable session, and they run one after another. In each round:
    The message was also **delivered** as the final reply: the product saved its own delivery
    record for that call. A call without that record proves only an attempt.
 3. It waits for the wake or the delegate's return, then watches 20 more seconds for a second
-   one. A round ends after 150 seconds at the latest.
+   one. The watch ends 150 seconds after the start at the latest.
+4. It is graded on a complete read of the session, its delegates and the list of delegates, made
+   **after** the watch ended. A refused read is tried again for up to 60 seconds. If none succeeds,
+   the round is `NOT-OBSERVED`: old rows can't show that no second wake came.
 
 A return counts only if the parent repeats the token that the delegate made up. A wake answer
 or a return sent with `message` counts only if it was delivered.
@@ -64,7 +67,7 @@ declares. Say so in the evidence if a run used other numbers.
 | --- | --- |
 | FAIL-candidate | in any round that ran as described: no wake or return, more than one, a wake folded into another run, or a wake turn that never answered |
 | PASS-candidate | every planned round ran as described and passed, and at least one round of each kind was `interrupted` |
-| PARTIAL-candidate | anything else, such as a plain-text answer, a message that wasn't delivered, a continuation called from a script, the wrong reply mode, or no `interrupted` round |
+| PARTIAL-candidate | anything else, such as a plain-text answer, a message that wasn't delivered, a continuation called from a script, plain text beside the message, a round that couldn't be read to its end, the wrong reply mode, or no `interrupted` round |
 
 One failed round fails the row, whatever the other rounds did. #1687 is a race, so it doesn't
 show in every round. #1690 showed in every round on `ccac823b`.

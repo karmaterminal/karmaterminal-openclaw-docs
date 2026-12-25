@@ -79,6 +79,7 @@ for (const [name, parent, reason] of [
   ['a plain-text answer', [...turn('work').slice(0, 3), say(`CWMF-FINAL ${N}`, 'run-d')], /did not go out as message/],
   ['a continuation called inside a script', turn('work', { parent: 'call_s' }), /inside a script, not directly/],
   ['a final message called directly', turn('work', { messageParent: null }), /not sent from inside a script/],
+  ['a turn that also answers in plain text', [...turn('work'), say('Done.', 'run-d')], /also answered in plain text/],
   ['message before the election', turn('work', { messageFirst: true }), /sent before continue_work/],
   ['a progress message', turn('work', { final: { final: false } }), /marked as progress/],
   ['a final send that failed', turn('work', { messageError: true, record: null }), /was not delivered/],
@@ -140,9 +141,15 @@ test('the row: one failed round outweighs the passing ones, and a short count is
   assert.equal(gradeRow([], need).verdict, 'PARTIAL-candidate');
 });
 
-/** A gateway for whole rounds. `dropAt` is the 1-based work round whose wake is lost. */
-function gateway({ dropAt = 0, clock, visibleReplies = 'message_tool', configOk = true }) {
+/**
+ * A gateway for whole rounds. `dropAt` is the 1-based work round whose wake is lost. `refuse(read)` says
+ * whether a read is refused: { method, child, nth } with nth counted per method and session. `secondWakeAt`
+ * is the nth read of a work session from which its transcript shows a second wake.
+ */
+function gateway({ dropAt = 0, clock, visibleReplies = 'message_tool', configOk = true, refuse = () => false, secondWakeAt = Infinity }) {
   const sessions = {};
+  const reads = {};
+  const nth = (key) => { reads[key] = (reads[key] || 0) + 1; return reads[key]; };
   let works = 0;
   return (frame) => {
     if (frame?.type !== 'req') return [];
@@ -157,18 +164,26 @@ function gateway({ dropAt = 0, clock, visibleReplies = 'message_tool', configOk 
         const kind = p.message.includes('the tool continue_work') ? 'work' : 'delegate';
         works += kind === 'work' ? 1 : 0;
         const head = [user(p.message), ...turn(kind, { n }).slice(1)];
-        sessions[p.key] = { kind, rows: kind === 'work' ? [...head, ...(works === dropAt ? [] : woke(n))] : [...head, ...returned('run-r', n)] };
+        sessions[p.key] = { kind, n, rows: kind === 'work' ? [...head, ...(works === dropAt ? [] : woke(n))] : [...head, ...returned('run-r', n)] };
         if (kind === 'delegate') sessions[`${p.key}:child`] = { rows: child(n), parent: p.key };
         return ok({ runId: 'run-d' });
       }
-      case 'sessions.list': return ok({ sessions: Object.entries(sessions).filter(([, s]) => s.parent === p.spawnedBy).map(([key]) => ({ key, spawnedBy: p.spawnedBy })) });
-      case 'chat.history':
-        if (!sessions[p.sessionKey].parent) clock.now += 5000;
-        return ok({ messages: sessions[p.sessionKey].rows });
+      case 'sessions.list':
+        if (refuse({ method: 'sessions.list', child: false, nth: nth(`list ${p.spawnedBy}`) })) return refused(frame);
+        return ok({ sessions: Object.entries(sessions).filter(([, s]) => s.parent === p.spawnedBy).map(([key]) => ({ key, spawnedBy: p.spawnedBy })) });
+      case 'chat.history': {
+        const session = sessions[p.sessionKey];
+        if (!session.parent) clock.now += 5000;
+        const read = nth(`history ${p.sessionKey}`);
+        if (refuse({ method: 'chat.history', child: Boolean(session.parent), nth: read })) return refused(frame);
+        return ok({ messages: session.kind === 'work' && read >= secondWakeAt ? [...session.rows, ...woke(session.n, 'run-x')] : session.rows });
+      }
       default: return [{ type: 'res', id: frame.id, ok: false, error: { code: 'INVALID_REQUEST', message: frame.method } }];
     }
   };
 }
+
+const refused = (frame) => [{ type: 'res', id: frame.id, ok: false, error: { code: 'UNAVAILABLE', message: 'try later' } }];
 
 async function fire(shape = {}) {
   const clock = { now: Date.now() };
@@ -205,6 +220,31 @@ test('scenario: one dropped wake among 13 rounds fails the row', async () => {
   assert.match(log, /\[R-CW-MESSAGE-FINAL\] VERDICT: FAIL-candidate/, log);
   assert.equal(evidence.verdict_reason, '1 of 13 rounds failed: the scheduled wake never came');
   assert.equal(evidence.work_woke_exactly_once, false);
+});
+
+for (const [name, refuse] of [
+  ['the session', (read) => read.method === 'chat.history' && !read.child && read.nth > 1],
+  ['the list of delegates', (read) => read.method === 'sessions.list' && read.nth > 1],
+  ['the delegate', (read) => read.child && read.nth > 1],
+]) {
+  test(`scenario: one good read of ${name} and then only refusals is no proof, not a pass`, async () => {
+    const { log, evidence } = await fire({ refuse });
+    assert.match(log, /\[R-CW-MESSAGE-FINAL\] VERDICT: PARTIAL-candidate/, log);
+    const unseen = evidence.rounds.filter((r) => r.verdict === 'NOT-OBSERVED');
+    assert.ok(unseen.length > 0 && unseen.every((r) => r.refused_reads > 0));
+    assert.equal(evidence.rounds.filter((r) => r.verdict === 'FAIL').length, 0);
+  });
+}
+
+test('scenario: refused reads that recover before the round is given up still pass', async () => {
+  const { log, evidence } = await fire({ refuse: (read) => read.nth > 1 && read.nth < 8 });
+  assert.match(log, /VERDICT: PASS-candidate/, log);
+  assert.ok(evidence.rounds.every((r) => r.refused_reads > 0));
+});
+
+test('scenario: a second wake that came while reads were refused fails the row once they recover', async () => {
+  const { evidence } = await fire({ refuse: (read) => read.nth > 1 && read.nth < 8, secondWakeAt: 2 });
+  assert.equal(evidence.verdict_reason, '10 of 13 rounds failed: 2 wakes for one continue_work');
 });
 
 test('scenario: a gateway in the wrong reply mode is PARTIAL before any session exists', async () => {

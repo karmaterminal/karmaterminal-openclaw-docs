@@ -160,6 +160,10 @@ export function messageFinalElection(messages, { kind, nonce } = {}) {
   const reply = deliveredReplies(list).get(final.id);
   if (!reply) return no('the message was not delivered (no delivery record for it, or its result is an error)');
   if (!reply.final) return no('the message was delivered, but not as the final reply');
+  // Text beside the message gives the turn a payload to match its request by, which hides #1690.
+  if (turnRows.some((m) => role(m) === 'assistant' && !m.openclawDeliveryMirror && (assistantText(m) || '').trim())) {
+    return no('the turn also answered in plain text');
+  }
   const result = turnRows
     .find((m) => role(m) === 'toolresult' && m.toolCallId === elected.id);
   if (!result || result.isError === true || toolResultPayload(result, spec.tool)?.status !== 'scheduled') {
@@ -244,7 +248,8 @@ export function gradeRound({ kind, nonce, parent, children = [], sentTexts = [],
 
 /**
  * The row verdict. One failed round fails the row: the fault depends on timing,
- * so the passing rounds beside it are not evidence against it. A row passes only
+ * so the passing rounds beside it are not evidence against it. A NOT-OBSERVED
+ * round, whose sessions couldn't be read to the end, is neither. A row passes only
  * when enough rounds of both kinds ran as described and every one passed, and
  * when at least one round of each kind had its script interrupted. Without that
  * #1687 had no chance to appear, and a pass would say nothing about it.

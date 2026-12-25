@@ -46,6 +46,8 @@ const POLL_MS = 4000;
 const ROUND_LIMIT_MS = 150000;
 /** After a round has its one wake or return, keep watching this long for another. */
 const EXTRA_WATCH_MS = 20000;
+/** How long after a round's watch window to keep asking for a complete read, before giving the round up as unobserved. */
+const OBSERVE_GRACE_MS = 60000;
 
 function count(name, fallback) {
   const value = Number(__ENV[name] || manifest?.invocation?.[fallback.key] || fallback.value);
@@ -137,34 +139,46 @@ export default function () {
       const reason = roundReason(index);
       // The child is asked for a token nobody else has written, so its return can be bound.
       const task = `Invent a random token of 12 lowercase letters and digits. Your whole result must be: ${CHILD_MARKER} ${n} TOKEN <that token>`;
-      current = { index, kind, nonce: n, reason, task, sessionKey: null, dispatchedAt: null, matchedAt: null, parent: [], children: {}, sentTexts: [] };
+      current = { index, kind, nonce: n, reason, task, sessionKey: null, dispatchedAt: null, matchedAt: null, refused: 0, parent: [], children: {}, sentTexts: [] };
       send('sessions.create', { key: `r-cw-message-final-${n}`.toLowerCase().replace(/[^a-z0-9-]/g, '-'), label: `k6 ${ROW} ${n}` }, { round: index });
       return undefined;
     }
 
     function finish(result) {
       const elapsed = Date.now() - current.dispatchedAt;
-      evidence.rounds.push({ round: index + 1, ...result, elapsed_ms: elapsed });
+      evidence.rounds.push({ round: index + 1, ...result, refused_reads: current.refused, elapsed_ms: elapsed });
       console.log(`${result.verdict === 'PASS' ? '✓' : '✗'} round ${index + 1}/${plan.length} ${result.kind}: ${result.verdict}${result.reason ? ` (${result.reason})` : ''}`);
       nextRound();
     }
 
+    // One poll reads everything a round is graded on. It is graded once, when all of its reads are back.
     function poll() {
-      send('sessions.list', { spawnedBy: current.sessionKey, limit: 20 }, { round: index });
-      Object.keys(current.children).forEach((key) => send('chat.history', { sessionKey: key, limit: 200 }, { round: index, child: key }));
-      // The parent is read last, so its grade never runs on older child rows than its own.
-      send('chat.history', { sessionKey: current.sessionKey, limit: 200 }, { round: index });
+      const children = Object.keys(current.children);
+      const batch = { sentAt: Date.now(), open: children.length + 2, complete: true };
+      const read = (method, params, meta) => send(method, params, { round: index, batch, ...meta });
+      read('sessions.list', { spawnedBy: current.sessionKey, limit: 20 });
+      children.forEach((key) => read('chat.history', { sessionKey: key, limit: 200 }, { child: key }));
+      read('chat.history', { sessionKey: current.sessionKey, limit: 200 });
     }
 
-    function grade() {
+    function readBack(batch, ok) {
+      if (!ok) { batch.complete = false; current.refused += 1; }
+      batch.open -= 1;
+      if (batch.open === 0) grade(batch);
+    }
+
+    // A round settles only on a complete poll that was sent after its watch window closed. A refused read
+    // leaves the last good rows in place, and those say nothing about a second wake that came after them.
+    function grade(batch) {
       const now = Date.now();
       const input = { kind: current.kind, nonce: current.nonce, parent: current.parent, children: Object.values(current.children), sentTexts: current.sentTexts };
       const early = gradeRound({ ...input, settled: false });
       if (early.verdict === 'FAIL') return finish(early);
       const matched = early.answered === 1 || early.returns === 1;
       if (matched && !current.matchedAt) current.matchedAt = now;
-      const settled = now - current.dispatchedAt >= ROUND_LIMIT_MS || (current.matchedAt !== null && now - current.matchedAt >= EXTRA_WATCH_MS);
-      if (settled) return finish(gradeRound({ ...input, settled: true }));
+      const windowEnd = Math.min(current.dispatchedAt + ROUND_LIMIT_MS, current.matchedAt === null ? Infinity : current.matchedAt + EXTRA_WATCH_MS);
+      if (batch.complete && batch.sentAt >= windowEnd) return finish(gradeRound({ ...input, settled: true }));
+      if (now >= windowEnd + OBSERVE_GRACE_MS) return finish({ ...early, verdict: 'NOT-OBSERVED', reason: 'the sessions could not be read after the watch window closed' });
       socket.setTimeout(poll, k6TimeoutMs(POLL_MS));
       return undefined;
     }
@@ -194,7 +208,7 @@ export default function () {
         const text = `${meta.method} refused in round ${index + 1}: ${classified.error?.code || 'unknown'}`;
         // A read that failed once is read again; a round that can't start ends the run.
         if (meta.method === 'sessions.create' || meta.method === 'sessions.send') stop(text);
-        else if (meta.method === 'chat.history' && !meta.child) grade();
+        else if (meta.batch) readBack(meta.batch, false);
         return;
       }
       if (meta.method === 'sessions.create') {
@@ -210,12 +224,18 @@ export default function () {
       } else if (meta.method === 'sessions.list') {
         const list = Array.isArray(classified.payload?.sessions) ? classified.payload.sessions : [];
         list.filter((s) => s?.spawnedBy === current.sessionKey && typeof s.key === 'string' && s.key !== current.sessionKey)
-          .forEach((s) => { current.children[s.key] = current.children[s.key] || []; });
+          .forEach((s) => {
+            if (current.children[s.key]) return;
+            // Listed now, read in the next poll: this one hasn't seen it.
+            current.children[s.key] = [];
+            meta.batch.complete = false;
+          });
+        readBack(meta.batch, true);
       } else if (meta.method === 'chat.history') {
         const messages = Array.isArray(classified.payload?.messages) ? classified.payload.messages : [];
-        if (meta.child) { current.children[meta.child] = messages; return; }
-        current.parent = messages;
-        grade();
+        if (meta.child) current.children[meta.child] = messages;
+        else current.parent = messages;
+        readBack(meta.batch, true);
       }
     });
 

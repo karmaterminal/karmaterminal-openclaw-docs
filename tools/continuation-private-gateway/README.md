@@ -14,7 +14,7 @@ Build the checkout first with `OPENCLAW_BUILD_PRIVATE_QA=1`, then:
 tools/continuation-private-gateway/run.sh \
   --build /path/to/openclaw \
   --sha  <the full 40-character commit> \
-  --out  /path/to/results \
+  --out  /path/to/new-results \
   --work /short/empty/dir
 ```
 
@@ -22,8 +22,17 @@ tools/continuation-private-gateway/run.sh \
 `--cases "del-msg:direct restart-work:direct"` runs only some cases.
 
 The last thing it prints is a table, also saved as `TABLE.md` in the results directory. **Every case
-has a row. One that didn't run or didn't finish says "untested".** The exit code is 0 only when every
-case passed.
+has a row. One that didn't run or didn't finish says "untested".**
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | every case passed, on the first turn and on later turns |
+| 1 | something failed |
+| 3 | nothing failed, but something is untested: you chose only some cases or `--rounds 1`, or a case ran out of time |
+| 7 | processes of a case were still alive, or that couldn't be checked; the run stopped there |
+| 2, 8, 9 | nothing ran: a wrong option, the wrong build, or another run using the same `--work` |
+
+`--out` has to be new or empty, so results from an earlier run can never count for this one.
 
 ## What a pass means
 
@@ -32,8 +41,11 @@ For each turn:
 - every step the case plans really ran, so a turn that ended early can't pass
 - the reply, the wake, the child run and the child's answer each happened exactly once
 - nothing happened a second time after a Gateway restart at the end
-- each continuation record ended without "failed", "cancelled", "interrupted", "lost" or "expired"
+- in the restart cases, the wake or the child was still waiting when the Gateway stopped; if not, the
+  row says "NOT TESTED AS WRITTEN"
+- each continuation record says `succeeded` and has an end time
 - trace spans arrived at the local receiver
+- OpenClaw confirmed that the Gateway stopped
 
 The first turn after start and the later turns are reported separately, because OpenClaw sets some
 things up during the first one.
@@ -63,7 +75,9 @@ table counts the parent's own turn with the answer in it, and its own post in th
   start anywhere else, and checks every process of the run again during it. An earlier version had no
   namespace, and a background job sent one request to a real model provider with a made-up key.
 - One case at a time, at idle priority, with a time limit for each.
-- It stops if a process of a finished case is still alive. It never kills by name.
+- Each case also has its own process namespace. When the case ends, the kernel ends every process in
+  it, even one that detached or changed its environment. `run.sh` then counts what is left by that
+  namespace, and stops if anything is alive or can't be checked. It never kills by name.
 - It checks that the checkout is the commit you named, has no changed files, and was built from it.
 
 ## What it doesn't show
@@ -79,7 +93,7 @@ the upgrade is still needed.
 | `shape.mts` | one case: the Gateway, the scripted model, the trace receiver, the checks |
 | `report.py` | the table |
 | `noopt.cjs` | used by `--no-opt`, which turns V8's optimiser off in every process |
-| `test_report.py` | tests for the table: `python3 -m unittest discover -s tools/continuation-private-gateway` |
+| `test_report.py`, `test_run.py` | tests for the table and for `run.sh`, without a Gateway: `python3 -m unittest discover -s tools/continuation-private-gateway` |
 
 The result files hold the scripted conversation and the private Gateway's log. Nothing in them comes
 from a real session.

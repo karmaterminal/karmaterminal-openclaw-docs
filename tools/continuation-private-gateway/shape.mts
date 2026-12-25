@@ -10,6 +10,7 @@ import { gunzipSync, zstdDecompressSync } from "node:zlib";
 
 const [root, shape, roundsText, outFile] = process.argv.slice(2);
 const rounds = Number(roundsText);
+if (!Number.isInteger(rounds) || rounds < 1) throw new Error(`rounds must be 1 or more, not ${roundsText}`);
 const interfaces = () => fs.readFileSync("/proc/self/net/dev", "utf8").split("\n").slice(2).map((l) => l.split(":")[0].trim()).filter(Boolean).join();
 if (interfaces() !== "lo") {
   console.error(`refusing to start: this process can see a network other than loopback (${interfaces()}). Use run.sh.`);
@@ -61,6 +62,7 @@ if (!S) throw new Error(`unknown shape ${shape}`);
 const NOTICE = "deliver a background task's result";
 const noticesSeen = [];
 let otherTurns = 0;
+let childrenAnswering = 0;
 const count = {};
 const acts = {};
 const bump = (key, what) => { count[key] ??= { wake: 0, child: 0, ret: 0, prompt: 0 }; count[key][what] += 1; };
@@ -105,7 +107,7 @@ const dispatch = async ({ body }) => {
   if (role === "child") {
     act = "child answer";
     if (step === 0) bump(key, "child");
-    if (S.childMs && count[key].child === 1) await sleep(S.childMs);
+    if (S.childMs && count[key].child === 1) { childrenAnswering += 1; await sleep(S.childMs); childrenAnswering -= 1; }
     stream.message({ id: `msg_${randomUUID()}`, text: `CHILDDONE-${key}` });
   } else if (role === "unmatched") {
     act = "unmatched";
@@ -220,17 +222,16 @@ try {
   const ownNet = fs.readlinkSync("/proc/self/ns/net");
   const contained = (when) => {
     const lo = interfaces();
-    const parents = new Map();
-    for (const p of fs.readdirSync("/proc").filter((x) => /^\d+$/.test(x))) { try { parents.set(p, fs.readFileSync(`/proc/${p}/stat`, "utf8").replace(/^.*\) \S+ /s, "").split(" ")[0]); } catch {} }
-    const mine = [...parents.keys()].filter((p) => { for (let q = p; q && q !== "0"; q = parents.get(q)) if (q === String(process.pid)) return true; return false; });
-    const bad = mine.filter((p) => { try { return fs.readlinkSync(`/proc/${p}/ns/net`) !== ownNet; } catch { return false; } });
+    const mine = fs.readdirSync("/proc").filter((p) => /^\d+$/.test(p));
+    const gone = (p) => { try { return /^\S+ \(.*\) [ZX] /s.test(fs.readFileSync(`/proc/${p}/stat`, "utf8")); } catch (error) { return error.code === "ENOENT" || error.code === "ESRCH"; } };
+    const bad = mine.filter((p) => { try { return fs.readlinkSync(`/proc/${p}/ns/net`) !== ownNet; } catch { return !gone(p); } });
     note("contained", { when, interfaces: lo, netns: ownNet, processes: mine.length, outside: bad.length });
-    if (lo !== "lo" || bad.length) throw new Error("a process of this run can see a network other than loopback");
+    if (lo !== "lo" || bad.length) throw new Error("a process of this run can see a network other than loopback, or couldn't be checked");
   };
   contained("ready");
   const conversation = { id: "continuation-room", kind: "channel" };
   const posts = (key, w) => state.getSnapshot().messages.filter((m) => m.direction === "outbound" && m.text === `${w} ${key}`).length;
-  const restart = async (why) => { note("restart", { why }); await gateway.restartAfterStateMutation(async () => {}); await transport.waitReady({ gateway }); contained(`after restart: ${why}`); note("restarted", { why }); };
+  const restart = async (why, whileStopped = () => {}) => { note("restart", { why }); await gateway.restartAfterStateMutation(async ({ stateDir }) => whileStopped(stateDir)); await transport.waitReady({ gateway }); contained(`after restart: ${why}`); note("restarted", { why }); };
   if (process.env.QA_PARENT_REVISION) {
     await transport.sendInbound({ accountId: "default", conversation, senderId: "tester", senderName: "Tester", text: "@openclaw hello" });
     await sleep(15_000);
@@ -282,8 +283,25 @@ try {
     const until = async (ms, ok) => { const end = Date.now() + ms; while (Date.now() < end && !ok()) await sleep(100); return ok(); };
     row.replied = await until(120_000, () => posts(key, "DONE") > 0);
     row.repliedMs = Date.now() - row.startedAt;
-    if (S.restartAt === "replied") { await sleep(2_000); await restart("before the wake is due"); }
-    if (S.restartAt === "child") { row.childSeen = await until(40_000, () => count[key].child > 0); await sleep(1_000); await restart("while the child is working"); }
+    // Judged while the Gateway is stopped: the restart only counts if the work was really still waiting.
+    if (S.restartAt === "replied") {
+      await sleep(2_000);
+      await restart("before the wake is due", (stateDir) => {
+        const db = new DatabaseSync(path.join(stateDir, "state/openclaw.sqlite"), { readOnly: true });
+        const waiting = db.prepare("select count(*) n from continuation_records where kind = 'work' and status in ('queued', 'running') and ended_at is null and created_at >= ?").get(row.startedAt).n;
+        db.close();
+        row.interrupted = waiting === 1 && count[key].wake === 0;
+        note("stopped", { key, waitingWakes: waiting, wakesRun: count[key].wake });
+      });
+    }
+    if (S.restartAt === "child") {
+      row.childSeen = await until(40_000, () => count[key].child > 0);
+      await sleep(1_000);
+      await restart("while the child is working", () => {
+        row.interrupted = row.childSeen && childrenAnswering === 1;
+        note("stopped", { key, childrenAnswering });
+      });
+    }
     if (S.busyAt) {
       if (S.busyAt === "child") row.childSeen = await until(40_000, () => count[key].child > 0);
       const before = otherTurns;
@@ -345,7 +363,8 @@ try {
   await closeQaHttpServer(server).catch(() => {});
   await bus.stop();
   await new Promise((r) => otlp.close(r));
-  const w = S.want, bad = /fail|cancel|interrupt|lost|expired/i;
+  const w = S.want;
+  const cleaned = stopped.process === "confirmed-stopped" && stopped.errors.length === 0;
   for (const row of results) {
     row.records = records.filter((x) => x.created_at >= row.startedAt && x.created_at < (row.endedAt ?? Infinity));
     const mine = spans.filter((s) => s.start >= row.startedAt && s.start < (row.endedAt ?? Infinity));
@@ -353,18 +372,20 @@ try {
     row.continuationSpans = Object.fromEntries([...new Set(mine.map((s) => s.name).filter((n) => /continuation|delegate/.test(n)))].map((n) => [n, mine.filter((s) => s.name === n).length]));
     const ok = (t) => t && t.DONE === 1 && t.wake === w.wake && t.WOKE === w.wake && t.child === w.child && t.ret === w.ret && t.RETURNED === w.ret;
     row.delivered = Boolean(ok(row.before)); row.noReplay = JSON.stringify(row.before) === JSON.stringify(row.after);
-    row.recordsClean = row.records.length === w.wake + w.child && row.records.every((x) => !bad.test(x.status));
+    const kinds = (kind) => row.records.filter((x) => x.kind === kind).length;
+    row.recordsClean = row.records.length === w.wake + w.child && kinds("work") === w.wake && kinds("delegate") === w.child && row.records.every((x) => x.status === "succeeded" && x.ended_at);
     row.missed = [["prompt", 1], ["wake", w.wake], ["ret", w.ret]].flatMap(([role, wanted]) => wanted && (role === "prompt" || row.after[role] > 0) ? (S[role] ?? []).flatMap((act, step) => acts[row.key]?.[role]?.has(step) ? [] : [`${role} step ${step + 1} (${act})`]) : []);
     if (S.busyAt && !row.busy) row.missed.push("another turn while the work was waiting");
+    if (S.restartAt && !row.interrupted) row.missed.push("a restart while the work was waiting");
     row.pass = row.missed.length === 0 && (!w.told || row.told === true) && row.delivered && Boolean(ok(row.after)) && row.recordsClean && row.spans > 0;
   }
   const parents = sessions.filter((x) => x.session_key.includes("continuation-room") && !x.session_key.includes(":subagent:"));
   const complete = results.length === rounds && results.every((r) => r.after);
-  const pass = complete && results.every((r) => r.pass);
+  const pass = complete && cleaned && results.every((r) => r.pass);
   const log = logs.split("\n").filter((l) => /incomplete turn|finalization|queued continue_|work-drive-skipped|catalog changed|replay-unsafe|OTLP|delegate-rejected|interrupted/i.test(l)).map((l) => l.slice(0, 420));
-  fs.writeFileSync(outFile, JSON.stringify({ root, shape, via: VIA, rounds, want: w, complete, pass, results, records, rows, users, runs, sessions, parentHasRevision: parents.map((x) => Boolean(x.hasRevision)), log, otlp: { ...got, spans: spans.length }, stopErrors: stopped.errors.map(String), trace }, null, 1));
+  fs.writeFileSync(outFile, JSON.stringify({ root, shape, via: VIA, rounds, want: w, complete, cleaned, pass, results, records, rows, users, runs, sessions, parentHasRevision: parents.map((x) => Boolean(x.hasRevision)), log, otlp: { ...got, spans: spans.length }, stopped: stopped.process, stopErrors: stopped.errors.map(String), trace }, null, 1));
   fs.writeFileSync(outFile.replace(/json$/, "spans.json"), JSON.stringify(spans));
   fs.writeFileSync(outFile.replace(/json$/, "gateway.txt"), logs);
-  console.log(JSON.stringify({ shape, via: VIA, complete, pass, results: results.map(({ key, startedAt, endedAt, ...r }) => r), log: log.length, otlp: got, stopErrors: stopped.errors.length, error: trace.find((e) => e.kind === "error")?.error?.slice(0, 600) }));
+  console.log(JSON.stringify({ shape, via: VIA, complete, cleaned, pass, results: results.map(({ key, startedAt, endedAt, ...r }) => r), log: log.length, otlp: got, stopErrors: stopped.errors.length, error: trace.find((e) => e.kind === "error")?.error?.slice(0, 600) }));
   process.exit(pass ? 0 : 1);
 }

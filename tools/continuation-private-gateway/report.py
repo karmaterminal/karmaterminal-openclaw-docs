@@ -2,6 +2,8 @@
 """Print one table for a directory of private-Gateway results.
 
 Every known case gets a row. A case with no finished result is "untested", never "pass".
+Exit code: 0 when every case passed on the first and on later turns, 1 when something failed,
+3 when nothing failed but something is untested.
 """
 import json
 import pathlib
@@ -43,7 +45,7 @@ def round_cell(results, number):
     if row["pass"]:
         return "pass"
     if row.get("missed"):
-        return "**NOT TESTED AS WRITTEN**: never ran " + ", ".join(row["missed"])
+        return "**NOT TESTED AS WRITTEN**: missing " + ", ".join(row["missed"])
     why = []
     want, got = row["want"], row["after"]
     names = (("wake", "WOKE", "wakes"), ("child", None, "child runs"), ("ret", "RETURNED", "answers back"))
@@ -76,42 +78,63 @@ def records_cell(results):
     return ", ".join(seen) or "none"
 
 
+def case_cells(results, rounds):
+    """The first-turn cell and one cell for each later turn the run was asked for."""
+    numbers = [r["round"] for r in results]
+    if len(set(numbers)) != len(numbers) or any(not 1 <= n <= rounds for n in numbers):
+        return "**FAIL**: the result file has turns the run wasn't asked for", {}
+    return round_cell(results, 1), {n: round_cell(results, n) for n in range(2, rounds + 1)}
+
+
 def main(directory):
     out = pathlib.Path(directory)
-    print("| Case | Calls | First turn | Later turns | Records | Spans (local receiver) | Exit | Left running |")
+    run = json.loads((out / "run.json").read_text())
+    print("| Case | Calls | First turn | Later turns | Records | Spans (local receiver) | Exit | Cleaned up |")
     print("| --- | --- | --- | --- | --- | --- | --- | --- |")
-    ok = True
-    builds = set()
+    failed = untested = False
     for shape, name in CASES.items():
         found = False
         for via in ("direct", "script"):
             facts = run_facts(out / f"{shape}-{via}.run.txt")
             if not facts:
                 continue
+            if facts.get("run") != run["run"] or facts.get("build") != run["build"]:
+                print(f"{shape}-{via} is not from this run", file=sys.stderr)
+                return 1
             found = True
-            builds.add(facts.get("build", "unknown"))
             path = out / f"{shape}-{via}.json"
             data = json.loads(path.read_text()) if path.exists() else {"results": [], "want": {}}
             results = [{**r, "want": data["want"]} for r in data["results"]]
-            first = round_cell(results, 1)
-            numbers = [r["round"] for r in results if r["round"] > 1]
-            later = [round_cell(results, n) for n in numbers] or ["untested"]
-            shown = later[0] if len(set(later)) == 1 else "; ".join(f"{n}: {c}" for n, c in zip(numbers, later))
+            first, later = case_cells(results, run["rounds"])
+            cells = [first, *(later.values() or ["untested"])]
+            shown = cells[1] if len(set(cells[1:])) == 1 else "; ".join(f"{n}: {c}" for n, c in later.items())
             spans = "/".join(str(r.get("spans", 0)) for r in results) or "0"
-            ok = ok and data.get("pass") is True and facts.get("exit") == "0"
+            if facts.get("processes_left") != "0":
+                cleaned = f"**NO**: {facts.get('processes_left', 'unknown')} processes left"
+            elif not path.exists():
+                cleaned = "no processes left"
+            else:
+                cleaned = "yes" if data.get("cleaned") is True else "**NO**: the Gateway's stop wasn't confirmed"
+            ended = data.get("pass") is True and facts.get("exit") == "0"
+            failed = failed or "**NO**" in cleaned or any(c.startswith("**FAIL**") for c in cells)
+            if any(c != "pass" for c in cells):
+                untested = True
+            elif not ended:
+                failed = True
             print(
                 f"| {name} | {via} | {first} | {shown} | {records_cell(results)} | {spans} "
-                f"| {facts.get('exit', '?')} | {facts.get('processes_left', '?')} |"
+                f"| {facts.get('exit', '?')} | {cleaned} |"
             )
         if not found:
-            ok = False
+            untested = True
             print(f"| {name} | - | untested | untested | - | - | - | - |")
-    print()
-    print("Build: " + (", ".join(f"`{b}`" for b in sorted(builds)) or "none"))
-    if len(builds) > 1:
-        ok = False
-        print("\n**These results are from different builds.**")
-    print("\nAll cases passed." if ok else "\n**Not a full pass.** Every case must pass, on the first and on later turns.")
+    print(f"\nBuild: `{run['build']}`")
+    if failed or untested:
+        print("\n**Not a full pass.** Every case must pass, on the first and on later turns.")
+        return 1 if failed else 3
+    print("\nAll cases passed.")
+    return 0
 
 
-main(sys.argv[1])
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1]))

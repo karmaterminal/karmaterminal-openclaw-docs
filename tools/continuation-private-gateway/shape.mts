@@ -354,7 +354,7 @@ try {
     const ok = (t) => t && t.DONE === 1 && t.wake === w.wake && t.WOKE === w.wake && t.child === w.child && t.ret === w.ret && t.RETURNED === w.ret;
     row.delivered = Boolean(ok(row.before)); row.noReplay = JSON.stringify(row.before) === JSON.stringify(row.after);
     row.recordsClean = row.records.length === w.wake + w.child && row.records.every((x) => !bad.test(x.status));
-    row.missed = [["prompt", 1], ["wake", w.wake], ["ret", w.ret]].flatMap(([role, wanted]) => wanted ? (S[role] ?? []).flatMap((act, step) => acts[row.key]?.[role]?.has(step) ? [] : [`${role} step ${step + 1} (${act})`]) : []);
+    row.missed = [["prompt", 1], ["wake", w.wake], ["ret", w.ret]].flatMap(([role, wanted]) => wanted && (role === "prompt" || row.after[role] > 0) ? (S[role] ?? []).flatMap((act, step) => acts[row.key]?.[role]?.has(step) ? [] : [`${role} step ${step + 1} (${act})`]) : []);
     if (S.busyAt && !row.busy) row.missed.push("another turn while the work was waiting");
     row.pass = row.missed.length === 0 && (!w.told || row.told === true) && row.delivered && Boolean(ok(row.after)) && row.recordsClean && row.spans > 0;
   }

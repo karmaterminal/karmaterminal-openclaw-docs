@@ -25,6 +25,14 @@ CASES = {
     "dup-inbound": "the same message arrives twice",
     "restart-work": "Gateway restart while a wake is waiting",
     "restart-child": "Gateway restart while the child is working: the parent is told on its next turn",
+    "wake-silent": "wake that chooses to say nothing",
+    "wake-bad-send": "wake whose only send fails",
+    "wake-error": "wake that ends in a provider error: its record has to say failed",
+    "wake-chain": "wake that asks for another wake",
+    "work-empty": "`continue_work`, turn ends with no final text",
+    "wake-visited": "a person writes while a wake runs, and gets a turn of their own",
+    "child-wake-empty": "wake inside a delegate's session that ends without an answer: it is asked, and answers",
+    "child-wake-never": "the same, but it never answers: its record has to say failed",
 }
 
 
@@ -38,6 +46,37 @@ def run_facts(path):
     return facts
 
 
+def posts_wanted(want, key):
+    """A wake may end without posting, so what it has to post can differ from how often it runs."""
+    return want.get("woke", want[key]) if key == "wake" else want[key]
+
+
+def wakes_cell(results):
+    """What each turn's wakes posted. A record that says "succeeded" doesn't say this."""
+    seen = []
+    for row in results:
+        got = row.get("after") or {}
+        if row["want"].get("wake"):
+            seen.append(f"{got['WOKE']} of {got['wake']}" if "WOKE" in got else "?")
+    return seen[0] if len(set(seen)) == 1 else "/".join(seen) or "-"
+
+
+def size_cell(row, *roles):
+    sizes = [x["bytes"] for x in row.get("sizes", []) if x["role"] in roles]
+    return ", ".join(f"{n:,}" for n in sizes) or "-"
+
+
+def sizes_table(sized, limit=512 * 1024):
+    print(f"\nPrompt sizes in bytes. OpenClaw's limit when it asks for a missing answer is {limit:,}.\n")
+    print("| Case | Turn | Result | Room turn's prompt | Wake's prompt | Prompt with the delegate's answer | On a new thread | Asked for a missing answer |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    for name, via, row, cell in sized:
+        threads = [x["thread"] for x in row.get("sizes", [])]
+        fresh = ", ".join("no" if t in threads[:i] else "yes" for i, t in enumerate(threads) if row["sizes"][i]["role"] in ("wake", "cwake", "ret"))
+        asked = (row.get("after") or {}).get("asked", "?")
+        print(f"| {name} | {row['round']} | {cell} | {size_cell(row, 'prompt')} | {size_cell(row, 'wake', 'cwake')} | {size_cell(row, 'ret')} | {fresh or '-'} | {asked} |")
+
+
 def round_cell(results, number):
     row = next((r for r in results if r["round"] == number), None)
     if row is None or not row.get("after"):
@@ -48,13 +87,19 @@ def round_cell(results, number):
         return "**NOT TESTED AS WRITTEN**: missing " + ", ".join(row["missed"])
     why = []
     want, got = row["want"], row["after"]
-    names = (("wake", "WOKE", "wakes"), ("child", None, "child runs"), ("ret", "RETURNED", "answers back"))
+    names = (("wake", "WOKE", "wakes"), ("child", None, "child runs"), ("cwake", None, "wakes inside the delegate"), ("ret", "RETURNED", "answers back"))
     for key, post, name in names:
+        want = {"cwake": 0, **want}
         seen = got.get(key, 0)
-        if seen != want[key]:
+        # After an error OpenClaw can ask the model again inside the same wake. The record count shows it's one wake.
+        if seen < want[key] or (seen > want[key] and not (key in ("wake", "cwake") and want.get("retries"))):
             why.append(f"{name} {seen} of {want[key]}")
-        elif post and got.get(post, 0) != want[key]:
-            why.append(f"{name}: posted {got.get(post, 0)} of {want[key]}")
+        elif post and got.get(post, 0) != posts_wanted(want, key):
+            why.append(f"{name}: posted {got.get(post, 0)} of {posts_wanted(want, key)}")
+    if want.get("hello") is not None and got.get("HELLO", 0) != want["hello"]:
+        why.append(f"the person's message: answered {got.get('HELLO', 0)} times, not {want['hello']}")
+    if want.get("asked") and not got.get("asked"):
+        why.append("the turn wasn't asked for its missing answer")
     if want.get("told") and row.get("told") is not True:
         why.append("the parent wasn't told once for each lost result")
     if got.get("DONE") != 1:
@@ -89,8 +134,9 @@ def case_cells(results, rounds):
 def main(directory):
     out = pathlib.Path(directory)
     run = json.loads((out / "run.json").read_text())
-    print("| Case | Calls | First turn | Later turns | Records | Spans (local receiver) | Exit | Cleaned up |")
-    print("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    print("| Case | Calls | First turn | Later turns | Records | Wakes that posted | Spans (local receiver) | Exit | Cleaned up |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    sized = []
     failed = untested = False
     for shape, name in CASES.items():
         found = False
@@ -108,6 +154,8 @@ def main(directory):
             first, later = case_cells(results, run["rounds"])
             cells = [first, *(later.values() or ["untested"])]
             shown = cells[1] if len(set(cells[1:])) == 1 else "; ".join(f"{n}: {c}" for n, c in later.items())
+            if facts.get("long_history") == "1":
+                sized += [(name, via, r, cells[r["round"] - 1]) for r in results if r["round"] <= len(cells)]
             spans = "/".join(str(r.get("spans", 0)) for r in results) or "0"
             if facts.get("still_running") != "no":
                 cleaned = f"**NO**: still running: {facts.get('still_running', 'unknown')}"
@@ -122,12 +170,14 @@ def main(directory):
             elif not ended:
                 failed = True
             print(
-                f"| {name} | {via} | {first} | {shown} | {records_cell(results)} | {spans} "
+                f"| {name} | {via} | {first} | {shown} | {records_cell(results)} | {wakes_cell(results)} | {spans} "
                 f"| {facts.get('exit', '?')} | {cleaned} |"
             )
         if not found:
             untested = True
-            print(f"| {name} | - | untested | untested | - | - | - | - |")
+            print(f"| {name} | - | untested | untested | - | - | - | - | - |")
+    if sized:
+        sizes_table(sized)
     print(f"\nBuild: `{run['build']}`")
     if failed or untested:
         print("\n**Not a full pass.** Every case must pass, on the first and on later turns.")

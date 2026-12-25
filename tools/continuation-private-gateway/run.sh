@@ -4,8 +4,8 @@
 set -uo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-all="work-text:direct work-msg:direct wake-empty:script prompt-empty:direct del-text:direct del-msg:direct wake-del-text:direct wake-del-msg:direct wake-del-empty:script prompt-del-empty:script del-busy:direct work-busy:direct dup-inbound:direct restart-work:direct restart-child:direct"
-build='' sha='' out='' work='' node='' cases='' rounds=2 limit=900 noopt=0 revision='' longid=''
+all="work-text:direct work-msg:direct wake-empty:script prompt-empty:direct del-text:direct del-msg:direct wake-del-text:direct wake-del-msg:direct wake-del-empty:script prompt-del-empty:script del-busy:direct work-busy:direct dup-inbound:direct restart-work:direct restart-child:direct wake-silent:direct wake-bad-send:direct wake-error:direct wake-chain:direct work-empty:direct wake-visited:direct child-wake-empty:direct child-wake-never:direct"
+build='' sha='' out='' work='' node='' cases='' rounds='' limit=900 noopt=0 revision='' longid='' history=''
 
 usage() {
   cat >&2 <<'USAGE'
@@ -15,13 +15,16 @@ usage: run.sh --build DIR --sha FULL_SHA --out DIR --work DIR [options]
   --out DIR        where results go: a new or empty directory
   --work DIR       short, empty directory for the Gateway's HOME and sockets
   --cases "A:B .." shape:direct or shape:script (default: all of them)
-  --rounds N       turns per case; the first is the first turn after start (default 2).
+  --rounds N       turns per case; the first is the first turn after start (default 2,
+                   or 4 with --long-history).
                    With 1 there is no later turn, so it can't be a full pass
   --limit SEC      time limit per case (default 900)
   --node PATH      node binary (default: the one on PATH)
   --no-opt         run every node process with V8's optimiser off
   --parent-revision  reset the parent session first, so it has a revision
   --long-id N      before round 2, make one stored tool-call id N characters longer
+  --long-history   post long messages first, so the wakes' prompts end up below, at and
+                   above 524,288 bytes
 USAGE
   exit 2
 }
@@ -39,15 +42,21 @@ while [ $# -gt 0 ]; do
     --no-opt) noopt=1; shift ;;
     --parent-revision) revision=1; shift ;;
     --long-id) longid=${2:?}; shift 2 ;;
+    --long-history) history=1; shift ;;
     *) usage ;;
   esac
 done
 
 [ -n "$build" ] && [ -n "$out" ] && [ -n "$work" ] || usage
 [[ $sha =~ ^[0-9a-f]{40}$ ]] || { echo "--sha needs the full 40-character commit" >&2; exit 2; }
+[ -n "$rounds" ] || rounds=$((history ? 4 : 2))
 [[ $rounds =~ ^[1-9][0-9]*$ ]] || { echo "--rounds needs a whole number, 1 or more" >&2; exit 2; }
 if [ -n "$longid" ] && [ "$rounds" -lt 2 ]; then
   echo "--long-id changes the history before round 2: use --rounds 2 or more" >&2
+  exit 2
+fi
+if [ -n "$history" ] && [ "$rounds" -lt 4 ]; then
+  echo "--long-history needs 4 rounds: two below the limit, one at it, one above" >&2
   exit 2
 fi
 [ -n "$cases" ] || cases=$all
@@ -116,6 +125,7 @@ for c in $cases; do
   flags=()
   [ -n "$revision" ] && vars+=(QA_PARENT_REVISION=1)
   [ -n "$longid" ] && vars+=(QA_LONGID="$longid")
+  [ -n "$history" ] && vars+=(QA_HISTORY=1)
   if [ "$noopt" = 1 ]; then
     vars+=(NODE_OPTIONS="--require=$here/noopt.cjs" QA_NOOPT_LOG="$o.noopt.txt")
     flags+=(--no-opt)
@@ -138,7 +148,7 @@ for c in $cases; do
     echo "build=$sha"
     echo "harness=$(sha256sum "$here/shape.mts" | cut -d' ' -f1)"
     echo "node=$("$node" --version)"
-    echo "no_opt=$noopt parent_revision=${revision:-0} long_id=${longid:-0}"
+    echo "no_opt=$noopt parent_revision=${revision:-0} long_id=${longid:-0} long_history=${history:-0}"
     echo "started=$started"
     echo "ended=$(date -u +%FT%TZ)"
     echo "exit=$rc"

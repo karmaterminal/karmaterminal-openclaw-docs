@@ -34,6 +34,13 @@
 // of a dispatcher row's details. unwrapToolResult reads both forms for every
 // receipt reader.
 //
+// Since openclaw/openclaw#211665 (8725c0fb8c, 2026-12-04) the dispatcher passes
+// the tool's own content through: the text is the inner answer itself and only
+// `details` still carries { tool, result }. A live row is therefore checked by
+// that envelope as before. chat.history drops it, so there the answer rests on
+// the row's toolCallId, which its reader has already paired with a call of the
+// expected tool; `identity` says which of the two it was.
+//
 // k6 and Node compatible: no k6 or Node imports.
 
 /** Raw names of the Tool Search dispatcher (tool-display-call.ts:5 TOOL_CALL_DISPLAY_NAMES). */
@@ -153,9 +160,11 @@ function envelopeToolMismatch(tool, toolName) {
  *     text, else its details.
  *   - A row named after the dispatcher must carry the { tool, result }
  *     envelope, whose tool is OpenClaw's core `toolName`; the answer is the
- *     inner result's JSON text, else its details.
+ *     inner result's JSON text, else its details. Builds after #211665 put the
+ *     answer in the content and the envelope in details; without details (a
+ *     chat.history row) the answer counts by its paired toolCallId alone.
  * Everything else is unreadable (payload null, with the reason): a row named
- * after another tool, a dispatcher row without an envelope, an envelope for
+ * after another tool, a dispatcher row with no JSON answer, an envelope for
  * another tool or source, an envelope inside an envelope, an envelope on a
  * direct row, and a result with no JSON object at all.
  */
@@ -167,6 +176,24 @@ export function unwrapToolResult(message, toolName) {
   const dispatched = isToolSearchDispatcherName(name);
   if (!dispatched && typeof name === 'string' && name && !isOwnToolName(name, toolName)) {
     return unreadable(`the result row is named ${name}, not ${toolName}`);
+  }
+  if (dispatched && !isToolSearchEnvelope(structuredText(message.content))) {
+    const passed = structuredText(message.content);
+    if (isToolSearchEnvelope(message.details)) {
+      const mismatch = envelopeToolMismatch(message.details.tool, toolName);
+      if (mismatch) return unreadable(mismatch, true);
+      const inner = passed ?? structuredResult(message.details.result);
+      if (!inner) return unreadable('the envelope result carries no JSON object', true);
+      if (isToolSearchEnvelope(inner)) return unreadable('the envelope result is itself an envelope', true);
+      return { payload: inner, dispatched: true, identity: 'envelope', reason: null };
+    }
+    if (isRecord(message.details) && ('tool' in message.details || 'result' in message.details)) {
+      return unreadable('the dispatcher details are not a { tool, result } envelope', true);
+    }
+    if (passed && ('tool' in passed || isRecord(passed.result))) return unreadable('the dispatcher result carries half an envelope', true);
+    return passed
+      ? { payload: passed, dispatched: true, identity: 'call-id', reason: null }
+      : unreadable('the result carries no JSON object', true);
   }
   const outer = structuredResult(message);
   if (!outer) return unreadable('the result carries no JSON object', dispatched);

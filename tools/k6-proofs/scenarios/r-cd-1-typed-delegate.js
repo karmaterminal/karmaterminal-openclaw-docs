@@ -42,6 +42,7 @@ import { createChildObserver, createPreflightGate, failClosedVerdict } from '../
 import { delegateReturnWindow } from '../lib/delegate-return-window.mjs';
 import { gatewayLifecycleRunId } from '../lib/gateway-lifecycle.js';
 import { assistantSentinelFromEvent, createToolReceiptTracker, mintedTokenFromHistory, requesterCallTexts, tokenReplyFromHistory } from '../lib/sentinel-binding.mjs';
+import { onMessageWithToolResults } from '../lib/tool-result-backfill.mjs';
 
 import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
 export const options = {
@@ -311,7 +312,7 @@ export default function () {
       socket.setTimeout(() => { if (gate.timeout(10000)) socket.close(); }, 10000);
     });
 
-    socket.on('message', (raw) => {
+    onMessageWithToolResults(socket, (raw) => {
       try {
         const msg = JSON.parse(raw);
         const preflight = gate.observe(msg);

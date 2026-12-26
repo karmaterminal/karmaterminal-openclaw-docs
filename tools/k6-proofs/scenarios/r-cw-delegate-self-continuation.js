@@ -43,6 +43,7 @@ import { createChildObserver, createPreflightGate, failClosedVerdict, reconcileC
 import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
 import { childSessionKeysForRow } from '../lib/row-child-correlation.mjs';
 import { childMintedToken, cwDelegateSelfHops, parentReturnReceipt } from '../lib/cw-delegate-self-receipt.mjs';
+import { onMessageWithToolResults } from '../lib/tool-result-backfill.mjs';
 
 export const options = {
   scenarios: {
@@ -341,7 +342,7 @@ export default function () {
       socket.setTimeout(() => { if (gate.timeout(10000)) socket.close(); }, 10000);
     });
 
-    socket.on('message', (raw) => {
+    onMessageWithToolResults(socket, (raw) => {
       try {
         const msg = JSON.parse(raw);
         const preflight = gate.observe(msg);

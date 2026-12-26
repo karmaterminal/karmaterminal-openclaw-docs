@@ -54,6 +54,7 @@ import { createChildObserver, createPreflightGate, failClosedVerdict } from '../
 import { renderRowTaskTemplate } from '../lib/row-child-correlation.mjs';
 import { gatewayLifecyclePhase, gatewayLifecycleRunId } from '../lib/gateway-lifecycle.js';
 import { createToolReceiptTracker, eventSessionKey, requesterCallTexts } from '../lib/sentinel-binding.mjs';
+import { onMessageWithToolResults } from '../lib/tool-result-backfill.mjs';
 import {
   COMPACTION_RESERVE_FLOOR_TOKENS,
   COMPACTION_THRESHOLD,
@@ -600,7 +601,7 @@ export default function () {
       socket.setTimeout(() => { if (gate.timeout(10000)) socket.close(); }, 10000);
     });
 
-    socket.on('message', (raw) => {
+    onMessageWithToolResults(socket, (raw) => {
       try {
         const msg = JSON.parse(raw);
         const preflight = gate.observe(msg);

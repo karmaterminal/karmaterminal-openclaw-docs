@@ -2,8 +2,9 @@
 // lane proof-rows-adjudicate-10 finding H1).
 //
 // The #617 fixtures modelled a dispatcher result as the tool's own JSON under
-// the name dispatch_action. No product build writes that row, so every reader
-// passed its tests and failed live. These builders follow the product bytes
+// the name dispatch_action. No product build wrote that row then, so every reader
+// passed its tests and failed live. Since openclaw/openclaw#211665 (8725c0fb8c)
+// the product does write it: `via: 'dispatch-passthrough'` below. These builders follow the product bytes
 // (openclaw ab5a30ea79b776f149e24b1fccab9e79b0a5d299):
 //   - src/agents/tools/tool-results.ts:10-12   jsonResult(p) = { content: [{ type: "text",
 //                                               text: JSON.stringify(p, null, 2) }], details: p }
@@ -69,16 +70,19 @@ export function dispatchedCallPart(id, tool, args) {
 
 /**
  * One toolResult row for a call of `tool` answering `payload`.
- *   via: 'direct' | 'dispatch' | 'legacy-tool-call'
+ *   via: 'direct' | 'dispatch' | 'dispatch-passthrough' | 'legacy-tool-call'
+ *     dispatch-passthrough: the tool's own content, the envelope in details only
+ *     (tool-search.ts modelContent, as read from ff971816's transcripts).
  *   surface: 'history' drops details (chat.history); 'event' keeps them.
  *   envelope: envelope tool overrides (dispatch only).
  */
 export function resultRow({ toolCallId, tool, payload, via = 'direct', surface = 'history', envelope, compact, failureKind, runId, isError = false, extra = {} }) {
   const inner = jsonResult(payload);
-  const result = via === 'dispatch' ? dispatchedResult(tool, inner, { envelope, compact, failureKind })
+  const result = via === 'dispatch-passthrough' ? { content: inner.content, details: dispatchedResult(tool, inner, { envelope, compact, failureKind }).details }
+    : via === 'dispatch' ? dispatchedResult(tool, inner, { envelope, compact, failureKind })
     : via === 'legacy-tool-call' ? legacyToolCallResult(tool, inner)
     : inner;
-  const toolName = via === 'dispatch' ? DISPATCHER : via === 'legacy-tool-call' ? 'tool_call' : tool;
+  const toolName = via === 'dispatch' || via === 'dispatch-passthrough' ? DISPATCHER : via === 'legacy-tool-call' ? 'tool_call' : tool;
   return {
     role: 'toolResult',
     toolCallId,

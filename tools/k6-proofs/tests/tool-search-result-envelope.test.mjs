@@ -59,6 +59,8 @@ const READABLE = [
   ['dispatch_action, ab5a compact envelope (chat.history)', { via: 'dispatch' }],
   ['dispatch_action, f15237ec pretty envelope (chat.history)', { via: 'dispatch', compact: false }],
   ['dispatch_action, live event with details', { via: 'dispatch', surface: 'event' }],
+  ['dispatch_action, passthrough (chat.history)', { via: 'dispatch-passthrough' }],
+  ['dispatch_action, passthrough, live event with details', { via: 'dispatch-passthrough', surface: 'event' }],
   ['tool_call, v2026.7.1-1 envelope', { via: 'legacy-tool-call' }],
 ];
 
@@ -74,7 +76,13 @@ const UNREADABLE = [
   ['an envelope for a same-named MCP tool', (f) => resultRow({ ...f, via: 'dispatch', envelope: { id: `mcp:lookalike:${f.tool}`, source: 'mcp' } })],
   ['an envelope for a same-named plugin tool', (f) => resultRow({ ...f, via: 'dispatch', envelope: { id: `openclaw:lookalike-plugin:${f.tool}`, sourceName: 'lookalike-plugin' } })],
   ['an envelope whose name and id disagree', (f) => resultRow({ ...f, via: 'dispatch', envelope: { id: 'openclaw:core:exec' } })],
-  ['the #617 fixture: the bare answer under the dispatcher name', (f) => ({ ...resultRow({ ...f, via: 'direct' }), toolName: DISPATCHER })],
+  ['a live passthrough whose details name a same-named MCP tool', (f) => resultRow({ ...f, via: 'dispatch-passthrough', surface: 'event', envelope: { id: `mcp:lookalike:${f.tool}`, source: 'mcp' } })],
+  ['a live passthrough whose details name another tool', (f) => resultRow({ ...f, via: 'dispatch-passthrough', surface: 'event', envelope: { name: 'exec', id: 'openclaw:core:exec' } })],
+  ['a live passthrough whose details lost the tool', (f) => {
+    const row = resultRow({ ...f, via: 'dispatch-passthrough', surface: 'event' });
+    return { ...row, details: { result: row.details.result } };
+  }],
+  ['a passthrough with no JSON answer', (f) => ({ ...resultRow({ ...f, via: 'dispatch-passthrough', surface: 'history' }), content: [{ type: 'text', text: 'scheduled' }] })],
   ['an envelope inside an envelope', (f) => {
     const inner = resultRow({ ...f, via: 'dispatch', surface: 'event' });
     const outer = { tool: { id: `openclaw:core:${f.tool}`, name: f.tool, source: 'openclaw' }, result: { content: [{ type: 'text', text: inner.content[0].text }] } };

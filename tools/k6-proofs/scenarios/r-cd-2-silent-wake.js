@@ -35,6 +35,7 @@ import { createChildObserver, createPreflightGate, failClosedVerdict } from '../
 import { delegateReturnWindow } from '../lib/delegate-return-window.mjs';
 
 import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
+import { onMessageWithToolResults } from '../lib/tool-result-backfill.mjs';
 export const options = {
   scenarios: {
     r_cd_2_silent_wake: {
@@ -308,7 +309,7 @@ export default function () {
       socket.setTimeout(() => { if (gate.timeout(10000)) socket.close(); }, 10000);
     });
 
-    socket.on('message', (raw) => {
+    onMessageWithToolResults(socket, (raw) => {
       try {
         const msg = JSON.parse(raw);
         const preflight = gate.observe(msg);

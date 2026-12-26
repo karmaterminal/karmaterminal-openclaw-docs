@@ -23,7 +23,11 @@ for (const row of overrideRows) {
       { ...models, defaultModel: '' }, { ...models, alternateModel: ' github-copilot/claude-haiku-4.5' },
       { ...models, alternateModel: null }, { ...models, defaultModel: 42 },
       { ...models, alternateModel: models.defaultModel.toUpperCase() },
-      { ...models, alternateModel: `${models.alternateModel}\n` }]) {
+      { ...models, alternateModel: `${models.alternateModel}\n` },
+      ...['.', '..', ':', '::', '.;:'].flatMap((suffix) => [
+        { ...models, alternateModel: models.defaultModel + suffix },
+        { ...models, defaultModel: models.defaultModel + suffix },
+      ])]) {
       assert.throws(() => launch({ ...binding, ...fields, rows: ['R-CD-1', row] }, {
         outDir: fixture(t), inherited, execute, run: () => assert.fail('must refuse before child'),
       }), /model/);

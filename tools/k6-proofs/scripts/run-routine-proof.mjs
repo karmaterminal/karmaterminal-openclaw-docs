@@ -21,7 +21,8 @@ function validateModels(binding, inherited) {
   }
   for (const key of ['defaultModel', 'alternateModel']) {
     if (Object.hasOwn(binding, key) &&
-        (typeof binding[key] !== 'string' || binding[key] !== binding[key].trim() || !MODEL.test(binding[key]))) {
+        (typeof binding[key] !== 'string' || binding[key] !== binding[key].trim() ||
+          /[.,;:]+$/u.test(binding[key]) || !MODEL.test(binding[key]))) {
       throw new Error('model fields require exact provider/model IDs');
     }
   }

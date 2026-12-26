@@ -43,7 +43,8 @@ Readiness does query the target gateway's config projection. Ambient
 
 For `R-CD-MODEL-TOOL`, `R-CD-MODEL-TOKEN`, or `R-CD-MODEL-CHAINED-ALT`, add
 `defaultModel` and `alternateModel` to the binding. Both are exact, nonempty
-`provider/model` IDs (not aliases or padded strings), and must differ beyond case. For example:
+`provider/model` IDs (not aliases, padded strings or IDs with trailing `.`, `,`,
+`;` or `:` that downstream normalization would strip), and must differ beyond case. For example:
 
 ```json
 {

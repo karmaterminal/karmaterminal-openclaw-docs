@@ -46,7 +46,9 @@ function fixture(t, rows = [selfRow]) {
 for (const execute of [false, true]) {
   for (const row of ['R-CD-MODEL-TOOL', 'R-CD-MODEL-TOKEN', 'R-CD-MODEL-CHAINED-ALT']) {
     test(`CLI model validation refuses before artifacts: ${row}, execute=${execute}`, (t) => {
-      for (const models of [{}, { defaultModel: 'github-copilot/claude-sonnet-5', alternateModel: 'github-copilot/claude-sonnet-5' }]) {
+      for (const models of [{}, { defaultModel: 'github-copilot/claude-sonnet-5', alternateModel: 'github-copilot/claude-sonnet-5' },
+        { defaultModel: 'github-copilot/claude-sonnet-5', alternateModel: 'github-copilot/claude-sonnet-5.' },
+        { defaultModel: 'github-copilot/claude-sonnet-5:', alternateModel: 'github-copilot/claude-haiku-4.5' }]) {
         const f = fixture(t, [row]);
         const file = join(f.root, 'binding.json');
         writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file)), ...models }));

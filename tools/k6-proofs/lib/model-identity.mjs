@@ -60,9 +60,17 @@ export function activeFallbackFromSessionMetadata(session) {
 // shape is read as the same model; any other different responseModel is the
 // served model (e.g. Anthropic server-side fallback sets it to the fallback,
 // openclaw packages/ai/src/.../anthropic-server-fallback.ts:136-137).
-function isDatedSnapshotOf(responseModel, model) {
-  if (!responseModel.startsWith(model)) return false;
-  return /^-(\d{4}-\d{2}-\d{2}|\d{8})$/.test(responseModel.slice(model.length));
+// The one spelling difference read through is a version's dot written as a dash:
+// Copilot offers claude-haiku-4.5 and answers claude-haiku-4-5-20251001.
+function dashedVersion(id) {
+  return id.replace(/(?<=\d)\.(?=\d)/g, '-');
+}
+function namesSameModel(responseModel, model) {
+  const served = dashedVersion(responseModel);
+  const requested = dashedVersion(model);
+  if (served === requested) return true;
+  if (!served.startsWith(requested)) return false;
+  return /^-(\d{4}-\d{2}-\d{2}|\d{8})$/.test(served.slice(requested.length));
 }
 
 /**
@@ -78,7 +86,7 @@ export function servedModelFromMessage(message) {
   const model = normalizeModel(message.model);
   const responseModel = normalizeModel(message.responseModel);
   if (!model) return null;
-  const id = responseModel && responseModel !== model && !isDatedSnapshotOf(responseModel, model)
+  const id = responseModel && !namesSameModel(responseModel, model)
     ? responseModel
     : model;
   if (id.includes('/')) return id;

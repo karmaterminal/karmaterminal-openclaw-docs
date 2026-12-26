@@ -143,6 +143,20 @@ test('servedModelFromMessage: provider/model, responseModel reroute, dated snaps
   assert.equal(servedModelFromMessage({ role: 'user', provider: 'openai', model: 'gpt-5.6-sol' }), null);
 });
 
+test('servedModelFromMessage: a version dot answered as a dash is the same model, nothing else is', () => {
+  const served = (model, responseModel) => servedModelFromMessage({ role: 'assistant', provider: 'github-copilot', model, responseModel });
+  // As Copilot answered on 2026-12-26.
+  assert.equal(served('claude-haiku-4.5', 'claude-haiku-4-5-20251001'), 'github-copilot/claude-haiku-4.5');
+  assert.equal(served('claude-haiku-4.5', 'claude-haiku-4-5'), 'github-copilot/claude-haiku-4.5');
+  for (const [model, other] of [
+    ['claude-haiku-4.5', 'claude-sonnet-5'], ['claude-haiku-4.5', 'claude-haiku-4-6-20251001'],
+    ['claude-haiku-4.5', 'claude-haiku-4-20250514'], ['claude-haiku-4', 'claude-haiku-4-5-20251001'],
+    ['claude-haiku-4.5', 'claude-haiku-4-55-20251001'], ['claude-haiku-4.5', 'claude-haiku-4-5-latest'],
+    ['claude-haiku-4.5', 'claude-haiku-4-5-2025100'], ['claude-haiku-4.5', 'claude-haiku-45-20251001'],
+    ['claude-haiku-4.5', 'claude.haiku.4.5'], ['claude-haiku-4.5', 'x-claude-haiku-4-5-20251001'],
+  ]) assert.equal(served(model, other), `github-copilot/${other}`, `${model} answered as ${other}`);
+});
+
 // Transcript shapes: packages/llm-core/src/types.ts:390-420 (AssistantMessage).
 const NONCE = 'R-CD-MODEL-TOOL-1791234567890-mmmmnnnn';
 const TOKEN = 'MTOOL:1791234567890-mmmmnnnn'.slice(0, 22);

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { validateReadinessReceipt } from './target-readiness.mjs';
+import { assertOfflineManifest } from './offline-contract.mjs';
 
 const DIGEST = /^[a-f0-9]{64}$/u;
 const RECEIPT_FILE = 'seat-readiness.json';
@@ -14,6 +15,24 @@ function required(value, label) {
 }
 
 export async function consumeRunReadiness(runDir, metadata, signingKey) {
+  if (metadata?.executionMode === 'offline-only') {
+    const raw = await readFile(path.join(runDir, 'row-manifest.json'));
+    if (createHash('sha256').update(raw).digest('hex') !== metadata.manifestSha256) {
+      throw new Error('offline manifest digest mismatch');
+    }
+    const manifest = JSON.parse(raw);
+    assertOfflineManifest(manifest);
+    if (manifest.rowId !== metadata.row || metadata.runtimeBuildSha !== null ||
+        metadata.sessionConfigured !== false || metadata.readiness !== null || signingKey) {
+      throw new Error('offline metadata contains live readiness or target claims');
+    }
+    const receipt = await readFile(path.join(runDir, RECEIPT_FILE)).catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+      return null;
+    });
+    if (receipt !== null) throw new Error('offline run contains a signed readiness artifact');
+    return null;
+  }
   const context = metadata?.readiness;
   if (
     !context ||

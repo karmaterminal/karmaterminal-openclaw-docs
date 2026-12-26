@@ -256,6 +256,11 @@ async function main() {
   }
 
   const observability = runResult.observability || {};
+  if (metadata.executionMode === 'offline-only' && (
+    observability.traceStatus !== 'not-applicable' || observability.traceId ||
+    observability.tempoTraceJson || observability.correlationReceipt ||
+    observability.serviceLogStatus !== 'not-applicable'
+  )) throw new Error('offline result contains live observability claims');
   let authoritativeReceipt = null;
   const authoritative = authoritativeReceiptContract(rowId);
   if (authoritative) {
@@ -322,6 +327,7 @@ async function main() {
       seat,
       scenario,
       executionKind: 'row-list-runner',
+      executionMode: metadata.executionMode || 'live',
     },
     result: {
       outcome: verdict,

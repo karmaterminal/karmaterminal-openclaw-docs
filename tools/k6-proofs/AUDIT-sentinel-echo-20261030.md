@@ -114,7 +114,7 @@ stays safe.
 | `r-cd-silent.js` (R-CD-SILENT) | `scheduled_sentinel`: `RCDS-SCHEDULED <nonce>` | prompt | V2 |
 | | `child_completion_observed`: a `chat` final event on a `:subagent:continuation-` session key carrying the child token | session-bound: only the child's own assistant output | safe |
 | | `parent_internal_context_observed`: `RCDS-PARENT-OBSERVED <childToken>` | **the token is in the parent's own `continue_delegate` call and in the dispatch prompt**, so the parent already knows it | **V1**: this is the row's readback claim |
-| `r-cd-token-bracket-delegate.js` (R-CD-TOKEN) | bound return: only a user/system row with the direct-announce header whose `sourceSession` is the delegate | — | safe |
+| `r-cd-token-bracket-delegate.js` (R-CD-TOKEN) | bound return: a user/system row with the direct-announce header whose `sourceSession` is the delegate, or (since 26 December) an origin answer with the token the delegate minted | — | safe |
 | | targeted return: correlation only (assistant row, run other than the bracket run, after the delegate ended); never binds | — | safe |
 | | source leg: the delegate's own assistant row stamped with its run, exactly one | — | safe |
 | `r-config-defaults.js`, `r-config-intersession.js` | none (structured RPC only) | — | safe |

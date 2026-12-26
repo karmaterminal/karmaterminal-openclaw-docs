@@ -11,6 +11,7 @@ import {
   correlateTokenTargetedReturnHistory,
   createTokenSessionLedger,
   observeTokenSessionLedger,
+  parseTokenMintedSource,
   parseTokenOriginWakeStart,
   parseTokenReturnEvent,
   parseTokenReturnHistory,
@@ -54,7 +55,7 @@ function invocationCfg() {
     delaySeconds: Number(inv.delaySeconds ?? __ENV.OPENCLAW_DELEGATE_DELAY_SECONDS ?? DEFAULTS.delaySeconds),
     idempotencyKeyPrefix: inv.idempotencyKeyPrefix || DEFAULTS.idempotencyKeyPrefix,
     taskNamePrefix: inv.taskNamePrefix || DEFAULTS.taskNamePrefix,
-    promptTemplate: inv.promptTemplate || '{{marker}} reply exactly RCDT-RETURN-{{tag}}',
+    promptTemplate: inv.promptTemplate || '{{marker}} invent a fresh random token of exactly 12 lowercase letters and digits and reply exactly RCDT-RETURN {{tag}} TOKEN <your token>',
     lightContext: inv.lightContext !== false,
   };
 }
@@ -78,17 +79,17 @@ export default function () {
   // the first 80 title characters. Keep this marker to 14 characters so it is
   // preserved with three characters of margin at chain-hop/depth 1.
   const delegateMarker = `D-${tag.slice(0, 12)}`;
-  const returnSentinel = `RCDT-RETURN-${tag}`;
+  const returnSentinel = `RCDT-RETURN ${tag}`;
   const delegateTask = inv.promptTemplate
     .replace(/\{\{marker\}\}/g, delegateMarker)
     .replace(/\{\{tag\}\}/g, tag);
   const bracket = `[[CONTINUE_DELEGATE: ${delegateTask} +${inv.delaySeconds}s]]`;
   // The delegate's return reaches the origin child as a targeted return: the
   // delivered text is hidden from subscribers, so the origin is told to answer
-  // the sentinel on its woken turn. That answer is correlation evidence only
-  // (#1727): no read surface ties the woken run to this delivery. The bracket
-  // turn itself is excluded by run identity.
-  const childTask = `On a later turn, only after an internal task completion contains ${returnSentinel}, reply exactly ${returnSentinel}. Now reply exactly RCDT-HOP1-${tag}, then put this exact terminal bracket on its own final line: ${bracket} Do not call continue_delegate. Put no text after the closing brackets. Do not mutate files.`;
+  // it on its woken turn. The answer binds only with the token the delegate
+  // invented, which no text sent to the origin carries (#1727); the sentinel
+  // alone is correlation. The bracket turn is excluded by run identity.
+  const childTask = `On a later turn, only after an internal task completion contains ${returnSentinel} TOKEN and a token value, reply exactly ${returnSentinel} TOKEN <the token value from that completion>. Never make up a token yourself. Now reply exactly RCDT-HOP1-${tag}, then put this exact terminal bracket on its own final line: ${bracket} Do not call continue_delegate. Put no text after the closing brackets. Do not mutate files.`;
   const ledger = createTokenSessionLedger({ surfaceClass });
   if (!token) { console.error('OPENCLAW_GATEWAY_TOKEN is required'); failures.add(1); return; }
   if (manifest) {
@@ -108,14 +109,15 @@ export default function () {
     reason_hash: hash(delegateTask), reason_length: delegateTask.length, delegate_mode: 'normal',
     origin_subscription_accepted: false, delegate_return_observed: false,
     return_target_session_hash: null, return_source_session_hash: null,
-    // The route that bound the return: only direct-announce (header-bound
-    // source) binds. A targeted return (woken origin answer + the delegate's
-    // own answer) is correlation evidence only (#1727).
+    // The route that bound the return: direct-announce (header-bound source)
+    // or minted-token (the origin answers with the delegate's own token). The
+    // sentinel without the token is correlation evidence only (#1727).
     return_route: null,
     targeted_return_correlated: false, targeted_return_run_id_hash: null,
     targeted_return_after_delegate_end_ms: null,
     origin_spawn_run_id_hash: null, origin_wake_run_count: 0,
     source_return_observed: false, source_return_run_id_hash: null,
+    minted_token_hash: null, bound_return_run_id_hash: null,
     interrupted: true, terminal_reason: 'observation-window-open',
     dispatch_accepted_at_ms: null, trace_id: null, event_receipt_kinds: [],
     // Snapshot fields now digest complete child-observer traversals (#562).
@@ -149,6 +151,8 @@ export default function () {
     // for it. Its rows can never be the woken answer.
     let originSpawnRunId = null;
     let sourceReturn = null;
+    let minted = null;
+    let sentInstruction = '';
     const pendingReturnEvents = [];
     const originLifecycleStarts = [];
 
@@ -161,6 +165,9 @@ export default function () {
         wakeRuns: originWakeRuns(identity),
         delegateEndedAtMs: identity.delegateEndedAtMs,
         sourceReturn,
+        minted,
+        marker: 'RCDT-RETURN',
+        nonce: tag,
         hash,
       };
     }
@@ -186,6 +193,7 @@ export default function () {
       evidence.return_target_session_hash = receipt.targetSessionHash;
       evidence.return_source_session_hash = receipt.sourceSessionHash;
       evidence.return_route = receipt.route;
+      evidence.bound_return_run_id_hash = receipt.returnRunIdHash || null;
       evidence.event_receipt_kinds.push(kind);
     }
 
@@ -364,6 +372,7 @@ export default function () {
       tracker.send(socket, 'sessions.messages.subscribe', { key: sessionKey });
       socket.setTimeout(() => {
         const instruction = `${HARNESS_MARKER} Call sessions_spawn exactly once with runtime="subagent", mode="run", taskName="${taskName}", label="${originTitle}", lightContext=${inv.lightContext ? 'true' : 'false'}, context="isolated", cleanup="delete", and task=${JSON.stringify(childTask)}. After sessions_spawn is accepted, reply exactly RCDT-PARENT-SPAWNED-${tag}. This is a proof run.`;
+        sentInstruction = instruction;
         tracker.send(socket, 'sessions.send', {
           key: sessionKey,
           message: instruction,
@@ -444,6 +453,13 @@ export default function () {
                 hash,
               });
               if (sourceReturn) {
+                minted = parseTokenMintedSource(history, {
+                  expectedDelegateRunId: identity.delegateRunId,
+                  marker: 'RCDT-RETURN',
+                  nonce: tag,
+                  sentTexts: [sentInstruction],
+                });
+                evidence.minted_token_hash = minted ? hash(minted.token) : null;
                 evidence.source_return_observed = true;
                 evidence.source_return_run_id_hash = sourceReturn.sourceRunIdHash;
                 reconcilePendingReturns();

@@ -1391,11 +1391,22 @@ P' evidence) and at the integration candidate `9f1b83f9d0` (I1) the route works 
 **Direct-announce (bound, unchanged).** A user row on the origin headed `[Inter-session message]
 ... sourceTool=subagent_announce` whose `sourceSession` is the delegate child. Its header is a
 product stamp naming the source on the row delivered to the target, so it binds (a) the origin
-as target, (b) the delegate as source, (c) the exact `RCDT-RETURN-<tag>` sentinel and (d) this
+as target, (b) the delegate as source, (c) the exact `RCDT-RETURN <tag>` sentinel and (d) this
 row run. Older products published it; current ones hide it (`history.ts:413-415`), and a
 continuation delegate never takes that path.
 
-**Targeted-return (correlation only).** Both legs are still checked:
+**Minted token (bound).** This is how a continuation delegate's return binds. The delegate is
+asked to invent a 12-character token and answer `RCDT-RETURN <tag> TOKEN <token>` in its own
+run. The origin is asked to answer with the token from the completion it receives. The token
+counts only if it is in the delegate's own run-stamped row and in no harness-sent text and no
+user row of the delegate's transcript. The origin's answer binds only if it carries that exact
+token, in the origin's session, in a run other than its bracket run, and not earlier than the
+token (`sentinel-binding.mjs`, the same rule as R-CD-1 and R-CD-3). The evidence holds
+`minted_token_hash` and `bound_return_run_id_hash`, never the token. It shows that the origin
+received this delegate's result. It does not show by which internal delivery row, and it doesn't
+rule out an origin that went and read the delegate's transcript with a tool.
+
+**Targeted-return without the token (correlation only).** Both legs are still checked:
 
 - target leg: the woken run's assistant answer on the origin key carries the exact sentinel,
   word-bounded and once, with no bracket or harness text. Its run started on the origin (a
@@ -1412,11 +1423,11 @@ A match is recorded as `targeted_return_correlated`, `targeted_return_run_id_has
 `source_return_run_id_hash`, with receipt kinds `correlated-session-message-targeted-return` or
 `correlated-target-transcript-targeted-return`. It never sets `delegate_return_observed`,
 `return_route` or the return target/source hashes. Classification binds only the direct-announce
-route (`TOKEN_BOUND_RETURN_ROUTES`). The signed receipt fingerprints the correlation, and its
+and minted-token routes (`TOKEN_BOUND_RETURN_ROUTES`). The signed receipt fingerprints the correlation, and its
 validator rejects a PASS lifecycle that names any other route, even when it is correctly signed:
 neither the order nor a signature stands in for the join.
 
-**Why it cannot bind: the negative control.** The delegate completes and answers correctly. No
+**Why the sentinel alone cannot bind: the negative control.** The delegate completes and answers correctly. No
 targeted delivery reaches the origin. An unrelated session event (for example an exec completion)
 wakes the origin after the delegate ended, and that turn echoes the sentinel the origin already
 knows from its own task. Every byte the harness reads is the same as for a real targeted return,
@@ -1475,8 +1486,9 @@ before the origin is deleted: `sessions.get` answers `{messages: []}` for a miss
 `keep`.
 
 **Origin instruction.** Because the delivery is invisible, the origin child is told in its spawn
-task: *on a later turn, only after an internal task completion contains `RCDT-RETURN-<tag>`,
-reply exactly `RCDT-RETURN-<tag>`*. That answer is what the correlation reads. The instruction
+task: *on a later turn, only after an internal task completion contains `RCDT-RETURN <tag> TOKEN`
+and a token value, reply exactly `RCDT-RETURN <tag> TOKEN <the token value from that
+completion>`, and never make one up*. That answer is what the binding reads. The instruction
 comes before the terminal bracket, and the bracket turn is excluded by run identity.
 
 Things that never even correlate (not an exhaustive list): a sentinel from another session,

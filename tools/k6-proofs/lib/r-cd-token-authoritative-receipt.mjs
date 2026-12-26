@@ -1,5 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
-import { classifyTokenEvidence } from './r-cd-token-contract.js';
+import { TOKEN_BOUND_RETURN_ROUTES, classifyTokenEvidence } from './r-cd-token-contract.js';
 
 export const R_CD_TOKEN_RECEIPT_SCHEMA = 'openclaw.k6.r-cd-token-authoritative-receipt.v1';
 const SHA = /^[a-f0-9]{40}$/;
@@ -99,6 +99,8 @@ export function resolveRcdTokenAuthoritativeReceipt({
         returnTarget: evidence?.return_target_session_hash || null,
         returnSource: evidence?.return_source_session_hash || null,
         returnRoute: evidence?.return_route || null,
+        mintedToken: evidence?.minted_token_hash || null,
+        boundReturnRun: evidence?.bound_return_run_id_hash || null,
         // Targeted-return correlation (#1727): fingerprinted, never bound.
         targetedReturnCorrelated: evidence?.targeted_return_correlated === true,
         targetedReturnRun: evidence?.targeted_return_run_id_hash || null,
@@ -165,7 +167,7 @@ export function resolveRcdTokenAuthoritativeReceipt({
       returnTargetSessionHash: evidence.return_target_session_hash,
       returnSourceSessionHash: evidence.return_source_session_hash,
       // Which route bound the return (#1727); evidence without a route came
-      // from the header parser, the direct announce, the only bound route.
+      // from the header parser, the direct announce.
       returnRoute: evidence.return_route || 'direct-announce',
       traceFingerprint: createHash('sha256').update(correlation.traceId).digest('hex').slice(0, 16),
       chainFingerprint: createHash('sha256').update(correlation.chainId).digest('hex').slice(0, 16),
@@ -174,13 +176,13 @@ export function resolveRcdTokenAuthoritativeReceipt({
 }
 
 /**
- * Receipts sealed before #1727 carry no route. A PASS names only the
- * direct-announce route: a targeted return is correlation, and a signature
- * over it cannot stand in for the missing delivery-to-run join.
+ * Receipts sealed before #1727 carry no route. A PASS names only a bound
+ * route: a targeted return without the delegate's minted token is correlation,
+ * and a signature over it cannot stand in for the missing join.
  */
 function returnRouteLifecycleValid(lifecycle) {
   const route = lifecycle?.returnRoute;
-  return route === undefined || route === 'direct-announce';
+  return route === undefined || TOKEN_BOUND_RETURN_ROUTES.includes(route);
 }
 
 export function validateRcdTokenAuthoritativeReceipt(receipt, key) {

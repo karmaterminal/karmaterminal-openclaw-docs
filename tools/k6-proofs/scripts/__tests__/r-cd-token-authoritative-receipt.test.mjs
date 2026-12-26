@@ -191,6 +191,16 @@ test('the signed receipt records the bound route; a targeted return never PASSes
   assert.deepEqual(validateRcdTokenAuthoritativeReceipt(partial, key), { valid: true, verdict: 'PARTIAL-candidate' });
   assert.notEqual(partial.binding.localEvidenceFingerprint,
     resolve({ evidence: { ...correlated, targeted_return_run_id_hash: h('f') } }).binding.localEvidenceFingerprint);
+  // The delegate's minted token binds it, with the token's hash and the answering run.
+  const minted = { ...correlated, delegate_return_observed: true, return_target_session_hash: evidence.return_target_session_hash,
+    return_source_session_hash: evidence.return_source_session_hash, return_route: 'minted-token', minted_token_hash: h('e'), bound_return_run_id_hash: h('c') };
+  const passed = resolve({ evidence: minted });
+  assert.equal(passed.verdict, 'PASS-candidate');
+  assert.equal(passed.lifecycle.returnRoute, 'minted-token');
+  assert.deepEqual(validateRcdTokenAuthoritativeReceipt(passed, key), { valid: true, verdict: 'PASS-candidate' });
+  for (const missing of ['minted_token_hash', 'bound_return_run_id_hash']) {
+    assert.equal(resolve({ evidence: { ...minted, [missing]: null } }).verdict, 'PARTIAL-candidate', missing);
+  }
   // Evidence claiming a targeted-return bind is refused.
   assert.equal(resolve({ evidence: {
     ...correlated,

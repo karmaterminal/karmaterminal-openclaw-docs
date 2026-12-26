@@ -264,7 +264,9 @@ export default function () {
       socket.setTimeout(() => {
         const taskName = (inv.taskNamePrefix + '-' + rowNonce).toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 80);
         // Neither task names the requested model; only the bracket modifier does.
-        const delegateTask = delegateToken + ' Proof R-CD-MODEL-TOKEN delegate nonce ' + rowNonce + ': reply exactly MODEL-TOKEN-DELEGATE-DONE ' + rowNonce + ' MODEL <provider/model>, replacing <provider/model> with the current model identity from runtime context. Do not mutate files. Do not post externally.';
+        // No fill-in placeholder: hop 1 relays this text, and a relay that fills it in
+        // changes the bytes the dispatch span is matched by.
+        const delegateTask = delegateToken + ' Proof R-CD-MODEL-TOKEN delegate nonce ' + rowNonce + ': reply exactly MODEL-TOKEN-DELEGATE-DONE ' + rowNonce + ', then a space, the word MODEL, a space, and the provider/model you are running on, from runtime context. Do not mutate files. Do not post externally.';
         const bracket = '[[CONTINUE_DELEGATE: ' + delegateTask + ' +' + inv.delaySeconds + 's | model=' + inv.requestedModel + ']]';
         evidence.reason_hash = crypto.sha256(delegateTask, 'hex').slice(0, 16);
         evidence.reason_length = delegateTask.length;

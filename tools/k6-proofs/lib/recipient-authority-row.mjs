@@ -949,7 +949,7 @@ function heartbeatAckCalls(list, nonce) {
       let accepted = false;
       if (call.id && runId) {
         for (let j = i + 1; j < list.length; j += 1) {
-          const result = heartbeatRespondResult(list[j]);
+          const result = heartbeatRespondResult(list[j], call.target);
           if (!result || result.toolCallId !== call.id) continue;
           accepted = !result.isError && result.payload.status === 'accepted' && carriesAck(result.payload, nonce) && messageRunId(list[j]) === runId;
           break;

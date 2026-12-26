@@ -16,7 +16,7 @@
 // (chat-display-projection.sanitize.ts:431-463), so the result is parsed from text.
 
 import { continueWorkYieldForNonce, wakeTurnIndexAfter } from './request-compaction-receipt.js';
-import { toolResultNameAdmits, unwrapToolResult } from './tool-call-identity.mjs';
+import { callTargetById, toolResultNameAdmits, unwrapToolResult } from './tool-call-identity.mjs';
 import { hasExactSentinelText, heartbeatAckFromHistory } from './wake-turn-receipt.mjs';
 
 function role(message) {
@@ -44,7 +44,7 @@ export function continueWorkScheduledIndex(messages, toolCallId, afterIndex = -1
     const m = list[i];
     if (role(m) !== 'toolresult' || !toolResultNameAdmits(m, 'continue_work') || m.toolCallId !== toolCallId) continue;
     if (m.isError === true) return -1;
-    return unwrapToolResult(m, 'continue_work').payload?.status === 'scheduled' ? i : -1;
+    return unwrapToolResult(m, 'continue_work', callTargetById(list, toolCallId)).payload?.status === 'scheduled' ? i : -1;
   }
   return -1;
 }

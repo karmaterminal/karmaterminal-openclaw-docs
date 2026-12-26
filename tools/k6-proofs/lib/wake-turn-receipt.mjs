@@ -98,21 +98,22 @@ export function heartbeatRespondCalls(message) {
   return message.content
     .map((part) => ({ part, target: toolCallTarget(part) }))
     .filter(({ target }) => target && target.name === HEARTBEAT_RESPOND_TOOL)
-    .map(({ part, target }) => ({ id: typeof part.id === 'string' ? part.id : null, args: target.args }));
+    .map(({ part, target }) => ({ id: typeof part.id === 'string' ? part.id : null, args: target.args, target }));
 }
 
 /**
  * A toolResult row that can answer a heartbeat_respond call, or null. Under
  * Tool Search the row is named dispatch_action, so every caller pairs it with
  * a heartbeatRespondCalls call by toolCallId, and its answer sits inside the
- * { tool, result } envelope (unwrapToolResult, #129388 H1). chat.history drops
+ * { tool, result } envelope (unwrapToolResult, #129388 H1), or rests on
+ * `call`, the paired call's target, when the row has none. chat.history drops
  * details, so the answer is its JSON content text, else its details; an
  * unreadable row answers with an empty payload, which accepts nothing.
  */
-export function heartbeatRespondResult(message) {
+export function heartbeatRespondResult(message, call = null) {
   if (!isRecord(message) || String(message.role || '').toLowerCase() !== 'toolresult') return null;
   if (!toolResultNameAdmits(message, HEARTBEAT_RESPOND_TOOL)) return null;
-  const payload = unwrapToolResult(message, HEARTBEAT_RESPOND_TOOL).payload;
+  const payload = unwrapToolResult(message, HEARTBEAT_RESPOND_TOOL, call).payload;
   return {
     toolCallId: typeof message.toolCallId === 'string' ? message.toolCallId : null,
     isError: message.isError === true,
@@ -167,7 +168,7 @@ export function heartbeatAckFromHistory(messages, {
       const callRun = messageRunId(list[i]);
       if (callRun && excluded.has(callRun)) continue;
       for (let j = i + 1; j < list.length; j += 1) {
-        const result = heartbeatRespondResult(list[j]);
+        const result = heartbeatRespondResult(list[j], call.target);
         if (!result || result.toolCallId !== call.id) continue;
         const field = acceptedResultCarries(result, marker, nonce);
         if (!field) break;
@@ -203,7 +204,7 @@ export function createHeartbeatAckTracker({ sessionKey, marker, nonce }) {
         if (runId && excluded.has(runId)) continue;
         calls[call.id] = { call, runId };
       }
-      const result = heartbeatRespondResult(message);
+      const result = heartbeatRespondResult(message, calls[message?.toolCallId]?.call.target);
       if (!result || !result.toolCallId || !calls[result.toolCallId]) return null;
       const { call, runId: callRun } = calls[result.toolCallId];
       const field = acceptedResultCarries(result, marker, nonce);

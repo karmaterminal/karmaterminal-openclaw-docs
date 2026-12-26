@@ -38,8 +38,10 @@
 // the tool's own content through: the text is the inner answer itself and only
 // `details` still carries { tool, result }. A live row is therefore checked by
 // that envelope as before. chat.history drops it, so there the answer rests on
-// the row's toolCallId, which its reader has already paired with a call of the
-// expected tool; `identity` says which of the two it was.
+// the call the row's toolCallId names: its reader hands that call over, and the
+// catalog id the call dispatched must be OpenClaw's core tool (isCoreCallOf). A
+// same-named MCP, client or plugin tool is never it. `identity` says which of
+// the two it was.
 //
 // k6 and Node compatible: no k6 or Node imports.
 
@@ -79,6 +81,8 @@ export function isToolSearchDispatcherName(name) {
  * The tool a `type:"toolCall"` part invoked: { name, args, dispatched }, or
  * null for anything else. A dispatcher call with a string `arguments.id` is
  * that tool, with `arguments.args` as its arguments; any other call is itself.
+ * `name` drops the catalog source, so a dispatched call also keeps the id it
+ * was made with as `ref`.
  */
 export function toolCallTarget(part) {
   if (!isRecord(part) || part.type !== 'toolCall') return null;
@@ -91,7 +95,36 @@ export function toolCallTarget(part) {
     name: id.match(CATALOG_ID)?.[1] ?? id,
     args: isRecord(args.args) ? args.args : {},
     dispatched: true,
+    ref: id,
   };
+}
+
+/**
+ * Whether a call (a toolCallTarget result) dispatched OpenClaw's core
+ * `toolName`: by its catalog id, or by the bare name. The dispatcher resolves a
+ * bare name only while one visible tool has it and answers an error otherwise
+ * (src/agents/tool-search-target.ts), so a bare name is core wherever the core
+ * tool is offered to the session. That is the trust a direct call's bare name
+ * has always had here. Every other id is another tool, whatever its last part.
+ */
+export function isCoreCallOf(call, toolName) {
+  if (!isRecord(call) || call.dispatched !== true || typeof toolName !== 'string' || !toolName) return false;
+  return call.ref === toolName || call.ref === `openclaw:core:${toolName}`;
+}
+
+/** The call a toolCallId names in a transcript page, or null when no call or two different ones carry it. */
+export function callTargetById(messages, toolCallId) {
+  if (typeof toolCallId !== 'string' || !toolCallId) return null;
+  const targets = [];
+  for (const message of Array.isArray(messages) ? messages : []) {
+    if (String(message?.role || '').toLowerCase() !== 'assistant' || !Array.isArray(message.content)) continue;
+    for (const part of message.content) {
+      const target = part?.id === toolCallId ? toolCallTarget(part) : null;
+      if (target) targets.push(target);
+    }
+  }
+  const same = targets.every((t) => t.name === targets[0].name && t.ref === targets[0].ref);
+  return targets.length > 0 && same ? targets[0] : null;
 }
 
 /** Whether a toolResult row's name can belong to a call of `toolName`: its own name, or the dispatcher's. */
@@ -162,13 +195,14 @@ function envelopeToolMismatch(tool, toolName) {
  *     envelope, whose tool is OpenClaw's core `toolName`; the answer is the
  *     inner result's JSON text, else its details. Builds after #211665 put the
  *     answer in the content and the envelope in details; without details (a
- *     chat.history row) the answer counts by its paired toolCallId alone.
+ *     chat.history row) the answer counts only when `call`, the call its
+ *     toolCallId names, dispatched the core tool (isCoreCallOf).
  * Everything else is unreadable (payload null, with the reason): a row named
  * after another tool, a dispatcher row with no JSON answer, an envelope for
  * another tool or source, an envelope inside an envelope, an envelope on a
  * direct row, and a result with no JSON object at all.
  */
-export function unwrapToolResult(message, toolName) {
+export function unwrapToolResult(message, toolName, call = null) {
   const unreadable = (reason, dispatched = false) => ({ payload: null, dispatched, reason });
   if (!isRecord(message) || String(message.role || '').toLowerCase() !== 'toolresult') return unreadable('not a toolResult row');
   if (typeof toolName !== 'string' || !toolName) return unreadable('no expected tool to read the result for');
@@ -191,9 +225,13 @@ export function unwrapToolResult(message, toolName) {
       return unreadable('the dispatcher details are not a { tool, result } envelope', true);
     }
     if (passed && ('tool' in passed || isRecord(passed.result))) return unreadable('the dispatcher result carries half an envelope', true);
-    return passed
-      ? { payload: passed, dispatched: true, identity: 'call-id', reason: null }
-      : unreadable('the result carries no JSON object', true);
+    if (!passed) return unreadable('the result carries no JSON object', true);
+    if (!isCoreCallOf(call, toolName)) {
+      return unreadable(call?.ref
+        ? `the result carries no envelope and its call dispatched ${JSON.stringify(call.ref)}, not openclaw:core:${toolName}`
+        : `the result carries no envelope and no dispatched call of ${toolName} was given for it`, true);
+    }
+    return { payload: passed, dispatched: true, identity: 'call-id', reason: null };
   }
   const outer = structuredResult(message);
   if (!outer) return unreadable('the result carries no JSON object', dispatched);

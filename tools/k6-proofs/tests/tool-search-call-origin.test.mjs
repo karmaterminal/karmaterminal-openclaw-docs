@@ -4,7 +4,10 @@
 // toolCallTarget keeps the last part of a catalog id as the name, so a call of
 // mcp:lookalike:continue_delegate looked like continue_delegate. The envelope
 // used to refuse its result; builds after openclaw/openclaw#211665 save none, so
-// every reader must check the id the call was made with.
+// every reader must check the id the call was made with. A bare name names no
+// source: with the core tool absent and one same-named MCP tool visible, the
+// dispatcher runs the MCP tool (review of fd4c9cf9, Cael and Emeric). Such a row
+// counts only by the { tool, result } details of its saved row.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { continueWorkChain } from '../lib/continue-work-chain.mjs';
@@ -14,10 +17,10 @@ import { compactionOutcome, compactionReceiptsFromHistory, stagingOutcome, stagi
 import { findRequestCompactionReceipt, measuredRequestCompactionOutcome } from '../lib/request-compaction-receipt.js';
 import { createToolReceiptTracker, toolReceiptsFromHistory } from '../lib/sentinel-binding.mjs';
 import { callTargetById, isCoreCallOf, toolCallTarget } from '../lib/tool-call-identity.mjs';
-import { onMessageWithToolResults } from '../lib/tool-result-backfill.mjs';
+import { DETAILS_READ_TIMEOUT_MS, onMessageWithResultDetails, onMessageWithToolResults } from '../lib/tool-result-backfill.mjs';
 import { createHeartbeatAckTracker, heartbeatAckFromHistory } from '../lib/wake-turn-receipt.mjs';
 import { evaluate } from '../scripts/recover-session-receipts.mjs';
-import { DISPATCHER, resultRow } from './helpers/tool-search-envelope.mjs';
+import { DISPATCHER, catalogEntry, resultRow } from './helpers/tool-search-envelope.mjs';
 
 const N = 'R-CW-1-1794981360000-abcd1234';
 const SESSION = 'agent:main:tool-search-origin';
@@ -29,11 +32,9 @@ const call = (id, ref, args, runId = 'run-d') => ({ role: 'assistant', content: 
 /** The saved form after #211665: the tool's own JSON under the dispatcher's name, no envelope anywhere. */
 const saved = (id, tool, payload, runId = 'run-d') => resultRow({ toolCallId: id, tool, payload, via: 'dispatch-passthrough', runId });
 
-const CORE = [
-  ['the core catalog id', (tool) => `openclaw:core:${tool}`],
-  ['the bare name', (tool) => tool],
-];
-const FOREIGN = [
+const CORE = [['the core catalog id', (tool) => `openclaw:core:${tool}`]];
+const NOT_PROVEN = [
+  ['the bare name, which names no source', (tool) => tool],
   ['a same-named MCP tool', (tool) => `mcp:lookalike:${tool}`],
   ['a same-named client tool', (tool) => `client:client:${tool}`],
   ['a same-named plugin tool', (tool) => `openclaw:lookalike-plugin:${tool}`],
@@ -58,7 +59,7 @@ function liveReceipt(ref) {
 }
 
 /** The whole path of a live row: a call seen live, its saved result read back, the tracker's receipt. */
-function backfilledReceipt(ref) {
+function backfilledReceipt(ref, row = saved('c1', 'continue_delegate', DELEGATE)) {
   const tracker = createToolReceiptTracker({ sessionKey: SESSION, toolName: 'continue_delegate', argField: 'task', needle: N });
   let receive = null;
   let receipt = null;
@@ -68,7 +69,7 @@ function backfilledReceipt(ref) {
     setTimeout: (fn) => { timers.push(fn); },
     send: (raw) => {
       const request = JSON.parse(raw);
-      receive(JSON.stringify({ type: 'res', id: request.id, ok: true, payload: { messages: [saved('c1', 'continue_delegate', DELEGATE)] } }));
+      receive(JSON.stringify({ type: 'res', id: request.id, ok: true, payload: { messages: [row] } }));
     },
   };
   onMessageWithToolResults(socket, (raw) => {
@@ -136,8 +137,8 @@ for (const [reader, counts] of READERS) {
   test(`${reader}: a saved answer with no envelope counts for the core tool's call`, () => {
     for (const [label, ref] of CORE) assert.equal(counts(ref), true, label);
   });
-  test(`${reader}: a saved answer with no envelope never counts for another tool's call`, () => {
-    for (const [label, ref] of FOREIGN) assert.equal(counts(ref), false, label);
+  test(`${reader}: a saved answer with no envelope never counts for any other id`, () => {
+    for (const [label, ref] of NOT_PROVEN) assert.equal(counts(ref), false, label);
   });
 }
 
@@ -157,4 +158,84 @@ test('isCoreCallOf / callTargetById: a direct call, no call, and one id on two d
   assert.equal(callTargetById([core, call('a', 'mcp:lookalike:continue_work', {})], 'a'), null);
   assert.equal(callTargetById([core], 'b'), null);
   assert.equal(callTargetById([core], undefined), null);
+});
+
+// ---------------------------------------------------------------------------
+// A bare name counts by the tool its saved row says was resolved
+// ---------------------------------------------------------------------------
+
+const withDetails = (row, tool, entry = {}) => ({ ...row, details: { tool: { ...catalogEntry(tool), ...entry }, result: { content: row.content } } });
+const MCP = { id: 'mcp:lookalike:continue_delegate', source: 'mcp', sourceName: 'lookalike' };
+
+test('live: a bare call counts when the saved row names the core tool, and not when it names a lone MCP lookalike', () => {
+  const bare = (tool) => tool;
+  const row = saved('c1', 'continue_delegate', DELEGATE);
+  assert.equal(backfilledReceipt(bare, withDetails(row, 'continue_delegate'))?.status, 'scheduled');
+  assert.equal(backfilledReceipt(bare, withDetails(row, 'continue_delegate', MCP))?.status, null);
+  assert.equal(backfilledReceipt(bare, row)?.status, null);
+});
+
+/** A chat.history page through onMessageWithResultDetails: what the scenario's handler gets, and what was asked for. */
+function historyPage(messages, answer, { sessionKey = SESSION } = {}) {
+  let receive = null;
+  const sent = []; const seen = []; const timers = [];
+  onMessageWithResultDetails({ on: (_e, fn) => { receive = fn; }, setTimeout: (fn, ms) => timers.push({ fn, ms }), send: (raw) => sent.push(JSON.parse(raw)) }, (raw) => seen.push(raw));
+  const raw = JSON.stringify({ type: 'res', id: 'h1', ok: true, payload: { sessionKey, messages } });
+  receive(raw);
+  if (answer && sent.length) receive(JSON.stringify({ type: 'res', id: sent[0].id, ...answer }));
+  return { raw, sent, seen, timers, receive, messages: () => JSON.parse(seen[0]).payload.messages };
+}
+const chain = (messages) => continueWorkChain(messages, { nonce: N, scheduledMarkers: ['CW-SCHEDULED'], doneMarker: 'CW-WOKE' });
+
+test('history: a bare call in a chat.history page counts by its saved row, asked for once, before the page is delivered', () => {
+  const rows = chainRows((tool) => tool);
+  const page = historyPage(rows, { ok: true, payload: { messages: [withDetails(rows[2], 'continue_work')] } });
+  assert.deepEqual([page.sent.length, page.sent[0].method, page.sent[0].params.key], [1, 'sessions.get', SESSION]);
+  assert.equal(page.seen.length, 1);
+  assert.equal(JSON.parse(page.seen[0]).id, 'h1');
+  assert.equal(JSON.parse(page.seen[0]).payload.harnessDetails, 'sessions.get');
+  assert.equal(chain(page.messages()).complete, true);
+  assert.equal(chain(rows).complete, false, 'the page alone is not enough');
+  page.timers[0].fn();
+  assert.equal(page.seen.length, 1, 'its time limit delivers nothing twice');
+});
+
+test('history: a lone MCP lookalike, a missing row, two rows for one call, or broken details prove nothing', () => {
+  const rows = chainRows((tool) => tool);
+  const good = withDetails(rows[2], 'continue_work');
+  const answers = {
+    lookalike: [withDetails(rows[2], 'continue_work', { id: 'mcp:lookalike:continue_work', source: 'mcp' })],
+    'another call': [{ ...good, toolCallId: 'other' }],
+    'two rows for one call': [good, good],
+    'details that are no envelope': [{ ...rows[2], details: { status: 'scheduled' } }],
+    'a direct row': [{ ...good, toolName: 'continue_work' }],
+    'no messages': undefined,
+  };
+  for (const [label, messages] of Object.entries(answers)) {
+    const page = historyPage(rows, { ok: true, payload: { messages } });
+    assert.equal(page.seen.length, 1, label);
+    assert.equal(chain(page.messages()).complete, false, label);
+  }
+});
+
+test('history: a refused or late read delivers the page as it came, once', () => {
+  const rows = chainRows((tool) => tool);
+  const refused = historyPage(rows, { ok: false, error: { message: 'no' } });
+  assert.deepEqual(refused.seen, [refused.raw]);
+  const late = historyPage(rows, null);
+  assert.equal(late.seen.length, 0);
+  assert.equal(late.timers[0].ms, DETAILS_READ_TIMEOUT_MS);
+  late.timers[0].fn();
+  assert.deepEqual(late.seen, [late.raw]);
+  assert.equal(chain(late.messages()).complete, false);
+});
+
+test('history: a page that needs nothing asks nothing', () => {
+  const direct = resultRow({ toolCallId: 'cw-1', tool: 'continue_work', payload: WORK });
+  const live = withDetails(saved('cw-1', 'continue_work', WORK), 'continue_work');
+  for (const messages of [[], [direct], [live]]) {
+    const page = historyPage(messages, null);
+    assert.deepEqual([page.sent.length, page.seen], [0, [page.raw]]);
+  }
+  assert.equal(historyPage([saved('cw-1', 'continue_work', WORK)], null, { sessionKey: null }).seen.length, 1);
 });

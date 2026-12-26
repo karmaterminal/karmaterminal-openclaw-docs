@@ -6,16 +6,31 @@
 // that frame ends PARTIAL whatever the product did.
 //
 // onMessageWithToolResults registers a scenario's own message handler. When a
-// tool call arrives live and its result does not follow, it reads chat.history
+// tool call arrives live and its result does not follow, it reads sessions.get
 // for that session, takes the toolResult rows whose toolCallId was called live,
 // and hands each to the handler once, as a session.message event marked
-// harnessBackfill: 'chat.history'. The row's own binding checks are unchanged:
+// harnessBackfill: 'sessions.get'. The row's own binding checks are unchanged:
 // this supplies the frame, never a verdict. A build that still publishes the
 // result gets no read and no extra event.
 //
+// sessions.get answers with the saved rows as they are, details included
+// (src/gateway/server-methods/sessions-read-by-key.ts). For a dispatched call
+// the details name the tool Tool Search resolved, which is the only proof of
+// what a bare name ran. chat.history drops them, so onMessageWithResultDetails
+// (part of the above, and usable alone) puts them back: a chat.history answer
+// holding a dispatcher result without details waits for one sessions.get read
+// and gets that row's own { tool, result } details by toolCallId. When the read
+// fails or does not answer in time, the page is delivered as it came, and a
+// bare-name row in it stays unreadable (lib/tool-call-identity.mjs).
+//
 // k6 and Node compatible: no k6 or Node imports.
 
+import { isToolSearchDispatcherName } from './tool-call-identity.mjs';
+
 const ID_PREFIX = 'tool-result-backfill-';
+const DETAILS_ID_PREFIX = 'tool-result-details-';
+const SAVED_ROWS_LIMIT = 400;
+export const DETAILS_READ_TIMEOUT_MS = 10000;
 export const BACKFILL_FIRST_READ_MS = 750;
 export const BACKFILL_RETRY_MS = 2000;
 export const BACKFILL_MAX_READS_PER_SESSION = 60;
@@ -35,6 +50,71 @@ function callRunId(payload) {
   return typeof payload.runId === 'string' && payload.runId ? payload.runId : null;
 }
 
+function savedRowsRequest(id, sessionKey) {
+  return JSON.stringify({ type: 'req', id, method: 'sessions.get', params: { key: sessionKey, limit: SAVED_ROWS_LIMIT } });
+}
+
+function isEnvelopeDetails(details) {
+  return isRecord(details) && isRecord(details.tool) && isRecord(details.result);
+}
+
+function lacksDetails(message) {
+  return roleOf(message) === 'toolresult' && typeof message.toolCallId === 'string' && message.toolCallId !== '' &&
+    isToolSearchDispatcherName(message.toolName) && !isRecord(message.details);
+}
+
+function parseFrame(raw) {
+  try {
+    const frame = JSON.parse(raw);
+    return isRecord(frame) ? frame : null;
+  } catch {
+    return null; // the scenario's handler reports it
+  }
+}
+
+/** The page with each detail-less dispatcher row given its saved row's own details, matched by toolCallId. */
+function withSavedDetails(frame, savedMessages) {
+  const details = new Map();
+  for (const row of Array.isArray(savedMessages) ? savedMessages : []) {
+    if (roleOf(row) !== 'toolresult' || !isToolSearchDispatcherName(row.toolName) || !isEnvelopeDetails(row.details)) continue;
+    if (details.has(row.toolCallId)) details.set(row.toolCallId, null); // two saved rows for one call prove nothing
+    else details.set(row.toolCallId, row.details);
+  }
+  const messages = frame.payload.messages.map((message) => (
+    lacksDetails(message) && details.get(message.toolCallId) ? { ...message, details: details.get(message.toolCallId) } : message
+  ));
+  return { ...frame, payload: { ...frame.payload, messages, harnessDetails: 'sessions.get' } };
+}
+
+export function onMessageWithResultDetails(socket, handler) {
+  const waiting = new Map();
+  let nextRead = 0;
+  socket.on('message', (raw) => {
+    const frame = parseFrame(raw);
+    if (frame?.type === 'res' && waiting.has(frame.id)) {
+      const page = waiting.get(frame.id);
+      waiting.delete(frame.id);
+      const answered = frame.ok !== false && !frame.error;
+      handler(answered ? JSON.stringify(withSavedDetails(page.frame, frame.payload?.messages)) : page.raw);
+      return;
+    }
+    const sessionKey = frame?.type === 'res' && isRecord(frame.payload) ? frame.payload.sessionKey : null;
+    if (typeof sessionKey !== 'string' || !sessionKey || !Array.isArray(frame.payload.messages) || !frame.payload.messages.some(lacksDetails)) {
+      handler(raw);
+      return;
+    }
+    nextRead += 1;
+    const id = `${DETAILS_ID_PREFIX}${nextRead}`;
+    waiting.set(id, { raw, frame });
+    socket.send(savedRowsRequest(id, sessionKey));
+    socket.setTimeout(() => {
+      if (!waiting.has(id)) return;
+      waiting.delete(id);
+      handler(raw);
+    }, DETAILS_READ_TIMEOUT_MS);
+  });
+}
+
 export function onMessageWithToolResults(socket, handler) {
   const sessions = new Map();
   const reads = new Map();
@@ -51,7 +131,7 @@ export function onMessageWithToolResults(socket, handler) {
       nextRead += 1;
       const id = `${ID_PREFIX}${nextRead}`;
       reads.set(id, sessionKey);
-      socket.send(JSON.stringify({ type: 'req', id, method: 'chat.history', params: { sessionKey, limit: 200 } }));
+      socket.send(savedRowsRequest(id, sessionKey));
       scheduleRead(sessionKey, BACKFILL_RETRY_MS);
     }, delayMs);
   }
@@ -86,21 +166,20 @@ export function onMessageWithToolResults(socket, handler) {
       handler(JSON.stringify({
         type: 'event',
         event: 'session.message',
-        payload: { sessionKey, message, ...(runId ? { runId } : {}), harnessBackfill: 'chat.history' },
+        payload: { sessionKey, message, ...(runId ? { runId } : {}), harnessBackfill: 'sessions.get' },
       }));
     }
   }
 
-  socket.on('message', (raw) => {
-    let frame = null;
-    try { frame = JSON.parse(raw); } catch { /* the scenario's handler reports it */ }
-    if (isRecord(frame) && frame.type === 'res' && reads.has(frame.id)) {
+  onMessageWithResultDetails(socket, (raw) => {
+    const frame = parseFrame(raw);
+    if (frame?.type === 'res' && reads.has(frame.id)) {
       const sessionKey = reads.get(frame.id);
       reads.delete(frame.id);
       if (frame.ok !== false && !frame.error) deliver(sessionKey, frame);
       return;
     }
     handler(raw);
-    if (isRecord(frame) && frame.type === 'event' && frame.event === 'session.message' && isRecord(frame.payload)) noteLive(frame.payload);
+    if (frame?.type === 'event' && frame.event === 'session.message' && isRecord(frame.payload)) noteLive(frame.payload);
   });
 }

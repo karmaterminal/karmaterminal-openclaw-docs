@@ -265,6 +265,7 @@ import {
   rraProofId,
   scenarioMethodsFor,
 } from '../lib/recipient-authority-row.mjs';
+import { onMessageWithResultDetails } from '../lib/tool-result-backfill.mjs';
 
 const MAX_DURATION_S = 900;
 export const options = {
@@ -936,7 +937,7 @@ export default function () {
       connectId = tracker.send(socket, 'connect', connectParams(__ENV.OPENCLAW_GATEWAY_TOKEN));
     });
 
-    socket.on('message', (raw) => {
+    onMessageWithResultDetails(socket, (raw) => {
       let msg;
       try {
         msg = JSON.parse(raw);

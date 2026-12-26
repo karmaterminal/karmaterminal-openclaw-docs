@@ -30,6 +30,7 @@ import { loadManifestFromEnv, validateManifest } from '../lib/manifest-loader.js
 import { continueWorkChain } from '../lib/continue-work-chain.mjs';
 
 import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
+import { onMessageWithResultDetails } from '../lib/tool-result-backfill.mjs';
 export const options = {
   scenarios: {
     r_cw_1_tool_schedule_wake: {
@@ -201,7 +202,7 @@ export default function () {
       }
     });
 
-    socket.on('message', (raw) => {
+    onMessageWithResultDetails(socket, (raw) => {
       try {
         const msg = JSON.parse(raw);
         const classified = tracker.classify(msg);

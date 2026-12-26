@@ -40,7 +40,9 @@
 // that envelope as before. chat.history drops it, so there the answer rests on
 // the call the row's toolCallId names: its reader hands that call over, and the
 // catalog id the call dispatched must be OpenClaw's core tool (isCoreCallOf). A
-// same-named MCP, client or plugin tool is never it. `identity` says which of
+// same-named MCP, client or plugin tool is never it. A bare name does not say
+// which tool ran, so that row needs its saved details, which
+// lib/tool-result-backfill.mjs reads from sessions.get. `identity` says which of
 // the two it was.
 //
 // k6 and Node compatible: no k6 or Node imports.
@@ -101,15 +103,12 @@ export function toolCallTarget(part) {
 
 /**
  * Whether a call (a toolCallTarget result) dispatched OpenClaw's core
- * `toolName`: by its catalog id, or by the bare name. The dispatcher resolves a
- * bare name only while one visible tool has it and answers an error otherwise
- * (src/agents/tool-search-target.ts), so a bare name is core wherever the core
- * tool is offered to the session. That is the trust a direct call's bare name
- * has always had here. Every other id is another tool, whatever its last part.
+ * `toolName`, by its exact catalog id. A bare name is not proof: the dispatcher
+ * resolves it to whichever visible tool has it, so where the core tool is absent
+ * a same-named MCP tool answers (src/agents/tool-search-target.ts).
  */
 export function isCoreCallOf(call, toolName) {
-  if (!isRecord(call) || call.dispatched !== true || typeof toolName !== 'string' || !toolName) return false;
-  return call.ref === toolName || call.ref === `openclaw:core:${toolName}`;
+  return isRecord(call) && call.dispatched === true && Boolean(toolName) && call.ref === `openclaw:core:${toolName}`;
 }
 
 /** The call a toolCallId names in a transcript page, or null when no call or two different ones carry it. */

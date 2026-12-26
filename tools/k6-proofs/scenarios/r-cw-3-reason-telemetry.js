@@ -19,6 +19,7 @@ import { loadManifestFromEnv, validateManifest } from '../lib/manifest-loader.js
 import { continueWorkChain } from '../lib/continue-work-chain.mjs';
 
 import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
+import { onMessageWithResultDetails } from '../lib/tool-result-backfill.mjs';
 /**
  * Extract a hex trace ID from a W3C traceparent header string.
  * Format: 00-<32-hex-traceId>-<16-hex-spanId>-<flags>
@@ -108,7 +109,7 @@ export default function () {
       socket.setTimeout(() => socket.close(), k6TimeoutMs(Math.max(600000, (inv.delaySeconds + 540) * 1000)));
     }
     socket.on('open', () => { socket.send(connectFrame(token)); if (createDisposableSession) { socket.setTimeout(() => { const disposableKey = `r-cw-3-${rowNonce}`.toLowerCase().replace(/[^a-z0-9-]/g, '-'); tracker.send(socket, 'sessions.create', { key: disposableKey, label: `k6 R-CW-3 ${rowNonce}` }); }, 250); } else socket.setTimeout(() => startProofFlow(socket), 500); });
-    socket.on('message', (raw) => {
+    onMessageWithResultDetails(socket, (raw) => {
       try {
         const msg = JSON.parse(raw); const classified = tracker.classify(msg);
         // Belt-and-suspenders: capture traceId from the raw gateway frame before

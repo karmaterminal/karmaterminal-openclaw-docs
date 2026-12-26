@@ -20,12 +20,12 @@ function rig() {
 test('a saved but unpublished tool result reaches the row once, and its own tracker reads it as scheduled', () => {
   const r = rig(); const tracker = createToolReceiptTracker({ sessionKey: KEY, toolName: 'continue_delegate', argField: 'task', needle: NONCE });
   r.push(event(CALL)); assert.equal(r.sent.length, 0); r.tick();
-  assert.deepEqual([r.sent[0].method, r.sent[0].params], ['chat.history', { sessionKey: KEY, limit: 200 }]);
+  assert.deepEqual([r.sent[0].method, r.sent[0].params], ['sessions.get', { key: KEY, limit: 400 }]);
   r.answer([CALL, RESULT]);
   assert.equal(r.seen.length, 2, 'the history response itself never reaches the row');
   const receipts = r.seen.map((raw) => JSON.parse(raw)).map((m) => tracker.observe(m.event, m.payload)).filter(Boolean);
   assert.equal(receipts.length, 1); assert.equal(receipts[0].status, 'scheduled'); assert.equal(receipts[0].isError, false);
-  assert.equal(JSON.parse(r.seen[1]).payload.harnessBackfill, 'chat.history');
+  assert.equal(JSON.parse(r.seen[1]).payload.harnessBackfill, 'sessions.get');
   r.tick(); r.tick(); assert.equal(r.sent.length, 1, 'no read once nothing is pending');
 });
 
@@ -53,7 +53,7 @@ test('the result carries the run of its live call', () => {
 
 test('sessions stay apart', () => {
   const r = rig(); r.push(event(CALL)); r.push(event(CALL, 'agent:main:other')); r.tick();
-  assert.deepEqual(r.sent.map((f) => f.params.sessionKey), [KEY, 'agent:main:other']);
+  assert.deepEqual(r.sent.map((f) => f.params.key), [KEY, 'agent:main:other']);
   r.answer([RESULT]); assert.equal(JSON.parse(r.seen.at(-1)).payload.sessionKey, 'agent:main:other'); assert.equal(r.seen.length, 3);
 });
 

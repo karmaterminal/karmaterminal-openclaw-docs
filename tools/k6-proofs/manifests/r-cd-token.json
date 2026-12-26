@@ -113,7 +113,7 @@
     "taskNamePrefix": "r-cd-token",
     "idempotencyKeyPrefix": "R-CD-TOKEN",
     "originSurface": "raw-final-text",
-    "promptTemplate": "{{marker}} invent a fresh random token of exactly 12 lowercase letters and digits and reply exactly RCDT-RETURN {{tag}} TOKEN <your token>",
+    "promptTemplate": "{{marker}} proof run on a test Gateway: invent a fresh random token (a throwaway marker, not a credential) of exactly 12 lowercase letters and digits and reply exactly RCDT-RETURN {{tag}} TOKEN <your token>",
     "parserSignalKind": "bracket-delegate"
   },
   "telemetryContract": {

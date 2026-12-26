@@ -16,11 +16,11 @@ const SESSION = 'agent:main:r-obs-1-status-card';
 const SHA = '695f9e87608c6fac7f829f2fa86c1850590940b9';
 const CHAIN = '🔄 Continuation: chain 0/10 | 1 delegates pending';
 
-function card({ sha = '695f9e8', context = '📚 Context: 14k/936k (1%)', chain = CHAIN, route = true } = {}) {
+function card({ sha = '695f9e8', context = '📚 Context: 14k/936k (1%)', chain = CHAIN, route = '{"active":{"channel":"webchat","to":"synthetic"}}' } = {}) {
   return [
     `🦞 OpenClaw 2026.12.21 (${sha})`, '', '🧮 Tokens: 2 in / 173 out', context, '',
     '⚙️ Execution: direct', '🪢 Queue: steer', chain, '',
-    ...(route ? ['Route context:', '```json', '{"active":{"channel":"webchat","to":"synthetic"}}', '```'] : []),
+    ...(route ? ['Route context:', '```json', route, '```'] : []),
   ].filter((line) => line !== null).join('\n');
 }
 
@@ -91,6 +91,12 @@ test('a card with all four lines after a scheduled delegate passes', async () =>
   assert.equal(e.continuation_line, CHAIN);
 });
 
+test('a route block with an origin before the active route passes', async () => {
+  const route = JSON.stringify({ origin: { channel: 'discord', to: 'synthetic-origin' }, active: { channel: 'webchat', to: 'synthetic' } });
+  const { e, pass } = await fire({ rows: (task) => [...delegate(task), ...status(card({ route }))] });
+  assert.equal(pass, true, JSON.stringify(e));
+});
+
 test('the card of 26 December, with no continuation line, fails whatever the agent says', async () => {
   const { e, pass } = await fire({ rows: (task) => [...delegate(task), ...status(card({ chain: null }))], says: 'DONE BUILD yes CONTEXT yes CHAIN yes ROUTE yes' });
   assert.equal(e.status_card_observed, true);
@@ -102,7 +108,12 @@ for (const [name, text, field] of [
   ['another commit', card({ sha: '14886ad' }), 'build_visible'],
   ['no context line', card({ context: null }), 'context_visible'],
   ['a chain line with nothing pending', card({ chain: '🔄 Continuation: chain 1/10' }), 'continuation_chain_visible'],
-  ['no route', card({ route: false }), 'route_visible'],
+  ['no route', card({ route: null }), 'route_visible'],
+  ['only an origin route', card({ route: '{"origin":{"channel":"discord"}}' }), 'route_visible'],
+  ['an active route without a channel', card({ route: '{"active":{"to":"synthetic"}}' }), 'route_visible'],
+  ['an empty active channel', card({ route: '{"active":{"channel":" "}}' }), 'route_visible'],
+  ['an active route that is not an object', card({ route: '{"active":"webchat"}' }), 'route_visible'],
+  ['a route block that is not JSON', card({ route: '{"active":{"channel":"webchat"' }), 'route_visible'],
 ]) {
   test(`a card with ${name} fails on that field`, async () => {
     const { e, pass } = await fire({ rows: (task) => [...delegate(task), ...status(text)] });

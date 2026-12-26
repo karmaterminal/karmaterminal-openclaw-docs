@@ -32,6 +32,18 @@ function cardText(message) {
   return parts.filter((part) => part?.type === 'text' && typeof part.text === 'string').map((part) => part.text).join('\n');
 }
 
+/** The card's route block, `{ origin?, active? }` as fenced JSON, names a channel under `active`. */
+function hasActiveRoute(text) {
+  const block = text.match(/^Route context:\n```json\n([\s\S]*?)\n```/mu)?.[1];
+  if (!block) return false;
+  try {
+    const channel = JSON.parse(block)?.active?.channel;
+    return typeof channel === 'string' && channel.trim() !== '';
+  } catch {
+    return false;
+  }
+}
+
 /** The fields one card shows. `build` holds only for the candidate's own commit. */
 export function readStatusCard(text, candidateSha) {
   const build = text.match(/^\S+ OpenClaw \S+ \(([0-9a-f]{7,40})\)/mu)?.[1] || null;
@@ -41,7 +53,7 @@ export function readStatusCard(text, candidateSha) {
     context: /^📚 Context: \S+\/\S+/mu.test(text),
     chain: Boolean(chain) && Number(chain[2]) > 0 && Number(chain[3] || 0) > 0,
     chainLine: chain ? chain[0] : null,
-    route: /^Route context:\n```json\n\{"active":\{"channel":"[^"]+"/mu.test(text),
+    route: hasActiveRoute(text),
   };
 }
 

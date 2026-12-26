@@ -2,16 +2,20 @@
  * Scenario: R-OBS-1 — status-card observability via session_status tool.
  *
  * This is the k6 candidate counterpart to the manual R-OBS-1 corpus row. It
- * creates a disposable session, asks the agent to call the session_status tool,
- * and requires a nonce-correlated sentinel confirming that the status card
- * exposed the expected read-only observability fields. It does not fire
- * continuation tools, mutate config, or dispatch delegates.
+ * creates a disposable session, has the agent elect one silent delegate and then
+ * call session_status, and reads the saved card: the build must be the
+ * candidate's, and the context, continuation chain and route lines must be on
+ * it. The chain line exists only while something is pending, so the delegate
+ * comes first. The agent's sentinel only says the turn is over
+ * (lib/status-card-receipt.mjs). It does not mutate config.
  */
 import ws from 'k6/ws';
 import { check } from 'k6';
 import { Counter, Trend } from 'k6/metrics';
 import { connectFrame, nonce, RequestTracker, redactEvent } from '../lib/gateway-ws.js';
+import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
 import { loadManifestFromEnv, validateManifest } from '../lib/manifest-loader.js';
+import { statusCardAfterDelegate } from '../lib/status-card-receipt.mjs';
 
 export const options = {
   scenarios: {
@@ -39,17 +43,8 @@ function boolEnv(name, defaultValue = false) {
   return String(raw).toLowerCase() === 'true';
 }
 
-function parseObsSentinel(text, nonceValue) {
-  const idx = text.lastIndexOf(`OBS1-STATUS ${nonceValue}`);
-  if (idx === -1) return null;
-  const tail = text.slice(idx);
-  const build = tail.match(/BUILD\s+(yes|no)/i)?.[1]?.toLowerCase() || null;
-  const context = tail.match(/CONTEXT\s+(yes|no)/i)?.[1]?.toLowerCase() || null;
-  const chain = tail.match(/CHAIN\s+(yes|no)/i)?.[1]?.toLowerCase() || null;
-  const route = tail.match(/ROUTE\s+(yes|no)/i)?.[1]?.toLowerCase() || null;
-  if (!build || !context || !chain || !route) return null;
-  return { build, context, chain, route };
-}
+const CARD_READ_MS = 2000;
+const CARD_READS = 10;
 
 export default function () {
   const url = __ENV.OPENCLAW_GATEWAY_WS || 'ws://127.0.0.1:18789';
@@ -82,7 +77,12 @@ export default function () {
     candidateSha: manifest?.candidateSha || __ENV.OPENCLAW_CANDIDATE_SHA || 'unset',
     started: new Date().toISOString(),
     dispatch_accepted: false,
+    status_turn_sentinel: false,
+    delegate_scheduled: false,
     status_card_observed: false,
+    status_card_reason: null,
+    continuation_line: null,
+    card_reads: 0,
     build_visible: false,
     context_visible: false,
     continuation_chain_visible: false,
@@ -92,20 +92,45 @@ export default function () {
   };
 
   const started = Date.now();
-  const nonceEventText = [];
-  let loggedPartialSentinel = false;
+  const cardReadIds = {};
 
   const res = ws.connect(url, {}, (socket) => {
     const tracker = new RequestTracker();
+
+    function readCard(delayMs) {
+      socket.setTimeout(() => {
+        evidence.card_reads += 1;
+        cardReadIds[tracker.send(socket, 'sessions.get', { key: sessionKey, limit: 200 })] = true;
+      }, k6TimeoutMs(delayMs));
+    }
+
+    function onSavedRows(messages) {
+      const { card, reason } = statusCardAfterDelegate(messages, { nonce: rowNonce, candidateSha: evidence.candidateSha });
+      evidence.status_card_reason = reason;
+      if (!card) {
+        if (evidence.card_reads < CARD_READS) readCard(CARD_READ_MS);
+        else socket.close();
+        return;
+      }
+      evidence.delegate_scheduled = true;
+      evidence.status_card_observed = true;
+      evidence.build_visible = card.build;
+      evidence.context_visible = card.context;
+      evidence.continuation_chain_visible = card.chain;
+      evidence.continuation_line = card.chainLine;
+      evidence.route_visible = card.route;
+      console.log(`✓ status card read from the saved result: ${JSON.stringify(card)}`);
+      socket.close();
+    }
 
     function startProofFlow() {
       tracker.send(socket, 'sessions.messages.subscribe', { key: sessionKey });
       socket.setTimeout(() => {
         const instruction =
           `${HARNESS_MARKER} For Project 81 row R-OBS-1 nonce ${rowNonce}: ` +
-          `call the session_status tool for the current session. Inspect the returned status card. ` +
-          `Then reply exactly: OBS1-STATUS ${rowNonce} BUILD <yes|no> CONTEXT <yes|no> CHAIN <yes|no> ROUTE <yes|no>. ` +
-          `Use yes only if the status card exposes that field family: build/version, context usage, continuation chain/queue visibility, and active route/delivery context. No other action.`;
+          `first call continue_delegate with task="R-OBS-1 ${rowNonce}: no work; reply NO_REPLY", mode="silent", delaySeconds=30. ` +
+          `When its result says scheduled, call the session_status tool for the current session in the same turn. ` +
+          `Then reply exactly: OBS1-STATUS ${rowNonce} DONE. No other action.`;
         tracker.send(socket, 'sessions.send', {
           key: sessionKey,
           message: instruction,
@@ -130,7 +155,13 @@ export default function () {
     socket.on('message', (raw) => {
       try {
         const msg = JSON.parse(raw);
+        const savedRows = msg?.type === 'res' && cardReadIds[msg.id] === true;
+        if (savedRows) delete cardReadIds[msg.id];
         const classified = tracker.classify(msg);
+        if (savedRows) {
+          onSavedRows(msg.payload?.messages);
+          return;
+        }
         evidence.redacted_events.push({
           ts: Date.now(),
           kind: classified.kind,
@@ -171,22 +202,10 @@ export default function () {
           if (eventStr.includes(rowNonce)) {
             if (eventStr.includes(HARNESS_MARKER)) {
               console.log('ℹ Ignoring harness prompt echo event');
-            } else {
-              nonceEventText.push(eventStr);
-              const observedText = nonceEventText.join(' ');
-              const sentinel = parseObsSentinel(observedText, rowNonce);
-              if (sentinel) {
-                evidence.status_card_observed = true;
-                evidence.build_visible = sentinel.build === 'yes';
-                evidence.context_visible = sentinel.context === 'yes';
-                evidence.continuation_chain_visible = sentinel.chain === 'yes';
-                evidence.route_visible = sentinel.route === 'yes';
-                console.log(`✓ OBS1-STATUS sentinel observed: ${JSON.stringify(sentinel)}`);
-                socket.close();
-              } else if (eventStr.includes(`OBS1-STATUS ${rowNonce}`) && !loggedPartialSentinel) {
-                loggedPartialSentinel = true;
-                console.log('ℹ OBS1-STATUS sentinel prefix observed; waiting for complete streamed sentinel');
-              }
+            } else if (!evidence.status_turn_sentinel && eventStr.includes(`OBS1-STATUS ${rowNonce} DONE`)) {
+              evidence.status_turn_sentinel = true;
+              console.log('✓ OBS1-STATUS sentinel observed; reading the saved status card');
+              readCard(500);
             }
           }
         }
@@ -208,7 +227,7 @@ export default function () {
   check(res, { 'websocket connected': (r) => r && r.status === 101 });
   check(null, {
     'dispatch accepted': () => evidence.dispatch_accepted,
-    'status card sentinel observed': () => evidence.status_card_observed,
+    'status card read after a scheduled delegate': () => evidence.status_card_observed,
     'build/context/chain/route visible': () => evidence.build_visible && evidence.context_visible && evidence.continuation_chain_visible && evidence.route_visible,
   });
 

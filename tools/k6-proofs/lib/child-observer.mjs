@@ -164,7 +164,9 @@ export function failClosedVerdict(verdict, { gate = null, observer = null, keepP
   if (gate && !gate.result) {
     return { verdict: 'PARTIAL-candidate', reason: 'preflight never completed; nothing was dispatched' };
   }
-  const observerReason = observer ? observer.failClosedReason() : null;
+  const observerReason = observer
+    ? observer.failClosedReason() || (typeof observer.unansweredReadReason === 'function' ? observer.unansweredReadReason() : null)
+    : null;
   if (observerReason && keepProvenFail && verdict === 'FAIL-candidate') {
     return { verdict, reason: null, observerReason };
   }
@@ -190,6 +192,18 @@ export function observationRefusal(method, classified) {
     /missing scope/i.test(message) ||
     /unknown method/i.test(message);
   return refused ? { method, code: code || null, message } : null;
+}
+
+/**
+ * chat.history answers UNAVAILABLE with this exact message when a run changed
+ * the session twice while the page was being read (openclaw 14886adc89
+ * src/gateway/server-methods/chat-history-handler.ts:689-699). It says nothing
+ * about the session itself, so the same read is worth asking again. Any other
+ * UNAVAILABLE stays an observer error.
+ */
+export function isChangedRunHistoryRead(error) {
+  return String(error?.code || '') === 'UNAVAILABLE' &&
+    String(error?.message || '') === 'session run changed while reading history; reload the conversation';
 }
 
 // ---------------------------------------------------------------------------
@@ -274,6 +288,8 @@ export function createChildObserver({
   schedule = null,
   historyRetryMs = 2000,
   maxHistoryAttempts = 8,
+  // How often one refreshHistory read is asked again after a changed-run answer.
+  maxChangedRunRereads = 5,
 } = {}) {
   const pending = {};
   const records = {};
@@ -288,6 +304,8 @@ export function createChildObserver({
   const state = {
     refusal: null,
     errors: [],
+    // Purposeful reads answered "run changed": the same session, limit and purpose again.
+    changedRunReads: [],
     counters: { list_responses: 0, rows_seen: 0, history_responses: 0, history_retries: 0, rounds_completed: 0, rounds_invalid: 0 },
   };
 
@@ -346,6 +364,21 @@ export function createChildObserver({
   function retryHistory(record) {
     if (record.task !== null || record.historyAttempts >= maxHistoryAttempts) return;
     if (typeof schedule === 'function') schedule(historyRetryMs, () => requestHistory(record));
+  }
+
+  /** Ask a changed-run read again, unchanged. False when it may not or can no longer be. */
+  function rereadAfterChangedRun(meta, error) {
+    if (!meta.purpose || !isChangedRunHistoryRead(error) || typeof schedule !== 'function') return false;
+    const read = meta.changedRunRead || { childSessionKey: meta.childSessionKey, purpose: meta.purpose, rereads: 0, answered: false };
+    if (read.rereads >= maxChangedRunRereads) return false;
+    if (!meta.changedRunRead) state.changedRunReads.push(read);
+    read.rereads += 1;
+    schedule(historyRetryMs, () => sendTracked(meta.method, meta.params, {
+      childSessionKey: meta.childSessionKey,
+      purpose: meta.purpose,
+      changedRunRead: read,
+    }));
+    return true;
   }
 
   function finishListForRound(meta) {
@@ -446,6 +479,7 @@ export function createChildObserver({
       }
       if (classified.ok === false) {
         const error = classified.error || {};
+        if (meta.method === 'chat.history' && rereadAfterChangedRun(meta, error)) return null;
         state.errors.push({ method: meta.method, code: error.code || null, message: error.message || '' });
         if (meta.method === 'sessions.list') {
           if (meta.round === round) roundInvalid = true;
@@ -477,6 +511,7 @@ export function createChildObserver({
       }
       if (meta.method === 'chat.history') {
         state.counters.history_responses += 1;
+        if (meta.changedRunRead) meta.changedRunRead.answered = true;
         const messages = Array.isArray(payload.messages) ? payload.messages : [];
         const record = records[meta.childSessionKey];
         if (record && !meta.purpose) {
@@ -623,11 +658,20 @@ export function createChildObserver({
       return null;
     },
 
+    /** A changed-run read still without an answer when the row is judged, or null. */
+    unansweredReadReason() {
+      const open = state.changedRunReads.find((read) => !read.answered);
+      return open
+        ? `observation incomplete: chat.history (${open.purpose}) still unanswered after ${open.rereads} re-read(s) of a changed run`
+        : null;
+    },
+
     summary() {
       return {
         observation_refused: state.refusal,
         observation_incomplete: observer.incomplete(),
         observation_errors: state.errors.slice(0, 10),
+        observation_changed_run_reads: state.changedRunReads.slice(0, 10),
         observer_list_responses: state.counters.list_responses,
         observer_rows_seen: state.counters.rows_seen,
         observer_history_responses: state.counters.history_responses,

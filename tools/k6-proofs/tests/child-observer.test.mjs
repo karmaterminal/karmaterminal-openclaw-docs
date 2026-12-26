@@ -17,6 +17,7 @@ import {
   createChildObserver,
   createPreflightGate,
   failClosedVerdict,
+  isChangedRunHistoryRead,
   observationRefusal,
   reconcileChildIdentity,
   preflightMethods,
@@ -782,4 +783,97 @@ test('item 2: event-path child keys reach only the cross-check in every bound-ch
     assert.doesNotMatch(source, /if \(eventData\.childSessionKey\) evidence\.depth_1_child_observed = true/, file);
     assert.doesNotMatch(source, /observeChainSession\(childSessionKeyForRow\(eventData/, file);
   }
+});
+
+// --- a run that changes while a purposeful read is answered -------------------
+// Live answer of openclaw 14886adc89, R-CD-3 attempt 20261226T203226Z: the
+// observer stopped on it 76 ms before the lifeboat's return was delivered.
+const CHANGED_RUN = {
+  code: 'UNAVAILABLE',
+  message: 'session run changed while reading history; reload the conversation',
+};
+const LIFEBOAT = 'agent:main:subagent:continuation-5606c9b2';
+
+function changedRunHarness({ withSchedule = true, ...options } = {}) {
+  const sent = [];
+  const timers = [];
+  const observer = createChildObserver({ rootSessionKey: PARENT, ...options });
+  observer.attach(
+    (method, params) => {
+      sent.push({ id: `req-${sent.length + 1}`, method, params });
+      return sent.at(-1).id;
+    },
+    withSchedule ? (delayMs, fn) => timers.push({ delayMs, fn }) : null,
+  );
+  const answer = (classified) => {
+    const claimed = observer.claim({ type: 'res', id: sent.at(-1).id });
+    return { claimed, messages: observer.handle(claimed, { kind: 'response', ...classified }) };
+  };
+  return { observer, sent, timers, answer };
+}
+
+test('a purposeful read answered "run changed" is asked again unchanged and then answers', () => {
+  const { observer, sent, timers, answer } = changedRunHarness();
+  observer.refreshHistory(LIFEBOAT, 100, 'lifeboat');
+  assert.equal(answer({ ok: false, error: CHANGED_RUN }).messages, null);
+  assert.equal(observer.failClosedReason(), null, 'the row may keep observing');
+  assert.equal(sent.length, 1, 'nothing is sent before the delay');
+  assert.equal(timers.length, 1);
+  assert.ok(timers[0].delayMs > 0);
+
+  timers.shift().fn();
+  assert.deepEqual(sent[1].params, sent[0].params);
+  const messages = [{ role: 'assistant', content: 'report' }];
+  const second = answer({ ok: true, payload: { messages } });
+  assert.equal(second.claimed.purpose, 'lifeboat');
+  assert.equal(second.claimed.childSessionKey, LIFEBOAT);
+  assert.deepEqual(second.messages, messages);
+  assert.equal(failClosedVerdict('PASS-candidate', { observer }).verdict, 'PASS-candidate');
+  assert.deepEqual(observer.summary().observation_changed_run_reads, [
+    { childSessionKey: LIFEBOAT, purpose: 'lifeboat', rereads: 1, answered: true },
+  ]);
+});
+
+test('a changed-run read still open when the row is judged makes it PARTIAL', () => {
+  const { observer, answer } = changedRunHarness();
+  observer.refreshHistory(LIFEBOAT, 100, 'lifeboat');
+  answer({ ok: false, error: CHANGED_RUN });
+  const verdict = failClosedVerdict('PASS-candidate', { observer });
+  assert.equal(verdict.verdict, 'PARTIAL-candidate');
+  assert.match(verdict.reason, /lifeboat.*still unanswered/);
+});
+
+test('changed-run re-reads are bounded and then fail closed', () => {
+  const { observer, sent, timers, answer } = changedRunHarness({ maxChangedRunRereads: 2 });
+  observer.refreshHistory(LIFEBOAT, 100, 'lifeboat');
+  answer({ ok: false, error: CHANGED_RUN });
+  timers.shift().fn();
+  answer({ ok: false, error: CHANGED_RUN });
+  timers.shift().fn();
+  answer({ ok: false, error: CHANGED_RUN });
+  assert.equal(sent.length, 3);
+  assert.equal(timers.length, 0);
+  assert.match(observer.failClosedReason(), /UNAVAILABLE session run changed/);
+});
+
+test('no other failure of a purposeful read is asked again', () => {
+  for (const error of [
+    { code: 'UNAVAILABLE', message: 'gateway is draining' },
+    { code: 'INVALID_REQUEST', message: CHANGED_RUN.message },
+    { code: 'FORBIDDEN', message: 'missing scope: operator.read' },
+  ]) {
+    assert.equal(isChangedRunHistoryRead(error), false);
+    const { observer, timers, answer } = changedRunHarness();
+    observer.refreshHistory(LIFEBOAT, 100, 'lifeboat');
+    answer({ ok: false, error });
+    assert.equal(timers.length, 0, error.message);
+    assert.ok(observer.failClosedReason(), error.message);
+  }
+});
+
+test('without a schedule a changed-run read fails closed as before', () => {
+  const { observer, answer } = changedRunHarness({ withSchedule: false });
+  observer.refreshHistory(LIFEBOAT, 100, 'lifeboat');
+  answer({ ok: false, error: CHANGED_RUN });
+  assert.match(observer.failClosedReason(), /UNAVAILABLE/);
 });

@@ -52,7 +52,19 @@ export function activeFallbackFromSessionMetadata(session) {
   });
   if (!active) return null;
   const selected = modelFromSessionMetadata(session);
-  return selected && selected === active ? null : active;
+  // The gateway can report the provider's own response id here (Copilot:
+  // claude-haiku-4-5-20251001 for claude-haiku-4.5). Same provider, same model:
+  // no fallback. Another provider always counts, whatever the name.
+  if (selected && sameRoute(active, selected)) return null;
+  return active;
+}
+
+function sameRoute(active, selected) {
+  if (active === selected) return true;
+  const a = active.indexOf('/');
+  const s = selected.indexOf('/');
+  if (a < 0 || s < 0 || active.slice(0, a) !== selected.slice(0, s)) return false;
+  return namesSameModel(active.slice(a + 1), selected.slice(s + 1));
 }
 
 // A provider's concrete response id may add a release-date suffix to the

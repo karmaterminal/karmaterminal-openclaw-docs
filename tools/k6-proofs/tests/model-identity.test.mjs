@@ -107,6 +107,18 @@ test('active fallback to another model: FAIL even with a matching selection', ()
   assert.match(r.reason, /active fallback/);
 });
 
+test('the active model named by the provider response id is no fallback; another model or provider is', () => {
+  const selected = { modelProvider: 'github-copilot', model: 'claude-haiku-4.5' };
+  const active = (activeModel, activeModelProvider = 'github-copilot') =>
+    activeFallbackFromSessionMetadata({ ...selected, activeModel, activeModelProvider });
+  assert.equal(active('claude-haiku-4-5-20251001'), null);
+  assert.equal(active('claude-haiku-4.5'), null);
+  assert.equal(active('claude-haiku-4-6-20251001'), 'github-copilot/claude-haiku-4-6-20251001');
+  assert.equal(active('claude-haiku-4-5-turbo'), 'github-copilot/claude-haiku-4-5-turbo');
+  assert.equal(active('claude-sonnet-5'), 'github-copilot/claude-sonnet-5');
+  assert.equal(active('claude-haiku-4-5-20251001', 'anthropic'), 'anthropic/claude-haiku-4-5-20251001');
+});
+
 test('a run window that served more than one model: FAIL', () => {
   const r = classifyModelIdentity({ baseline: SOL, selected: SOL, served: SOL, servedConflict: true, complete: true });
   assert.equal(r.verdict, 'FAIL-candidate');

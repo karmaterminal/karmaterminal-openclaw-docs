@@ -8,6 +8,7 @@ import { loadManifestFromEnv, validateManifest } from '../lib/manifest-loader.js
 import { childSessionKeyForTokenOnly, compactTaskIdentityToken } from '../lib/row-child-correlation.mjs';
 import { createChildObserver, createPreflightGate, failClosedVerdict, reconcileChildIdentity } from '../lib/child-observer.mjs';
 import {
+  childReturnModel,
   activeFallbackFromSessionMetadata,
   classifyModelIdentity,
   modelFromSessionMetadata,
@@ -38,7 +39,6 @@ const SERVED_HISTORY_MAX_ATTEMPTS = 15;
 const POST_DISPATCH_EVIDENCE_GATE_MS = Number(__ENV.OPENCLAW_MIN_DELEGATE_EVIDENCE_DELAY_MS || 1500);
 
 function boolEnv(name) { return (__ENV[name] || '').toLowerCase() === 'true'; }
-function escapeRegex(value) { return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 function invocationCfg() {
   const inv = manifest?.invocation || {};
   const requested = resolveRequestedModel(__ENV.OPENCLAW_ALT_MODEL, inv.model);
@@ -260,10 +260,10 @@ export default function () {
             if ((Date.now() - (evidence.dispatch_accepted_at_ms || Date.now())) < POST_DISPATCH_EVIDENCE_GATE_MS) return;
             if (eventStr.includes('MODEL-CHAINED-PARENT-SCHEDULED')) console.log('✓ parent scheduled sentinel observed');
             if (eventStr.includes(`MODEL-CHAINED-DEPTH1-SCHEDULED ${rowNonce}`)) { evidence.depth_1_child_observed = true; evidence.depth_1_scheduled_inner = true; console.log('✓ depth-1 scheduled depth-2 sentinel observed'); }
-            const depth2Return = eventStr.match(new RegExp('MODEL-CHAINED-DEPTH2\\s+' + escapeRegex(rowNonce) + '\\s+MODEL\\s+([A-Za-z0-9_.\\/-]+)'));
+            const depth2Return = childReturnModel(eventStr, 'MODEL-CHAINED-DEPTH2', rowNonce);
             if (depth2Return) {
               evidence.return_payload = true;
-              evidence.depth_2_self_reported_model = normalizeModel(depth2Return[1]);
+              evidence.depth_2_self_reported_model = normalizeModel(depth2Return);
               requestServed(500);
               console.log('✓ depth-2 return observed (self-report is auxiliary, not used for equality)');
             }

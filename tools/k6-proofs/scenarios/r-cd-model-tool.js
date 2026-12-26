@@ -12,6 +12,7 @@ import {
 } from '../lib/row-child-correlation.mjs';
 import { createChildObserver, createPreflightGate, failClosedVerdict, reconcileChildIdentity } from '../lib/child-observer.mjs';
 import {
+  childReturnModel,
   activeFallbackFromSessionMetadata,
   classifyModelIdentity,
   modelFromSessionMetadata,
@@ -42,7 +43,6 @@ const HARNESS_MARKER = '[k6-proof-harness]';
 const SERVED_HISTORY_MAX_ATTEMPTS = 15;
 
 function boolEnv(name) { return (__ENV[name] || '').toLowerCase() === 'true'; }
-function escapeRegex(value) { return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 let finalEvidence = null;
 
 export default function() {
@@ -314,10 +314,10 @@ export default function() {
               evidence.parent_scheduled_sentinel = true;
               console.log('✓ parent scheduled sentinel observed');
             }
-            const childMatch = eventStr.match(new RegExp('MODEL-TOOL-CHILD\\s+' + escapeRegex(rowNonce) + '\\s+MODEL\\s+([A-Za-z0-9_.\\/-]+)'));
+            const childMatch = childReturnModel(eventStr, 'MODEL-TOOL-CHILD', rowNonce);
             if (childMatch) {
               evidence.return_payload = true;
-              evidence.child_self_reported_model = normalizeModel(childMatch[1]);
+              evidence.child_self_reported_model = normalizeModel(childMatch);
               evidence.child_self_reported_model_source = 'auxiliary child runtime-context self-report (not used for equality)';
               requestServed(500);
               console.log('✓ MODEL-TOOL-CHILD return payload observed');

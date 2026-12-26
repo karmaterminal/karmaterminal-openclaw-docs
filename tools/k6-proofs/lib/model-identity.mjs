@@ -12,6 +12,20 @@ export function normalizeModel(value) {
   return String(value ?? '').trim().replace(/[.,;:]+$/, '');
 }
 
+/**
+ * The model id in a child's `<marker> <nonce> MODEL <provider/model>` line, or
+ * null. It shows that the child's return came through; what served the child is
+ * read from its saved run (servedReceiptFromHistory). The word MODEL may be
+ * missing: on 2026-12-26 claude-haiku-4.5 wrote the id straight after the nonce,
+ * and a return that had reached the parent was counted as absent. The harness's
+ * own `MODEL <provider/model>` placeholder is no id.
+ */
+export function childReturnModel(text, marker, nonce) {
+  const literal = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const id = '[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+';
+  return String(text).match(new RegExp(`${literal(marker)}\\s+${literal(nonce)}\\s+(?:MODEL\\s+)?(${id})`))?.[1] ?? null;
+}
+
 /** provider/model from a sessions.describe `session` object, or null when absent. */
 export function modelFromSessionMetadata(session) {
   const model = normalizeModel(session?.model);

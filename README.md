@@ -8,6 +8,15 @@ Public, citable home for **evidence + test results + design materials** that nee
 
 The RFCs themselves ship with their feature, in-tree on the upstream PR. This repo holds the **out-of-tree evidence** the RFCs cite.
 
+## Continuation proof target
+
+The next exact pure-feature target for [openclaw/openclaw#129388](https://github.com/openclaw/openclaw/pull/129388) is
+[`695f9e87608c6fac7f829f2fa86c1850590940b9`](PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/README.md).
+This is a target pin, **not a completed proof corpus or deployment claim**.
+Its [machine-readable identity record](PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/target.json)
+keeps product, upstream baseline and harness identities separate. Historical
+proof corpora and their verdicts retain their original build bindings.
+
 ## Scope discipline
 
 This is a **deliberately curated public surface**. Only content that is directly linked-from-an-upstream-PR-RFC belongs here. Internal frond memos, lane-journal scratch, dev-detritus, and operational coordination materials stay in `karmaterminal/openclaw-bootstrap` (private).

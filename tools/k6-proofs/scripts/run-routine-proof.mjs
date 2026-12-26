@@ -11,7 +11,29 @@ const ROOT = resolve(HERE, '../../..');
 const SHA = /^[a-f0-9]{40}$/u;
 const ID = /^[a-zA-Z0-9][a-zA-Z0-9._:@/-]*$/u;
 const FIELDS = ['candidateSha', 'runtimeSha', 'docsSha', 'gatewayWs', 'unit', 'seat',
-  'session', 'rows', 'requiredDepth', 'expectedDepth'];
+  'session', 'rows', 'requiredDepth', 'expectedDepth', 'defaultModel', 'alternateModel'];
+const MODEL = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.:/-]+$/u;
+const OVERRIDE_ROWS = new Set(['R-CD-MODEL-TOOL', 'R-CD-MODEL-TOKEN', 'R-CD-MODEL-CHAINED-ALT']);
+
+function validateModels(binding, inherited) {
+  if (['OPENCLAW_ALT_MODEL', 'OPENCLAW_EXPECTED_MODEL'].some((key) => Object.hasOwn(inherited, key))) {
+    throw new Error('model overrides must be supplied in the binding');
+  }
+  for (const key of ['defaultModel', 'alternateModel']) {
+    if (Object.hasOwn(binding, key) &&
+        (typeof binding[key] !== 'string' || binding[key] !== binding[key].trim() || !MODEL.test(binding[key]))) {
+      throw new Error('model fields require exact provider/model IDs');
+    }
+  }
+  const needsAlternate = binding.rows.some((row) => OVERRIDE_ROWS.has(row));
+  if ((needsAlternate || Object.hasOwn(binding, 'alternateModel')) &&
+      (!binding.defaultModel || !binding.alternateModel)) {
+    throw new Error('override model rows require defaultModel and alternateModel');
+  }
+  if (binding.alternateModel && binding.alternateModel.toLowerCase() === binding.defaultModel.toLowerCase()) {
+    throw new Error('alternate model must differ from default model');
+  }
+}
 
 function rowDeclarations() {
   const directory = join(HERE, '../manifests');
@@ -71,6 +93,7 @@ export function bindingEnvironment(binding, inherited = {}, tokenBudget) {
       throw new Error('row requires a different execution route');
     }
   }
+  validateModels(binding, inherited);
   for (const key of ['requiredDepth', 'expectedDepth']) {
     if (!Number.isSafeInteger(binding[key]) || binding[key] < 1) throw new Error(`invalid ${key}`);
   }
@@ -93,6 +116,8 @@ export function bindingEnvironment(binding, inherited = {}, tokenBudget) {
     if (inherited[key] !== undefined) env[key] = inherited[key];
   }
   if (budget !== undefined) env.OPENCLAW_PROOFS_TOKEN_BUDGET = budget;
+  if (binding.defaultModel !== undefined) env.OPENCLAW_EXPECTED_MODEL = binding.defaultModel;
+  if (binding.alternateModel !== undefined) env.OPENCLAW_ALT_MODEL = binding.alternateModel;
   return Object.assign(env, {
     OPENCLAW_GATEWAY_TOKEN: inherited.OPENCLAW_GATEWAY_TOKEN,
     OPENCLAW_CANDIDATE_SHA: binding.candidateSha, OPENCLAW_RUNTIME_SHA: binding.runtimeSha,

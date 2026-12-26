@@ -13,6 +13,47 @@ const binding = {
 };
 const inherited = { PATH: '/usr/bin:/bin', OPENCLAW_GATEWAY_TOKEN: 'test-only-gateway-token',
   OPENAI_API_KEY: 'not-to-forward', GITHUB_TOKEN: 'not-to-forward', OPENCLAW_RUNTIME_SHA: 'ambient' };
+const models = { defaultModel: 'github-copilot/claude-sonnet-5', alternateModel: 'github-copilot/claude-haiku-4.5' };
+const overrideRows = ['R-CD-MODEL-TOOL', 'R-CD-MODEL-TOKEN', 'R-CD-MODEL-CHAINED-ALT'];
+
+for (const row of overrideRows) {
+  for (const execute of [false, true]) test(`${row} requires explicit distinct models before readiness, execute=${execute}`, (t) => {
+    for (const fields of [{}, { defaultModel: models.defaultModel }, { alternateModel: models.alternateModel },
+      { ...models, alternateModel: models.defaultModel }, { ...models, alternateModel: 'alias' },
+      { ...models, defaultModel: '' }, { ...models, alternateModel: ' github-copilot/claude-haiku-4.5' },
+      { ...models, alternateModel: null }, { ...models, defaultModel: 42 },
+      { ...models, alternateModel: models.defaultModel.toUpperCase() },
+      { ...models, alternateModel: `${models.alternateModel}\n` }]) {
+      assert.throws(() => launch({ ...binding, ...fields, rows: ['R-CD-1', row] }, {
+        outDir: fixture(t), inherited, execute, run: () => assert.fail('must refuse before child'),
+      }), /model/);
+    }
+  });
+  test(`${row} preserves binding model IDs in both child environments`, (t) => {
+    const calls = [];
+    launch({ ...binding, ...models, rows: [row] }, { outDir: fixture(t), inherited, execute: true,
+      verify: () => ({ valid: true }), run: (...args) => {
+        calls.push(args); return { status: 0, stdout: '{}' };
+      } });
+    assert.equal(calls.length, 2);
+    for (const call of calls) {
+      assert.equal(call[2].env.OPENCLAW_ALT_MODEL, models.alternateModel);
+      assert.equal(call[2].env.OPENCLAW_EXPECTED_MODEL, models.defaultModel);
+      assert.equal(call[2].env.OPENAI_API_KEY, undefined);
+      assert.equal(call[2].env.GITHUB_TOKEN, undefined);
+    }
+  });
+}
+
+test('base rows remain model-field optional; explicit or ambient malformed overrides refuse', () => {
+  assert.equal(bindingEnvironment(binding, inherited).OPENCLAW_ALT_MODEL, undefined);
+  for (const key of ['OPENCLAW_ALT_MODEL', 'OPENCLAW_EXPECTED_MODEL']) {
+    for (const value of ['', 'alias', models.alternateModel]) {
+      assert.throws(() => bindingEnvironment({ ...binding, ...models }, { ...inherited, [key]: value }), /model/);
+    }
+  }
+  assert.throws(() => bindingEnvironment({ ...binding, alternateModel: 'alias' }, inherited), /model/);
+});
 function fixture(t) {
   const outDir = mkdtempSync(join(tmpdir(), 'routine-proof-test-'));
   t.after(() => rmSync(outDir, { recursive: true, force: true }));
@@ -25,7 +66,7 @@ test('all existing catalog declarations retain their execution-class admission',
   let excluded = 0;
   for (const file of readdirSync(directory).filter((name) => name.endsWith('.json'))) {
     const manifest = JSON.parse(readFileSync(new URL(file, directory)));
-    const action = () => bindingEnvironment({ ...binding, rows: [manifest.rowId] }, inherited);
+    const action = () => bindingEnvironment({ ...binding, ...models, rows: [manifest.rowId] }, inherited);
     if (/^R-[A-Z0-9-]+$/u.test(manifest.rowId) &&
         manifest.scenario?.status === 'runnable' && manifest.transport === 'websocket' &&
         manifest.liveRunSafety?.classification === 'k6-runnable' &&

@@ -44,6 +44,21 @@ function fixture(t, rows = [selfRow]) {
 }
 
 for (const execute of [false, true]) {
+  for (const row of ['R-CD-MODEL-TOOL', 'R-CD-MODEL-TOKEN', 'R-CD-MODEL-CHAINED-ALT']) {
+    test(`CLI model validation refuses before artifacts: ${row}, execute=${execute}`, (t) => {
+      for (const models of [{}, { defaultModel: 'github-copilot/claude-sonnet-5', alternateModel: 'github-copilot/claude-sonnet-5' }]) {
+        const f = fixture(t, [row]);
+        const file = join(f.root, 'binding.json');
+        writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file)), ...models }));
+        const result = f.run(execute);
+        assert.equal(result.status, 2, result.stderr);
+        for (const artifact of ['readiness-marker', 'runner-marker', 'out']) {
+          assert.equal(existsSync(join(f.root, artifact)), false, artifact);
+        }
+        assert.equal((result.stdout + result.stderr).includes(token), false);
+      }
+    });
+  }
   test(`declared self-continuation row resolves despite filename mismatch, execute=${execute}`, (t) => {
     const f = fixture(t);
     assert.equal(existsSync(join(f.local, `manifests/${selfRow.toLowerCase()}.json`)), false);

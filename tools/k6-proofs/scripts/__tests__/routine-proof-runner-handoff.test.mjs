@@ -6,6 +6,33 @@ import { fileURLToPath } from 'node:url';
 import { RUNNER_CANDIDATE_SHA, runRowThroughRunner } from './helpers/row-runner-fixture.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
+const modelBinding = { defaultModel: 'github-copilot/claude-sonnet-5', alternateModel: 'github-copilot/claude-haiku-4.5' };
+
+async function assertModelHandoff(beforeCommit = null) {
+  const fixture = await runRowThroughRunner(root, {
+    rowId: 'R-CD-MODEL-TOOL', evidence: { row: 'R-CD-MODEL-TOOL' }, routineLauncher: true,
+    modelBinding, beforeCommit,
+    tempo: (_url, response) => response.writeHead(200).end('{"traces":[]}'),
+  });
+  try {
+    assert.equal(await readFile(join(fixture.root, 'k6-model-env.txt'), 'utf8'),
+      `${modelBinding.alternateModel}\n${modelBinding.defaultModel}\n`);
+  } finally { await fixture.cleanup(); }
+}
+
+test('explicit model binding reaches stub k6 through real launcher and canonical snapshot runner', { timeout: 90000 }, async () => {
+  await assertModelHandoff();
+});
+
+test('removing only alternate handoff breaks the composed boundary control', { timeout: 90000 }, async () => {
+  await assert.rejects(assertModelHandoff(async ({ proofsDir }) => {
+    const file = join(proofsDir, 'scripts/run-routine-proof.mjs');
+    const original = await readFile(file, 'utf8');
+    const changed = original.replace('  if (binding.alternateModel !== undefined) env.OPENCLAW_ALT_MODEL = binding.alternateModel;\n', '');
+    assert.notEqual(changed, original);
+    await writeFile(file, changed);
+  }), { code: 'ERR_ASSERTION' });
+});
 
 test('real launcher refuses a row without declared token requirement before readiness', { timeout: 90000 }, async () => {
   let fixture;

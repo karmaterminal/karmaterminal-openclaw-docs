@@ -41,6 +41,31 @@ no provider credentials and does not read runner-local config/auth stores.
 Readiness does query the target gateway's config projection. Ambient
 `HARNESS_CLIENT_ID`/`HARNESS_CLIENT_MODE`, including empty values, are refused.
 
+For `R-CD-MODEL-TOOL`, `R-CD-MODEL-TOKEN`, or `R-CD-MODEL-CHAINED-ALT`, add
+`defaultModel` and `alternateModel` to the binding. Both are exact, nonempty
+`provider/model` IDs (not aliases or padded strings), and must differ beyond case. For example:
+
+```json
+{
+  "defaultModel": "github-copilot/claude-sonnet-5",
+  "alternateModel": "github-copilot/claude-haiku-4.5"
+}
+```
+
+These fields are public model identifiers, not credentials. Missing or malformed
+fields, or an alternate equal to the declared default, refuse before readiness
+in both modes, including mixed row selections. Base rows need neither field.
+An explicit alternate on any selection requires the default too. Ambient
+`OPENCLAW_ALT_MODEL` and `OPENCLAW_EXPECTED_MODEL` are refused, even when empty;
+put the intent in the binding rather than relying on inherited settings.
+The launcher forwards `alternateModel` as `OPENCLAW_ALT_MODEL` and `defaultModel`
+as `OPENCLAW_EXPECTED_MODEL` to readiness and the canonical runner. It does not
+configure the target's default or prove model availability. The default-model row
+uses the expected-model pin; other rows retain their own served-model checks.
+The IDs must be accessible and their actual served identities verified on the
+admitted target; fallback or a missing receipt is not a PASS. These fields are
+not additional fields in the signed readiness contract and do not attest serving.
+
 ## Credential/source trust boundary
 
 Before calling this launcher, trust the **local launcher and its imports,

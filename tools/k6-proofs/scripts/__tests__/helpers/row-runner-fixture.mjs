@@ -46,7 +46,7 @@ function shellQuote(value) {
  * @param {(harness: {proofsDir: string}) => Promise<void>} [options.beforeCommit]
  *   edit the harness checkout before it is committed as the approved docs ref
  */
-export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict = 'PASS-candidate', tempo, beforeCommit = null, routineLauncher = false, tokenBudget, launcherArgs = [], expectBudgetRefusal = false }) {
+export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict = 'PASS-candidate', tempo, beforeCommit = null, routineLauncher = false, tokenBudget, launcherArgs = [], expectBudgetRefusal = false, modelBinding = {} }) {
   const root = await mkdtemp(path.join(tmpdir(), 'row-runner-fixture-'));
   const bin = path.join(root, 'bin');
   const out = path.join(root, 'out');
@@ -76,7 +76,7 @@ export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict
     await writeExecutable(path.join(bin, 'openclaw'), '#!/bin/sh\nprintf \'%s\\n\' \'{"enabled":true,"maxChainLength":3,"maxDelegatesPerTurn":3,"costCapTokens":3}\'\n');
     await writeExecutable(path.join(bin, 'hostname'), `#!/bin/sh\nprintf '%s\\n' ${SEAT}\n`);
     await writeExecutable(path.join(bin, 'journalctl'), '#!/bin/sh\ncase " $* " in *" --show-cursor "*) printf \'%s\\n\' \'-- cursor: row-runner-fixture\' ;; esac\n');
-    await writeExecutable(path.join(bin, 'k6'), `#!/bin/sh\nif [ "\${1:-}" = version ]; then printf '%s\\n' 'k6 v2.0.0'; exit 0; fi\ncat ${shellQuote(k6Output)}\n`);
+    await writeExecutable(path.join(bin, 'k6'), `#!/bin/sh\nif [ "\${1:-}" = version ]; then printf '%s\\n' 'k6 v2.0.0'; exit 0; fi\nprintf '%s\\n%s\\n' "\${OPENCLAW_ALT_MODEL:-}" "\${OPENCLAW_EXPECTED_MODEL:-}" > ${shellQuote(path.join(root, 'k6-model-env.txt'))}\ncat ${shellQuote(k6Output)}\n`);
     const env = { ...process.env };
     // An ambient isolated-gateway service name would make the collector query a
     // different service than the fixture's seat convention.
@@ -98,6 +98,8 @@ export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict
       OPENCLAW_SEAT_NAME: SEAT,
     });
     delete env.OPENCLAW_PROOFS_TOKEN_BUDGET;
+    delete env.OPENCLAW_ALT_MODEL;
+    delete env.OPENCLAW_EXPECTED_MODEL;
     if (tokenBudget !== undefined) env.OPENCLAW_PROOFS_TOKEN_BUDGET = tokenBudget;
     let result;
     let command = 'bash';
@@ -112,6 +114,7 @@ export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict
         unit: env.OPENCLAW_GATEWAY_UNIT, seat: SEAT,
         session: 'agent:main:proof-disposable-runner-fixture', rows: [rowId],
         requiredDepth: 2, expectedDepth: 5,
+        ...modelBinding,
       }));
       await chmod(out, 0o700);
       command = process.execPath;

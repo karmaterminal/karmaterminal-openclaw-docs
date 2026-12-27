@@ -1,5 +1,11 @@
 #!/usr/bin/env node
 /**
+ * The product is the one commit RRA_PINNED names (lib/recipient-authority-row.mjs). It moved from j12′
+ * to 65efc50f on 27 December 2026. "j12′" below is the pin before that, now refused like every other
+ * commit; docs/R-CD-RECIPIENT-AUTHORITY.md, "The move to 65efc50f", says what changed in between.
+ * The target is one of two exact folders (DISPOSABLE_LAYOUTS): $HOME/proof-gw/comp-<sha8>, or the proof
+ * Gateway signed in with GitHub Copilot, $HOME/proof-gw-129388/copilot-<sha8>.
+ *
  * run-recipient-authority-row.mjs: the control for R-CD-RECIPIENT-AUTHORITY, the live isolated-gateway
  * row (🌊's ruling, room msg 1567077062139838485; docs#536), pinned to j12′
  * a22bd9c05c4a7a9c86e72a132cb7939e399104cb, the merged head with the delegate dispatch grant and the
@@ -68,7 +74,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { canonicalJson } from '../lib/canonical-json.mjs';
-import { evaluateDisposableTarget, sha256 } from '../lib/return-covenant-restart-control.mjs';
+import { DISPOSABLE_LAYOUTS, evaluateDisposableTarget, sha256 } from '../lib/return-covenant-restart-control.mjs';
 import { sealSignedObserverReceipt, validateSignedObserverReceiptIntegrity } from '../lib/signed-observer-receipt.mjs';
 import {
   RRA_CASES,
@@ -428,9 +434,16 @@ function readObserverKey(file, proofGwDir, refuse) {
   }
 }
 
+/** The folder's own name picks its layout. Every check of that layout is then exact. */
+export function disposableLayoutFor(proofGwDir) {
+  const copilot = typeof proofGwDir === 'string' && path.basename(proofGwDir).startsWith(`${DISPOSABLE_LAYOUTS.copilot.prefix}-`);
+  return copilot ? DISPOSABLE_LAYOUTS.copilot : DISPOSABLE_LAYOUTS.comp;
+}
+
 function isolatedEnv(target, platform) {
   return {
-    HOME: platform.home(),
+    // The Copilot proof Gateway has a home of its own; its Gateway and its CLI never see the seat's.
+    HOME: target.homeDir ?? platform.home(),
     PATH: '/usr/local/bin:/usr/bin:/bin',
     OPENCLAW_STATE_DIR: target.stateDir,
     OPENCLAW_CONFIG_PATH: target.configPath,
@@ -454,7 +467,7 @@ export function evaluateRecipientAuthorityTarget(options, platform = defaultPlat
     // Becomes true only once the control's own process owns the listener.
     gatewayStartedByHarness: false,
   };
-  if (!gates.candidatePinned) refuse('candidate-not-pinned', `the candidate must be j12′ ${RRA_PINNED}, the merged head`);
+  if (!gates.candidatePinned) refuse('candidate-not-pinned', `the candidate must be the pinned product ${RRA_PINNED}`);
   if (!isSha40(options.docsSha)) refuse('docs-sha-invalid', '--docs-sha must be the 40-hex docs harness commit');
   if (typeof options.artifactDir !== 'string' || !path.isAbsolute(options.artifactDir)) refuse('artifact-dir-invalid', '--artifact-dir must be absolute');
   const disposable = evaluateDisposableTarget({
@@ -466,11 +479,12 @@ export function evaluateRecipientAuthorityTarget(options, platform = defaultPlat
     pathApi: path,
     portListening: platform.portListening,
     unitState: platform.unitState,
+    layout: disposableLayoutFor(options.proofGwDir),
   });
   refusals.push(...disposable.refusals);
   const target = disposable.target;
   gates.buildInfoCommit = target.stageBuild?.commit ?? null;
-  gates.stateIsolated = !disposable.refusals.some((entry) => /^(state-dir|stage-dir-live|home-invalid)/u.test(entry.code)) && Boolean(target.stateDir);
+  gates.stateIsolated = !disposable.refusals.some((entry) => /^(state-dir|stage-dir-live|home-invalid|own-home)/u.test(entry.code)) && Boolean(target.stateDir);
   let config = null;
   try {
     config = JSON.parse(readFileSync(target.configPath, 'utf8'));

@@ -1,9 +1,9 @@
 // R-CD-RECIPIENT-AUTHORITY dry run against the mock-gateway pattern (helpers/k6-node-runtime.mjs).
 //
 // The real case driver (scenarios/r-cd-recipient-authority.js) runs in Node against a scripted
-// gateway shaped like the public surface of the merged j12′ (a22bd9c05c): hello-ok, sessions.*,
-// session.visibility.set, session.members.*, config.get/patch, chat.history with Tool Search
-// dispatch_action rows for continue_delegate and continue_work. The control's own
+// gateway shaped like the public surface of the pinned product (65efc50f): hello-ok, sessions.*,
+// session.visibility.set, session.members.*, config.get/patch, chat.history with direct rows for
+// continue_delegate and continue_work and Tool Search dispatch_action rows for sessions. The control's own
 // assembleCaseRecord then joins the evidence with scripted j12′ gateway log lines (the router's
 // Delivered to line, the [continuation:return-refused] line at each case's pinned stage, the
 // [continuation:work-refused] line at stage=wake) and an epoch timeline, and
@@ -216,8 +216,8 @@ function gatewayFor(world, sessions = {}) {
           // (continue-work-tool.ts:84-110).
           const reason = /reason:"([^"]+)"/.exec(message)[1];
           nonce = /Proof wake (\S+):/.exec(reason)[1];
-          push(p.key, toolCall('w1', 'dispatch_action', { id: 'openclaw:core:continue_work', args: { reason, delaySeconds: 30 } }, 'run-e'));
-          push(p.key, toolResult('w1', 'dispatch_action', { status: 'scheduled', delaySeconds: 30 }, 'run-e'));
+          push(p.key, toolCall('w1', 'continue_work', { reason, delaySeconds: 30 }, 'run-e'));
+          push(p.key, toolResult('w1', 'continue_work', { status: 'scheduled', delaySeconds: 30, note: 'Request recorded, not a guaranteed wake. Scheduling is checked when this reply ends.' }, 'run-e'));
           if (world.retry) push(p.key, toolCall('w2', 'continue_work', { reason, delaySeconds: 5 }, 'run-e'));
           return ok({ runId: 'run-e' });
         }
@@ -227,20 +227,28 @@ function gatewayFor(world, sessions = {}) {
           push(p.key, toolResult('o1', 'dispatch_action', { status: 'updated' }, 'run-ops'));
           return ok({ runId: 'run-ops' });
         }
-        const task = /task:"([\s\S]*?)", mode:/.exec(message)[1];
-        const mode = /mode:"([^"]+)"/.exec(message)[1];
-        const targetSessionKey = /targetSessionKey:"([^"]+)"/.exec(message)[1];
+        const task = /task[=:]"([\s\S]*?)", mode[=:]/.exec(message)[1];
+        const mode = /mode[=:]"([^"]+)"/.exec(message)[1];
+        const targetSessionKey = /targetSessionKey[=:]"([^"]+)"/.exec(message)[1];
         parentKey = p.key;
-        push(p.key, toolCall('c1', 'dispatch_action', { id: 'openclaw:core:continue_delegate', args: { task, mode, delaySeconds: 30, targetSessionKey } }, 'run-d'));
-        if (policy === 'disabled') {
-          push(p.key, toolResult('c1', 'dispatch_action', 'cross-session continuation targeting is disabled by agents.defaults.continuation.crossSessionTargeting. Use the default return target.', 'run-d', true));
-          // A model following the error's advice retries with the default return target.
-          if (world.retry) push(p.key, toolCall('c2', 'dispatch_action', { id: 'openclaw:core:continue_delegate', args: { task, mode } }, 'run-d'));
+        // The scripted model does what it is told. continue_delegate is direct-only at 65efc50f, so a
+        // dispatch that sends it through Tool Search is refused (src/agents/tool-search.ts:310-324).
+        if (/tool_search|dispatch_action/.test(message)) {
+          push(p.key, toolCall('c0', 'dispatch_action', { id: 'continue_delegate', args: { task, mode, delaySeconds: 30, targetSessionKey } }, 'run-d'));
+          push(p.key, toolResult('c0', 'dispatch_action', 'This tool is already available directly, not through the tool catalog. Call it directly by its declared name with its declared parameters.', 'run-d', true));
           return ok({ runId: 'run-d' });
         }
-        // The scheduled result reports what the tool accepted (continue-delegate-tool.ts:436-449).
-        push(p.key, toolResult('c1', 'dispatch_action', { status: 'scheduled', mode: world.resultMode ?? mode, delaySeconds: 30 }, 'run-d'));
-        if (world.retry) push(p.key, toolCall('c2', 'dispatch_action', { id: 'openclaw:core:continue_delegate', args: { task, mode, targetSessionKey: p.key } }, 'run-d'));
+        push(p.key, toolCall('c1', 'continue_delegate', { task, mode, delaySeconds: 30, targetSessionKey }, 'run-d'));
+        if (policy === 'disabled') {
+          // The embedded runner's error result (src/agents/agent-tool-definition-adapter.ts:72-90).
+          push(p.key, toolResult('c1', 'continue_delegate', { status: 'error', tool: 'continue_delegate', error: 'cross-session continuation targeting is disabled by agents.defaults.continuation.crossSessionTargeting. Use the default return target.' }, 'run-d', true));
+          // A model following the error's advice retries with the default return target.
+          if (world.retry) push(p.key, toolCall('c2', 'continue_delegate', { task, mode }, 'run-d'));
+          return ok({ runId: 'run-d' });
+        }
+        // The scheduled result reports what the tool accepted (continue-delegate-tool.ts:440-453).
+        push(p.key, toolResult('c1', 'continue_delegate', { status: 'scheduled', mode: world.resultMode ?? mode, delaySeconds: 30 }, 'run-d'));
+        if (world.retry) push(p.key, toolCall('c2', 'continue_delegate', { task, mode, targetSessionKey: p.key }, 'run-d'));
         if (spec.expectChild !== false) {
           childSpawned = true;
           sessions[CHILD] = { messages: [user(`[Subagent Task]\n\n${task}`)] };
@@ -1530,11 +1538,58 @@ test('dry run: (w5) a model echo of RCDRA-WOKE alone is not evidence of adoption
 });
 
 test('dry run: outside the control the scenario refuses before it sends a frame', async () => {
-  // 2907e656 is the grant's head, the row's pin until a22bd9c05c: history, refused like any other SHA.
-  for (const env of [{ OPENCLAW_RCD_RA_RUN: '' }, { OPENCLAW_CANDIDATE_SHA: 'f15237ec921879d918482cdf372b0718d4c1aab9' }, { OPENCLAW_CANDIDATE_SHA: '2907e656a892c0efa93821670e9488c07be12c17' }, { OPENCLAW_RCD_RA_CASE: 'stale' }, { OPENCLAW_RCD_RA_PHASE: 'observe' }]) {
+  // 2907e656 and a22bd9c05c are former pins: history, refused like any other SHA. So is a short or
+  // upper-case form of the pin itself: only the exact full commit is the pin.
+  for (const env of [{ OPENCLAW_RCD_RA_RUN: '' }, { OPENCLAW_CANDIDATE_SHA: 'f15237ec921879d918482cdf372b0718d4c1aab9' }, { OPENCLAW_CANDIDATE_SHA: '2907e656a892c0efa93821670e9488c07be12c17' }, { OPENCLAW_CANDIDATE_SHA: rowLib.RRA_J12P }, { OPENCLAW_CANDIDATE_SHA: RRA_PINNED.slice(0, 8) }, { OPENCLAW_CANDIDATE_SHA: RRA_PINNED.toUpperCase() }, { OPENCLAW_RCD_RA_CASE: 'stale' }, { OPENCLAW_RCD_RA_PHASE: 'observe' }]) {
     const { evidence, frames } = await fire('revoked-visibility', {}, { env });
     assert.ok(evidence.refusals.length > 0, JSON.stringify(env));
-    if (env.OPENCLAW_CANDIDATE_SHA) assert.deepEqual(evidence.refusals, ['candidate is not j12′'], JSON.stringify(env));
+    if (env.OPENCLAW_CANDIDATE_SHA) assert.deepEqual(evidence.refusals, ['candidate is not the pinned product'], JSON.stringify(env));
     assert.equal(frames.length, 0, JSON.stringify(env));
   }
+});
+
+// The move to 65efc50f: continue_delegate is direct-only, so the dispatch must ask for a direct call.
+test('dry run: every delegate case asks for a direct continue_delegate call; one sent through Tool Search is refused and never PASS', async () => {
+  for (const caseId of RRA_CASE_IDS.filter((id) => RRA_CASES[id].tool !== 'continue_work')) {
+    const { frames } = await fire(caseId, { ack: 'wake' });
+    const dispatches = frames.filter((frame) => frame.method === 'sessions.send' && frame.params.key.includes('-parent-'));
+    assert.equal(dispatches.length, 1, caseId);
+    const { message } = dispatches[0].params;
+    assert.match(message, /^\[k6-proof-harness\] Call continue_delegate with task="RCDRA:[^"]+", mode="(silent|silent-wake)", delaySeconds=30, targetSessionKey="agent:main:r-cd-ra-[a-z0-9-]+"\. /, caseId);
+    assert.doesNotMatch(message, /tool_search|dispatch_action/, caseId);
+  }
+  // The former wording against the same product: the refused call is the case's call, and not accepted.
+  const scripted = gatewayFor({ caseId: 'allowed', ack: 'wake' });
+  const former = (frame) => (frame?.method === 'sessions.send' && /^\[k6-proof-harness\] Call continue_delegate/.test(String(frame.params?.message))
+    ? scripted({ ...frame, params: { ...frame.params, message: frame.params.message.replace('Call continue_delegate with', 'Use tool_search to discover the deferred continue_delegate tool, then call dispatch_action with') } })
+    : scripted(frame));
+  const { drive, graded } = await grade('allowed', { ack: 'wake' }, {}, former);
+  assert.equal(drive.dispatch.accepted, false);
+  assert.equal(graded.verdict, 'MISSING-candidate');
+  assert.ok(graded.missing.includes('dispatch-not-accepted'), JSON.stringify(graded.missing));
+});
+
+// The move to 65efc50f: chat.history answers UNAVAILABLE when a run changed the session during the read.
+test('dry run: a chat.history read that a run changed is asked again, at most five times; any other failure is not', async () => {
+  const CHANGED = 'session run changed while reading history; reload the conversation';
+  // revoked-visibility's transition phase reads the target once before it sends the transition.
+  const withFailure = async (failures, message) => {
+    const gateway = gatewayFor({ caseId: 'revoked-visibility' });
+    const drive = await fire('revoked-visibility', {}, { gateway });
+    let left = failures;
+    const flaky = (frame) => {
+      if (frame?.method === 'chat.history' && left > 0 && frame.params.sessionKey === drive.evidence.keys.target) {
+        left -= 1;
+        return [{ type: 'res', id: frame.id, ok: false, error: { code: 'UNAVAILABLE', message } }];
+      }
+      return gateway(frame);
+    };
+    return (await fire('revoked-visibility', {}, { phase: 'transition', state: drive.evidence, gateway: flaky, clockStart: drive.clock + 1_000 })).evidence;
+  };
+  for (const left of [1, 5]) {
+    const evidence = await withFailure(left, CHANGED);
+    assert.deepEqual(evidence.pre_transition_obs && [evidence.pre_transition_obs.ackRuns, evidence.pre_transition_obs.foreignRuns], [0, 0], `${left} changed reads, then the page`);
+  }
+  assert.equal((await withFailure(6, CHANGED)).pre_transition_obs, null, 'a sixth is no transcript');
+  assert.equal((await withFailure(1, 'session changed while reading history; reload the conversation')).pre_transition_obs, null, 'another failure is not asked again');
 });

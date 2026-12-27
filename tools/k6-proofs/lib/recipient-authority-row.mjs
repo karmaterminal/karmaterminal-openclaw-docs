@@ -3,6 +3,10 @@
  * 1567077062139838485, 2026-11-03; bound issue karmaterminal/karmaterminal-openclaw-docs#536),
  * re-anchored to j12′, the explicit-refusal successor (🌊's ruling, room msg 1567104742604406896).
  *
+ * The product is the one commit RRA_PINNED names, 65efc50f since 27 December 2026. The path:line anchors
+ * in this file, and the name j12′, are the pin before it, a22bd9c05c. The behaviour they cite was read
+ * again at 65efc50f: docs/R-CD-RECIPIENT-AUTHORITY.md, "The move to 65efc50f", has the lines there.
+ *
  * One disposable gateway, started by run-recipient-authority-row.mjs, runs each case as its own
  * receipt. A case drives a real continue_delegate with targetSessionKey from a model turn (the
  * R-CD-4 shape) plus the public gateway RPCs that change the target's recipient authority, and
@@ -56,7 +60,13 @@ import { hasExactSentinelText, heartbeatRespondCalls, heartbeatRespondResult, me
 
 export const RRA_ROW = 'R-CD-RECIPIENT-AUTHORITY';
 /**
- * j12′: the product this row is pinned to, the merged head with the delegate dispatch grant and the
+ * The candidate every case record, stage, setup receipt and scenario run must name, as an exact full
+ * commit. This line is the only place the pin is written: to move the row, compare the two products
+ * first (the row's doc says what to compare), then change it here. Every other commit is refused.
+ */
+export const RRA_PINNED = '65efc50fd0218b5b402ce5aa649b986b7f6e1abe';
+/**
+ * j12′, history: the pin until 65efc50f, the merged head with the delegate dispatch grant and the
  * incognito fanout refusal (karmaterminal/openclaw codeagent/j12prime-candidate). Every cite in a file
  * it changed was re-walked here. The refused chain it merged (e9dc1c31) was the row's interim pin,
  * the merged head before the grant (1ab5a73e) its pin until the grant, and the grant's head
@@ -66,8 +76,6 @@ export const RRA_J12P = 'a22bd9c05c4a7a9c86e72a132cb7939e399104cb';
 export const RRA_PIN_STATUS = 'merged';
 /** j12: the presentation product the row was first written to. The named baseline, never a pin. */
 export const RRA_J12 = '352f56029dc95c60149ab4aaa127226a861d0b3d';
-/** The candidate every case record must name. */
-export const RRA_PINNED = RRA_J12P;
 export const RRA_CASE_SCHEMA = 'openclaw.k6.recipient-authority-case.v1';
 export const RRA_ROW_VERDICT_SCHEMA = 'openclaw.k6.recipient-authority-row-verdict.v1';
 export const RRA_EVIDENCE_PREFIX = 'R_CD_RECIPIENT_AUTHORITY_EVIDENCE';

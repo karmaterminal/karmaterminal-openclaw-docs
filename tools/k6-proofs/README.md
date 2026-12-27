@@ -1530,7 +1530,7 @@ true at `2273ef64d5`.
 | R-CD-MODEL-TOKEN | `r-cd-model-token` | websocket/bracket-token | PASS-candidate; runnable candidate requiring row review |
 | R-CD-MODEL-TOOL | `r-cd-model-tool` | websocket/typed-tool | PASS on authoritative requested/observed match; mismatch FAIL; unavailable metadata PARTIAL |
 | R-CD-RETURN-COVENANT-AUTHORITY | `run-return-covenant-restart-control.mjs` | disposable-gateway restart/read-only | PASS-candidate only with the full receipt chain; manual-only restart control on a stopped proof-gw gateway, review required before fold |
-| R-CD-RECIPIENT-AUTHORITY | `run-recipient-authority-row.mjs` | websocket/typed-tool (disposable gateway at the merged j12′ a22bd9c05c) | work-revoked-visibility has its own unconditional probe; grading unchanged; owner fires a fresh whole 13 after 🌿's review. At `a22bd9c05c` (re-pinned; `2907e656` refused): 🕯's whole 13 `rra-3dd1c2a556ae087f` regraded 12 PASS, 1 MISSING: `work-revoked-visibility` proved its product claims but left its probe unanswered, so 🌊's ruling (a) (room msg 1567736961190596741) gives it its own hash-bound probe, `Reply exactly PROBE-OK <probeNonce>.` (SHA-256 `3cacb241…`), every other case keeping the shared conditional probe and `509c3feb…`. 🕯's whole 13 `rra-eaa61a458beaf344` before it graded MISSING; its `work-revoked-visibility` transition came before its capture, so the control now reads the election's capture in the store before it sends the transition, at most until `capturedAtMs + (resultDelaySeconds − 10 s)` (none by then: no transition, MISSING `capture-unread-before-transition`). At `2907e656`: 11/13 at `rra-a4d5318d426ad728`; fixes landed at `48656f61` (🌊's room msg 1567623059727458526: a parked case's transition sent only once the control witnessed its return's queued copy, the early-enqueue ordering pinned apart as a dry-run case; `allowed`'s probe-mediated fallback only after a woken run with no ack; 🌊's room msg 1567656724549075047: the probe's condition the target's context, as the priming's is); `663fafdc` was not a gate-3 PASS. MISSING until one run's thirteen cases grade, PASS-candidate only when every case's signed receipt does; manual-only, the control starts and owns an isolated proof-gw gateway, review required before fold |
+| R-CD-RECIPIENT-AUTHORITY | `run-recipient-authority-row.mjs` | websocket/typed-tool (disposable gateway at the pinned `65efc50f`) | Pinned to `65efc50f` since 27 December 2026 and not run there yet: MISSING until one run's thirteen cases grade, PASS-candidate only when every case's signed receipt does. All thirteen passed once at the pin before it, `a22bd9c05c`, which is now refused. Manual-only, the control starts and owns an isolated proof-gw gateway, review required before fold. How each case got its form: [the row's doc](docs/R-CD-RECIPIENT-AUTHORITY.md) |
 | R-CD-RETURN-OVERLAP | `r-cd-return-overlap` | offline/read-only | PASS-candidate; static committed-packet validator, no fresh gateway behavior |
 | R-CD-SILENT | `r-cd-silent` | websocket/typed-tool | PASS-candidate; runnable candidate requiring row review |
 | R-CD-TOKEN | `r-cd-token-bracket-delegate` | websocket/bracket-token | PASS-candidate; runnable candidate requiring row review |
@@ -1627,7 +1627,15 @@ is old-process restoration, never fresh-successor proof. Raw process output stay
 `<artifact-dir>.private`, which is never published. See
 [`docs/R-CD-RETURN-COVENANT-RESTART-CONTROL.md`](docs/R-CD-RETURN-COVENANT-RESTART-CONTROL.md).
 
-### R-CD-RECIPIENT-AUTHORITY live recipient-authority row at j12′
+### R-CD-RECIPIENT-AUTHORITY live recipient-authority row
+
+**The pin moved on 27 December 2026** to `65efc50fd0218b5b402ce5aa649b986b7f6e1abe`. The control, the
+scenario and the grade refuse every other commit, the pin before it (`a22bd9c05c`, "j12′") included. The
+row has not run at the new pin, so it is MISSING; at `a22bd9c05c` all 13 cases passed once. Two things in
+the product broke or could break the runner and are fixed: `continue_delegate` can only be called
+directly now, and one `chat.history` answer has to be asked again. The control also takes the proof
+Gateway signed in with GitHub Copilot. What was compared is in the row's doc, "The move to `65efc50f`".
+The text below was written at `a22bd9c05c`; its rules still hold and its file lines are that commit's.
 
 🌊's rulings (room msgs 1567077062139838485 and 1567104742604406896, 2026-11-03; docs#536): a live,
 isolated-gateway row, separate from the restart control above and from the fixture matrix, pinned to

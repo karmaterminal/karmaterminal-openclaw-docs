@@ -178,6 +178,43 @@ export const LIVE_GATEWAY_DEFAULT_PORT = 18789;
 // P=$HOME/proof-gw/comp-<sha8>, UNIT=openclaw-proof-comp-<sha8>, receipts/identity.json.
 export const PROOF_GW_DIR_PATTERN = /^comp-([0-9a-f]{8})$/u;
 export const PROOF_GW_UNIT_PATTERN = /^openclaw-proof-comp-([0-9a-f]{8})$/u;
+/**
+ * The isolated Gateway folders a control may own. Each layout is exact: one root under $HOME, one
+ * folder name, one unit name, one setup receipt. The caller names the layout; nothing is guessed.
+ * - comp: composite-launcher.sh, receipts/identity.json. The default, and all the restart control takes.
+ * - copilot: the proof Gateway signed in with GitHub Copilot (proof-gw.sh with
+ *   ROOT=$HOME/proof-gw-129388), receipts/setup.json. That Gateway runs with HOME=<folder>/home, so a
+ *   control must too, and its setup receipt names the one stage directory it was set up for.
+ */
+export const DISPOSABLE_LAYOUTS = Object.freeze({
+  comp: Object.freeze({
+    root: 'proof-gw',
+    prefix: 'comp',
+    dirPattern: PROOF_GW_DIR_PATTERN,
+    unitPattern: PROOF_GW_UNIT_PATTERN,
+    receipt: 'identity.json',
+    launcher: 'composite-launcher.sh',
+    ownHome: false,
+    identityOf: (receipt) => receipt,
+  }),
+  copilot: Object.freeze({
+    root: 'proof-gw-129388',
+    prefix: 'copilot',
+    dirPattern: /^copilot-([0-9a-f]{8})$/u,
+    unitPattern: /^openclaw-proof-copilot-([0-9a-f]{8})$/u,
+    receipt: 'setup.json',
+    launcher: 'proof-gw.sh',
+    ownHome: true,
+    // Setup is for one commit: the same SHA is the candidate and the runtime.
+    identityOf: (receipt) => ({
+      unit: receipt?.unit,
+      port: receipt?.port,
+      pure_candidate_P: receipt?.commit,
+      composite_runtime_C: receipt?.commit,
+      stageDir: receipt?.stage_dir ?? null,
+    }),
+  }),
+});
 export const DEFAULT_PLAN = Object.freeze({
   sampleIntervalMs: 500,
   preTriggerSamples: 4,
@@ -280,7 +317,7 @@ function within(parent, child, pathApi) {
 /**
  * Decide whether a proof-gw directory names a disposable gateway this control may own.
  * Every check fails closed. `fsApi` supplies existsSync/readFileSync/realpathSync/lstatSync
- * so tests can point `home` at a temporary tree.
+ * so tests can point `home` at a temporary tree. `layout` is one of DISPOSABLE_LAYOUTS.
  *
  * Returns { ok, refusals, target }. `target` carries only what the driver needs: port,
  * token (private; never written to a public receipt), state/config paths, unit and the
@@ -295,6 +332,7 @@ export function evaluateDisposableTarget({
   pathApi,
   portListening,
   unitState,
+  layout = DISPOSABLE_LAYOUTS.comp,
 }) {
   const refusals = [];
   const refuse = (code, detail) => refusals.push({ code, detail });
@@ -314,7 +352,7 @@ export function evaluateDisposableTarget({
     return { ok: false, refusals, target };
   }
   const homeReal = real(home) ?? home;
-  const proofGwRoot = pathApi.join(homeReal, 'proof-gw');
+  const proofGwRoot = pathApi.join(homeReal, layout.root);
   const liveStateDir = pathApi.join(homeReal, '.openclaw');
 
   if (typeof proofGwDir !== 'string' || !pathApi.isAbsolute(proofGwDir)) {
@@ -323,7 +361,7 @@ export function evaluateDisposableTarget({
   }
   const dirReal = real(proofGwDir);
   if (!dirReal) {
-    refuse('proof-gw-dir-missing', 'the proof-gw directory does not exist; run composite-launcher.sh setup first');
+    refuse('proof-gw-dir-missing', `the proof-gw directory does not exist; run ${layout.launcher} setup first`);
     return { ok: false, refusals, target };
   }
   // The target itself may not be a symlink (a comp-* link could point anywhere). A
@@ -336,10 +374,10 @@ export function evaluateDisposableTarget({
     refuse('proof-gw-dir-missing', 'the proof-gw directory cannot be inspected');
   }
   if (pathApi.dirname(dirReal) !== proofGwRoot) {
-    refuse('proof-gw-dir-outside-root', 'the target must be a direct child of $HOME/proof-gw');
+    refuse('proof-gw-dir-outside-root', `the target must be a direct child of $HOME/${layout.root}`);
   }
-  const dirMatch = PROOF_GW_DIR_PATTERN.exec(pathApi.basename(dirReal));
-  if (!dirMatch) refuse('proof-gw-dir-name', 'the target directory must be named comp-<8 hex>');
+  const dirMatch = layout.dirPattern.exec(pathApi.basename(dirReal));
+  if (!dirMatch) refuse('proof-gw-dir-name', `the target directory must be named ${layout.prefix}-<8 hex>`);
   const sha8 = dirMatch?.[1] ?? null;
 
   const stateDir = pathApi.join(dirReal, 'state');
@@ -355,16 +393,22 @@ export function evaluateDisposableTarget({
     }
   }
 
+  if (layout.ownHome) {
+    const homeDir = pathApi.join(dirReal, 'home');
+    if (real(homeDir) !== homeDir || !fsApi.lstatSync(homeDir).isDirectory()) refuse('own-home-invalid', 'the target needs its own home/, a real directory inside it');
+    else target.homeDir = homeDir;
+  }
+
   let identity = null;
-  const identityPath = pathApi.join(dirReal, 'receipts', 'identity.json');
+  const identityPath = pathApi.join(dirReal, 'receipts', layout.receipt);
   try {
-    identity = readJson(identityPath);
+    identity = layout.identityOf(readJson(identityPath));
   } catch {
-    refuse('identity-missing', 'receipts/identity.json (written by composite-launcher.sh setup) is missing or unreadable');
+    refuse('identity-missing', `receipts/${layout.receipt} (written by ${layout.launcher} setup) is missing or unreadable`);
   }
   if (identity) {
-    const unitMatch = PROOF_GW_UNIT_PATTERN.exec(String(identity.unit ?? ''));
-    if (!unitMatch || unitMatch[1] !== sha8) refuse('identity-unit-mismatch', 'identity.json unit is not openclaw-proof-comp-<this dir sha8>');
+    const unitMatch = layout.unitPattern.exec(String(identity.unit ?? ''));
+    if (!unitMatch || unitMatch[1] !== sha8) refuse('identity-unit-mismatch', `${layout.receipt} unit is not openclaw-proof-${layout.prefix}-<this dir sha8>`);
     if (!positiveInteger(identity.port) || identity.port > 65_535) refuse('identity-port-invalid', 'identity.json port is not a TCP port');
     if (!isSha40(identity.pure_candidate_P) || !isSha40(identity.composite_runtime_C)) {
       refuse('identity-sha-invalid', 'identity.json must name 40-hex pure_candidate_P and composite_runtime_C');
@@ -435,6 +479,10 @@ export function evaluateDisposableTarget({
       }
       if (!fsApi.existsSync(pathApi.join(stageReal, 'dist', 'index.js'))) {
         refuse('stage-entry-missing', 'dist/index.js is missing from the stage');
+      }
+      // A setup receipt that names its stage holds the target to that one directory.
+      if (identity && 'stageDir' in identity && (typeof identity.stageDir !== 'string' || real(identity.stageDir) !== stageReal)) {
+        refuse('stage-dir-not-setup', `the stage is not the directory ${layout.receipt} was set up for`);
       }
       target.stageDir = stageReal;
       target.stageBuild = {

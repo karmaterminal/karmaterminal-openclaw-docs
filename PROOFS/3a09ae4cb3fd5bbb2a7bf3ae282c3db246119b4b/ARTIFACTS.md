@@ -3,7 +3,7 @@
 | path | what |
 | --- | --- |
 | `<row>/proof3a09ae4c/<run>/` | the harness's public files of that run, copied byte for byte |
-| `R-CW-5/`, `R-CW-6/` `proof3a09ae4c/<time>-fixture/` | the fixture's public receipts, copied byte for byte. `preflight-gate.json` is the row's grade |
+| `R-CW-5/`, `R-CW-6/` `proof3a09ae4c/<time>-fixture/` | the fixture's public receipts, copied byte for byte. `preflight-gate.json` is not one of them: it is the row's grade, made from them afterwards with the harness's `grade-preflight-gated-row.mjs` |
 | `R-CD-RECIPIENT-AUTHORITY/`, `R-CD-RETURN-COVENANT-AUTHORITY/` | the public receipts of both attempts, copied byte for byte. `grade.txt` is the runner's own final grade |
 | `<row>/EVIDENCE.md` | the row's result, its runs and what they show |
 | `REVIEW.md`, `AUDIT.json` | Cael's review and his per-row checks |
@@ -16,6 +16,7 @@
 | `R-OBS-STATUS` | 26 | `0f5cddc5d002ac75254539c1393ce0e4a1afc5f095cb9ed1f0575cfb4b456a88` |
 | the first return-authority attempt | 6753 | `e1ef932f06b681df7d1419994614ee0f529dfee565c0bb016cca442d8cb64bb9` |
 | the second attempts of both authority rows | 11669 | `c076fca0e5c2b10bbdb4444c4439ae38209543c5d88f8caf00b5437ffe5d4a8e` |
+| the ten checks of an older corpus, not published here | 197 | `cd9d6527ea80a89acafc9561045240269f0f05c739da275076681eda4af8c2af` |
 
 Not copied here: the wrapper logs and session
 records around each run, and these files, because they hold local paths:

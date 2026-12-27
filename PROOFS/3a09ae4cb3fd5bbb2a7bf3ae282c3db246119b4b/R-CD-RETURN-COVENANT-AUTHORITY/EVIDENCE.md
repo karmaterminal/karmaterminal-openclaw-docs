@@ -2,9 +2,10 @@
 
 Return-covenant lifecycle authority matrix.
 
-A real Gateway restart keeps the right to receive a return: 8.5 s without a Gateway, then the replacement delivers under the same
-authority. In the negative control the replacement never comes up. That case is recorded as FAIL-candidate on purpose: nothing else
-took over, the authority was kept, and the grader reports `holds: true`.
+A session keeps the right to receive a return across a real Gateway restart: 8.5 s without a usable Gateway, then the replacement is
+ready with the same authority. No return was sent in this test, so it does not show a delivery. In the negative control the
+replacement never comes up. That case is recorded as FAIL-candidate on purpose: nothing else took over, the authority was kept, and
+the grader reports `holds: true`.
 
 | run | harness | recorded verdict | what happened |
 | --- | --- | --- | --- |

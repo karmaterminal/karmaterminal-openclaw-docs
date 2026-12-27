@@ -11,7 +11,7 @@
     "integration_parent": "f1f10d33db24b2bb2abf3d216745a37c3f34a15a",
     "note": "pure continuation line, no seat-only changes"
   },
-  "packet_kind": "reviewed rows at the exact pure SHA: 22 live and 3 without a Gateway, of 37; the other 10 are missing; not terminal",
+  "packet_kind": "reviewed rows at the exact pure SHA: 24 live and 3 without a Gateway, of 37; the other 10 are missing; not terminal",
   "execution_status": "REVIEWED_LIVE_ROWS_NOT_TERMINAL",
   "acceptance_complete": false,
   "terminal": false,
@@ -350,13 +350,13 @@
       "owner": "unallocated",
       "state": "missing",
       "candidate_verdict": null,
-      "review_status": "not-run-at-this-sha",
+      "review_status": "file-check-only",
       "fired": false,
       "exact_target_execution": false,
       "pending_receipts": [
-        "a run at this SHA"
+        "a check that tests this SHA; the existing one reads an older corpus"
       ],
-      "summary": "Not run at 3a09ae4c: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+      "summary": "Offline check of the older corpus 1cc8f4e3: PASS-candidate on 27 December 2026. It tests nothing of this SHA, so the row is missing here. No earlier verdict is carried."
     },
     {
       "row": "R-CD-MODEL-CHAINED-ALT",
@@ -571,7 +571,7 @@
           "selected": true
         }
       ],
-      "summary": "A real Gateway restart keeps the right to receive a return: 8.5 s without a Gateway, then the replacement delivers under the same authority. In the negative control the replacement never comes up. That case is recorded as FAIL-candidate on purpose: nothing else took over, the authority was kept, and the grader reports `holds: true`."
+      "summary": "A session keeps the right to receive a return across a real Gateway restart: 8.5 s without a usable Gateway, then the replacement is ready with the same authority. No return was sent in this test, so it does not show a delivery. In the negative control the replacement never comes up. That case is recorded as FAIL-candidate on purpose: nothing else took over, the authority was kept, and the grader reports `holds: true`."
     },
     {
       "row": "R-CD-RETURN-OVERLAP",
@@ -582,13 +582,13 @@
       "owner": "unallocated",
       "state": "missing",
       "candidate_verdict": null,
-      "review_status": "not-run-at-this-sha",
+      "review_status": "file-check-only",
       "fired": false,
       "exact_target_execution": false,
       "pending_receipts": [
-        "a run at this SHA"
+        "a check that tests this SHA; the existing one reads an older corpus"
       ],
-      "summary": "Not run at 3a09ae4c: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+      "summary": "Offline check of the older corpus 1cc8f4e3: PASS-candidate on 27 December 2026. It tests nothing of this SHA, so the row is missing here. No earlier verdict is carried."
     },
     {
       "row": "R-CD-SILENT",
@@ -907,13 +907,13 @@
       "owner": "unallocated",
       "state": "missing",
       "candidate_verdict": null,
-      "review_status": "not-run-at-this-sha",
+      "review_status": "file-check-only",
       "fired": false,
       "exact_target_execution": false,
       "pending_receipts": [
-        "a run at this SHA"
+        "a check that tests this SHA; the existing one reads an older corpus"
       ],
-      "summary": "Not run at 3a09ae4c: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+      "summary": "Offline check of the older corpus 1cc8f4e3: PASS-candidate on 27 December 2026. It tests nothing of this SHA, so the row is missing here. No earlier verdict is carried."
     },
     {
       "row": "R-CW-DELEGATE-CHILD-LIVE",
@@ -924,13 +924,13 @@
       "owner": "unallocated",
       "state": "missing",
       "candidate_verdict": null,
-      "review_status": "not-run-at-this-sha",
+      "review_status": "file-check-only",
       "fired": false,
       "exact_target_execution": false,
       "pending_receipts": [
-        "a run at this SHA"
+        "a check that tests this SHA; the existing one reads an older corpus"
       ],
-      "summary": "Not run at 3a09ae4c: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+      "summary": "Offline check of the older corpus 1cc8f4e3: PASS-candidate on 27 December 2026. It tests nothing of this SHA, so the row is missing here. No earlier verdict is carried."
     },
     {
       "row": "R-CW-DELEGATE-SELF-CONTINUATION",
@@ -972,13 +972,13 @@
       "owner": "unallocated",
       "state": "missing",
       "candidate_verdict": null,
-      "review_status": "not-run-at-this-sha",
+      "review_status": "file-check-only",
       "fired": false,
       "exact_target_execution": false,
       "pending_receipts": [
-        "a run at this SHA"
+        "a check that tests this SHA; the existing one reads an older corpus"
       ],
-      "summary": "Not run at 3a09ae4c: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+      "summary": "Offline check of the older corpus 1cc8f4e3: PASS-candidate on 27 December 2026. It tests nothing of this SHA, so the row is missing here. No earlier verdict is carried."
     },
     {
       "row": "R-CW-MULTI",
@@ -989,13 +989,13 @@
       "owner": "unallocated",
       "state": "missing",
       "candidate_verdict": null,
-      "review_status": "not-run-at-this-sha",
+      "review_status": "file-check-only",
       "fired": false,
       "exact_target_execution": false,
       "pending_receipts": [
-        "a run at this SHA"
+        "a check that tests this SHA; the existing one reads an older corpus"
       ],
-      "summary": "Not run at 3a09ae4c: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+      "summary": "Offline check of the older corpus 1cc8f4e3: PASS-candidate on 27 December 2026. It tests nothing of this SHA, so the row is missing here. No earlier verdict is carried."
     },
     {
       "row": "R-CW-MULTI-COLLAPSE",
@@ -1006,13 +1006,13 @@
       "owner": "unallocated",
       "state": "missing",
       "candidate_verdict": null,
-      "review_status": "not-run-at-this-sha",
+      "review_status": "file-check-only",
       "fired": false,
       "exact_target_execution": false,
       "pending_receipts": [
-        "a run at this SHA"
+        "a check that tests this SHA; the existing one reads an older corpus"
       ],
-      "summary": "Not run at 3a09ae4c: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+      "summary": "Offline check of the older corpus 1cc8f4e3: PASS-candidate on 27 December 2026. It tests nothing of this SHA, so the row is missing here. No earlier verdict is carried."
     },
     {
       "row": "R-CW-TOKEN",
@@ -1083,13 +1083,13 @@
       "owner": "unallocated",
       "state": "missing",
       "candidate_verdict": null,
-      "review_status": "not-run-at-this-sha",
+      "review_status": "file-check-only",
       "fired": false,
       "exact_target_execution": false,
       "pending_receipts": [
-        "a run at this SHA"
+        "a check that tests this SHA; the existing one reads an older corpus"
       ],
-      "summary": "Not run at 3a09ae4c: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+      "summary": "Offline check of the older corpus 1cc8f4e3: PASS-candidate on 27 December 2026. It tests nothing of this SHA, so the row is missing here. No earlier verdict is carried."
     },
     {
       "row": "R-OBS-STATUS",
@@ -1191,13 +1191,13 @@
       "owner": "unallocated",
       "state": "missing",
       "candidate_verdict": null,
-      "review_status": "not-run-at-this-sha",
+      "review_status": "file-check-only",
       "fired": false,
       "exact_target_execution": false,
       "pending_receipts": [
-        "a run at this SHA"
+        "a check that tests this SHA; the existing one reads an older corpus"
       ],
-      "summary": "Not run at 3a09ae4c: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+      "summary": "Offline check of the older corpus 1cc8f4e3: PASS-candidate on 27 December 2026. It tests nothing of this SHA, so the row is missing here. No earlier verdict is carried."
     },
     {
       "row": "R-TRACE-REDACTION-1121",
@@ -1208,13 +1208,13 @@
       "owner": "unallocated",
       "state": "missing",
       "candidate_verdict": null,
-      "review_status": "not-run-at-this-sha",
+      "review_status": "file-check-only",
       "fired": false,
       "exact_target_execution": false,
       "pending_receipts": [
-        "a run at this SHA"
+        "a check that tests this SHA; the existing one reads an older corpus"
       ],
-      "summary": "Not run at 3a09ae4c: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+      "summary": "Offline check of the older corpus 1cc8f4e3: PASS-candidate on 27 December 2026. It tests nothing of this SHA, so the row is missing here. No earlier verdict is carried."
     }
   ]
 }

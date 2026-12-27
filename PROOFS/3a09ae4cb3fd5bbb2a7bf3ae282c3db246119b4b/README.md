@@ -6,7 +6,8 @@ Product: **`3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b`**, the head of
 **Every row of the 37-row matrix that tests the product has run at this exact commit, and was reviewed:**
 **24 pass, 2 are partial by their own rules, and 1 is an honest limit.** 22 of the 27 rows ran live on one Gateway, one attempt for
 each. The two authority rows start Gateways of their own and ran twice, whole. Three rows need no Gateway.
-**The other 10 rows only check files of a committed corpus** and were not run for this one. So this is not a complete corpus, and
+**The other 10 rows only check the files of an older corpus**, `1cc8f4e3`. Those checks pass, but they test nothing of this commit, so the
+rows count as missing here. This is not a complete corpus, and
 `PROOFS/INDEX.json` does not point here.
 
 | | |
@@ -79,7 +80,11 @@ each. The two authority rows start Gateways of their own and ran twice, whole. T
 - **`R-CW-5` and `R-CW-6`** passed everything they check. Their manifests cap them at partial, because no Gateway runs
   and the preflight receipts `R-CW-5A` and `R-CW-6A` are missing.
 
-## Rows that only check a committed corpus, not run here
+## Rows that only check an older corpus
+
+All ten checks ran offline on 27 December 2026 and ended PASS-candidate. They read `PROOFS/1cc8f4e3d617ef6f173283ef83d7b739a4995734`,
+which `PROOFS/INDEX.json` names for them, and nothing of this commit. So their result is no evidence for it.
+For `R-CD-COLLECTION-ON-COLLAPSE` the harness also lists two trace receipts as owed.
 
 | row | how it runs |
 | --- | --- |

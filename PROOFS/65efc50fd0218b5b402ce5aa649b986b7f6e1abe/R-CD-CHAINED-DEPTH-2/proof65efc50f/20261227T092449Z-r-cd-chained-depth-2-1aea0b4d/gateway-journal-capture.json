@@ -1,0 +1,10 @@
+{
+  "schema": "openclaw.k6.gateway-journal-capture.v1",
+  "unit": "openclaw-proof-copilot-65efc50f",
+  "method": "cursor",
+  "status": "captured",
+  "startedAt": "2026-12-27T09:24:50Z",
+  "endedAt": "2026-12-27T09:25:34Z",
+  "exitCode": 0,
+  "rawLines": 35
+}

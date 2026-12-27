@@ -1,0 +1,13 @@
+{
+  "kind": "continuation-proof-target",
+  "product_repository": "karmaterminal/openclaw",
+  "product_sha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+  "source_ref_at_pin": "codeagent/85651-upstream-1ba243c8-gates",
+  "upstream_parent_sha": "f324a9d037af9181fb162e2532e66ed636ff2b3a",
+  "integration_parent_sha": "2ac680565ebd05774c513ad183cc03bfc7fa4619",
+  "lineage": "pure-continuation-feature",
+  "deployment_composite": false,
+  "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+  "proof_status": "reviewed-live-rows-22-of-37",
+  "canonical_fold": false
+}

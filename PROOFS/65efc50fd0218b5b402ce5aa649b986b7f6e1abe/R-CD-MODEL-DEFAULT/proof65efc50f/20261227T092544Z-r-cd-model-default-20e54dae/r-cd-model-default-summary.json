@@ -1,0 +1,26 @@
+{
+  "row": "R-CD-MODEL-DEFAULT",
+  "sha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+  "seat": "proof65efc50f",
+  "timestamp": "2026-12-27T09:26:02.883Z",
+  "verdict": "PARTIAL-candidate",
+  "parentServedModel": null,
+  "parentSelectedModel": null,
+  "childServedModel": null,
+  "childSelectedModel": null,
+  "modelSource": "served: chat.history run-window assistant message; selected: sessions.describe",
+  "expectedModelPin": null,
+  "auxiliarySelfReport": null,
+  "classificationReason": null,
+  "metrics": {
+    "duration_ms": {
+      "p(95)": 16044,
+      "avg": 16044,
+      "min": 16044,
+      "med": 16044,
+      "max": 16044,
+      "p(90)": 16044
+    },
+    "failures": 0
+  }
+}

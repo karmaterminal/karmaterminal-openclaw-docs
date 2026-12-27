@@ -1,0 +1,68 @@
+{
+  "k6ExitCode": 0,
+  "postprocessExitCode": 0,
+  "effectiveExitCode": 0,
+  "endedAt": "2026-12-27T09:28:39Z",
+  "verdict": "PARTIAL-candidate",
+  "verdictSource": "vu-log",
+  "summaryFileVerdict": "PARTIAL-candidate",
+  "vuLogVerdict": "PARTIAL-candidate",
+  "summaryFiles": [
+    "r-cw-3-reason-telemetry-summary.json"
+  ],
+  "evidence": {
+    "row": "R-CW-3",
+    "manifest_loaded": true,
+    "seat": "proof65efc50f",
+    "session_created": false,
+    "candidateSha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+    "started": "2026-12-27T09:28:23.016Z",
+    "dispatch_accepted": true,
+    "scheduled_sentinel": true,
+    "wake_observed": true,
+    "chain_reason": null,
+    "history_reads": 3,
+    "scheduled_text_seen": true,
+    "woke_text_seen": true,
+    "public_artifact_raw_reason_absent": true,
+    "tempo_assertion": "pending-review",
+    "reason_hash": "70a22de46835414f",
+    "reason_length": 64,
+    "trace_id": null,
+    "trace_id_source": null,
+    "dispatch_accepted_at_ms": 1798363704066,
+    "scheduled_result_at_ms": 1798363709089,
+    "wake_delay_ms": 7778,
+    "ended": "2026-12-27T09:28:39.139Z",
+    "duration_ms": 16123
+  },
+  "candidateOnly": true,
+  "foldRequiresReview": true,
+  "authoritativeReceipt": null,
+  "observability": {
+    "traceStatus": "present",
+    "traceId": "f2689787a3698f04a8e26a0f99d8a516",
+    "tempoTraceJson": "tempo-trace-f2689787a369.json",
+    "correlationReceipt": "continuation-trace-correlation.json",
+    "lifecycleReceipt": null,
+    "serviceLogStatus": "captured",
+    "serviceLog": "gateway-journal.log",
+    "serviceLogCapture": "gateway-journal-capture.json",
+    "serviceLogRedaction": "gateway-journal-redaction.json"
+  },
+  "review": {
+    "status": "review-pending",
+    "pendingReceipts": [
+      "reason-telemetry-redaction-review"
+    ],
+    "rowReview": {
+      "receipt": "r-cw-3-reason-telemetry-review.json",
+      "sha256": "82f8b9f8776cae46b79db330d91e8f29eb0971277ab76815fb255efc8a6e92a0",
+      "verdict": "reason-telemetry-redaction-review-passed",
+      "status": "review-join-passed",
+      "source": "r-cw-3-row-scoped-review-join",
+      "manualAcceptanceRequired": true,
+      "coordinatorAccepted": false
+    }
+  }
+}

@@ -1,0 +1,1259 @@
+{
+  "schema": "openclaw.k6.public-tempo-trace.v1",
+  "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+  "spans": [
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "6cc5967cedcf94b0",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "3b4d7874116eed68",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "5849c704db5d2139",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "aa42f64ed1427004",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "5e96f05e8d1bc600",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "c7cd9f49a1810ed3",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "4a39192092088814",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "c481510655256838",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "ba49788917c49f73",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "db496e6610ed02e1",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "62eb05d95a4c9e0f",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "69a1e500346a00b7",
+      "parentSpanId": "86142ce0d20a908a",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "654484df9aa0d4bd",
+      "parentSpanId": "86142ce0d20a908a",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.context.assembled",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "1e5f3fb935d13f9b",
+      "parentSpanId": "351c162eaf48728a",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "6cec6e905695d247",
+      "parentSpanId": "86142ce0d20a908a",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "87a8333b71e9d380",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "3cad7ba4bf3acfe7",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "3b55b16e544e4daf",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "cc364dd94142f96c",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "810f47e77f063586",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "099039f8b0e17d9d",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "b4cb902dc3735381",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "37dd724ddd94c90a",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "5d52fc6fe3a390c7",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "ca6c9d88af420556",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "b3d0f9a5cd251b8f",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "65311198c1297b92",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "843c12b04c1c4cee",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "cde736046fc7e81b",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "2833e4f4321224ed",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "fd40e2199deffe65",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "e6556b6c7376d898",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "c51899ef56fd7e1e",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "399271d0b39d9992",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "44b64f6dbdd484b6",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "888e002278c4d2cc",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "00c57c21f98a2123",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "4177699462fca2c9",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "9d19f6f811e47bd0",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "f5afa0e5aa3c3e0c",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "4aae478b90c507c4",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "36738cb859d59f4e",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "4adc3c119b96474b",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "4166bb9aa44483fd",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "bbc894ae4f27ab8f",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "dc668e6e6bf5e03e",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "052d91b49f9b9bfd",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "ae57c3572254ee27",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "fa817cfc962be06b",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "51aa64cbf118f4da",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "fbc0b7c6e0178e64",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "8864e13772d7404c",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "a2d8f4d19f12f91a",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "80f568f6419caf44",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "67dbc3ae2fe6040c",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "2ea36cf314c1d0d1",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "b5cb97dd321c31d6",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "96dff6b9b699589b",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "e037fb7a257ba7f8",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "7e5ca963be57f72b",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "68b4dfb0cc36083c",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "52cbad627afb9d68",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "13015bd989359e61",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "164188c059c44659",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "e4505b3dfebcc304",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "a0ba2efa8029c7c2",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "c409d23511437b95",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "fcb34edc639892ef",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "d77c70a09cb6e850",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "6cf946afa5aa5041",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "dca24ac8db2ad5aa",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "e841f62b3b9c1fdc",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "a7cb522493a4a14f",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "a686a61eb565c70d",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "ec2fdc2e9e8014d0",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "d5513e41a53e1cf3",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "5e0fdf7215c266f5",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "fb50b088bea0882e",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "f958de94cd60c0d7",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "cc0759ef71ccb8e9",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "ababd20c0ce7b9e9",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "bc12c975a4666c65",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "413566ccf8ad1d48",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "1cee833aad716111",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "0eb32d03fde19e88",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "fe3273de4aec0b63",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "ab83a73bc93c78f0",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "a73e65106a0ea4d7",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "8f3efb464ba0cfb5",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "e7a415d8bbf56a40",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "4290ee3349444372",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "9d207fb4e324f6f5",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "a613cec04392c4ff",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "3b8057d4873a29e1",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "eacc9346c0bd755e",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "73429bc64e8e5737",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "f4aba6cb816bdc76",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "3a4366aa8692c9ab",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "b5409f515be545d6",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "71e603d9f0cacc3a",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "2c6eea99ab65eedf",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "b5898b6c090ecdf6",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "9a879076f8bc690d",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "f10e84dd4f3eb995",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "d10894e5a436ceba",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "c656e66232daab76",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "298664faf6b333ff",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "27310ab403884a9d",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "5eb37cfb9ec3d767",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.diagnostic.phase",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "a58caeab4d0ad28b",
+      "parentSpanId": "2d1730940c309405",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "d0fca3df5a86a2cc",
+      "parentSpanId": "86142ce0d20a908a",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "13b8fde635a00f0e",
+      "parentSpanId": "86142ce0d20a908a",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "a61a4365f6f010ca",
+      "parentSpanId": "86142ce0d20a908a",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.model.call",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "9553f6fa0a784b25",
+      "parentSpanId": "351c162eaf48728a",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "fb6cf8280de1fa4e",
+      "parentSpanId": "86142ce0d20a908a",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "899ab3584e3b2bc4",
+      "parentSpanId": "86142ce0d20a908a",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.tool.execution",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "d5405c1e0fa8330e",
+      "parentSpanId": "351c162eaf48728a",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": [
+        {
+          "key": "openclaw.toolName",
+          "value": {
+            "stringValue": "request_compaction"
+          }
+        },
+        {
+          "key": "gen_ai.tool.name",
+          "value": {
+            "stringValue": "request_compaction"
+          }
+        }
+      ]
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "d173e7ad155a5c5d",
+      "parentSpanId": "27adafec5dadf277",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "d1d06f1cbbf83c00",
+      "parentSpanId": "27adafec5dadf277",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.tool.execution",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "27adafec5dadf277",
+      "parentSpanId": "351c162eaf48728a",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "ccd299788102ecc2",
+      "parentSpanId": "86142ce0d20a908a",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "e38143a1ecd4f4fd",
+      "parentSpanId": "86142ce0d20a908a",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "3294944a660dd95c",
+      "parentSpanId": "86142ce0d20a908a",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "openclaw.sqlite.request",
+      "traceId": "b09b0f9c15499add2f86f996db7ad77d",
+      "spanId": "7fa81b65b49cb871",
+      "parentSpanId": "86142ce0d20a908a",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "openclaw.k6.preflight-gated-row-verdict.v1",
+  "row": "R-CW-5",
+  "candidateSha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+  "behavioralVerdict": "PASS-candidate",
+  "verdict": "PARTIAL-candidate",
+  "capped": true,
+  "rowCap": {
+    "verdict": "PARTIAL-candidate",
+    "artifactClass": "process-local-fixture"
+  },
+  "cappedBy": [
+    "row-cap",
+    "required-preflight"
+  ],
+  "preflights": [
+    {
+      "rowId": "R-CW-5A",
+      "status": "missing",
+      "reasons": [
+        "no receipt supplied"
+      ],
+      "receiptFile": null,
+      "receiptSha256": null
+    }
+  ],
+  "candidateOnly": true,
+  "foldRequiresReview": true
+}

@@ -1,0 +1,131 @@
+{
+  "schema": "openclaw.k6.public-tempo-trace.v1",
+  "traceId": "e6f4c65e8648c7849c4ef1eda20cecd8",
+  "spans": [
+    {
+      "name": "openclaw.tool.execution",
+      "traceId": "e6f4c65e8648c7849c4ef1eda20cecd8",
+      "spanId": "daf9bb586f51a6e4",
+      "parentSpanId": "585c9c3c4aca5228",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": [
+        {
+          "key": "openclaw.toolName",
+          "value": {
+            "stringValue": "continue_delegate"
+          }
+        },
+        {
+          "key": "gen_ai.tool.name",
+          "value": {
+            "stringValue": "continue_delegate"
+          }
+        }
+      ]
+    },
+    {
+      "name": "openclaw.harness.run",
+      "traceId": "e6f4c65e8648c7849c4ef1eda20cecd8",
+      "spanId": "2ff5e5bdd04a79c5",
+      "parentSpanId": "749b212cf92358b5",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "continuation.delegate.fire",
+      "traceId": "e6f4c65e8648c7849c4ef1eda20cecd8",
+      "spanId": "67c3740894abfd54",
+      "parentSpanId": "749b212cf92358b5",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": [
+        {
+          "key": "chain.id",
+          "value": {
+            "stringValue": "b0906604-dac2-4ebe-9d75-c0e0b037f468"
+          }
+        },
+        {
+          "key": "delegate.mode",
+          "value": {
+            "stringValue": "normal"
+          }
+        },
+        {
+          "key": "reason.present",
+          "value": {
+            "boolValue": true
+          }
+        },
+        {
+          "key": "reason.length",
+          "value": {
+            "intValue": "306"
+          }
+        },
+        {
+          "key": "reason.hash",
+          "value": {
+            "stringValue": "1f7693638fadb8b5"
+          }
+        }
+      ]
+    },
+    {
+      "name": "continuation.delegate.dispatch",
+      "traceId": "e6f4c65e8648c7849c4ef1eda20cecd8",
+      "spanId": "749b212cf92358b5",
+      "parentSpanId": "daf9bb586f51a6e4",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": [
+        {
+          "key": "chain.id",
+          "value": {
+            "stringValue": "b0906604-dac2-4ebe-9d75-c0e0b037f468"
+          }
+        },
+        {
+          "key": "delegate.mode",
+          "value": {
+            "stringValue": "normal"
+          }
+        },
+        {
+          "key": "reason.present",
+          "value": {
+            "boolValue": true
+          }
+        },
+        {
+          "key": "reason.length",
+          "value": {
+            "intValue": "306"
+          }
+        },
+        {
+          "key": "reason.hash",
+          "value": {
+            "stringValue": "1f7693638fadb8b5"
+          }
+        }
+      ]
+    },
+    {
+      "name": "continuation.queue.drain",
+      "traceId": "e6f4c65e8648c7849c4ef1eda20cecd8",
+      "spanId": "61cb8722ca3025f8",
+      "parentSpanId": "749b212cf92358b5",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": []
+    }
+  ]
+}

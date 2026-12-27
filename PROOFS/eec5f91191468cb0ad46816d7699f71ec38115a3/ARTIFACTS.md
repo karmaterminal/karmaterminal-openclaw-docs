@@ -5,6 +5,7 @@
 | `<row>/proofeec5f911/<run>/` | the harness's public files of that run, copied byte for byte |
 | `<row>/EVIDENCE.md` | the row's result, its run and what it shows |
 | `REVIEW.md`, `AUDIT.json` | Cael's review and his per-row checks |
+| `R-CD-4/REVIEW-note-run.md`, `R-CD-RECIPIENT-AUTHORITY/REVIEW.md` | Cael's reviews of the two later runs, with their checks beside them |
 | `SHA256SUMS` | checksums of every file under `*/proofeec5f911/` (`sha256sum -c SHA256SUMS` in this directory) |
 
 The full set has 154 files. The checksum of its own list is

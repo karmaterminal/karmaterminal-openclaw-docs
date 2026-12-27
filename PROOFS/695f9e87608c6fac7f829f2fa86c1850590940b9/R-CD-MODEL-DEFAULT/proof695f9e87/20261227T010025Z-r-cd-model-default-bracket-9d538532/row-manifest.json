@@ -1,0 +1,302 @@
+{
+  "schema": "openclaw.k6.proof-row-manifest.v1",
+  "issue": 140,
+  "candidateSha": "${OPENCLAW_CANDIDATE_SHA}",
+  "seat": "${OPENCLAW_SEAT_NAME:-cael-dgx}",
+  "sessionKey": "${OPENCLAW_SESSION_KEY:-main}",
+  "transport": "websocket",
+  "mutates": false,
+  "timeoutSeconds": 180,
+  "gateway": {
+    "wsEnv": "OPENCLAW_GATEWAY_WS",
+    "tokenEnv": "OPENCLAW_GATEWAY_TOKEN"
+  },
+  "rowId": "R-CD-MODEL-DEFAULT-BRACKET",
+  "supplementalTo": "R-CD-MODEL-DEFAULT",
+  "toolSurface": "bracket-token",
+  "scenario": {
+    "name": "r-cd-model-token",
+    "description": "Bracket leg of R-CD-MODEL-DEFAULT, not an additional required row. A bracket continue_delegate with no model= modifier: the delegate runs on the model that served its direct parent.",
+    "methods": [
+      "sessions.create",
+      "sessions.messages.subscribe",
+      "sessions.send",
+      "sessions.list",
+      "chat.history",
+      "sessions.describe"
+    ],
+    "status": "runnable",
+    "notes": "Requires a seat/session surface where final bracket text is scanned; message-body seats remain PARTIAL by declared seat class.",
+    "file": "r-cd-model-token.js",
+    "registryNotes": "Shares r-cd-model-token.js, which selects this form by rowId. Hop 1 ends its reply with [[CONTINUE_DELEGATE: ... +1s]] and no prompt names a model. OPENCLAW_ALT_MODEL and OPENCLAW_EXPECTED_MODEL are not read."
+  },
+  "invocation": {
+    "tool": "continue_delegate",
+    "mode": "normal",
+    "forms": [
+      "bracket-token-no-model"
+    ],
+    "idempotencyKeyPrefix": "R-CD-MODEL-DEFAULT-BRACKET",
+    "delaySeconds": 1,
+    "taskNamePrefix": "r-cd-model-default-bracket",
+    "originSurface": "raw-final-text"
+  },
+  "expectedReceipts": [
+    {
+      "name": "dispatch-accepted",
+      "required": true,
+      "description": "Gateway accepted the parent request that asks the agent to call continue_delegate for this model row"
+    },
+    {
+      "name": "child-session-observed",
+      "required": true,
+      "description": "A nonce-correlated delegate child session/run is observed on the subscribed session stream or session history"
+    },
+    {
+      "name": "child-model-byte",
+      "required": true,
+      "description": "Delegate SERVED provider/model from the row-bound assistant message in its own chat.history inside the row run window, compared with hop 1's served model. sessions.describe is recorded separately as the persisted SELECTION; PASS needs it to name the same model and to show no active fallback"
+    },
+    {
+      "name": "return-payload",
+      "required": true,
+      "description": "Delegate return includes the row nonce and observed model/provider summary"
+    },
+    {
+      "name": "trace-or-session-correlation",
+      "required": false,
+      "description": "Trace id, span tree, or session-event correlation tying dispatch to child and return"
+    },
+    {
+      "name": "bracket-parse-origin",
+      "required": true,
+      "description": "Session evidence that the delegate came from the bracket: hop 1's own transcript holds its reply and no typed continue_delegate call, and the delegate's own task carries the continuation prefix"
+    },
+    {
+      "name": "bracket-without-model",
+      "required": true,
+      "description": "Hop 1's own assistant text holds the raw bracket and no bracket in it carries model= (bracket_without_model_observed). Unread text is recorded as null and is never a PASS"
+    },
+    {
+      "name": "parent-model-byte",
+      "required": true,
+      "description": "Hop 1 is the delegate's direct parent. Its SERVED provider/model, read from the assistant message in its own chat.history that carries MODEL-DEFAULT-BRACKET-HOP1 <nonce>, is the inheritance baseline (hop1_served_model_byte). The root parent's served model is recorded as extra evidence only"
+    },
+    {
+      "name": "tempo-trace-json",
+      "required": true,
+      "description": "Public-safe Tempo trace JSON (tempo-trace-<id>.json) for the continue_delegate tool → continuation.delegate.dispatch → continuation.delegate.fire topology, collected by collect-continuation-trace.mjs. Required for every continuation row (#600)."
+    },
+    {
+      "name": "continuation-trace-correlation",
+      "required": true,
+      "description": "continuation-trace-correlation.json: exactly one Tempo trace matched by the row’s reason hash, length, and delegate mode, holding one continuation.delegate.dispatch span, one continuation.delegate.fire span, and the originating continue_delegate tool span on one trace and chain."
+    }
+  ],
+  "artifactDestination": {
+    "root": "PROOFS",
+    "sha": "${OPENCLAW_CANDIDATE_SHA}",
+    "row": "R-CD-MODEL-DEFAULT-BRACKET",
+    "seat": "${OPENCLAW_SEAT_NAME:-cael-dgx}",
+    "runDirPrefix": "k6-run"
+  },
+  "review": {
+    "candidateOnly": true,
+    "foldRequiresReview": true,
+    "notes": "Bracket leg of R-CD-MODEL-DEFAULT, not an additional required row. R-CD-MODEL-DEFAULT may be folded to PASS only when its typed receipt and this bracket receipt are both reviewed for the same product commit. PASS-candidate only when the bracket origin is bound, hop 1's bracket carries no model=, and the delegate's served model equals hop 1's served model."
+  },
+  "telemetryContract": {
+    "schema": "openclaw.k6.row-telemetry-contract.v1",
+    "census": {
+      "issue": "karmaterminal/openclaw#1254",
+      "reportCommit": "39803b297bd4786db3971eb82a3a7fd0b29bc643",
+      "productBasis": "6b09b1dbe938ab6b5f56eaf4e58f1ed243f89955",
+      "limits": "The census found accepted continuation entry spans carry no origin, session, turn, or run identity and that proof traffic carries no marker, so this row’s trace receipt joins the continue_delegate tool span to continuation.delegate.dispatch and continuation.delegate.fire only by shared trace, causal timing, and the reason fingerprint and mode. The scenario records the fingerprint of the bracket's delegate task, which collect-continuation-trace.mjs matches in run and from public evidence afterwards; invocation.originSurface raw-final-text tells it the trace holds no typed continue_delegate tool span. The census also found bracket origin has no positive span attribute, so the trace cannot prove the delegate came from the token."
+    },
+    "enforcement": "advisory",
+    "rebindable": false,
+    "productInstrumentationPrerequisite": true,
+    "prerequisiteRows": [
+      "R-OBS-CONT-PROVENANCE",
+      "R-OBS-PROOF-MARKER",
+      "R-OBS-BACKEND-DISPOSITION"
+    ],
+    "rebindReceipts": [
+      "tempo-trace-json",
+      "continuation-trace-correlation"
+    ],
+    "expectedTelemetry": {
+      "spans": [
+        {
+          "name": "continuation.delegate.dispatch",
+          "role": "accepted-entry",
+          "emittedByProduct": true,
+          "notes": "Accepted entry span. Carries no origin/session/turn/run identity."
+        },
+        {
+          "name": "continuation.delegate.fire",
+          "role": "fire",
+          "emittedByProduct": true
+        },
+        {
+          "name": "openclaw.tool.execution",
+          "role": "tool-execution",
+          "emittedByProduct": true,
+          "notes": "Typed continue_delegate evidence. Joined to the dispatch span only by shared trace and causal timing."
+        }
+      ],
+      "attributes": [
+        {
+          "key": "continuation.chain.id",
+          "purpose": "chain",
+          "emittedByProduct": true,
+          "publicSafeForm": "sha256-16",
+          "notes": "Emitted today and asserted by collect-continuation-trace.mjs. It is the strongest join currently available and it is not an identity."
+        },
+        {
+          "key": "reason.hash",
+          "purpose": "reason",
+          "emittedByProduct": true,
+          "publicSafeForm": "sha256-16"
+        },
+        {
+          "key": "reason.length",
+          "purpose": "reason",
+          "emittedByProduct": true,
+          "publicSafeForm": "integer"
+        },
+        {
+          "key": "delegate.mode",
+          "purpose": "other",
+          "emittedByProduct": true,
+          "publicSafeForm": "enum"
+        },
+        {
+          "key": "continuation.signal.surface",
+          "purpose": "origin",
+          "emittedByProduct": false,
+          "publicSafeForm": "enum",
+          "productIssue": "karmaterminal/openclaw#1254"
+        },
+        {
+          "key": "continuation.signal.origin",
+          "purpose": "origin",
+          "emittedByProduct": false,
+          "publicSafeForm": "enum",
+          "productIssue": "karmaterminal/openclaw#1254",
+          "notes": "Accepted entry spans carry no signal.kind on the census product basis; origin is contracted by R-OBS-CONT-PROVENANCE."
+        },
+        {
+          "key": "continuation.origin.run.fingerprint",
+          "purpose": "run",
+          "emittedByProduct": false,
+          "publicSafeForm": "salted-fingerprint",
+          "productIssue": "karmaterminal/openclaw#1254"
+        },
+        {
+          "key": "continuation.session.fingerprint",
+          "purpose": "session",
+          "emittedByProduct": false,
+          "publicSafeForm": "salted-fingerprint",
+          "productIssue": "karmaterminal/openclaw#1254"
+        },
+        {
+          "key": "continuation.turn.fingerprint",
+          "purpose": "turn",
+          "emittedByProduct": false,
+          "publicSafeForm": "salted-fingerprint",
+          "productIssue": "karmaterminal/openclaw#1254"
+        },
+        {
+          "key": "openclaw.proof.run_id",
+          "purpose": "proof-run",
+          "emittedByProduct": false,
+          "publicSafeForm": "sha256-16",
+          "productIssue": "karmaterminal/openclaw#1254",
+          "notes": "No k6/Project-81 resource or trace marker exists, so this row’s traffic cannot be separated from organic fleet traffic in a later census."
+        }
+      ]
+    },
+    "redaction": {
+      "rule": "Model and provider identifiers are published literally because they are public product identifiers. The bracket text, final reply text, raw nonces, raw session keys, and tokens never enter the artifact.",
+      "forbiddenInArtifacts": [
+        "bracket text",
+        "final reply text",
+        "raw nonce",
+        "raw session key",
+        "gateway token"
+      ]
+    },
+    "controls": {
+      "positive": "Hop 1's terminal bracket carries no model= modifier, the delegate comes from that bracket, and its served model equals hop 1's served model.",
+      "negative": "A typed continue_delegate call, a bracket that carries model=, or an unread hop-1 bracket or served model stays PARTIAL; a delegate served by another model fails."
+    },
+    "backendUnavailable": {
+      "disposition": "PARTIAL-candidate",
+      "treatZeroAsAbsence": false,
+      "requiredCompletenessKeys": [
+        "totalBlocks",
+        "completedJobs",
+        "inspectedBytes",
+        "tempoApiStatus"
+      ],
+      "rebindKeys": [
+        "candidate_sha",
+        "row_id",
+        "seat",
+        "run_id",
+        "window_start_utc",
+        "window_end_utc",
+        "traceql_query",
+        "continuation.chain.id",
+        "reason.hash"
+      ],
+      "notes": "A degraded or empty Tempo answer leaves tempo-trace-json and its correlation receipt pending. That is review debt, not evidence that the continuation did not happen, and it never changes the VU verdict."
+    },
+    "artifact": {
+      "schema": "openclaw.k6.candidate-run-result.v1",
+      "requiredFiles": [
+        "run-result.json",
+        "runner-metadata.json",
+        "seat-readiness.json",
+        "evidence.jsonl",
+        "tempo-trace-<traceId[0:12]>.json",
+        "continuation-trace-correlation.json"
+      ]
+    },
+    "verdictAuthority": {
+      "passScope": "behavioral-only",
+      "pass": "Bracket origin is bound, hop 1's bracket has no model= modifier, and the delegate's run-window-bound served model equals hop 1's. Behavioral only; the trace receipts decide review completeness, not the verdict.",
+      "partial": "A message-body or unknown surface, a typed call, a bracket with model=, unread bracket text, no hop-1 served model, only the persisted selection matched, or another required receipt is missing. Missing traces keep the row review-pending without changing its class.",
+      "fail": "The delegate of a proven no-modifier bracket serves a different model than hop 1 did, including an active fallback."
+    },
+    "execution": {
+      "deterministicK6": "r-cd-model-token.js, given this manifest, drives a terminal bracket without model= from a lightContext child and reads hop 1's and the delegate's transcripts.",
+      "manual": "Seat class must be declared before firing; manual scanner reasoning is never evidence.",
+      "relationship": "The deterministic row owns the verdict. The Tempo trace receipts decide only whether review is complete; manual review corroborates topology and never upgrades a missing receipt."
+    }
+  },
+  "liveRunSafety": {
+    "classification": "k6-runnable",
+    "requiresLiveGatewayToken": true,
+    "requiresTargetSessionKey": false,
+    "requiresCandidateSha": true,
+    "requiresExternalAgentOrToolInvocation": true,
+    "sameSessionConcurrencySafe": false,
+    "expectedArtifactClass": "PASS-candidate",
+    "requiredReceipts": [
+      "seat-readiness",
+      "dispatch-accepted",
+      "bracket-parse-origin",
+      "bracket-without-model",
+      "parent-model-byte",
+      "child-session-observed",
+      "child-model-byte",
+      "return-payload",
+      "tempo-trace-json",
+      "continuation-trace-correlation"
+    ],
+    "foldRequiresReview": true,
+    "notes": "Bracket leg of R-CD-MODEL-DEFAULT, not an additional required row. R-CD-MODEL-DEFAULT may be folded to PASS only when its typed receipt and this bracket receipt are both reviewed for the same product commit. Fire it by naming its rowId; list-runnable-rows.mjs leaves it out of every list."
+  }
+}

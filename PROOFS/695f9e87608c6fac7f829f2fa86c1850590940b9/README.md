@@ -3,7 +3,7 @@
 Product: **`695f9e87608c6fac7f829f2fa86c1850590940b9`**, the pure continuation line for
 [openclaw/openclaw#129388](https://github.com/openclaw/openclaw/pull/129388). No seat-only change is in it.
 
-**22 live rows ran at this exact commit and were reviewed: 20 pass, one is partial and one is an honest limit.**
+**22 live rows ran at this exact commit and were reviewed: 21 pass, and one is an honest limit.**
 **The other 15 rows of the 37-row matrix have not run at this commit.** So this is not a complete corpus, and
 `PROOFS/INDEX.json` does not point here.
 
@@ -11,7 +11,7 @@ Product: **`695f9e87608c6fac7f829f2fa86c1850590940b9`**, the pure continuation l
 | --- | --- |
 | Runtime | an isolated Gateway built from this commit. No live seat runs it |
 | Models | `github-copilot/claude-sonnet-5`, and `github-copilot/claude-haiku-4.5` where a row needs a second one |
-| Reviewer | Cael, who ran none of the rows: [`REVIEW.md`](REVIEW.md) and [`AUDIT.json`](AUDIT.json), corrected for one row by [`CORRECTION-MODEL-DEFAULT.md`](CORRECTION-MODEL-DEFAULT.md) and [`AUDIT-CORRECTED.json`](AUDIT-CORRECTED.json) |
+| Reviewer | Cael, who ran none of the rows: [`REVIEW.md`](REVIEW.md) and [`AUDIT.json`](AUDIT.json), then for one row [`CORRECTION-MODEL-DEFAULT.md`](CORRECTION-MODEL-DEFAULT.md) with [`AUDIT-CORRECTED.json`](AUDIT-CORRECTED.json), and last [`DEFAULT-BOTH-LEGS-ACCEPTANCE.md`](DEFAULT-BOTH-LEGS-ACCEPTANCE.md) |
 | Machine-readable | [`proofs-manifest.json`](proofs-manifest.json) |
 
 ## Rows that ran
@@ -24,7 +24,7 @@ Product: **`695f9e87608c6fac7f829f2fa86c1850590940b9`**, the pure continuation l
 | [`R-CD-4`](R-CD-4/EVIDENCE.md) | pass | 2, the second accepted |
 | [`R-CD-CHAINED-DEPTH-2`](R-CD-CHAINED-DEPTH-2/EVIDENCE.md) | pass | 1 |
 | [`R-CD-MODEL-CHAINED-ALT`](R-CD-MODEL-CHAINED-ALT/EVIDENCE.md) | pass | 2, the second accepted |
-| [`R-CD-MODEL-DEFAULT`](R-CD-MODEL-DEFAULT/EVIDENCE.md) | **partial**: only the typed form ran | 1 |
+| [`R-CD-MODEL-DEFAULT`](R-CD-MODEL-DEFAULT/EVIDENCE.md) | pass | 2, one for each form |
 | [`R-CD-MODEL-TOKEN`](R-CD-MODEL-TOKEN/EVIDENCE.md) | pass | 1 |
 | [`R-CD-MODEL-TOOL`](R-CD-MODEL-TOOL/EVIDENCE.md) | pass | 1 |
 | [`R-CD-SILENT`](R-CD-SILENT/EVIDENCE.md) | pass | 1 |
@@ -41,8 +41,9 @@ Product: **`695f9e87608c6fac7f829f2fa86c1850590940b9`**, the pure continuation l
 | [`R-RC-1`](R-RC-1/EVIDENCE.md) | pass | 1 |
 | [`R-RC-2`](R-RC-2/EVIDENCE.md) | honest limit | 1 |
 
-- **`R-CD-MODEL-DEFAULT`** asks for two forms: a typed call and a bracket, both without a model. Only the typed form
-  has run, and there the delegate did inherit its parent's model. The bracket form is untested, not failed.
+- **`R-CD-MODEL-DEFAULT`** asks for two forms: a typed call and a bracket, both without a model. Each has its own run, and
+  in both the delegate ran on its parent's model. That model was also the Gateway's default, so these runs can't tell
+  inheriting from falling back to the default. The row was partial until the bracket form had run.
 - **`R-RC-2`** shows that compaction is refused below the 70% context threshold. It does not show the compaction
   path; `R-CD-3` does.
 - **`R-CW-3`** is recorded as `PARTIAL-candidate` until a person reads its telemetry. Cael read and accepted it.

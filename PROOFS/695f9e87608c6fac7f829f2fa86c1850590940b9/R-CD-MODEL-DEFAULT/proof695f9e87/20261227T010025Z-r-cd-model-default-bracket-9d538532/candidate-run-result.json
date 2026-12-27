@@ -1,0 +1,66 @@
+{
+  "schema": "openclaw.k6.candidate-run-result.v1",
+  "candidateOnly": true,
+  "foldRequiresReview": true,
+  "canonicalFoldForbidden": true,
+  "candidate": {
+    "sha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+    "docsRef": "291a385521e4c00316029d4289d7c97943dad306"
+  },
+  "harness": {
+    "docsRef": "291a385521e4c00316029d4289d7c97943dad306",
+    "repository": "karmaterminal/karmaterminal-openclaw-docs",
+    "manifestPath": "tools/k6-proofs/manifests/r-cd-model-default-bracket.json",
+    "manifestSha256": "79b6faff405b0b413f4f38ed95890a898a5e6a8eca5964f7ae4aed1b9fe634ae",
+    "scenarioPath": "tools/k6-proofs/scenarios/r-cd-model-token.js",
+    "scenarioSha256": "33f814591cbde4f9f640aff2229ea056c5c462f2ca5e6bd93867c85f647b6299",
+    "manifestArtifact": "row-manifest.json",
+    "scenarioArtifact": "row-scenario.js"
+  },
+  "run": {
+    "id": "20261227T010025Z-r-cd-model-default-bracket-9d538532",
+    "rowId": "R-CD-MODEL-DEFAULT-BRACKET",
+    "seat": "proof695f9e87",
+    "scenario": "r-cd-model-token",
+    "executionKind": "row-list-runner",
+    "executionMode": "live"
+  },
+  "result": {
+    "outcome": "PASS-candidate",
+    "outcomeSource": "vu-log",
+    "effectiveExitCode": 0,
+    "behaviorProof": false
+  },
+  "observability": {
+    "traceStatus": "present",
+    "traceCaptured": true,
+    "correlationReceiptPresent": true
+  },
+  "review": {
+    "status": "ready-for-human-review",
+    "pendingReceipts": [],
+    "complete": true
+  },
+  "artifacts": {
+    "manifest": "row-manifest.json",
+    "scenario": "row-scenario.js",
+    "runnerMetadata": "runner-metadata.json",
+    "runResult": "run-result.json",
+    "files": [
+      "evidence-lines.log",
+      "evidence-redaction.json",
+      "evidence.jsonl",
+      "gateway-journal-capture.json",
+      "gateway-journal-redaction.json",
+      "gateway-journal.log",
+      "r-cd-model-default-bracket-summary.json",
+      "row-manifest.json",
+      "row-scenario.js",
+      "run-result.json",
+      "runner-metadata.json",
+      "seat-readiness.json"
+    ],
+    "tempoTraceJson": "tempo-trace-153d8b6ae4a1.json",
+    "correlationReceipt": "continuation-trace-correlation.json"
+  }
+}

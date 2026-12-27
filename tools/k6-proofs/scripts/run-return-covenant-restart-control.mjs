@@ -4,7 +4,12 @@
  * R-CD-RETURN-COVENANT-AUTHORITY (🌊's F″ ruling, karmaterminal/openclaw-bootstrap#1727).
  *
  * The control owns the lifecycle of one disposable gateway that frond-scribe
- * scripts/proof-gw/composite-launcher.sh set up (and then stopped):
+ * scripts/proof-gw/composite-launcher.sh, or proof-gw.sh for the one signed in with GitHub Copilot,
+ * set up (and then stopped). The folder's name picks which (disposableLayoutFor). The Copilot one has
+ * a home of its own: its Gateway and the product's own commands run with that home, inside the
+ * filesystem boundary of lib/gateway-filesystem-boundary.mjs, and never without it. It takes the two
+ * row cases only, not the update-respawn controls.
+ *
  *
  *   1. refuse anything that is not a proof-gw directory with a stopped unit, a free
  *      non-live loopback port and a stage built from the candidate;
@@ -68,7 +73,9 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { canonicalJson } from '../lib/canonical-json.mjs';
+import { checkGatewayBoundary, confinedCommand, planGatewayBoundary, proveGatewayBoundary } from '../lib/gateway-filesystem-boundary.mjs';
 import { HARNESS_CLIENT_IDENTITY } from '../lib/gateway-client-identity.mjs';
+import { RRA_BOUNDARY_CHECKS, boundaryProven } from '../lib/recipient-authority-row.mjs';
 import {
   RCC_CASES,
   RCC_CASE_BRANCH,
@@ -79,6 +86,7 @@ import {
   RCC_SUPERVISOR_HINT_KEYS,
   boundDiagnosticLine,
   boundedBody,
+  disposableLayoutFor,
   evaluateDisposableTarget,
   gradeRestartControl,
   gradeReturnCovenantRow,
@@ -438,6 +446,9 @@ export function defaultPlatform() {
       };
     },
     portListening: (port) => listenInodes(port).length > 0,
+    planBoundary: planGatewayBoundary,
+    checkBoundary: checkGatewayBoundary,
+    proveBoundary: proveGatewayBoundary,
     now: () => Date.now(),
   };
 }
@@ -509,7 +520,7 @@ export function parseArgs(argv) {
 
 const USAGE = `Usage:
   node tools/k6-proofs/scripts/run-return-covenant-restart-control.mjs \\
-    --proof-gw-dir ~/proof-gw/comp-<sha8> --stage-dir <stage-only build dir> \\
+    --proof-gw-dir ~/proof-gw/comp-<sha8>|~/proof-gw-129388/copilot-<sha8> --stage-dir <stage-only build dir> \\
     --candidate-sha <40-hex> --docs-sha <40-hex> \\
     --case positive|negative-replacement-never-usable|control-update-respawn-fallback|control-update-respawn-runtime-unavailable \\
     --artifact-dir <new public dir> --observer-key-file <0600 key file> \\
@@ -609,6 +620,7 @@ export async function runRestartControl(options, overrides = {}) {
     refuse('plan-invalid', error.message);
   }
 
+  const layout = disposableLayoutFor(options.proofGwDir ? path.resolve(options.proofGwDir) : null);
   const evaluation = evaluateDisposableTarget({
     proofGwDir: options.proofGwDir ? path.resolve(options.proofGwDir) : options.proofGwDir,
     stageDir: options.stageDir ? path.resolve(options.stageDir) : options.stageDir,
@@ -618,9 +630,15 @@ export async function runRestartControl(options, overrides = {}) {
     pathApi: path,
     portListening: platform.portListening,
     unitState: platform.unitState,
+    layout,
   });
   refusals.push(...evaluation.refusals);
   const target = evaluation.target;
+  // An update-respawn control's child is started by the product, and one of them runs a copy of Node
+  // the boundary doesn't show. Neither feeds the row, so the confined target doesn't take them.
+  if (layout.ownHome && RCC_CASE_BRANCH[caseKind]?.kind === 'update-respawn-control') {
+    refuse('case-not-for-layout', `a ${layout.prefix}-<sha8> target takes the two row cases only`);
+  }
 
   const docs = platform.docsIdentity(repoRoot);
   if (isSha40(options.docsSha) && docs.sha !== options.docsSha) {
@@ -643,12 +661,32 @@ export async function runRestartControl(options, overrides = {}) {
   }
   const observerKey = readObserverKey(options.observerKeyFile, target.proofGwDir, refuse);
 
+  // The filesystem boundary comes last and before any of the product's own code: planned for this
+  // target, then tried with a probe process that must fail to read a canary in the seat's home.
+  let boundary = null;
+  if (layout.ownHome && refusals.length === 0) {
+    const planned = platform.planBoundary({
+      home,
+      proofDir: target.proofGwDir,
+      stageDir: target.stageDir,
+      node: options.node ?? process.execPath,
+      hidden: [options.observerKeyFile, artifactDir, `${artifactDir}.private`, repoRoot].filter((file) => typeof file === 'string').map((file) => path.resolve(file)),
+      gatewayEnv: options.gatewayEnv,
+    });
+    refusals.push(...planned.refusals);
+    if (planned.ok) {
+      const checked = platform.checkBoundary(planned.boundary);
+      if (checked.ok) boundary = planned.boundary;
+      else refuse('gateway-boundary-unproven', `this host doesn't hold the Gateway's filesystem boundary: ${checked.failed.join(', ')}`);
+    }
+  }
+
   if (refusals.length) return refusalResult({ artifactDir, refusals, options, candidateSha: options.candidateSha });
 
-  return await executeControl({ options, platform, plan, target, docs, home, artifactDir, caseKind, agentId, observerKey });
+  return await executeControl({ options, platform, plan, target, boundary, docs, home, artifactDir, caseKind, agentId, observerKey });
 }
 
-async function executeControl({ options, platform, plan, target, docs, home, artifactDir, caseKind, agentId, observerKey }) {
+async function executeControl({ options, platform, plan, target, boundary, docs, home, artifactDir, caseKind, agentId, observerKey }) {
   const now = platform.now;
   const node = options.node ?? process.execPath;
   const entry = path.join(target.stageDir, 'dist', 'index.js');
@@ -656,6 +694,18 @@ async function executeControl({ options, platform, plan, target, docs, home, art
   mkdirSync(artifactDir, { recursive: true });
   mkdirSync(privateDir, { recursive: true, mode: 0o700 });
   chmodSync(privateDir, 0o700);
+  // Inside the boundary the Gateway sees this folder as /tmp, and nothing else of the private directory.
+  const tmpDir = boundary ? path.join(privateDir, 'tmp') : null;
+  if (tmpDir) mkdirSync(tmpDir, { recursive: true, mode: 0o700 });
+  // Every step of the confined command execs the next, so the PID the control spawns is Node's own.
+  const productCommand = (runtime, args, tmp = null) => {
+    if (!boundary) {
+      if (target.homeDir) throw new Error('refusing to start product code without its filesystem boundary');
+      return { node: runtime, args };
+    }
+    const confined = confinedCommand(boundary, { args, tmpDir: tmp });
+    return { node: confined.file, args: confined.args };
+  };
   // control-update-respawn-runtime-unavailable runs the old generation on a runtime copy the
   // control owns, inside its private directory, and removes that copy before the transition, so
   // the product's child-runtime viability check fails for real
@@ -688,8 +738,9 @@ async function executeControl({ options, platform, plan, target, docs, home, art
   // variables), so F′ resolves the unmanaged decision (src/infra/process-respawn.ts:56-71).
   const branch = RCC_CASE_BRANCH[caseKind];
   const childEnv = {
-    HOME: home,
-    PATH: process.env.PATH ?? '/usr/local/bin:/usr/bin:/bin',
+    HOME: target.homeDir ?? home,
+    PATH: boundary ? '/usr/local/bin:/usr/bin:/bin' : process.env.PATH ?? '/usr/local/bin:/usr/bin:/bin',
+    ...(boundary ? { TMPDIR: '/tmp' } : {}),
     TZ: process.env.TZ ?? 'UTC',
     LANG: process.env.LANG ?? 'C.UTF-8',
     NO_COLOR: '1',
@@ -787,7 +838,7 @@ async function executeControl({ options, platform, plan, target, docs, home, art
     };
     let child;
     try {
-      child = platform.spawnGateway({ node: runtime, args: [entry, 'gateway', '--port', String(target.port)], env: childEnv, cwd: target.proofGwDir });
+      child = platform.spawnGateway({ ...productCommand(runtime, [entry, 'gateway', '--port', String(target.port)], tmpDir), env: childEnv, cwd: target.proofGwDir });
     } catch (error) {
       logs.stdout.end();
       logs.stderr.end();
@@ -1089,6 +1140,14 @@ async function executeControl({ options, platform, plan, target, docs, home, art
     followChild(old);
   };
 
+  /** The boundary of a running generation, read through /proc. One synchronous step: never while sampling. */
+  const recordBoundary = (generation) => {
+    if (!boundary) return true;
+    const seen = platform.proveBoundary({ boundary, pid: generation.pid, startTicks: generation.startTicks });
+    record.generations[generation.name].boundary = Object.fromEntries(RRA_BOUNDARY_CHECKS.map((name) => [name, seen?.[name] === true]));
+    return boundaryProven(record.generations[generation.name].boundary);
+  };
+
   const observe = async () => {
     /* 1. the old generation (on the control-owned runtime copy for the runtime case) */
     if (runtimeCopy) {
@@ -1117,6 +1176,8 @@ async function executeControl({ options, platform, plan, target, docs, home, art
       // own /proc environ carries (keys only).
       supervisorHints: supervisorHintsOf(old.pid),
     });
+    // Before anything is asked of it: no request goes to a Gateway that isn't inside its boundary.
+    if (!recordBoundary(old)) return;
 
     /* 2. one return authority. session.visibility.set needs the session owner or
        operator.admin (sessions-sharing-authority.ts); a device-less client is not the
@@ -1216,8 +1277,7 @@ async function executeControl({ options, platform, plan, target, docs, home, art
         await old.closed;
         Object.assign(record.generations.old, { exitedAtMs: old.exitedAtMs, exit: old.exit });
         const consume = await platform.runCli({
-          node,
-          args: [entry, 'gateway', 'restart-handoff', 'consume', '--expected-pid', String(old.pid), '--json'],
+          ...productCommand(node, [entry, 'gateway', 'restart-handoff', 'consume', '--expected-pid', String(old.pid), '--json']),
           env: childEnv,
           cwd: target.proofGwDir,
           timeoutMs: 30_000,
@@ -1289,6 +1349,8 @@ async function executeControl({ options, platform, plan, target, docs, home, art
     state.stopSampling = true;
     if (sampler) await sampler;
     record.observation.endAtMs = now();
+    // The replacement's boundary is read once the window is over, so that the read can't leave a gap in it.
+    if (generations.replacement && record.generations.replacement.readyAtMs) recordBoundary(generations.replacement);
     await cleanup({ record, generations, held, target, runId });
     for (const [name, generation] of Object.entries(generations)) {
       await new Promise((resolve) => generation.logs.stdout.end(resolve));

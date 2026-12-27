@@ -20,7 +20,9 @@ import {
 // A namespace import, so a symbol a tree does not export yet fails only the test that reads it.
 import * as rcc from '../../lib/return-covenant-restart-control.mjs';
 import { HARNESS_CLIENT_IDENTITY } from '../../lib/gateway-client-identity.mjs';
+import { RRA_BOUNDARY_CHECKS } from '../../lib/recipient-authority-row.mjs';
 import { runRestartControl } from '../run-return-covenant-restart-control.mjs';
+import * as rccControl from '../run-return-covenant-restart-control.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scriptedGateway = path.join(here, 'helpers', 'return-covenant-scripted-gateway.mjs');
@@ -58,14 +60,18 @@ async function freePort() {
   });
 }
 
-async function disposableLayout({ port, config = {}, identity = {}, buildInfo = {}, withKey = true } = {}) {
+async function disposableLayout({ port, config = {}, identity = {}, buildInfo = {}, withKey = true, copilot = false } = {}) {
   const home = await mkdtemp(path.join(os.tmpdir(), 'rcc-home-'));
   const sha8 = CANDIDATE.slice(0, 8);
-  const dir = path.join(home, 'proof-gw', `comp-${sha8}`);
+  const dir = copilot ? path.join(home, 'proof-gw-129388', `copilot-${sha8}`) : path.join(home, 'proof-gw', `comp-${sha8}`);
   const resolvedPort = port ?? await freePort();
   await mkdir(path.join(dir, 'state'), { recursive: true, mode: 0o700 });
   await mkdir(path.join(dir, 'receipts'), { recursive: true });
-  await writeFile(path.join(dir, 'receipts', 'identity.json'), JSON.stringify({
+  const stage = path.join(home, 'stage');
+  if (copilot) {
+    await mkdir(path.join(dir, 'home'), { mode: 0o700 });
+    await writeFile(path.join(dir, 'receipts', 'setup.json'), JSON.stringify({ commit: CANDIDATE, stage_dir: stage, unit: `openclaw-proof-copilot-${sha8}`, port: resolvedPort }));
+  } else await writeFile(path.join(dir, 'receipts', 'identity.json'), JSON.stringify({
     pure_candidate_P: CANDIDATE,
     composite_runtime_C: CANDIDATE,
     unit: `openclaw-proof-comp-${sha8}`,
@@ -79,7 +85,6 @@ async function disposableLayout({ port, config = {}, identity = {}, buildInfo = 
     ...config,
   }));
   await chmod(path.join(dir, 'openclaw.json'), 0o600);
-  const stage = path.join(home, 'stage');
   await mkdir(path.join(stage, 'dist'), { recursive: true });
   await copyFile(scriptedGateway, path.join(stage, 'dist', 'index.js'));
   await writeFile(path.join(stage, 'dist', 'build-info.json'), JSON.stringify({
@@ -1358,6 +1363,93 @@ test('row verdict: the row re-checks the supervised negative itself; a receipt t
   assert.equal(grade.negativeControl.oldAuthorityRetained, true);
   assert.equal(grade.negativeControl.holds, false);
 });
+
+/* ---------------------------------------------------------------------------------- */
+/* The proof Gateway signed in with GitHub Copilot: its own home, inside the boundary   */
+/* ---------------------------------------------------------------------------------- */
+
+const copilotRuns = {};
+function copilotRun(caseKind) {
+  copilotRuns[caseKind] ??= (async () => {
+    const layout = await disposableLayout({ copilot: true });
+    const env = [];
+    const base = rccControl.defaultPlatform();
+    const result = await runRestartControl(controlOptions(layout, { caseKind }), {
+      ...testPlatform,
+      spawnGateway: (input) => { env.push(input.env); return base.spawnGateway(input); },
+      runCli: (input) => { env.push(input.env); return base.runCli(input); },
+    });
+    return { layout, result, env };
+  })();
+  return copilotRuns[caseKind];
+}
+
+test('copilot layout: a real restart inside the filesystem boundary grades PASS-candidate, with both generations proven', async () => {
+  const { layout, result, env } = await copilotRun('positive');
+  assert.equal(result.status, 'completed', JSON.stringify(result.refusals));
+  assert.equal(result.grade.verdict, 'PASS-candidate', JSON.stringify(result.grade, null, 2));
+  for (const name of ['old', 'replacement']) {
+    assert.deepEqual(result.record.generations[name].boundary, Object.fromEntries(RRA_BOUNDARY_CHECKS.map((check) => [check, true])), name);
+  }
+  // Both generations and the handoff command ran with the target's own home, never the seat's.
+  assert.equal(env.length, 3);
+  for (const entry of env) assert.equal(entry.HOME, path.join(layout.dir, 'home'));
+  assert.equal(result.record.transition.handoff.pid, result.record.generations.old.pid, 'the PID the control spawned is the product\'s own');
+  assert.ok(processGone(result.record.generations.old.pid) && processGone(result.record.generations.replacement.pid));
+  assert.equal(await portFree(layout.port), true);
+});
+
+test('copilot layout: the supervised negative holds, and the row grades PASS-candidate from the two signed receipts', async () => {
+  const pos = await copilotRun('positive');
+  const neg = await copilotRun('negative-replacement-never-usable');
+  assert.equal(neg.result.grade.verdict, 'FAIL-candidate', JSON.stringify(neg.result.grade, null, 2));
+  assert.equal(neg.result.grade.negativeControl.holds, true, JSON.stringify(neg.result.grade.negativeControl));
+  assert.equal(neg.result.record.generations.old.boundary.sameProcess, true);
+  assert.equal('boundary' in neg.result.record.generations.replacement, false, 'a replacement that never served was never read');
+  const row = rcc.gradeReturnCovenantRow([pos.result, neg.result].map(({ record, grade }) => ({ record, grade })));
+  assert.equal(row.verdict, 'PASS-candidate', JSON.stringify(row.reasons));
+});
+
+test('copilot layout: a generation whose boundary was not proven in full is MISSING, never PASS', async () => {
+  const { result } = await copilotRun('positive');
+  for (const name of ['old', 'replacement']) {
+    for (const damage of [(boundary) => { delete boundary.canaryHidden; }, (boundary) => { boundary.noPrivileges = 'true'; }, null]) {
+      const record = structuredClone(result.record);
+      if (damage) damage(record.generations[name].boundary);
+      else delete record.generations[name].boundary;
+      const grade = gradeRestartControl(record);
+      assert.equal(grade.verdict, 'MISSING-candidate', name);
+      assert.ok(JSON.stringify(grade).includes('gateway-boundary-unproven'));
+    }
+  }
+});
+
+test('copilot layout: a Gateway not seen inside its boundary gets no request and no restart', async () => {
+  const layout = await disposableLayout({ copilot: true });
+  const { grade, record } = await runRestartControl(controlOptions(layout), { ...testPlatform, proveBoundary: () => ({ sameProcess: true }) });
+  assert.equal(grade.verdict, 'MISSING-candidate');
+  assert.equal(record.transition.requestedAtMs, undefined);
+  assert.equal(record.authority.established, false);
+  assert.equal(record.generations.replacement.started, false);
+  assert.equal(await portFree(layout.port), true);
+});
+
+for (const [name, code, options, platform] of [
+  ['an update-respawn control', 'case-not-for-layout', { caseKind: 'control-update-respawn-fallback' }, {}],
+  ['a host that does not hold the boundary', 'gateway-boundary-unproven', {}, { checkBoundary: () => ({ ok: false, failed: ['probeCannotReadCanary'] }) }],
+  ['a boundary that cannot be planned', 'gateway-boundary-tool-missing', {}, { planBoundary: () => ({ ok: false, refusals: [{ code: 'gateway-boundary-tool-missing', detail: 'no unshare' }], boundary: null }) }],
+]) {
+  test(`copilot layout: refuses ${name} before starting any process`, async () => {
+    const layout = await disposableLayout({ copilot: true });
+    const result = await runRestartControl(controlOptions(layout, options), {
+      ...testPlatform,
+      ...platform,
+      spawnGateway: () => assert.fail('the guard let a process start'),
+    });
+    assert.equal(result.status, 'refused');
+    assert.ok(result.refusals.some((entry) => entry.code === code), JSON.stringify(result.refusals));
+  });
+}
 
 /* ---------------------------------------------------------------------------------- */
 /* Guard: refuse to run against anything that is not a disposable proof-gw gateway     */

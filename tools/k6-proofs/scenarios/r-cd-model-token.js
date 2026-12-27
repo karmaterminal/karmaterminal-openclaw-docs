@@ -202,26 +202,39 @@ export default function () {
         else requestHop1History(3000);
       }, k6TimeoutMs(delayMs));
     }
+    const bracketsIn = (m) => (assistantText(m) || '').match(/\[\[\s*CONTINUE_DELEGATE:[\s\S]*?\]\]/g) || [];
     // One bracket with model= anywhere in hop 1's own text spoils the no-modifier form for good.
     function noteHop1Brackets(messages) {
       if (!INHERITS) return;
       for (const m of messages) {
-        for (const bracket of (assistantText(m) || '').match(/\[\[\s*CONTINUE_DELEGATE:[\s\S]*?\]\]/g) || []) {
+        for (const bracket of bracketsIn(m)) {
           if (/model\s*=/i.test(bracket)) evidence.bracket_without_model_observed = false;
           else if (evidence.bracket_without_model_observed === null && bracket.includes(delegateToken)) evidence.bracket_without_model_observed = true;
         }
       }
     }
-    function noteHop1Served(messages) {
-      if (!INHERITS || evidence.hop1_served_receipt?.served) return;
-      const receipt = servedReceiptFromHistory(messages, { anchor: hop1Token, sentinel: SENTINEL + '-HOP1 ' + rowNonce });
+    // Hop 1's model is the one that wrote the bracket, and its only one: a turn split by a
+    // tool call can write the sentinel on one model and the bracket on another. Rows come from
+    // the last read plus the live rows it lacks, since hop 1 may be deleted once it ends.
+    let hop1History = [];
+    const hop1LiveRows = [];
+    function noteHop1Served({ history = null, live = null }) {
+      if (!INHERITS) return;
+      if (history?.length) hop1History = history;
+      if (live) hop1LiveRows.push(live);
+      const known = new Set(hop1History.map(assistantText).filter(Boolean));
+      const rows = [...hop1History, ...hop1LiveRows.filter((m) => !known.has(assistantText(m)))];
+      const receipt = servedReceiptFromHistory(rows, {
+        anchor: hop1Token,
+        carries: (m) => bracketsIn(m).some((bracket) => bracket.includes(delegateToken)),
+      });
       evidence.hop1_served_receipt = receipt;
       evidence.hop1_served_model_byte = receipt.conflict ? null : receipt.served;
     }
     function onHop1History(messages) {
       hop1ReadInFlight = false;
       noteHop1Brackets(messages);
-      noteHop1Served(messages);
+      noteHop1Served({ history: messages });
       evidence.hop1_typed_continue_delegate = evidence.hop1_typed_continue_delegate || typedContinueDelegate(messages);
       evidence.hop1_bracket_text_seen = evidence.hop1_bracket_text_seen || messages.some((m) => {
         const text = assistantText(m);
@@ -388,6 +401,7 @@ export default function () {
         if (classified.kind === 'event' && classified.event === 'session.message' && evidence.hop1_child_session_key &&
             eventSessionKey(classified.data) === evidence.hop1_child_session_key) {
           noteHop1Brackets([classified.data?.message]);
+          noteHop1Served({ live: classified.data?.message });
           if (typedContinueDelegate([classified.data?.message])) {
             evidence.hop1_typed_continue_delegate = true;
             updateBracketForm();

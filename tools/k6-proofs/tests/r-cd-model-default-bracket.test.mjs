@@ -33,6 +33,8 @@ const HAPPY = {
   bracketText: true,        // hop 1's transcript still holds the bracket
   delegatePrefix: true,     // the delegate's task carries the continuation prefix
   hop1Model: HOP1_MODEL,
+  splitModel: null,         // hop 1 writes the sentinel and calls a tool on this model, then the bracket on hop1Model
+  lateBracket: false,       // the bracket message arrives only as a live row, after the last history read
   delegateModel: HOP1_MODEL,
   selectedModel: HOP1_MODEL,
   activeModel: null,
@@ -87,7 +89,14 @@ function gatewayFor(world) {
             rows.push({ role: 'toolResult', toolCallId: 'cd-1', toolName: 'continue_delegate', content: [{ type: 'text', text: JSON.stringify({ status: 'scheduled' }) }], __openclaw: { runId: 'run-h' } });
           }
           const bracket = world.bracketText && !world.typed ? `\n[[CONTINUE_DELEGATE: ${delegateTask} +1s${world.bracketSuffix}]]` : '';
-          rows.push(say(`MODEL-DEFAULT-BRACKET-HOP1 ${nonce}${bracket}`, 'run-h', world.hop1Model));
+          if (world.splitModel) {
+            rows.push({ ...say(`MODEL-DEFAULT-BRACKET-HOP1 ${nonce}`, 'run-h', world.splitModel), stopReason: 'toolUse' });
+            rows[rows.length - 1].content.push({ type: 'toolCall', id: 'rd-1', name: 'read', arguments: { path: 'README.md' } });
+            rows.push({ role: 'toolResult', toolCallId: 'rd-1', toolName: 'read', content: [{ type: 'text', text: 'ok' }], __openclaw: { runId: 'run-h' } });
+          }
+          const last = say(`${world.splitModel ? '' : `MODEL-DEFAULT-BRACKET-HOP1 ${nonce}`}${bracket}`, 'run-h', world.hop1Model);
+          if (world.lateBracket) return [...ok({ messages: rows, hasMore: false }), event(HOP1, last, 'run-h')];
+          rows.push(last);
           return ok({ messages: rows, hasMore: false });
         }
         if (frame.params?.sessionKey === DELEGATE) {
@@ -182,6 +191,22 @@ test('no hop-1 served receipt is PARTIAL, even when the delegate served another 
     assert.equal(evidence.hop1_served_model_byte, null);
     assert.equal(verdict, 'PARTIAL-candidate');
     assert.match(evidence.model_classification_reason, /hop 1 served model unproven/);
+  }
+});
+
+test('a split hop-1 turn is judged by the model that wrote the bracket', async () => {
+  for (const lateBracket of [false, true]) {
+    const where = lateBracket ? 'bracket seen live only' : 'bracket in the history';
+    const same = await fire({ splitModel: HOP1_MODEL, lateBracket });
+    assert.equal(same.verdict, 'PASS-candidate', `${where}: ${same.evidence.model_classification_reason}`);
+    assert.equal(same.evidence.hop1_served_model_byte, HOP1_MODEL);
+    // Sentinel on A, bracket on B: neither model can be hop 1's one served model.
+    for (const delegateModel of [HOP1_MODEL, OTHER_MODEL]) {
+      const { evidence, verdict } = await fire({ splitModel: HOP1_MODEL, hop1Model: OTHER_MODEL, delegateModel, selectedModel: delegateModel, lateBracket });
+      assert.equal(evidence.hop1_served_receipt.conflict, true, where);
+      assert.equal(evidence.hop1_served_model_byte, null, where);
+      assert.equal(verdict, 'PARTIAL-candidate', where);
+    }
   }
 });
 

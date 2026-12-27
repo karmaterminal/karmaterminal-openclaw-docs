@@ -139,28 +139,35 @@ function textOf(message) {
  * or after the sentinel never count. Any other assistant message inside the
  * window that served a different model is a conflict. If the window cannot be
  * bound, served is null and the caller stays selection-only PARTIAL.
+ *
+ * With `carries`, the receipt is the LAST assistant message it accepts, not the
+ * first one with the sentinel, and the window runs to the end of the list: any
+ * other model after the anchor is a conflict.
  */
-export function servedReceiptFromHistory(messages, { anchor, sentinel } = {}) {
+export function servedReceiptFromHistory(messages, { anchor, sentinel, carries = null } = {}) {
   const list = Array.isArray(messages) ? messages : [];
   const empty = (reason) => ({
     served: null, conflict: false, servedModels: [], stopReason: null, errorMessage: null,
     provider: null, model: null, responseModel: null, messageIndex: null, anchorIndex: null, reason,
   });
-  if (!anchor || !sentinel) return empty('no row anchor or sentinel to bind the run window');
+  if (!anchor || !(sentinel || carries)) return empty('no row anchor or sentinel to bind the run window');
   const anchorIndex = list.findIndex((m) => String(m?.role || '').toLowerCase() === 'user' && textOf(m).includes(anchor));
   if (anchorIndex < 0) return empty('run window not bindable: no user message carries the row anchor');
   let messageIndex = -1;
   for (let i = anchorIndex + 1; i < list.length; i += 1) {
     const m = list[i];
-    if (String(m?.role || '').toLowerCase() === 'assistant' && textOf(m).includes(sentinel)) { messageIndex = i; break; }
+    if (String(m?.role || '').toLowerCase() !== 'assistant') continue;
+    if (carries) { if (carries(m)) messageIndex = i; }
+    else if (textOf(m).includes(sentinel)) { messageIndex = i; break; }
   }
-  if (messageIndex < 0) return { ...empty('run window not bindable: no assistant message after the anchor carries the row sentinel'), anchorIndex };
+  if (messageIndex < 0) return { ...empty('run window not bindable: no assistant message after the anchor carries the row ' + (carries ? 'receipt text' : 'sentinel')), anchorIndex };
   const receipt = list[messageIndex];
   const served = servedModelFromMessage(receipt);
   const stopReason = typeof receipt.stopReason === 'string' ? receipt.stopReason : null;
   const errorMessage = typeof receipt.errorMessage === 'string' ? receipt.errorMessage : null;
   const windowModels = new Set();
-  for (let i = anchorIndex + 1; i <= messageIndex; i += 1) {
+  const windowEnd = carries ? list.length - 1 : messageIndex;
+  for (let i = anchorIndex + 1; i <= windowEnd; i += 1) {
     const model = servedModelFromMessage(list[i]);
     if (model) windowModels.add(model);
   }

@@ -396,6 +396,44 @@ test('the plan refuses to show the seat: its home, a key or a checkout inside a 
   assert.equal(planFor(at, { gatewayEnv: { NODE_OPTIONS: '--max-old-space-size=4096', OPENCLAW_CODEX_APP_SERVER_BIN: path.join(at.stageDir, 'openclaw.mjs') } }).ok, true);
 });
 
+test('a private folder that is a link: the plan hides the link and what it leads to, and refuses when that would be shown', async (t) => {
+  const refusal = (at, extra) => {
+    const plan = planFor(at, extra);
+    return [plan.ok, plan.boundary, plan.refusals.map((entry) => entry.code)];
+  };
+  const shows = [false, null, ['gateway-boundary-shows-seat']];
+  for (const [label, target] of [
+    ['into the proof folder', (at) => path.join(at.proofDir, 'state')],
+    ['to the stage itself', (at) => at.stageDir],
+    ['to a folder that holds the stage', (at) => path.dirname(at.stageDir)],
+    ['to a folder that isn\'t there yet, in the proof folder', (at) => path.join(at.proofDir, 'later')],
+    ['through a second link into the stage', (at) => {
+      symlinkSync(path.join(at.stageDir, 'dist'), path.join(at.home, 'second'));
+      return path.join(at.home, 'second');
+    }],
+    ['into a system folder', () => '/usr/share'],
+  ]) {
+    const at = await seat(t);
+    symlinkSync(target(at), path.join(at.home, '.codex'));
+    assert.deepEqual(refusal(at), shows, label);
+  }
+  const relative = await seat(t);
+  symlinkSync(path.join('stage', 'dist'), path.join(relative.home, '.aws'));
+  assert.deepEqual(refusal(relative), shows, 'a relative link into the stage');
+
+  const own = await seat(t);
+  symlinkSync(own.proofDir, path.join(own.home, 'key-folder'));
+  assert.deepEqual(refusal(own, { hidden: [path.join(own.home, 'key-folder')] }), shows, 'a path of the caller\'s that is a link');
+
+  const at = await seat(t);
+  const elsewhere = path.join(at.home, 'elsewhere', 'codex');
+  mkdirSync(elsewhere, { recursive: true });
+  symlinkSync(elsewhere, path.join(at.home, '.codex'));
+  const plan = planFor(at);
+  assert.equal(plan.ok, true, 'a link to a place that isn\'t shown is fine');
+  for (const file of [path.join(at.home, '.codex'), elsewhere]) assert.ok(plan.boundary.hidden.includes(file), `${file} is checked on the running Gateway`);
+});
+
 test('a wrapper given as --node is shown with the program it starts, and nothing beside it', real, async (t) => {
   const at = await seat(t);
   const wrapper = path.join(at.home, 'runs', 'bin', 'node');

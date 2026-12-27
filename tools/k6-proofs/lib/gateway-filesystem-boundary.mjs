@@ -117,6 +117,22 @@ function realAsFar(file) {
   return parent === file ? file : path.join(realAsFar(parent), path.basename(file));
 }
 
+/** `file`, every place a link at its end leads to (one that leads nowhere included), and its real path. */
+function everyPlace(file) {
+  const places = [file];
+  for (let at = file; places.length < 40;) {
+    let target;
+    try {
+      target = readlinkSync(at);
+    } catch {
+      break;
+    }
+    at = path.resolve(realAsFar(path.dirname(at)), target);
+    places.push(at);
+  }
+  return [...places, realAsFar(file)];
+}
+
 const isSystemPath = (file) => ROOT_FOLDERS.some((name) => inside(`/${name}`, file));
 
 /**
@@ -124,7 +140,8 @@ const isSystemPath = (file) => ROOT_FOLDERS.some((name) => inside(`/${name}`, fi
  * program it really runs (it may be a wrapper script). Returns { ok, refusals, boundary }.
  *
  * `hidden` are the caller's own seat paths (the observer key, the artifact folder, the docs checkout).
- * They, the seat's home and SEAT_FOLDERS may neither sit inside a shown folder nor hold one.
+ * They, the seat's home and SEAT_FOLDERS may neither sit inside a shown folder nor hold one. If one of
+ * them is a link, that holds for the link and for what it leads to.
  */
 export function planGatewayBoundary({ home, proofDir, stageDir, node, hidden = [], gatewayEnv = {}, toolDirs = TOOL_DIRS }) {
   const refusals = [];
@@ -148,7 +165,11 @@ export function planGatewayBoundary({ home, proofDir, stageDir, node, hidden = [
 
   const seatHome = realAsFar(home);
   const shown = [proofDir, stageDir, nodeFile, program].map(realAsFar);
-  const hiddenPaths = [...new Set([...SEAT_FOLDERS.map((name) => path.join(seatHome, name)), '/run/user', ...hidden.map(realAsFar)])];
+  const hiddenPaths = [...new Set([...SEAT_FOLDERS.map((name) => path.join(seatHome, name)), '/run/user', ...hidden].flatMap(everyPlace))];
+  if (hiddenPaths.some(isSystemPath)) {
+    refuse('gateway-boundary-shows-seat', 'one of the seat\'s own paths is, or leads to, a system folder the Gateway can read');
+    return done();
+  }
   for (const folder of shown) {
     if (inside(folder, seatHome) || hiddenPaths.some((file) => inside(folder, file) || inside(file, folder))) {
       refuse('gateway-boundary-shows-seat', 'the proof folder, the stage or Node holds one of the seat\'s own paths, or sits in one');

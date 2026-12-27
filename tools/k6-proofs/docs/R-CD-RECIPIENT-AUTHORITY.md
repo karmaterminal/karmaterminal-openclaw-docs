@@ -274,6 +274,10 @@ group and `--expected-pid` work as before.
 Nothing else exists for it: not the observer key, the artifacts, this checkout or the rest of the seat's
 home, and not `/root`, `/run`, `/srv`, `/mnt`, `/opt`, `/data`, `/var` or any other folder of the host.
 
+The plan refuses if the proof folder, the stage or Node holds one of the seat's private folders, the key, the
+artifacts or this checkout, or sits in one. If one of those is a link, the same goes for what it leads to. A
+link further down, inside a private folder, isn't followed.
+
 **What it doesn't cover.** The network is not restricted, and neither are the kernel's IPC and key rings.
 The Gateway can still reach services on the host's loopback and beyond. It can list the host's processes
 with their names and command lines, but not read their files, environment or memory, and as the same

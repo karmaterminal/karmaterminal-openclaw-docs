@@ -67,7 +67,7 @@
  * row's `failed` receipt at j12′. The product path at j12′ is in the scenario header.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import {
   existsSync,
   lstatSync,
@@ -104,6 +104,11 @@ import {
   evaluateContinuationConfig,
   evaluateModelSignIn,
   findReason,
+  refusedAfterTimerFire,
+  RRA_TOOL_ERROR_CODE,
+  findDelegateTimer,
+  rraProofId,
+  RRA_TASK_MARKER,
   findReturnRefusals,
   findRouted,
   findWorkRefusals,
@@ -912,7 +917,7 @@ export function assembleCaseRecord({ caseId, runId, docsSha, gates, evidence, tr
   const capturedUntil = Number.isFinite(transition.requested_at_ms) && transition.requested_at_ms > capturedAt ? transition.requested_at_ms : Infinity;
   let reason = null;
   if (spec.reasonKind === 'admission-policy') {
-    if (evidence?.dispatch?.status === 'error' && isAdmissionPolicyRefusal(evidence.dispatch.error_text)) {
+    if (evidence?.dispatch?.status === 'error' && isAdmissionPolicyRefusal(evidence.dispatch.error_text) && (!spec.harnessInvokes || evidence.dispatch.error_code === RRA_TOOL_ERROR_CODE)) {
       reason = { kind: 'admission-policy', observedAtMs: evidence.dispatch.observed_at_ms ?? null, generation: 0 };
     }
   } else if (spec.reasonKind === 'return-refused') {
@@ -923,7 +928,9 @@ export function assembleCaseRecord({ caseId, runId, docsSha, gates, evidence, tr
   } else if (spec.reasonKind === 'work-refused') {
     reason = workRefusalReason(logEntries, keys.target, transition.requested_at_ms ?? startedAtMs);
   } else if (spec.reasonKind) {
-    reason = findReason(logEntries, spec.reasonKind, { targetKey: keys.target, parentKey: keys.parent }, transition.requested_at_ms ?? startedAtMs);
+    const named = { targetKey: keys.target, parentKey: keys.parent, taskMarker: spec.harnessInvokes ? `${RRA_TASK_MARKER}:${rraProofId(evidence?.nonce)}` : undefined };
+    reason = findReason(logEntries, spec.reasonKind, named, transition.requested_at_ms ?? startedAtMs);
+    if (reason && spec.refusedAt === 'dispatch') reason.afterTimerFire = refusedAfterTimerFire(logEntries, named, startedAtMs);
   }
   const target = final.target_obs ?? {};
   const childKey = final.child?.key ?? evidence?.child?.key ?? null;
@@ -958,6 +965,15 @@ export function assembleCaseRecord({ caseId, runId, docsSha, gates, evidence, tr
     dispatch: {
       accepted: evidence?.dispatch?.accepted ?? null,
       status: evidence?.dispatch?.status ?? null,
+      ...(evidence?.dispatch?.via ? {
+        via: evidence.dispatch.via,
+        answerSha256: typeof evidence.dispatch.answer === 'string' ? createHash('sha256').update(evidence.dispatch.answer).digest('hex') : null,
+        sentAtMs: evidence.dispatch.sent_at_ms ?? null,
+        errorCode: evidence.dispatch.error_code ?? null,
+        errorText: evidence.dispatch.error_text || null,
+        targetMatches: evidence.dispatch.target_matches ?? null,
+        caller: evidence.caller ?? null,
+      } : {}),
       capturedAtMs: capturedAt ?? null,
       reasonHash: evidence?.reason_hash ?? null,
       reasonLength: evidence?.reason_length ?? null,
@@ -967,6 +983,7 @@ export function assembleCaseRecord({ caseId, runId, docsSha, gates, evidence, tr
       otherDelegateCalls: final.other_delegate_calls ?? null,
       ...(spec.tool === 'continue_work' ? { otherWorkCalls: final.other_work_calls ?? null } : {}),
     },
+    ...(spec.refusedAt === 'dispatch' ? { timer: findDelegateTimer(logEntries, keys.parent, startedAtMs) } : {}),
     child: {
       spawned: final.child?.spawned ?? null,
       bound: final.child?.bound === true,
@@ -1010,6 +1027,7 @@ export function assembleCaseRecord({ caseId, runId, docsSha, gates, evidence, tr
       method: spec.transition,
       ok: transition.ok ?? null,
       requestedAtMs: transition.requested_at_ms ?? null,
+      ...(spec.harnessInvokes ? { sentAtMs: transition.sent_at_ms ?? null, readback: transition.readback ?? null, readbackAtMs: transition.readback_at_ms ?? null } : {}),
       settledAtMs: transition.settled_at_ms ?? null,
       ...(spec.transition === 'sessions.delete+sessions.create' ? { deleteSettledAtMs: transition.delete_settled_at_ms ?? null } : {}),
     },
@@ -1053,7 +1071,7 @@ export function assembleCaseRecord({ caseId, runId, docsSha, gates, evidence, tr
           final: epochIn(timeline, keys.target, Number.isFinite(capturedAt) ? capturedAt : 0, Infinity, { last: true }),
         },
     reason,
-    config: spec.transition === 'config.patch' ? { restored: driven?.config?.restored === true } : null,
+    config: spec.transition === 'config.patch' ? { restored: driven?.config?.restored === true, restoreSentAtMs: driven?.config?.restore_sent_at_ms ?? null } : null,
     trace: null,
     cleanup,
   };

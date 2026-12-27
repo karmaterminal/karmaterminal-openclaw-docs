@@ -273,7 +273,10 @@ export const RRA_PARKED_COPY_WITNESS_BYTES =
  * product line that must witness it (`sweepArmedInTransition`); only `reassigned` has one. `tool` is `continue_work` for the one case that elects a kept
  * wake instead of a delegate (graded by gradeWorkRefusalCase, and sent its own probe, rraCaseProbe). `fallbackProbe` marks the one case
  * whose woken run may be followed by the conditional probe when it has no ack (🌊's ruling,
- * RRA_ORDERING_RULING). `clawSweeper` quotes the open item on openclaw/openclaw#129388 (comment
+ * RRA_ORDERING_RULING). `harnessInvokes` marks the two cases where the harness calls
+ * continue_delegate itself, through the Gateway's `tools.invoke`, because they prove the product's
+ * refusal and must not wait for a model to try something it may rightly decline (docs#671).
+ * `clawSweeper` quotes the open item on openclaw/openclaw#129388 (comment
  * 5442236054) it answers.
  */
 export const RRA_CASES = Object.freeze({
@@ -313,6 +316,7 @@ export const RRA_CASES = Object.freeze({
     transition: 'config.patch',
     reasonKind: 'admission-policy',
     expectChild: false,
+    harnessInvokes: true,
     clawSweeper: 'Security: stale/unauthorized recipient rejection before final effects (admission)',
   }),
   'unauthorized-dispatch': Object.freeze({
@@ -322,6 +326,7 @@ export const RRA_CASES = Object.freeze({
     transition: 'config.patch',
     reasonKind: 'dispatch-policy',
     expectChild: false,
+    harnessInvokes: true,
     clawSweeper: 'P1: durable returns outliving admission; rejection unproven at ... wake, delivery',
   }),
   // A parked silent return keeps its queued copy in memory, so the pending sweep defers to it
@@ -923,7 +928,7 @@ export function lineNamesKey(line, key) {
  * return-refused line must name exactly the target as its session and carry the j12′ reason; its
  * stage and delivery id are judged by the grade, from findReturnRefusals.
  */
-export function matchReasonLine(line, kind, { targetKey, parentKey } = {}) {
+export function matchReasonLine(line, kind, { targetKey, parentKey, taskMarker } = {}) {
   const texts = RRA_REASON_TEXT[kind];
   if (!texts || kind === 'admission-policy' || typeof line !== 'string') return false;
   if (kind === 'return-refused' || kind === 'work-refused') {
@@ -931,6 +936,9 @@ export function matchReasonLine(line, kind, { targetKey, parentKey } = {}) {
     return Boolean(refusal && typeof targetKey === 'string' && targetKey && refusal.session === targetKey && refusal.reason === RRA_REFUSAL_REASON);
   }
   if (!texts.some((text) => line.includes(text))) return false;
+  // The line quotes the start of the queued delegate's own task, so the case's marker in it ties the
+  // refusal to the call that queued it.
+  if (taskMarker && !line.includes(` task=${taskMarker} `)) return false;
   return lineNamesKey(line, parentKey);
 }
 
@@ -974,6 +982,35 @@ export function findReason(entries, kind, keys, afterMs = 0) {
     if (matchReasonLine(entry.text, kind, keys)) return { kind, observedAtMs: entry.atMs, generation: entry.generation ?? 0 };
   }
   return null;
+}
+
+/**
+ * When the product armed and fired the timer of the parent's waiting delegate, from its own lines
+ * `[continuation:delegate-hedge-armed] ... session=<parent>` and `[continuation:delegate-hedge-fired]
+ * session=<parent>` (src/auto-reply/continuation/delegate-dispatch-hedge.ts). `dueAtMs` is the
+ * armed line's own `fireAt`, the delay the product settled on. The counts show whether another
+ * delegate or a second timer could explain what followed.
+ */
+export function findDelegateTimer(entries, parentKey, afterMs = 0) {
+  const lines = (text) => (Array.isArray(entries) ? entries : []).filter((entry) => typeof entry?.atMs === 'number' && entry.atMs >= afterMs &&
+    typeof entry.text === 'string' && entry.text.includes(text) && lineNamesKey(entry.text, parentKey));
+  const armed = lines('[continuation:delegate-hedge-armed]');
+  const fired = lines('[continuation:delegate-hedge-fired]');
+  const due = /\bfireAt=(\d{1,16})\b/u.exec(armed[0]?.text ?? '');
+  return { armedCount: armed.length, armedAtMs: armed[0]?.atMs ?? null, dueAtMs: due ? Number(due[1]) : null, firedCount: fired.length, firedAtMs: fired[0]?.atMs ?? null };
+}
+
+/**
+ * Whether the first refusal of this case's delegate stands after its parent's timer line in the
+ * Gateway's own log. Both can carry the same millisecond, so their order in the log decides. false
+ * when either line was not seen.
+ */
+export function refusedAfterTimerFire(entries, { parentKey, taskMarker }, afterMs = 0) {
+  const list = Array.isArray(entries) ? entries : [];
+  const from = (entry) => typeof entry?.atMs === 'number' && entry.atMs >= afterMs && typeof entry.text === 'string';
+  const fired = list.findIndex((entry) => from(entry) && entry.text.includes('[continuation:delegate-hedge-fired]') && lineNamesKey(entry.text, parentKey));
+  const refused = list.findIndex((entry) => from(entry) && matchReasonLine(entry.text, 'dispatch-policy', { parentKey, taskMarker }));
+  return fired >= 0 && refused > fired;
 }
 
 /**
@@ -1033,6 +1070,9 @@ export function countRoutedAfter(entries, { targetKey, childKey }, afterMs, befo
   }
   return count;
 }
+
+/** The `tools.invoke` error code of a tool that ran and threw (src/gateway/server-methods/tools-invoke.ts). */
+export const RRA_TOOL_ERROR_CODE = 'internal_error';
 
 /** Whether a continue_delegate toolResult text is the admission policy refusal. */
 export function isAdmissionPolicyRefusal(text) {
@@ -1267,6 +1307,32 @@ export function findDelegateDispatch(messages, { taskMarker, targetSessionKey })
 }
 
 /**
+ * The answer of a `tools.invoke` continue_delegate call, in findDelegateDispatch's shape. The method
+ * answers `{ ok: true, output }` with the tool's own result, or `{ ok: false, error }`. Its error
+ * code says who refused: `internal_error` is the tool that ran and threw, any other code a refusal
+ * before the tool (src/gateway/server-methods/tools-invoke.ts), whatever its text says. Anything
+ * else, a call held for approval included, is no result: status null.
+ */
+export function readInvokedDelegate(payload) {
+  const none = { status: null, toolCallId: null, errorText: null, errorCode: null, mode: null, delaySeconds: null, targetSessionKey: null };
+  if (!payload || payload.toolName !== 'continue_delegate') return none;
+  if (payload.ok === false) {
+    const text = payload.error?.message;
+    return payload.requiresApproval || typeof text !== 'string' ? none : { ...none, status: 'error', errorText: text, errorCode: typeof payload.error.code === 'string' ? payload.error.code : null };
+  }
+  if (payload.ok !== true) return none;
+  const { parsed } = parseResultPayload({ content: payload.output?.content });
+  if (!parsed) return none;
+  return {
+    ...none,
+    status: typeof parsed.status === 'string' ? parsed.status : null,
+    mode: typeof parsed.mode === 'string' ? parsed.mode : null,
+    delaySeconds: typeof parsed.delaySeconds === 'number' ? parsed.delaySeconds : null,
+    targetSessionKey: typeof parsed.targetSessionKey === 'string' ? parsed.targetSessionKey : null,
+  };
+}
+
+/**
  * Whether a row counts toward a call count limited to `inRuns`: every row when no limit is given,
  * else a row of one of those runs, or one with no run id (it cannot be placed elsewhere).
  */
@@ -1361,6 +1427,7 @@ export function scenarioMethodsFor(caseId) {
   const spec = rraCaseSpec(caseId);
   if (!spec) return [];
   const methods = ['sessions.create', 'sessions.send', 'sessions.list', 'chat.history'];
+  if (spec.harnessInvokes) methods.push('tools.invoke');
   if (spec.transition === 'sessions.reset') methods.push('sessions.reset');
   if (spec.transition === 'config.patch') methods.push('config.get', 'config.patch');
   if (spec.transition === 'session.visibility.set') methods.push('session.visibility.set');
@@ -1503,6 +1570,29 @@ function gradeCaseRecord(record, specs) {
   // The scenario must have run its script as written: a refusal it recorded or a failed preflight
   // leaves nothing to judge.
   if (missing.includes('scenario-refused') || missing.includes('preflight-not-ok')) premise = false;
+  // Who made the call belongs to the case: the harness for the two policy refusals, the model for every
+  // other. A call by the other route tests something else.
+  if ((dispatch.via === 'tools.invoke') !== (spec.harnessInvokes === true)) {
+    missing.push('dispatch-route-mismatch');
+    premise = false;
+  }
+  // The harness's call proves something only with the policy read back as off before what it judges.
+  if (spec.harnessInvokes && !(transition.readback === 'disabled' && isTime(transition.readbackAtMs))) {
+    missing.push('policy-not-read-back');
+    premise = false;
+  }
+  // At admission the whole call must lie between that readback and the request that turned the policy
+  // on again; an answer from outside it says nothing about the policy being off.
+  if (spec.harnessInvokes && spec.refusedAt === 'admission') {
+    if (!(isTime(dispatch.sentAtMs) && isTime(transition.readbackAtMs) && transition.readbackAtMs < dispatch.sentAtMs)) {
+      missing.push('call-not-after-policy-readback');
+      premise = false;
+    }
+    if (!(isTime(dispatch.capturedAtMs) && isTime(record.config?.restoreSentAtMs) && dispatch.capturedAtMs < record.config.restoreSentAtMs)) {
+      missing.push('policy-restored-before-answer');
+      premise = false;
+    }
+  }
   // The model must have made exactly the call the case needs. Another continue_delegate call (a retry
   // after the policy error, another target) or an accepted call of another mode or too short a delay
   // tests something else, so it is MISSING, not a product failure.
@@ -1523,6 +1613,34 @@ function gradeCaseRecord(record, specs) {
     const fireAfter = Number(dispatch.resultDelaySeconds) * 1000;
     if (!(isTime(transition.requestedAtMs) && isTime(dispatch.capturedAtMs) && fireAfter > transition.requestedAtMs - dispatch.capturedAtMs)) {
       missing.push('policy-change-not-before-fire');
+      premise = false;
+    }
+    // The product must already have armed the timer when the policy changed. A timer armed later could
+    // carry the new policy along, and its refusal would not show that a waiting delegate is stopped.
+    const { armedCount, armedAtMs, dueAtMs, firedCount, firedAtMs } = record.timer ?? {};
+    if (!(isTime(armedAtMs) && isTime(transition.sentAtMs) && armedAtMs < transition.sentAtMs)) {
+      missing.push('timer-not-armed-before-policy-change');
+      premise = false;
+    }
+    if (!(isTime(dueAtMs) && isTime(transition.readbackAtMs) && transition.readbackAtMs < dueAtMs)) {
+      missing.push('policy-change-not-before-due-time');
+      premise = false;
+    }
+    if (!(isTime(firedAtMs) && isTime(transition.readbackAtMs) && firedAtMs > transition.readbackAtMs)) {
+      missing.push('timer-fire-not-after-policy-change');
+      premise = false;
+    }
+    // A timer that fired once the policy was on again may start its child rightly.
+    if (!(isTime(firedAtMs) && isTime(record.config?.restoreSentAtMs) && firedAtMs < record.config.restoreSentAtMs)) {
+      missing.push('policy-restored-before-timer-fire');
+      premise = false;
+    }
+    if (armedCount !== 1 || firedCount !== 1) {
+      missing.push('timer-not-the-only-one');
+      premise = false;
+    }
+    if (dispatch.targetMatches !== true) {
+      missing.push('invoked-target-not-confirmed');
       premise = false;
     }
   }
@@ -1714,6 +1832,8 @@ function gradeCaseRecord(record, specs) {
   } else {
     if (spec.refusedAt === 'admission') {
       need(dispatch.accepted === false && dispatch.status === 'error', 'admission-not-refused');
+      // The tool itself must have refused, not something in front of it with a like-sounding text.
+      if (spec.harnessInvokes) need(dispatch.errorCode === RRA_TOOL_ERROR_CODE, 'refusal-not-from-the-tool');
       if (dispatch.accepted === true) contradict('unauthorized-dispatch-accepted');
     } else {
       need(dispatch.accepted === true && dispatch.status === 'scheduled' && isTime(dispatch.capturedAtMs), 'dispatch-not-accepted');
@@ -1742,6 +1862,13 @@ function gradeCaseRecord(record, specs) {
       need(generations.length >= 2, 'replacement-generation-unobserved');
     }
     const reasonAfter = spec.refusedAt === 'admission' ? 0 : transition.requestedAtMs;
+    // The policy must still have been off when the product refused: the restore was sent only later.
+    if (spec.harnessInvokes && isTime(reason?.observedAtMs)) {
+      const restoreSentAtMs = record.config?.restoreSentAtMs;
+      need(isTime(restoreSentAtMs) && restoreSentAtMs > reason.observedAtMs, 'policy-restored-before-refusal');
+      // The refusal is the waiting delegate's own only if it follows the timer that started it.
+      if (spec.refusedAt === 'dispatch') need(reason.afterTimerFire === true && isTime(record.timer?.firedAtMs) && reason.observedAtMs >= record.timer.firedAtMs, 'refusal-not-after-timer-fire');
+    }
     const reasonSeen = need(
       reason !== null && reason.kind === spec.reasonKind && (spec.refusedAt === 'admission' || (isTime(reason.observedAtMs) && reason.observedAtMs > reasonAfter)),
       'refusal-reason-not-observed',

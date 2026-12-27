@@ -267,6 +267,7 @@ import {
   countParentAcks,
   countWorkCalls,
   findDelegateDispatch,
+  readInvokedDelegate,
   findOwnerAssignment,
   findWorkElection,
   observeTargetTranscript,
@@ -522,7 +523,9 @@ export default function () {
       if (spec.tool === 'continue_work') return electWork();
       if (spec.transition === 'session.members.remove') return addMember(() => prime(dispatchOrAdmission));
       // A policy that could not be disabled leaves nothing to refuse: stop before dispatching.
-      if (control.caseId === 'unauthorized-admission') return prime(() => setPolicy('disabled', dispatchOrAdmission, finalReads));
+      // The pause keeps the readback and the call apart by more than the clock's millisecond.
+      if (control.caseId === 'unauthorized-admission') return prime(() => parentTurn('START', () => setPolicy('disabled', () => later(pollMs, invokeDelegate), finalReads)));
+      if (spec.harnessInvokes) return prime(() => parentTurn('START', invokeDelegate));
       return prime(dispatchOrAdmission);
     }
 
@@ -573,6 +576,10 @@ export default function () {
       rpc('config.get', {}, (got) => {
         configHash = got.payload?.hash || got.payload?.baseHash || null;
         const raw = JSON.stringify({ agents: { defaults: { continuation: { crossSessionTargeting: value } } } });
+        // Taken before the request leaves: nothing the product logs earlier can have seen this change.
+        const sentAt = Date.now();
+        if (value === 'disabled') evidence.transition.sent_at_ms = sentAt;
+        else evidence.config.restore_sent_at_ms = sentAt;
         rpc('config.patch', { raw, ...(configHash ? { baseHash: configHash } : {}) }, (patched) => {
           const at = Date.now();
           if (value === 'disabled') {
@@ -588,8 +595,66 @@ export default function () {
             refuse(`config.patch ${value} rejected: ${boundedText(patched.error?.message)}`);
             return onFailed();
           }
+          if (value !== 'disabled') return next();
+          // Read the setting back before anything rests on it.
+          rpc('config.get', {}, (read) => {
+            const seen = read.ok ? read.payload?.config?.agents?.defaults?.continuation?.crossSessionTargeting : null;
+            evidence.transition.readback = typeof seen === 'string' ? seen : null;
+            if (seen === 'disabled') evidence.transition.readback_at_ms = Date.now();
+            next();
+          });
+        });
+      });
+    }
+
+    // One plain turn of the parent, for the cases where the harness makes the call. It names no case.
+    function parentTurn(step, next) {
+      const text = `PARENT-${step}`;
+      send(keys.parent, `[k6-proof-harness] Reply exactly ${text} ${rowNonce} now. Call no tool.`, `${RRA_ROW}-${text}-${rowNonce}`, (r) => {
+        const runId = r.payload?.runId || null;
+        if (!r.ok || !runId) {
+          refuse(`parent ${step} turn not accepted with a run id`);
+          return finalReads();
+        }
+        pollHistory(keys.parent, (messages) => messages.some((m) => messageRunId(m) === runId &&
+          String(m.role).toLowerCase() === 'assistant' && hasExactSentinelText(textOf(m), text, rowNonce)), attempts(windowMs), (hit) => {
+          if (!hit) {
+            refuse(`parent never answered its ${step} turn`);
+            return finalReads();
+          }
           next();
         });
+      });
+    }
+
+    // The product's own continue_delegate, called for the parent through the Gateway (docs#671).
+    function invokeDelegate() {
+      evidence.reason_hash = crypto.sha256(childTask, 'hex').slice(0, 16);
+      evidence.reason_length = childTask.length;
+      evidence.delegate_mode = spec.mode;
+      const args = { task: childTask, mode: spec.mode, delaySeconds, targetSessionKey: keys.target };
+      const sentAt = Date.now();
+      rpc('tools.invoke', { name: 'continue_delegate', args, sessionKey: keys.parent, idempotencyKey: `${RRA_ROW}-INVOKE-${rowNonce}` }, (r) => {
+        const found = readInvokedDelegate(r.ok ? r.payload : null);
+        if (!r.ok) refuse(`tools.invoke rejected: ${boundedText(r.error?.message)}`);
+        evidence.dispatch = {
+          via: 'tools.invoke',
+          // The method's own answer, whole; the control publishes only its hash and the read fields.
+          answer: r.ok ? JSON.stringify(r.payload ?? null) : null,
+          target_matches: found.targetSessionKey === null ? null : found.targetSessionKey === keys.target,
+          status: found.status,
+          accepted: found.status === null ? null : found.status === 'scheduled',
+          tool_call_id: null,
+          error_text: boundedText(found.errorText),
+          // Who refused: the tool that ran, or something in front of it.
+          error_code: found.errorCode,
+          result_mode: found.mode,
+          result_delay_seconds: found.delaySeconds,
+          sent_at_ms: sentAt,
+          observed_at_ms: Date.now(),
+        };
+        if (found.status === 'scheduled') evidence.dispatch_accepted_at_ms = evidence.dispatch.observed_at_ms;
+        afterDispatch();
       });
     }
 
@@ -698,7 +763,10 @@ export default function () {
         return finalReads();
       }
       if (control.caseId === 'unauthorized-dispatch') {
-        return setPolicy('disabled', () => later(delaySeconds * 1000 + parkMs, () => setPolicy('enabled', probeThenFinal)), finalReads);
+        // The end of a parent turn arms the queued delegate's timer. Leave it a moment past the answer,
+        // then change the policy; the control reads from the product's log which came first.
+        return parentTurn('ARM', () => later(numberEnv('OPENCLAW_RCD_RA_SAMPLE_GAP_MS', 2000), () =>
+          setPolicy('disabled', () => later(delaySeconds * 1000 + parkMs, () => setPolicy('enabled', probeThenFinal)), finalReads)));
       }
       if (spec.family === 'allowed') {
         // The control samples the epoch every 500 ms; leave it a sample of the captured epoch
@@ -968,6 +1036,13 @@ export default function () {
           return finish();
         }
         const advertised = advertisedMethodsFromHello(msg) || [];
+        const granted = classified.payload.auth;
+        evidence.caller = {
+          client: 'gateway-client',
+          mode: 'backend',
+          role: typeof granted?.role === 'string' ? granted.role : null,
+          scopes: Array.isArray(granted?.scopes) ? granted.scopes.filter((scope) => typeof scope === 'string') : null,
+        };
         const missingMethods = scenarioMethodsFor(control.caseId).filter((method) => !advertised.includes(method));
         evidence.preflight = { ok: missingMethods.length === 0, missing: missingMethods };
         if (missingMethods.length) {

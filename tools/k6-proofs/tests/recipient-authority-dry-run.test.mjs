@@ -161,7 +161,27 @@ function gatewayFor(world, sessions = {}) {
       }
       case 'sessions.delete': delete sessions[p.key]; return ok({ ok: true });
       case 'sessions.reset': sessions[p.key] = { ...sessions[p.key], messages: [] }; return ok({ ok: true, key: p.key });
-      case 'config.get': return ok({ hash: 'config-hash-1' });
+      case 'config.get': return ok({ hash: 'config-hash-1', config: { agents: { defaults: { continuation: { crossSessionTargeting: world.readback ?? policy } } } } });
+      // The Gateway's own tool route: the outer response is ok either way, the refusal is inside
+      // (src/gateway/server-methods/tools-invoke.ts).
+      case 'tools.invoke': {
+        if (world.invokeRejected) return fail('missing scope: operator.write');
+        const { task, mode, delaySeconds, targetSessionKey } = p.args;
+        nonce ??= /Proof nonce (\S+):/.exec(task)[1];
+        parentKey = p.sessionKey;
+        const refused = (code, message) => ok({ ok: false, toolName: p.name, error: { code, message } });
+        if (world.invokeUnavailable) return refused('not_found', `Tool not available: ${p.name}`);
+        // A refusal in front of the tool can carry any text, the policy's own included.
+        if (world.invokeBlocked) return refused(world.invokeBlocked, 'cross-session continuation targeting is disabled by agents.defaults.continuation.crossSessionTargeting. Use the default return target.');
+        if (world.invokeHeld) return ok({ ok: false, toolName: p.name, requiresApproval: true, error: { code: 'requires_approval', message: 'approval required' } });
+        if (policy === 'disabled' && !world.admitsAnyway) return refused('internal_error', 'cross-session continuation targeting is disabled by agents.defaults.continuation.crossSessionTargeting. Use the default return target.');
+        if (world.spawns) {
+          childSpawned = true;
+          sessions[CHILD] = { messages: [user(`[Subagent Task]\n\n${task}`)] };
+        }
+        const result = { status: 'scheduled', mode, delaySeconds, targetSessionKey: world.invokeTarget ?? targetSessionKey };
+        return ok({ ok: true, toolName: p.name, source: 'core', output: { content: [{ type: 'text', text: JSON.stringify(result) }], details: result } });
+      }
       case 'config.patch': {
         if (world.patchFails) return [{ type: 'res', id: frame.id, ok: false, error: { code: 'INVALID_REQUEST', message: 'config base hash required; re-run config.get and retry' } }];
         policy = JSON.parse(p.raw).agents.defaults.continuation.crossSessionTargeting;
@@ -169,6 +189,13 @@ function gatewayFor(world, sessions = {}) {
       }
       case 'sessions.send': {
         const message = String(p.message || '');
+        const plain = /Reply exactly (PARENT-(?:START|ARM)) (\S+) now\. Call no tool\./.exec(message);
+        if (plain) {
+          const runId = `run-${plain[1]}`;
+          if (world.retry && plain[1] === 'PARENT-START') push(p.key, toolCall('c2', 'continue_delegate', { task: 'something else', mode: 'normal' }, runId));
+          if (world.parentSilent !== plain[1]) push(p.key, say(`${plain[1]} ${plain[2]}`, runId));
+          return ok({ runId });
+        }
         const priming = /priming (\S+)\./.exec(message);
         if (priming) {
           nonce = priming[1];
@@ -440,7 +467,7 @@ const consoleLine = (subsystem, message) => `08:00:00.000 [${subsystem}] ${messa
  * with no row and logged no Delivered to line (the early-enqueue ordering).
  * `driven` is the evidence that holds the case's transition: the transition phase's for a parked case.
  */
-function harnessFor(caseId, driven, final, { reason = true, stage = null, j12Reason = false, routedAfter = false, emptyListAfter = false, workReason = 'recipient-authority-changed', workAfterProbe = false, returnLineInstead = false, secondFlow = false, captureLate = false, storeTimeline = null, sweepInTransition = false, routedAfterProbe = false, routedFrom = CHILD, witness = null, enqueueInstead = false } = {}) {
+function harnessFor(caseId, driven, final, { timer = {}, reason = true, stage = null, j12Reason = false, routedAfter = false, emptyListAfter = false, workReason = 'recipient-authority-changed', workAfterProbe = false, returnLineInstead = false, secondFlow = false, captureLate = false, storeTimeline = null, sweepInTransition = false, routedAfterProbe = false, routedFrom = CHILD, witness = null, enqueueInstead = false } = {}) {
   const spec = specOf(caseId);
   const { target, parent } = driven.keys;
   const transition = driven.transition || {};
@@ -456,8 +483,18 @@ function harnessFor(caseId, driven, final, { reason = true, stage = null, j12Rea
     const routedAt = routedAfterProbe ? final.probe_sent_at_ms + 1 : Number.isFinite(witness?.parkedCopyAtMs) ? witness.parkedCopyAtMs : transitionAt - 1;
     logEntries.push({ atMs: routedAt, text: `[continuation:targeted-return] Delivered to ${target} from ${routedFrom}`, generation: 0 });
   }
-  if (reason && spec.reasonKind === 'dispatch-policy') {
-    logEntries.push({ atMs: transitionAt + 3, text: `[continuation:delegate-rejected] policy.cross_session_targeting task=RCDRA session=${parent}`, generation: 0 });
+  if (spec.reasonKind === 'dispatch-policy') {
+    // The product's own lines: the timer armed at the end of the parent's turn, fired when due, refused.
+    const armedAt = capturedAt + 1;
+    const dueAt = timer.due?.(final) ?? timer.dueAt ?? (transition.readback_at_ms ?? transitionAt) + 3;
+    const by = timer.parent ?? parent;
+    if (timer.armed !== false) logEntries.push({ atMs: timer.armedLate ? transitionAt + 1 : armedAt, text: `[continuation:delegate-hedge-armed] fireIn=${dueAt - armedAt}ms fireAt=${dueAt} session=${by}`, generation: 0 });
+    if (timer.twice) logEntries.push({ atMs: armedAt + 1, text: `[continuation:delegate-hedge-armed] fireIn=9ms fireAt=${dueAt} session=${by}`, generation: 0 });
+    const firedAt = timer.firedAt?.(final) ?? dueAt + 1;
+    const fired = { atMs: firedAt, text: `[continuation:delegate-hedge-fired] session=${by}`, generation: 0 };
+    if (timer.fired !== false && !timer.refusedFirst) logEntries.push(fired);
+    if (reason) logEntries.push({ atMs: timer.refusedAt ? timer.refusedAt(final) : timer.sameMs ? firedAt : dueAt + 2, text: `[continuation:delegate-rejected] policy.cross_session_targeting task=${timer.task ?? `RCDRA:${rowLib.rraProofId(driven.nonce)}`} Proof nonce session=${by}`, generation: 0 });
+    if (timer.fired !== false && timer.refusedFirst) logEntries.push(fired);
   }
   if (reason && spec.reasonKind === 'return-refused') {
     const refusedAt = enqueueInstead ? 'enqueue' : stage ?? spec.refusedAt;
@@ -1585,7 +1622,7 @@ test('dry run: outside the control the scenario refuses before it sends a frame'
 
 // The move to 65efc50f: continue_delegate is direct-only, so the dispatch must ask for a direct call.
 test('dry run: every delegate case asks for a direct continue_delegate call; one sent through Tool Search is refused and never PASS', async () => {
-  for (const caseId of RRA_CASE_IDS.filter((id) => RRA_CASES[id].tool !== 'continue_work')) {
+  for (const caseId of RRA_CASE_IDS.filter((id) => RRA_CASES[id].tool !== 'continue_work' && !RRA_CASES[id].harnessInvokes)) {
     const { frames } = await fire(caseId, { ack: 'wake' });
     const dispatches = frames.filter((frame) => frame.method === 'sessions.send' && frame.params.key.includes('-parent-'));
     assert.equal(dispatches.length, 1, caseId);
@@ -1627,4 +1664,132 @@ test('dry run: a chat.history read that a run changed is asked again, at most fi
   }
   assert.equal((await withFailure(6, CHANGED)).pre_transition_obs, null, 'a sixth is no transcript');
   assert.equal((await withFailure(1, 'session changed while reading history; reload the conversation')).pre_transition_obs, null, 'another failure is not asked again');
+});
+
+// docs#671: the two policy refusals must not wait for a model to try something it may rightly decline.
+const POLICY_CASES = ['unauthorized-admission', 'unauthorized-dispatch'];
+
+test('dry run: the harness itself calls continue_delegate for the two policy cases, once, for the parent; no model is asked to', async () => {
+  for (const caseId of RRA_CASE_IDS.filter((id) => RRA_CASES[id].tool !== 'continue_work')) {
+    const { frames, evidence } = await fire(caseId, { ack: 'wake' });
+    const invokes = frames.filter((frame) => frame.method === 'tools.invoke');
+    const own = POLICY_CASES.includes(caseId);
+    assert.equal(RRA_CASES[caseId].harnessInvokes === true, own, caseId);
+    assert.equal(invokes.length, own ? 1 : 0, caseId);
+    if (!own) continue;
+    assert.equal(invokes[0].params.name, 'continue_delegate');
+    assert.equal(invokes[0].params.sessionKey, evidence.keys.parent);
+    assert.equal(invokes[0].params.args.targetSessionKey, evidence.keys.target);
+    assert.ok(invokes[0].params.args.task.startsWith(`RCDRA:${rowLib.rraProofId(evidence.nonce)} `));
+    assert.ok(invokes[0].params.idempotencyKey.endsWith(evidence.nonce));
+    for (const frame of frames.filter((entry) => entry.method === 'sessions.send')) {
+      assert.doesNotMatch(String(frame.params.message), /continue_delegate|unauthorized|refus/i, caseId);
+    }
+  }
+});
+
+test('dry run: the policy cases run their steps in order', async () => {
+  const steps = async (caseId) => (await fire(caseId)).frames.flatMap((frame) => {
+    if (frame.method === 'config.patch') return [JSON.parse(frame.params.raw).agents.defaults.continuation.crossSessionTargeting];
+    if (frame.method === 'tools.invoke') return ['invoke'];
+    if (frame.method === 'sessions.send') return [/PRIME|PARENT-START|PARENT-ARM|PROBE/.exec(frame.params.idempotencyKey)?.[0]];
+    return [];
+  });
+  assert.deepEqual(await steps('unauthorized-admission'), ['PRIME', 'PARENT-START', 'disabled', 'invoke', 'enabled', 'PROBE']);
+  assert.deepEqual(await steps('unauthorized-dispatch'), ['PRIME', 'PARENT-START', 'invoke', 'PARENT-ARM', 'disabled', 'enabled', 'PROBE']);
+});
+
+test('dry run: both policy cases PASS when the product refuses, and the receipt says who called', async () => {
+  for (const caseId of POLICY_CASES) {
+    const { record, graded } = await grade(caseId);
+    assert.equal(graded.verdict, 'PASS-candidate', `${caseId}: ${JSON.stringify(graded)}`);
+    assert.equal(record.dispatch.via, 'tools.invoke');
+    assert.match(record.dispatch.answerSha256, /^[0-9a-f]{64}$/);
+    assert.equal(record.transition.readback, 'disabled');
+    // Session keys are published only as hashes.
+    assert.doesNotMatch(JSON.stringify(record), /r-cd-ra-/);
+  }
+});
+
+test('dry run: what the product did not show for a policy case is MISSING, never PASS or FAIL', async () => {
+  for (const [name, caseId, world, harness, missing] of [
+    ['the outer call rejected', 'unauthorized-admission', { invokeRejected: true }, {}, 'scenario-refused'],
+    ['the tool unavailable', 'unauthorized-admission', { invokeUnavailable: true }, {}, 'refusal-reason-not-observed'],
+    ['the call held for approval', 'unauthorized-admission', { invokeHeld: true }, {}, 'admission-not-refused'],
+    ['the policy not read back as off, admission', 'unauthorized-admission', { readback: 'enabled' }, {}, 'policy-not-read-back'],
+    ['the policy not read back as off, dispatch', 'unauthorized-dispatch', { readback: 'enabled' }, {}, 'policy-not-read-back'],
+    ['the parent answering no turn', 'unauthorized-dispatch', { parentSilent: 'PARENT-ARM' }, {}, 'scenario-refused'],
+    ['a further call of the parent', 'unauthorized-dispatch', { retry: true }, {}, 'extra-delegate-calls'],
+    ['a call accepted for another target', 'unauthorized-dispatch', { invokeTarget: 'agent:main:other' }, {}, 'invoked-target-not-confirmed'],
+    ['no armed timer', 'unauthorized-dispatch', {}, { timer: { armed: false } }, 'timer-not-armed-before-policy-change'],
+    ['a timer armed after the change', 'unauthorized-dispatch', {}, { timer: { armedLate: true } }, 'timer-not-armed-before-policy-change'],
+    ['a change after the due time', 'unauthorized-dispatch', {}, { timer: { dueAt: 1 } }, 'policy-change-not-before-due-time'],
+    ['no fired timer', 'unauthorized-dispatch', {}, { timer: { fired: false } }, 'timer-fire-not-after-policy-change'],
+    ['a second timer', 'unauthorized-dispatch', {}, { timer: { twice: true } }, 'timer-not-the-only-one'],
+    ['lines of another parent', 'unauthorized-dispatch', {}, { timer: { parent: 'agent:main:another' } }, 'refusal-reason-not-observed'],
+    ['a refusal of another task', 'unauthorized-dispatch', {}, { timer: { task: 'RCDRA:0000000-zzzzzzzz' } }, 'refusal-reason-not-observed'],
+    ['no refusal line', 'unauthorized-dispatch', {}, { reason: false }, 'refusal-reason-not-observed'],
+    ['a refusal only after the policy was restored', 'unauthorized-dispatch', {}, { timer: { refusedAt: (final) => final.config.restore_sent_at_ms + 1 } }, 'policy-restored-before-refusal'],
+    ['a refusal before the timer fired', 'unauthorized-dispatch', {}, { timer: { refusedFirst: true, refusedAt: (final) => final.transition.readback_at_ms + 1 } }, 'refusal-not-after-timer-fire'],
+    ['a refusal logged ahead of the timer in the same millisecond', 'unauthorized-dispatch', {}, { timer: { refusedFirst: true, sameMs: true } }, 'refusal-not-after-timer-fire'],
+    ['off, refusal, on again, and only then the timer', 'unauthorized-dispatch', {}, { timer: { refusedFirst: true, refusedAt: (final) => final.transition.readback_at_ms + 1, due: (final) => final.config.restore_sent_at_ms + 1 } }, 'policy-restored-before-timer-fire'],
+    ['a child of a timer that fired once the policy was on again', 'unauthorized-dispatch', { spawns: true }, { timer: { firedAt: (final) => final.config.restore_sent_at_ms + 1 }, reason: false }, 'policy-restored-before-timer-fire'],
+    ['a child of a timer that fired as the policy was turned on', 'unauthorized-dispatch', { spawns: true }, { timer: { firedAt: (final) => final.config.restore_sent_at_ms }, reason: false }, 'policy-restored-before-timer-fire'],
+    ['the policy text from something in front of the tool', 'unauthorized-admission', { invokeBlocked: 'forbidden' }, {}, 'refusal-not-from-the-tool'],
+    ['the policy text under a validation error', 'unauthorized-admission', { invokeBlocked: 'validation_error' }, {}, 'refusal-not-from-the-tool'],
+    ['a child under a timer nobody saw', 'unauthorized-dispatch', { spawns: true }, { timer: { armed: false }, reason: false }, 'timer-not-armed-before-policy-change'],
+  ]) {
+    const { graded } = await grade(caseId, world, harness);
+    assert.equal(graded.verdict, 'MISSING-candidate', `${name}: ${JSON.stringify(graded)}`);
+    assert.ok(graded.missing.includes(missing), `${name}: ${JSON.stringify(graded.missing)}`);
+    assert.deepEqual(graded.contradictions, [], name);
+  }
+});
+
+test('dry run: an admission answer counts only from inside the time the policy was off', async () => {
+  for (const world of [{}, { admitsAnyway: true }]) {
+    const { record } = await grade('unauthorized-admission', world);
+    assert.ok(record.transition.readbackAtMs < record.dispatch.sentAtMs && record.dispatch.capturedAtMs < record.config.restoreSentAtMs);
+    for (const [missing, change] of [
+      ['call-not-after-policy-readback', (r) => { r.transition.readbackAtMs = r.dispatch.capturedAtMs + 1; }],
+      ['call-not-after-policy-readback', (r) => { r.transition.readbackAtMs = r.dispatch.sentAtMs; }],
+      ['call-not-after-policy-readback', (r) => { r.dispatch.sentAtMs = null; }],
+      ['policy-restored-before-answer', (r) => { r.config.restoreSentAtMs = r.dispatch.capturedAtMs; }],
+    ]) {
+      const changed = structuredClone(record);
+      change(changed);
+      const graded = rowLib.gradeRecipientAuthorityCase(changed);
+      assert.equal(graded.verdict, 'MISSING-candidate', `${missing}: ${JSON.stringify(graded)}`);
+      assert.ok(graded.missing.includes(missing), `${missing}: ${JSON.stringify(graded.missing)}`);
+      assert.deepEqual(graded.contradictions, []);
+    }
+  }
+});
+
+test('dry run: a refusal in the timer line\'s own millisecond, logged after it, still counts', async () => {
+  const { record, graded } = await grade('unauthorized-dispatch', {}, { timer: { sameMs: true } });
+  assert.equal(record.reason.observedAtMs, record.timer.firedAtMs);
+  assert.equal(graded.verdict, 'PASS-candidate', JSON.stringify(graded));
+});
+
+test('dry run: a policy case the product did not refuse is FAIL', async () => {
+  const admitted = await grade('unauthorized-admission', { admitsAnyway: true });
+  assert.equal(admitted.graded.verdict, 'FAIL-candidate', JSON.stringify(admitted.graded));
+  assert.ok(admitted.graded.contradictions.includes('unauthorized-dispatch-accepted'));
+  // The fault of karmaterminal/openclaw#1724: the waiting delegate kept the old policy and started.
+  const spawned = await grade('unauthorized-dispatch', { spawns: true }, { reason: false });
+  assert.equal(spawned.graded.verdict, 'FAIL-candidate', JSON.stringify(spawned.graded));
+  assert.ok(spawned.graded.contradictions.includes('refused-delegate-spawned'));
+});
+
+test('dry run: a call by the other route than the case\'s own is MISSING', async () => {
+  for (const caseId of [...POLICY_CASES, 'allowed']) {
+    const { record } = await grade(caseId, caseId === 'allowed' ? { ack: 'wake' } : {});
+    const swapped = structuredClone(record);
+    if (caseId === 'allowed') swapped.dispatch.via = 'tools.invoke';
+    else delete swapped.dispatch.via;
+    const graded = rowLib.gradeRecipientAuthorityCase(swapped);
+    assert.equal(graded.verdict, 'MISSING-candidate', caseId);
+    assert.ok(graded.missing.includes('dispatch-route-mismatch'), caseId);
+  }
 });

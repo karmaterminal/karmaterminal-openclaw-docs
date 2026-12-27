@@ -1687,7 +1687,9 @@ on one ack in its woken run (direct wake); only when that run has no ack does it
 conditional probe, and exactly one ack in the probe's own run, after the delivered return, is credited
 and labelled `probe-mediated`, never as an ack in the wake turn. No ack on either path is MISSING,
 never FAIL.
-`unauthorized-admission` and `unauthorized-dispatch` must show the cross-session policy refusal.
+`unauthorized-admission` and `unauthorized-dispatch` must show the cross-session policy refusal. In these two the
+harness calls `continue_delegate` itself, through the Gateway's `tools.invoke`, because a careful model may decline to
+try (docs#671); the other delegate cases keep the model's own call.
 `revoked-visibility`, `revoked-membership`, `revoked-owner`, `reassigned`,
 `wake-revoked-visibility`, `wake-reassigned` and `replay-restart` must each show j12′'s
 `[continuation:return-refused]` line for the target at the case's pinned stage (prompt drain, replay

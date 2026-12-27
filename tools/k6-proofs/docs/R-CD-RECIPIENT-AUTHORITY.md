@@ -245,6 +245,55 @@ happens when a model call fails or a command finishes; no case of the row rests 
 **What changed in the harness.** The pin, and where it is written: the procedure, the README, the manifest and the code
 comments no longer repeat it. No case, wording, grading rule or refusal changed.
 
+## The run of 27 December at `3a09ae4c`
+
+One run, once per case, harness docs `f108c54c`: 11 of the 13 cases PASS-candidate, 2 MISSING-candidate, so the row is
+MISSING-candidate. In `unauthorized-admission` and `unauthorized-dispatch` the parent's model answered with text and made no
+call. It quoted the session name, which held the case's name, and said it had no sign that it may target another session.
+The product was never asked, so this run says nothing about its refusal, or about the fix for karmaterminal/openclaw#1724.
+
+### The harness's own call in the two policy cases
+
+These two cases prove that the product refuses. They must not wait for a model to try something it may rightly decline, so
+the harness makes the call (docs#671). It uses the Gateway's `tools.invoke` with the parent's session key, which runs the
+product's own `continue_delegate`: its argument checks, its policy check and its durable queue. The other 11 cases keep the
+model's call, and the grade refuses either route in the wrong case (`dispatch-route-mismatch`).
+
+| step | `unauthorized-admission` | `unauthorized-dispatch` |
+| --- | --- | --- |
+| 1 | prime the target; one plain turn of the parent | the same |
+| 2 | policy off, read back | `tools.invoke`, once |
+| 3 | `tools.invoke`, once | one plain turn of the parent, whose end arms the delegate's timer |
+| 4 | policy on again, wait past the delay, probe the target | policy off, read back; wait past the delay; policy on; probe |
+
+The answer that counts is the inner one: the method's outer response is `ok` even when the tool refused. Each of these leaves
+the case MISSING, never PASS:
+
+| code | what was not seen |
+| --- | --- |
+| `admission-not-refused`, `refusal-reason-not-observed` | the product's targeting refusal. A missing tool, a held approval or a rejected request is not one |
+| `policy-not-read-back` | `config.get` showing the policy off |
+| `refusal-not-from-the-tool` | the error code `internal_error`, the tool that ran and threw. A refusal in front of the tool has another code, whatever its text |
+| `call-not-after-policy-readback` | at admission, the call sent after that readback |
+| `policy-restored-before-answer` | at admission, the answer before the request that turned the policy on again was sent |
+| `invoked-target-not-confirmed` | the accepted answer naming this case's target |
+| `timer-not-armed-before-policy-change` | the product's `delegate-hedge-armed` line for this parent, before the request that turned the policy off was sent |
+| `policy-change-not-before-due-time` | the policy read back as off before the armed line's own `fireAt` |
+| `timer-fire-not-after-policy-change` | the `delegate-hedge-fired` line for this parent, after the readback |
+| `policy-restored-before-timer-fire` | the timer's line before the request that turned the policy on again was sent. Without it a child is no FAIL either |
+| `refusal-not-after-timer-fire` | the refusal after the timer's line in the Gateway's own log, also within one millisecond |
+| `timer-not-the-only-one` | exactly one timer armed and one fired for this parent |
+| `policy-restored-before-refusal` | the refusal, before the request that turned the policy on again was sent |
+
+The dispatch refusal's line must name this parent and quote this case's own task marker, which ties it to the call that
+queued the delegate. An accepted call while the policy is off, or a child under a timer seen as above, is FAIL. The receipt
+records the route, the sha256 of the method's answer, the refusal text, and the role and scopes the Gateway granted the
+harness's connection.
+
+Limits: these two cases do not show a model's own call being refused inside its turn. The call has the operator
+connection's context, not a model turn's. The request's idempotency key is not taken as proof that a second call would be
+harmless: there is one call and no retry.
+
 ## The run of 27 December at `eec5f911`
 
 One run, `rra-7053b338912b415a`, at `eec5f91191468cb0ad46816d7699f71ec38115a3` on `github-copilot/claude-sonnet-5`, with
@@ -2229,6 +2278,8 @@ refusal becomes provable.
   - another `continue_delegate` call by the parent (a retry after the policy error, another target);
   - an accepted delegate whose mode, read from its own `scheduled` result, is not the case's;
   - an `unauthorized-dispatch` delegate whose delay let it fire before the policy changed;
+  - a policy case whose call, timer or policy order was not seen in full
+    ([The harness's own call](#the-harnesss-own-call-in-the-two-policy-cases));
   - a wake-mode transition that settled after the delegate could fire, or a wake-mode return routed
     before its transition;
   - a parked return not routed before its transition was requested, or any return routed while its

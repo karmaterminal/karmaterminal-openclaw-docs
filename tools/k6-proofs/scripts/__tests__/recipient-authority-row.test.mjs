@@ -9,12 +9,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync, existsSync } from 'node:fs';
+import { chmodSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync, existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import {
+  RRA_BOUNDARY_CHECKS,
   RRA_CASES,
   RRA_CASE_IDS,
   RRA_CASE_SCHEMA,
@@ -59,6 +60,7 @@ import {
 // file still loads against a lib without it and each new pin fails on its own assertion. So is
 // work-revoked-visibility's own probe (🌊's ruling (a), room msg 1567736961190596741).
 import * as rowLib from '../../lib/recipient-authority-row.mjs';
+import { evaluateDisposableTarget } from '../../lib/return-covenant-restart-control.mjs';
 import {
   assembleCaseRecord,
   evaluateRecipientAuthorityTarget,
@@ -78,7 +80,8 @@ const RUN = 'rra-0123456789abcdef';
 const H = (c) => c.repeat(64);
 const TRACE_ID = '0123456789abcdef0123456789abcdef';
 const COMP = `comp-${RRA_PINNED.slice(0, 8)}`;
-/** The merged j12′ with the delegate dispatch grant and the incognito fanout refusal, which every record must name. */
+const COPILOT = `copilot-${RRA_PINNED.slice(0, 8)}`;
+/** The merged j12′ with the grant and the incognito fanout refusal: the pin until 65efc50f. Its one whole PASS stays its own. */
 const MERGED_J12P = 'a22bd9c05c4a7a9c86e72a132cb7939e399104cb';
 /** The refused chain e9dc1c31, the row's former interim pin: history, graded only, never fired. */
 const INTERIM = 'e9dc1c318a2f73fd01755fc4682fa3349e8a0e94';
@@ -89,9 +92,11 @@ const PRE_GRANT = '1ab5a73e14309922fa79edf4f93034bdb0acde62';
  * History, graded and refused; 🕯's two runs there (rra-88e4fd22f0b122a8, rra-a4d5318d426ad728) fold nowhere.
  */
 const GRANT_HEAD = '2907e656a892c0efa93821670e9488c07be12c17';
-/** Every former pin: a record, stage or candidate naming one is not about j12′. */
-const FORMER_PINS = [INTERIM, PRE_GRANT, GRANT_HEAD];
+/** Every former pin: a record, stage, setup receipt or candidate naming one is not about the pin. */
+const FORMER_PINS = [INTERIM, PRE_GRANT, GRANT_HEAD, MERGED_J12P];
 const WORK_CASE = 'work-revoked-visibility';
+/** What the control writes for a Gateway whose filesystem boundary it proved (lib/gateway-filesystem-boundary.mjs). */
+const provenBoundary = () => Object.fromEntries(RRA_BOUNDARY_CHECKS.map((name) => [name, true]));
 const sha256Hex = (value) => createHash('sha256').update(value).digest('hex');
 
 /* ------------------------------------------------------------------------------------ */
@@ -106,16 +111,19 @@ test('the row is registered: manifest, control, scenario, docs, README line and 
   assert.equal(manifest.invocation.tool, 'continue_delegate');
   assert.equal(manifest.invocation.control, 'tools/k6-proofs/scripts/run-recipient-authority-row.mjs');
   assert.equal(manifest.invocation.artifactClass, 'disposable-real-process');
-  assert.equal(RRA_J12P, MERGED_J12P, 'pinned to the merged j12′');
-  assert.equal(RRA_PINNED, RRA_J12P);
-  assert.equal(manifest.invocation.pinnedCandidate, RRA_J12P);
+  // One exact full commit, never a short or mixed-case one, and none of the former pins.
+  assert.match(RRA_PINNED, /^[0-9a-f]{40}$/u);
+  assert.equal(RRA_J12P, MERGED_J12P, 'j12′ keeps its commit, as history');
+  for (const old of [...FORMER_PINS, RRA_J12]) assert.notEqual(RRA_PINNED, old, `a former pin or the baseline is never the pin: ${old}`);
+  // The pin is written once, in the lib. The manifest names that place and carries no commit but the baseline.
+  const libSource = readFileSync(path.join(k6Root, 'lib', 'recipient-authority-row.mjs'), 'utf8');
+  assert.equal([...libSource.matchAll(/^export const RRA_PINNED = '([0-9a-f]{40})';$/gmu)].map((match) => match[1]).join(), RRA_PINNED);
+  assert.equal(manifest.invocation.pinnedCandidate, 'tools/k6-proofs/lib/recipient-authority-row.mjs#RRA_PINNED');
+  assert.equal(manifest.candidateSha, '${OPENCLAW_CANDIDATE_SHA}');
   assert.equal(manifest.invocation.pinStatus, RRA_PIN_STATUS);
   assert.equal(RRA_PIN_STATUS, 'merged');
   assert.doesNotMatch(JSON.stringify(manifest), /INTERIM/, 'no interim pin left in the manifest');
   for (const old of FORMER_PINS) assert.ok(!JSON.stringify(manifest).includes(old), `no former pin's full SHA in the manifest: ${old}`);
-  assert.notEqual(manifest.invocation.pinnedCandidate, PRE_GRANT, 'the pre-grant head is history, never the pin');
-  assert.notEqual(manifest.invocation.pinnedCandidate, GRANT_HEAD, 'the grant\'s head is history, never the pin');
-  assert.notEqual(RRA_PINNED, GRANT_HEAD, 'the grant\'s head is refused');
   assert.equal(manifest.invocation.baselineCandidate, RRA_J12, 'j12 is the named baseline, never the pin');
   assert.deepEqual(manifest.invocation.cases, RRA_CASE_IDS);
   // The trace collector takes each case's mode from its evidence and refuses one invocation.modes
@@ -136,11 +144,13 @@ test('the row is registered: manifest, control, scenario, docs, README line and 
   assert.ok(existsSync(path.join(k6Root, 'scenarios', manifest.scenario.file)));
   const docs = readFileSync(path.join(k6Root, 'docs', 'R-CD-RECIPIENT-AUTHORITY.md'), 'utf8');
   assert.match(docs, new RegExp(RRA_J12P));
+  assert.ok(docs.includes(`**Now:** pinned to \`${RRA_PINNED}\``), 'the doc opens with the pin');
+  assert.ok(docs.includes('\n## The move to `65efc50f`\n'), 'what was compared');
   assert.doesNotMatch(docs, /INTERIM/);
-  // The owner procedure stages, sets up and publishes at the merged head, never the interim pin.
-  assert.match(docs, new RegExp(`proof-gw/comp-${MERGED_J12P.slice(0, 8)}`));
-  assert.match(docs, new RegExp(`PROOFS/${MERGED_J12P}/R-CD-RECIPIENT-AUTHORITY/`));
-  assert.match(docs, new RegExp(`--candidate ${MERGED_J12P}`));
+  // The owner procedure runs at the pin, which it reads from the lib, and at no former one.
+  assert.ok(docs.includes(`P=$B/${COPILOT}`) && docs.includes('--candidate "$PIN"'), 'the procedure\'s target and candidate');
+  const readPin = /PIN=\$\((sed [^\n]+)\)/.exec(docs)?.[1];
+  assert.equal(spawnSync('bash', ['-c', readPin], { cwd: repoRoot, encoding: 'utf8' }).stdout.trim(), RRA_PINNED, 'the procedure\'s own way to read the pin');
   for (const old of FORMER_PINS) {
     for (const stale of [`comp-${old.slice(0, 8)}`, `PROOFS/${old}`, `--candidate ${old}`, `setup ${old}`, `stop ${old}`]) assert.ok(!docs.includes(stale), stale);
   }
@@ -231,22 +241,20 @@ test('the row is registered: manifest, control, scenario, docs, README line and 
   assert.match(docs, /5442236054/);
   const readme = readFileSync(path.join(k6Root, 'README.md'), 'utf8');
   const readmeLine = /^\| R-CD-RECIPIENT-AUTHORITY \| `run-recipient-authority-row\.mjs` \| [^\n]*$/m.exec(readme)?.[0] ?? '';
-  assert.match(readmeLine, /disposable gateway at the merged j12′ a22bd9c05c\)/);
-  assert.doesNotMatch(readmeLine, /1ab5a73e/);
+  assert.ok(readmeLine.includes(`(disposable gateway at the pinned \`${RRA_PINNED.slice(0, 8)}\`)`), 'the README line names the pin');
+  assert.doesNotMatch(readmeLine, /1ab5a73e|2907e656/);
   assert.doesNotMatch(readmeLine, /interim/i);
-  assert.ok(readmeLine.includes('| work-revoked-visibility has its own unconditional probe; grading unchanged; owner fires a fresh whole 13 after 🌿\'s review.'), 'the README line says the docs\' status');
-  assert.ok(readmeLine.includes('At `a22bd9c05c` (re-pinned; `2907e656` refused): 🕯\'s whole 13 `rra-3dd1c2a556ae087f` regraded 12 PASS, 1 MISSING'), 'and the pin\'s own runs');
-  assert.ok(readmeLine.includes('🕯\'s whole 13 `rra-eaa61a458beaf344` before it graded MISSING'), 'the first of them');
-  assert.ok(readmeLine.includes('`Reply exactly PROBE-OK <probeNonce>.` (SHA-256 `3cacb241…`)') && readmeLine.includes('`509c3feb…`'), 'both probes, by their hashes');
-  assert.ok(readmeLine.includes(`fixes landed at \`${statusLine[1]}\``) && readmeLine.includes('`663fafdc` was not a gate-3 PASS'), 'and the former pin\'s');
+  assert.ok(readmeLine.includes('not run there yet: MISSING until one run\'s thirteen cases grade'), 'and claims nothing for it');
+  assert.ok(readmeLine.includes('at the pin before it, `a22bd9c05c`, which is now refused'), 'the one whole PASS is the former pin\'s');
   const readmeSection = /### R-CD-RECIPIENT-AUTHORITY [^\n]*\n[\s\S]*?(?=\n### )/.exec(readme)?.[0] ?? '';
   assert.match(readmeSection, new RegExp(MERGED_J12P));
+  assert.match(readmeSection, new RegExp(RRA_PINNED));
   assert.doesNotMatch(readmeSection, /INTERIM/);
   const pipeline = readFileSync(path.join(k6Root, 'k6-proofs-pipeline.xml'), 'utf8');
   assert.match(pipeline, /<Row id="R-CD-RECIPIENT-AUTHORITY" [^>]*issue="docs#536"/);
   const pipelineRow = /<Row id="R-CD-RECIPIENT-AUTHORITY" [\s\S]*?<\/Row>/.exec(pipeline)?.[0] ?? '';
-  assert.match(pipelineRow, /a22bd9c05c4a/);
-  assert.doesNotMatch(pipelineRow, /INTERIM|e9dc1c318a2f|1ab5a73e1430|2907e656a892/);
+  assert.ok(pipelineRow.includes(`pinned commit ${RRA_PINNED.slice(0, 12)}`));
+  assert.doesNotMatch(pipelineRow, /INTERIM|e9dc1c318a2f|1ab5a73e1430|2907e656a892|a22bd9c05c4a/);
   assert.match(pipelineRow, /work-revoked-visibility/);
   assert.match(pipeline, /<Manifest>tools\/k6-proofs\/manifests\/r-cd-recipient-authority\.json<\/Manifest>/);
   // 🌊's agreement on 🌿's correction, quoted: the work probe's grading is unchanged. The FAIL the work
@@ -271,7 +279,8 @@ test('the row is registered: manifest, control, scenario, docs, README line and 
 
 test('the scenario header cites the j12′ product path at every boundary the verdict rests on', () => {
   const scenario = readFileSync(path.join(k6Root, 'scenarios', 'r-cd-recipient-authority.js'), 'utf8');
-  assert.match(scenario, new RegExp(RRA_J12P));
+  assert.match(scenario, new RegExp(RRA_J12P), 'the commit the anchors are at');
+  assert.ok(scenario.includes('RRA_PINNED (lib/recipient-authority-row.mjs), 65efc50f since') && !scenario.includes(RRA_PINNED), 'the pin itself is imported, never copied');
   assert.doesNotMatch(scenario, /INTERIM/);
   // Every anchor re-walked at the merged j12′: files it did not change keep their lines; the
   // refusal path and the continue_work binding are j12′'s own.
@@ -419,7 +428,7 @@ test('the docs say what the incognito fanout refusal and the memory-store mainte
   assert.ok(readmeSection.includes('`a22bd9c05c` refuses an incognito requester\'s `tree`/`all` fanout election'), 'README');
   const pipeline = readFileSync(path.join(k6Root, 'k6-proofs-pipeline.xml'), 'utf8');
   const pipelineRow = /<Row id="R-CD-RECIPIENT-AUTHORITY" [\s\S]*?<\/Row>/.exec(pipeline)?.[0] ?? '';
-  assert.match(pipelineRow, /incognito fanout refusal/);
+  assert.match(pipelineRow, /No case has an incognito session or a fanout/);
 });
 
 test('live-run-guard refuses the row even with every live-run variable set', () => {
@@ -458,7 +467,7 @@ function completeRecord(caseId) {
       crossSessionTargetingEnabled: true,
       gatewayStartedByHarness: true,
     },
-    gateway: { generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }], restartedAtMs: null },
+    gateway: { generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], restartedAtMs: null },
     scenario: { controlRunId: RUN, refusals: [], preflightOk: true },
     dispatch: { accepted: true, status: 'scheduled', capturedAtMs: 1000, reasonHash: 'abcdef0123456789', reasonLength: 120, delegateMode: spec.mode, resultMode: spec.mode, resultDelaySeconds: 30, otherDelegateCalls: 0 },
     child: { spawned: true, bound: true, done: true },
@@ -534,7 +543,7 @@ function completeRecord(caseId) {
   }
   if (spec.restart) {
     record.gateway = {
-      generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }, { index: 1, startedByHarness: true, ownedListenerThroughout: true }],
+      generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }, { index: 1, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }],
       restartedAtMs: 6000,
     };
     record.reason = refusedReason(spec, { observedAtMs: 9000, generation: 1 });
@@ -999,6 +1008,31 @@ test('a record not about j12′ on a harness-owned gateway is MISSING whatever e
     assert.equal(gradeRecipientAuthorityCase(record).verdict, 'MISSING-candidate');
   }
   assert.equal(gradeRecipientAuthorityCase(mutate(completeRecord('allowed'), (r) => { r.cleanup.residue = true; })).verdict, 'PARTIAL-candidate');
+});
+
+test('a case is MISSING unless every generation carries a boundary receipt that holds in full, and nothing else about it is judged', () => {
+  for (const caseId of RRA_CASE_IDS) {
+    const last = completeRecord(caseId).gateway.generations.length - 1;
+    for (const [label, spoil] of [
+      ['no receipt', (g) => { delete g.boundary; }],
+      ['a null receipt', (g) => { g.boundary = null; }],
+      ['an empty one', (g) => { g.boundary = {}; }],
+      ['a bare true', (g) => { g.boundary = true; }],
+      ...RRA_BOUNDARY_CHECKS.flatMap((name) => [
+        [`${name} false`, (g) => { g.boundary[name] = false; }],
+        [`${name} absent`, (g) => { delete g.boundary[name]; }],
+        [`${name} not a boolean`, (g) => { g.boundary[name] = 'true'; }],
+      ]),
+    ]) {
+      // Only the last generation: for replay-restart that is the replacement.
+      const graded = gradeRecipientAuthorityCase(mutate(completeRecord(caseId), (r) => { spoil(r.gateway.generations[last]); r.target.ackRuns = 9; r.parent.ackRows = 1; }));
+      assert.deepEqual([graded.verdict, graded.missing, graded.contradictions], ['MISSING-candidate', ['gateway-boundary-unproven'], []], `${caseId}: ${label}`);
+    }
+  }
+  const rows = RRA_CASE_IDS.map((caseId) => ({ record: completeRecord(caseId), verified: true }));
+  assert.equal(gradeRecipientAuthorityRow(rows).verdict, 'PASS-candidate');
+  delete rows[0].record.gateway.generations[0].boundary;
+  assert.equal(gradeRecipientAuthorityRow(rows).verdict, 'MISSING-candidate', 'one case without it, and the row is MISSING');
 });
 
 test('a transition that did not take effect is MISSING, never FAIL, whatever the return then did', () => {
@@ -1889,9 +1923,9 @@ test('gates: model sign-in, cross-session policy and listener ownership fail clo
   assert.equal(listenerOwnedBy(null, { pid: 10, startTicks: 5 }), false);
 });
 
-function proofGwFixture({ buildCommit = RRA_PINNED, crossSession = 'enabled', stateLink = false } = {}) {
+function proofGwFixture({ buildCommit = RRA_PINNED, crossSession = 'enabled', stateLink = false, copilot = false } = {}) {
   const home = mkdtempSync(path.join(os.tmpdir(), 'rra-home-'));
-  const dir = path.join(home, 'proof-gw', COMP);
+  const dir = copilot ? path.join(home, 'proof-gw-129388', COPILOT) : path.join(home, 'proof-gw', COMP);
   const stage = path.join(home, 'stage');
   mkdirSync(path.join(dir, 'receipts'), { recursive: true });
   mkdirSync(path.join(home, '.openclaw'), { recursive: true });
@@ -1900,16 +1934,22 @@ function proofGwFixture({ buildCommit = RRA_PINNED, crossSession = 'enabled', st
   mkdirSync(path.join(stage, 'dist'), { recursive: true });
   writeFileSync(path.join(stage, 'dist', 'build-info.json'), JSON.stringify({ commit: buildCommit, buildId: 'b' }));
   writeFileSync(path.join(stage, 'dist', 'index.js'), '');
-  writeFileSync(path.join(dir, 'receipts', 'identity.json'), JSON.stringify({ pure_candidate_P: RRA_PINNED, composite_runtime_C: RRA_PINNED, unit: `openclaw-proof-${COMP}`, port: 18899 }));
+  if (copilot) {
+    mkdirSync(path.join(dir, 'home'));
+    // The keys the control reads of proof-gw.sh's receipts/setup.json.
+    writeFileSync(path.join(dir, 'receipts', 'setup.json'), JSON.stringify({ commit: RRA_PINNED, stage_dir: stage, unit: `openclaw-proof-${COPILOT}`, port: 18899, model: 'github-copilot/claude-sonnet-5' }));
+  } else {
+    writeFileSync(path.join(dir, 'receipts', 'identity.json'), JSON.stringify({ pure_candidate_P: RRA_PINNED, composite_runtime_C: RRA_PINNED, unit: `openclaw-proof-${COMP}`, port: 18899 }));
+  }
   writeFileSync(path.join(dir, 'openclaw.json'), JSON.stringify({
     gateway: { port: 18899, bind: 'loopback', auth: { mode: 'token', token: 't'.repeat(32) } },
-    agents: { defaults: { model: { primary: 'openai/gpt-5.6' }, continuation: { enabled: true, crossSessionTargeting: crossSession } } },
+    agents: { defaults: { model: { primary: copilot ? 'github-copilot/claude-sonnet-5' : 'openai/gpt-5.6' }, continuation: { enabled: true, crossSessionTargeting: crossSession } } },
   }));
   chmodSync(path.join(dir, 'openclaw.json'), 0o600);
   const keyFile = path.join(home, 'observer.key');
   writeFileSync(path.join(keyFile), 'k'.repeat(40));
   chmodSync(keyFile, 0o600);
-  return { home, dir, stage, keyFile, cleanup: () => rmSync(home, { recursive: true, force: true }) };
+  return { home, dir, stage, keyFile, provider: copilot ? 'github-copilot' : 'openai', cleanup: () => rmSync(home, { recursive: true, force: true }) };
 }
 
 function fakePlatform(fixture, overrides = {}) {
@@ -1926,9 +1966,13 @@ function fakePlatform(fixture, overrides = {}) {
     listenerOwner: () => null,
     procStat: () => ({ state: 'S', ppid: 1, startTicks: 77 }),
     procEnvironHas: () => true,
+    // The boundary itself is tried for real in gateway-filesystem-boundary.test.mjs.
+    planBoundary: (input) => ({ ok: true, refusals: [], boundary: { planned: input } }),
+    checkBoundary: () => ({ ok: true, failed: [] }),
+    proveBoundary: () => provenBoundary(),
     runCli: (call) => {
       calls.runCli.push(call);
-      return { code: 0, stdout: JSON.stringify({ auth: { storePath: path.join(fixture.dir, 'state', 'agents', 'main', 'agent', 'auth.json'), missingProvidersInUse: [], providers: [{ provider: 'openai', profiles: { count: 1 } }] } }), stderr: '' };
+      return { code: 0, stdout: JSON.stringify({ auth: { storePath: path.join(fixture.dir, 'state', 'agents', 'main', 'agent', 'auth.json'), missingProvidersInUse: [], providers: [{ provider: fixture.provider, profiles: { count: 1 } }] } }), stderr: '' };
     },
     runK6: async () => {
       calls.runK6 += 1;
@@ -1970,6 +2014,11 @@ test('the control accepts a stopped j12′ proof-gw target and checks its sign-i
     assert.equal(env.OPENCLAW_STATE_DIR, path.join(fixture.dir, 'state'));
     assert.equal(env.OPENCLAW_CONFIG_PATH, path.join(fixture.dir, 'openclaw.json'));
     for (const key of Object.keys(env)) assert.ok(!/TOKEN|SYSTEMD|GATEWAY_WS/u.test(key), key);
+    // It ran in the boundary planned for this target, which hides the key, the artifacts and this checkout.
+    const { planned } = calls.runCli[0].boundary;
+    assert.deepEqual([planned.home, planned.proofDir, planned.stageDir, planned.node], [fixture.home, fixture.dir, fixture.stage, process.execPath]);
+    const artifacts = path.join(fixture.home, 'artifacts');
+    assert.deepEqual(planned.hidden, [fixture.keyFile, artifacts, `${artifacts}.private`, repoRoot]);
     assert.ok(!JSON.stringify(env).includes(path.join(fixture.home, '.openclaw')));
   } finally {
     fixture.cleanup();
@@ -1986,16 +2035,25 @@ test('the control refuses: another candidate, a non-j12′ build, a live-overlap
     ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: INTERIM }), {}],
     ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: PRE_GRANT }), {}],
     ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: GRANT_HEAD }), {}],
+    // Nor does a22bd9c05c, the pin until 65efc50f, where the row passed once.
+    ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: MERGED_J12P }), {}],
+    // The pin is the exact full commit: not its first characters, another case, or one digit off.
+    ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: RRA_PINNED.slice(0, 8) }), {}],
+    ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: RRA_PINNED.toUpperCase() }), {}],
+    ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: `${RRA_PINNED.slice(0, 39)}${RRA_PINNED.endsWith('0') ? '1' : '0'}` }), {}],
     ['stage-build-mismatch', { buildCommit: 'f15237ec921879d918482cdf372b0718d4c1aab9' }, (o) => o, {}],
     ['stage-build-mismatch', { buildCommit: RRA_J12 }, (o) => o, {}],
     ['stage-build-mismatch', { buildCommit: INTERIM }, (o) => o, {}],
     ['stage-build-mismatch', { buildCommit: PRE_GRANT }, (o) => o, {}],
     ['stage-build-mismatch', { buildCommit: GRANT_HEAD }, (o) => o, {}],
+    ['stage-build-mismatch', { buildCommit: MERGED_J12P }, (o) => o, {}],
     ['state-dir-overlaps-live', { stateLink: true }, (o) => o, {}],
     ['config-cross-session-disabled', { crossSession: 'disabled' }, (o) => o, {}],
     ['port-in-use', {}, (o) => o, { portListening: () => true }],
     ['unit-not-stopped', {}, (o) => o, { unitState: () => 'active' }],
     ['model-sign-in-missing', {}, (o) => o, { runCli: () => ({ code: 0, stdout: JSON.stringify({ auth: { storePath: '/x/state/a', missingProvidersInUse: ['openai'], providers: [] } }), stderr: '' }) }],
+    ['gateway-boundary-tool-missing', {}, (o) => o, { planBoundary: () => ({ ok: false, refusals: [{ code: 'gateway-boundary-tool-missing', detail: 'unshare' }], boundary: null }) }],
+    ['gateway-boundary-unproven', {}, (o) => o, { checkBoundary: () => ({ ok: false, failed: ['probeCannotReadCanary'] }) }],
     ['observer-key-missing', {}, (o) => ({ ...o, observerKeyFile: undefined }), {}],
   ];
   for (const [code, fixtureOptions, options, overrides] of cases) {
@@ -2008,6 +2066,86 @@ test('the control refuses: another candidate, a non-j12′ build, a live-overlap
     } finally {
       fixture.cleanup();
     }
+  }
+});
+
+// The proof Gateway signed in with GitHub Copilot (proof-gw.sh, ROOT=$HOME/proof-gw-129388).
+test('the control accepts the stopped Copilot proof Gateway, gives it its own home, and holds it to every exact name', async () => {
+  const change = (file, edit) => (fixture) => {
+    const at = path.join(fixture.dir, file);
+    const value = JSON.parse(readFileSync(at, 'utf8'));
+    edit(value, fixture);
+    writeFileSync(at, JSON.stringify(value));
+  };
+  const setup = (edit) => change(path.join('receipts', 'setup.json'), edit);
+  const good = proofGwFixture({ copilot: true });
+  try {
+    const envs = [];
+    const { platform, calls } = fakePlatform(good, {
+      spawnGateway: ({ env }) => {
+        envs.push(env);
+        return { pid: 4242, lines: [], exited: new Promise(() => {}), signal: () => {} };
+      },
+    });
+    const evaluated = evaluateRecipientAuthorityTarget(controlOptions(good), platform);
+    assert.equal(evaluated.ok, true, JSON.stringify(evaluated.refusals));
+    assert.equal(evaluated.target.unit, `openclaw-proof-${COPILOT}`);
+    // The Gateway and its commands get the folder's own home, never the seat's.
+    await runRecipientAuthorityRow(controlOptions(good), platform);
+    for (const env of [...calls.runCli.map((call) => call.env), ...envs]) assert.equal(env.HOME, path.join(good.dir, 'home'));
+    assert.equal(envs.length, 1);
+  } finally {
+    good.cleanup();
+  }
+  for (const [label, code, spoil, overrides = {}, fixtureOptions = {}] of [
+    ['a setup receipt for the former pin', 'identity-runtime-mismatch', setup((value) => { value.commit = MERGED_J12P; })],
+    ['a short commit in it', 'identity-sha-invalid', setup((value) => { value.commit = RRA_PINNED.slice(0, 8); })],
+    ['another unit', 'identity-unit-mismatch', setup((value) => { value.unit = `openclaw-proof-${COMP}`; })],
+    ['another stage', 'stage-dir-not-setup', setup((value, fixture) => { value.stage_dir = fixture.home; })],
+    ['no stage named', 'stage-dir-not-setup', setup((value) => { delete value.stage_dir; })],
+    ['no setup receipt', 'identity-missing', (fixture) => rmSync(path.join(fixture.dir, 'receipts', 'setup.json'))],
+    ['no home of its own', 'own-home-invalid', (fixture) => rmSync(path.join(fixture.dir, 'home'), { recursive: true })],
+    ['a home that is a link to the seat\'s', 'own-home-invalid', (fixture) => {
+      rmSync(path.join(fixture.dir, 'home'), { recursive: true });
+      symlinkSync(fixture.home, path.join(fixture.dir, 'home'));
+    }],
+    ['a channel', 'config-channels', change('openclaw.json', (value) => { value.channels = { discord: {} }; })],
+    ['a running unit', 'unit-not-stopped', () => {}, { unitState: () => 'active' }],
+    ['a stage of the former pin', 'stage-build-mismatch', () => {}, {}, { buildCommit: MERGED_J12P }],
+    ['no Copilot sign-in', 'model-sign-in-missing', (fixture) => { fixture.provider = 'openai'; }],
+  ]) {
+    const fixture = proofGwFixture({ copilot: true, ...fixtureOptions });
+    try {
+      spoil(fixture);
+      const evaluated = evaluateRecipientAuthorityTarget(controlOptions(fixture), fakePlatform(fixture, overrides).platform);
+      assert.equal(evaluated.ok, false, label);
+      assert.ok(evaluated.refusals.some((entry) => entry.code === code), `${label}: ${evaluated.refusals.map((entry) => entry.code)}`);
+    } finally {
+      fixture.cleanup();
+    }
+  }
+  // Neither kind of folder passes under the other's root, and the restart control takes no Copilot folder.
+  for (const copilot of [true, false]) {
+    const fixture = proofGwFixture({ copilot });
+    try {
+      const moved = path.join(fixture.home, copilot ? 'proof-gw' : 'proof-gw-129388', path.basename(fixture.dir));
+      mkdirSync(path.dirname(moved), { recursive: true });
+      renameSync(fixture.dir, moved);
+      const evaluated = evaluateRecipientAuthorityTarget(controlOptions({ ...fixture, dir: moved }), fakePlatform(fixture).platform);
+      assert.ok(evaluated.refusals.some((entry) => entry.code === 'proof-gw-dir-outside-root'), `${path.basename(moved)}: ${evaluated.refusals.map((entry) => entry.code)}`);
+    } finally {
+      fixture.cleanup();
+    }
+  }
+  const fixture = proofGwFixture({ copilot: true });
+  try {
+    const { refusals } = evaluateDisposableTarget({
+      proofGwDir: fixture.dir, stageDir: fixture.stage, candidateSha: RRA_PINNED, home: fixture.home,
+      fsApi: { existsSync, readFileSync, realpathSync, lstatSync }, pathApi: path, portListening: () => false, unitState: () => 'inactive',
+    });
+    for (const code of ['proof-gw-dir-outside-root', 'proof-gw-dir-name', 'identity-missing']) assert.ok(refusals.some((entry) => entry.code === code), code);
+  } finally {
+    fixture.cleanup();
   }
 });
 
@@ -2365,7 +2503,7 @@ test('the control assembles a case record from scenario evidence, product log li
     evidence,
     witness,
     ...harness,
-    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }],
+    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }],
     cleanup: { gatewayStopped: true, residue: false },
     startedAtMs: 500,
   });
@@ -2393,7 +2531,7 @@ test('the control assembles a case record from scenario evidence, product log li
   for (const secret of [evidence.keys.target, evidence.keys.parent, CHILD_KEY, DELIVERY_ID, '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222']) {
     assert.ok(!publicText.includes(secret), `public record leaks ${secret}`);
   }
-  const assemble = (logEntries, extra = {}) => assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, ...extra }, witness, logEntries, timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
+  const assemble = (logEntries, extra = {}) => assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, ...extra }, witness, logEntries, timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
   const grade = (logEntries, extra) => gradeRecipientAuthorityCase({ ...assemble(logEntries, extra), trace: { correlated: true } });
   const noReason = assemble(harness.logEntries.slice(0, 2));
   assert.equal(noReason.reason, null);
@@ -2467,7 +2605,7 @@ test('a sample taken after the transition is never read as the captured epoch', 
       { atMs: 2_000, state: 'read', rows: [{ session_key: target, epoch: advanced }] },
       { atMs: 3_000, state: 'read', rows: [{ session_key: target, epoch: advanced }] },
     ],
-    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }],
+    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }],
     cleanup: { gatewayStopped: true, residue: false },
     startedAtMs: 500,
   });
@@ -2516,7 +2654,7 @@ test('case receipts are signed; a tampered or foreign-key receipt does not verif
 // as 🕯's two runs at the grant's head 2907e656 were, is history. Each receipt verifies under its
 // key, and each case is still MISSING, because its candidate and its stage name the former pin, not
 // j12′. Each record carries a contradiction that is FAIL at the pin, so "nothing judged" can fail.
-test('--grade-row refuses a whole run sealed at a former pin, the grant\'s head 2907e656 included: every case MISSING, nothing judged', () => {
+test('--grade-row refuses a whole run sealed at a former pin, a22bd9c05c included: every case MISSING, nothing judged', () => {
   const key = 'k'.repeat(40);
   // A return in the parent is FAIL for every delegate case; a wake turn is FAIL for the work case.
   const contradiction = (caseId) => (r) => {
@@ -2549,7 +2687,7 @@ test('--grade-row refuses a whole run sealed at a former pin, the grant\'s head 
       }
       const row = gradeRowFromArtifacts(dir, key);
       assert.equal(row.verdict, 'MISSING-candidate', formerPin);
-      assert.equal(row.candidateSha, MERGED_J12P, 'the row grades for the pin');
+      assert.equal(row.candidateSha, RRA_PINNED, 'the row grades for the pin');
       for (const caseId of RRA_CASE_IDS) assert.equal(row.cases[caseId].verdict, 'MISSING-candidate', `${formerPin} ${caseId}`);
       // The same receipts at the pin, without the contradiction, pass: only the SHA refuses them.
       for (const caseId of RRA_CASE_IDS) {
@@ -2991,7 +3129,7 @@ test('the control assembles the continue_work case: its capture from the store, 
   const logEntries = [{ atMs: 32_000, text: workConsole('wake', key), generation: 0 }];
   const assemble = (extra = {}) => assembleCaseRecord({
     caseId: WORK_CASE, runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence, logEntries, timeline,
-    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500, ...extra,
+    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500, ...extra,
   });
   const record = assemble();
   assert.deepEqual(record.epochs, { captured: sha256Hex(e1), capturedAfterMs: 1_100, capturedByMs: 1_600, afterTransition: sha256Hex(e2), final: sha256Hex(e2) });
@@ -3010,7 +3148,7 @@ test('the control assembles the continue_work case: its capture from the store, 
   const counted = assemble({ evidence: { ...evidence, target_obs: { ...evidence.target_obs, probeWokeRows: 1 } } });
   assert.deepEqual(counted, record);
   // The delegate cases' records carry no work field.
-  const delegateRecord = assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: revokedEvidence(), ...revokedHarness(revokedEvidence()), generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
+  const delegateRecord = assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: revokedEvidence(), ...revokedHarness(revokedEvidence()), generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
   assert.equal(Object.hasOwn(delegateRecord.dispatch, 'otherWorkCalls'), false);
   assert.equal(Object.hasOwn(delegateRecord.target, 'probeWokeRows'), false);
   // The row first appears only after the transition was requested: no capture before it.
@@ -3066,16 +3204,16 @@ test('the control counts sweep arming lines only while the transition was in fli
   const sweepLine = (atMs) => ({ atMs, text: '[session-delivery-recovery] session delivery: periodic sweep armed 1 pending entry that no runtime had scheduled', generation: 0 });
   const { requested_at_ms: requested, settled_at_ms: settled } = evidence.transition;
   assert.ok(settled > requested);
-  const assemble = (lines) => assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence, logEntries: [...harness.logEntries, ...lines], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
+  const assemble = (lines) => assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence, logEntries: [...harness.logEntries, ...lines], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
   assert.deepEqual(assemble([]).sweep, { armedInTransition: 0 });
   assert.deepEqual(assemble([sweepLine(requested), sweepLine(settled)]).sweep, { armedInTransition: 2 }, 'both ends count');
   assert.deepEqual(assemble([sweepLine(requested - 1), sweepLine(settled + 1)]).sweep, { armedInTransition: 0 }, 'before and after do not');
-  const unsettled = assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, transition: { ...evidence.transition, settled_at_ms: null } }, logEntries: [sweepLine(requested)], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
+  const unsettled = assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, transition: { ...evidence.transition, settled_at_ms: null } }, logEntries: [sweepLine(requested)], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
   assert.deepEqual(unsettled.sweep, { armedInTransition: null }, 'no span, no count');
   assert.equal(assembleCaseRecord({ caseId: 'allowed', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence, logEntries: [], timeline: [], generations: [], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 }).sweep, null, 'an allowed case records none');
   // A delete and re-create: the span ends at the delete's own response. A sweep while the create is
   // in flight reads an epoch the delete already advanced, so it can only refuse (review finding).
-  const reassign = (deleteSettled, lines) => assembleCaseRecord({ caseId: 'reassigned', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, transition: { ...evidence.transition, method: 'sessions.delete+sessions.create', delete_settled_at_ms: deleteSettled } }, logEntries: [...harness.logEntries, ...lines], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
+  const reassign = (deleteSettled, lines) => assembleCaseRecord({ caseId: 'reassigned', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, transition: { ...evidence.transition, method: 'sessions.delete+sessions.create', delete_settled_at_ms: deleteSettled } }, logEntries: [...harness.logEntries, ...lines], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
   const deleteSettled = requested + 50;
   assert.ok(deleteSettled < settled);
   assert.deepEqual(reassign(deleteSettled, [sweepLine(requested + 20)]).sweep, { armedInTransition: 1 }, 'a sweep inside the delete');

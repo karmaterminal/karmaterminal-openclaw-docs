@@ -1,5 +1,11 @@
 #!/usr/bin/env node
 /**
+ * The product is the one commit RRA_PINNED names (lib/recipient-authority-row.mjs). It moved from j12′
+ * to 65efc50f on 27 December 2026. "j12′" below is the pin before that, now refused like every other
+ * commit; docs/R-CD-RECIPIENT-AUTHORITY.md, "The move to 65efc50f", says what changed in between.
+ * The target is one of two exact folders (DISPOSABLE_LAYOUTS): $HOME/proof-gw/comp-<sha8>, or the proof
+ * Gateway signed in with GitHub Copilot, $HOME/proof-gw-129388/copilot-<sha8>.
+ *
  * run-recipient-authority-row.mjs: the control for R-CD-RECIPIENT-AUTHORITY, the live isolated-gateway
  * row (🌊's ruling, room msg 1567077062139838485; docs#536), pinned to j12′
  * a22bd9c05c4a7a9c86e72a132cb7939e399104cb, the merged head with the delegate dispatch grant and the
@@ -16,11 +22,17 @@
  *      channels, whose stage dist/build-info.json commit is j12′ and whose state is not under the live
  *      ~/.openclaw (evaluateDisposableTarget); continuation or cross-session targeting disabled in its
  *      config; no isolated model sign-in (openclaw models status --json against the isolated state);
- *      an observer key that is missing, loose or inside the target;
- *   2. start the gateway itself, with a cleared environment (the isolated state and config, its own
- *      TMPDIR so its file log is not the live one, OPENCLAW_SUPERVISOR_MODE=external so a restart
+ *      an observer key that is missing, loose or inside the target; a host that can't make the
+ *      filesystem boundary, or a probe process inside it that can read a canary in the seat's home;
+ *   2. start the gateway itself, with a cleared environment (the isolated state and config, a /tmp of
+ *      its own so its file log is not the live one, OPENCLAW_SUPERVISOR_MODE=external so a restart
  *      takes the supervised branch, and a run marker), and refuse to go on unless the listener is
- *      that process: PID and kernel start ticks, before and after every case;
+ *      that process: PID and kernel start ticks, before and after every case. The Gateway, and every
+ *      command of the product the control runs, sits in its own user and mount namespace
+ *      (lib/gateway-filesystem-boundary.mjs): it sees the proof folder, the stage and the Node program
+ *      (both read only), a /tmp of its own and system files, and nothing else of the seat. The control proves
+ *      that of the running process before the first case, and of the replacement after a restart, and
+ *      stops if it doesn't hold. Nothing switches the boundary off, and nothing runs without it;
  *   3. run scenarios/r-cd-recipient-authority.js once per case against it, while capturing the
  *      gateway's own console output (where j12′'s `[continuation:return-refused]` and
  *      `[continuation:work-refused]` lines and the router's `Delivered to` line land) and sampling
@@ -68,14 +80,17 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { canonicalJson } from '../lib/canonical-json.mjs';
-import { evaluateDisposableTarget, sha256 } from '../lib/return-covenant-restart-control.mjs';
+import { checkGatewayBoundary, confinedCommand, planGatewayBoundary, proveGatewayBoundary } from '../lib/gateway-filesystem-boundary.mjs';
+import { DISPOSABLE_LAYOUTS, evaluateDisposableTarget, sha256 } from '../lib/return-covenant-restart-control.mjs';
 import { sealSignedObserverReceipt, validateSignedObserverReceiptIntegrity } from '../lib/signed-observer-receipt.mjs';
 import {
+  RRA_BOUNDARY_CHECKS,
   RRA_CASES,
   RRA_CASE_IDS,
   RRA_CASE_SCHEMA,
   RRA_PINNED,
   RRA_ROW,
+  boundaryProven,
   countRoutedAfter,
   countSweepsArmed,
   evaluateContinuationConfig,
@@ -343,8 +358,13 @@ export function defaultPlatform() {
     listenerOwner: (port, pids) => listenerOwner(port, pids),
     procStat: (pid) => procStat(pid),
     procEnvironHas: (pid, entry) => procEnvironHas(pid, entry),
-    runCli: ({ node, args, env, timeoutMs }) => {
-      const result = spawnSync(node, args, { env, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 });
+    planBoundary: (input) => planGatewayBoundary(input),
+    checkBoundary: (boundary) => checkGatewayBoundary(boundary),
+    proveBoundary: (input) => proveGatewayBoundary(input),
+    // Both throw without a boundary: product code never starts unconfined.
+    runCli: ({ boundary, args: cliArgs, env, timeoutMs }) => {
+      const { file, args } = confinedCommand(boundary, { args: cliArgs });
+      const result = spawnSync(file, args, { env, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 });
       return { code: result.status, stdout: result.stdout || '', stderr: result.stderr || '' };
     },
     runK6: ({ k6, args, env }) => new Promise((resolve) => {
@@ -355,8 +375,10 @@ export function defaultPlatform() {
       child.on('error', () => resolve({ code: null, log: Buffer.concat(chunks).toString('utf8') }));
       child.on('close', (code) => resolve({ code, log: Buffer.concat(chunks).toString('utf8') }));
     }),
-    spawnGateway: ({ node, args, env }) => {
-      const child = spawn(node, args, { env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+    spawnGateway: ({ boundary, tmpDir, args: gatewayArgs, env }) => {
+      // Every step of the command execs the next, so this child's PID is the Gateway's own.
+      const { file, args } = confinedCommand(boundary, { args: gatewayArgs, tmpDir });
+      const child = spawn(file, args, { env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
       const lines = [];
       const exited = new Promise((resolve) => {
         child.on('exit', (code, signal) => resolve({ code, signal }));
@@ -428,10 +450,19 @@ function readObserverKey(file, proofGwDir, refuse) {
   }
 }
 
+/** The folder's own name picks its layout. Every check of that layout is then exact. */
+export function disposableLayoutFor(proofGwDir) {
+  const copilot = typeof proofGwDir === 'string' && path.basename(proofGwDir).startsWith(`${DISPOSABLE_LAYOUTS.copilot.prefix}-`);
+  return copilot ? DISPOSABLE_LAYOUTS.copilot : DISPOSABLE_LAYOUTS.comp;
+}
+
 function isolatedEnv(target, platform) {
   return {
-    HOME: platform.home(),
+    // The Copilot proof Gateway has a home of its own; its Gateway and its CLI never see the seat's.
+    HOME: target.homeDir ?? platform.home(),
     PATH: '/usr/local/bin:/usr/bin:/bin',
+    // Inside the boundary /tmp is the process's own.
+    TMPDIR: '/tmp',
     OPENCLAW_STATE_DIR: target.stateDir,
     OPENCLAW_CONFIG_PATH: target.configPath,
     OPENCLAW_GATEWAY_PORT: String(target.port),
@@ -439,8 +470,9 @@ function isolatedEnv(target, platform) {
 }
 
 /**
- * Every refusal the control makes before it starts anything. Returns
- * { ok, refusals, target, gates, observerKey }. `gates` is what the case receipts record.
+ * Every refusal the control makes before it starts the Gateway. Returns
+ * { ok, refusals, target, gates, observerKey, boundary }. `gates` is what the case receipts record;
+ * `boundary` is what the Gateway and every command of the product run in.
  */
 export function evaluateRecipientAuthorityTarget(options, platform = defaultPlatform()) {
   const refusals = [];
@@ -454,7 +486,7 @@ export function evaluateRecipientAuthorityTarget(options, platform = defaultPlat
     // Becomes true only once the control's own process owns the listener.
     gatewayStartedByHarness: false,
   };
-  if (!gates.candidatePinned) refuse('candidate-not-pinned', `the candidate must be j12′ ${RRA_PINNED}, the merged head`);
+  if (!gates.candidatePinned) refuse('candidate-not-pinned', `the candidate must be the pinned product ${RRA_PINNED}`);
   if (!isSha40(options.docsSha)) refuse('docs-sha-invalid', '--docs-sha must be the 40-hex docs harness commit');
   if (typeof options.artifactDir !== 'string' || !path.isAbsolute(options.artifactDir)) refuse('artifact-dir-invalid', '--artifact-dir must be absolute');
   const disposable = evaluateDisposableTarget({
@@ -466,11 +498,12 @@ export function evaluateRecipientAuthorityTarget(options, platform = defaultPlat
     pathApi: path,
     portListening: platform.portListening,
     unitState: platform.unitState,
+    layout: disposableLayoutFor(options.proofGwDir),
   });
   refusals.push(...disposable.refusals);
   const target = disposable.target;
   gates.buildInfoCommit = target.stageBuild?.commit ?? null;
-  gates.stateIsolated = !disposable.refusals.some((entry) => /^(state-dir|stage-dir-live|home-invalid)/u.test(entry.code)) && Boolean(target.stateDir);
+  gates.stateIsolated = !disposable.refusals.some((entry) => /^(state-dir|stage-dir-live|home-invalid|own-home)/u.test(entry.code)) && Boolean(target.stateDir);
   let config = null;
   try {
     config = JSON.parse(readFileSync(target.configPath, 'utf8'));
@@ -483,11 +516,31 @@ export function evaluateRecipientAuthorityTarget(options, platform = defaultPlat
     gates.crossSessionTargetingEnabled = continuation.ok;
   }
   const observerKey = readObserverKey(options.observerKeyFile, target.proofGwDir, refuse);
-  // Model sign-in, only against a target that passed the disposable checks: the stage CLI is run
-  // with a cleared environment that names the isolated state and config, never ~/.openclaw.
-  if (disposable.ok && config) {
-    const status = platform.runCli({
+  // The filesystem boundary comes before any of the product's own code: planned for this target, then
+  // tried with a probe process that must fail to read a canary in the seat's home.
+  let boundary = null;
+  if (disposable.ok && config && typeof options.artifactDir === 'string') {
+    const planned = platform.planBoundary({
+      home: platform.home(),
+      proofDir: target.proofGwDir,
+      stageDir: target.stageDir,
       node: options.node,
+      hidden: [options.observerKeyFile, options.artifactDir, `${options.artifactDir}.private`, REPO_ROOT].filter((file) => typeof file === 'string').map((file) => path.resolve(file)),
+      gatewayEnv: options.gatewayEnv,
+    });
+    refusals.push(...planned.refusals);
+    if (planned.ok) {
+      const checked = platform.checkBoundary(planned.boundary);
+      if (checked.ok) boundary = planned.boundary;
+      else refuse('gateway-boundary-unproven', `this host doesn't hold the Gateway's filesystem boundary: ${checked.failed.join(', ')}`);
+    }
+  }
+  // Model sign-in, only against a target that passed the disposable checks: the stage CLI is run
+  // with a cleared environment that names the isolated state and config, never ~/.openclaw, and
+  // inside the boundary.
+  if (boundary) {
+    const status = platform.runCli({
+      boundary,
       args: [path.join(target.stageDir, 'openclaw.mjs'), 'models', 'status', '--json'],
       env: isolatedEnv(target, platform),
       timeoutMs: 60_000,
@@ -508,7 +561,7 @@ export function evaluateRecipientAuthorityTarget(options, platform = defaultPlat
   } else {
     refuse('model-sign-in-unchecked', 'the model sign-in is checked only on a disposable target that passed every other check');
   }
-  return { ok: refusals.length === 0, refusals, target, gates, observerKey };
+  return { ok: refusals.length === 0, refusals, target, gates, observerKey, boundary };
 }
 
 /* ------------------------------------------------------------------------------------ */
@@ -767,6 +820,8 @@ export function assembleCaseRecord({ caseId, runId, docsSha, gates, evidence, tr
         index: generation.index,
         startedByHarness: generation.startedByHarness === true,
         ownedListenerThroughout: generation.ownedListenerThroughout === true,
+        // Names and booleans only.
+        boundary: generation.boundary ? Object.fromEntries(RRA_BOUNDARY_CHECKS.map((name) => [name, generation.boundary[name] === true])) : null,
       })),
       restartedAtMs,
     },
@@ -906,23 +961,24 @@ export function publicLeaks(publicText, secrets) {
 /* Run                                                                                   */
 /* ------------------------------------------------------------------------------------ */
 
-async function startGeneration({ index, target, options, runId, privateDir, platform }) {
+async function startGeneration({ index, target, boundary, options, runId, privateDir, platform }) {
   const env = {
     ...isolatedEnv(target, platform),
-    TMPDIR: path.join(privateDir, 'tmp'),
     OPENCLAW_SUPERVISOR_MODE: 'external',
     [RUN_MARKER_ENV]: runId,
     ...options.gatewayEnv,
   };
-  mkdirSync(env.TMPDIR, { recursive: true, mode: 0o700 });
-  const process_ = platform.spawnGateway({ node: options.node, args: [path.join(target.stageDir, 'dist', 'index.js'), 'gateway', '--port', String(target.port)], env });
+  // The Gateway sees this folder as /tmp, and nothing else of the private directory.
+  const tmpDir = path.join(privateDir, 'tmp');
+  mkdirSync(tmpDir, { recursive: true, mode: 0o700 });
+  const process_ = platform.spawnGateway({ boundary, tmpDir, args: [path.join(target.stageDir, 'dist', 'index.js'), 'gateway', '--port', String(target.port)], env });
   let stat = null;
   for (let attempt = 0; attempt < 20 && !Number.isSafeInteger(stat?.startTicks); attempt += 1) {
     stat = platform.procStat(process_.pid);
     if (!Number.isSafeInteger(stat?.startTicks)) await platform.sleep(50);
   }
   // Without start ticks the listener can never be proven this process's, so it is never owned.
-  const generation = { index, runId, pid: process_.pid, startTicks: stat?.startTicks ?? null, process: process_, startedByHarness: true, ownedListenerThroughout: false };
+  const generation = { index, runId, pid: process_.pid, startTicks: stat?.startTicks ?? null, process: process_, startedByHarness: true, ownedListenerThroughout: false, boundary: null };
   liveGenerations.add(generation);
   process_.exited.then(() => {
     generation.exited = true;
@@ -932,6 +988,8 @@ async function startGeneration({ index, target, options, runId, privateDir, plat
     const owner = platform.listenerOwner(target.port, [process_.pid]);
     if (owner && listenerOwnedBy(owner, generation) && (await platform.httpReady(target.port))) {
       generation.ownedListenerThroughout = true;
+      // Proven of this very process, before anything is asked of it.
+      generation.boundary = platform.proveBoundary({ boundary, pid: generation.pid, startTicks: generation.startTicks });
       return generation;
     }
     await platform.sleep(500);
@@ -996,7 +1054,7 @@ async function runScenario({ caseId, phase, state, runId, target, options, priva
   return records.length === 1 ? records[0] : null;
 }
 
-async function restartGeneration({ generation, target, options, runId, privateDir, platform, next }) {
+async function restartGeneration({ generation, target, boundary, options, runId, privateDir, platform, next }) {
   // Only the control's own generation may be asked to restart.
   if (!verifyOwnership(generation, target, platform)) return { ok: false, reason: 'not-owned-at-restart' };
   const requested = await platform.gatewayRpc({
@@ -1009,15 +1067,15 @@ async function restartGeneration({ generation, target, options, runId, privateDi
   const exit = await Promise.race([generation.process.exited, platform.sleep(60_000).then(() => null)]);
   if (!exit || exit.code !== 0) return { ok: false, reason: 'old-generation-did-not-exit-0' };
   const consumed = platform.runCli({
-    node: options.node,
+    boundary,
     args: [path.join(target.stageDir, 'openclaw.mjs'), 'gateway', 'restart-handoff', 'consume', '--expected-pid', String(generation.pid), '--json'],
     env: isolatedEnv(target, platform),
     timeoutMs: 30_000,
   });
   if (consumed.code !== 0) return { ok: false, reason: 'handoff-not-consumed' };
   const restartedAtMs = platform.now();
-  const replacement = await startGeneration({ index: next, target, options, runId, privateDir, platform });
-  return { ok: replacement.ownedListenerThroughout, replacement, restartedAtMs };
+  const replacement = await startGeneration({ index: next, target, boundary, options, runId, privateDir, platform });
+  return { ok: replacement.ownedListenerThroughout && boundaryProven(replacement.boundary), replacement, restartedAtMs };
 }
 
 export async function runRecipientAuthorityRow(options, platform = defaultPlatform()) {
@@ -1025,18 +1083,23 @@ export async function runRecipientAuthorityRow(options, platform = defaultPlatfo
   if (!evaluated.ok) {
     return { ok: false, refusal: { schema: RRA_REFUSAL_SCHEMA, row: RRA_ROW, refusals: evaluated.refusals } };
   }
-  const { target, gates, observerKey } = evaluated;
+  const { target, gates, observerKey, boundary } = evaluated;
   const runId = `rra-${randomBytes(8).toString('hex')}`;
   const privateDir = `${options.artifactDir}.private`;
   mkdirSync(options.artifactDir, { recursive: true });
   mkdirSync(privateDir, { recursive: true, mode: 0o700 });
   const startedAtMs = platform.now();
   const generations = [];
-  let current = await startGeneration({ index: 0, target, options, runId, privateDir, platform });
+  let current = await startGeneration({ index: 0, target, boundary, options, runId, privateDir, platform });
   generations.push(current);
   if (!current.ownedListenerThroughout) {
     await stopGeneration(current, platform);
     return { ok: false, refusal: { schema: RRA_REFUSAL_SCHEMA, row: RRA_ROW, refusals: [{ code: 'gateway-not-started-by-harness', detail: 'the listener never became the control-started process' }] } };
+  }
+  if (!boundaryProven(current.boundary)) {
+    await stopGeneration(current, platform);
+    const failed = RRA_BOUNDARY_CHECKS.filter((name) => current.boundary?.[name] !== true);
+    return { ok: false, refusal: { schema: RRA_REFUSAL_SCHEMA, row: RRA_ROW, refusals: [{ code: 'gateway-boundary-unproven', detail: `the running Gateway's filesystem boundary doesn't hold: ${failed.join(', ')}` }] } };
   }
   const caseGates = { ...gates, gatewayStartedByHarness: true };
   const timeline = [];
@@ -1110,7 +1173,7 @@ export async function runRecipientAuthorityRow(options, platform = defaultPlatfo
       let restartedAtMs = null;
       if (spec.restart && handedOver?.handoff?.ready_for_restart) {
         restarting = true;
-        const restarted = await restartGeneration({ generation: current, target, options, runId, privateDir, platform, next: generations.length });
+        const restarted = await restartGeneration({ generation: current, target, boundary, options, runId, privateDir, platform, next: generations.length });
         restarting = false;
         if (restarted.replacement) generations.push(restarted.replacement);
         if (restarted.ok) {
@@ -1128,7 +1191,8 @@ export async function runRecipientAuthorityRow(options, platform = defaultPlatfo
         // collect-continuation-trace.mjs reads the case's evidence from here.
         writeFileSync(path.join(caseDir, 'evidence.jsonl'), `${JSON.stringify({ ...evidence, row: RRA_ROW })}\n`, { mode: 0o600 });
       }
-      const caseGenerations = generations.filter((generation) => generation.index <= current.index);
+      // A replacement that came up without a proven boundary served no phase, but the case names it.
+      const caseGenerations = generations.filter((generation) => generation.index <= current.index || (generation.ownedListenerThroughout && !boundaryProven(generation.boundary)));
       const record = assembleCaseRecord({
         caseId,
         runId,

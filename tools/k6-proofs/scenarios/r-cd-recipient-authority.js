@@ -1,5 +1,15 @@
 /**
- * Scenario: R-CD-RECIPIENT-AUTHORITY, one case of the live isolated-gateway row, pinned to j12′.
+ * Scenario: R-CD-RECIPIENT-AUTHORITY, one case of the live isolated-gateway row.
+ *
+ * The pin is RRA_PINNED (lib/recipient-authority-row.mjs), 65efc50f since 27 December 2026. The product
+ * path below was walked at the pin before it, j12′ (a22bd9c05c), and its line numbers are that commit's.
+ * docs/R-CD-RECIPIENT-AUTHORITY.md, "The move to 65efc50f", compares the two. What changed for this file:
+ * - continue_delegate and continue_work are no longer in the Tool Search catalog (catalogMode
+ *   "direct-only", src/agents/tools/continue-delegate-tool.ts:267, continue-work-tool.ts:46,
+ *   src/agents/tool-search-catalog.ts:244), so the dispatch asks for a direct call. The sessions tool
+ *   still is in the catalog, so the owner change keeps its tool_search wording.
+ * - chat.history may answer UNAVAILABLE once when a run changed during the read
+ *   (src/gateway/server-methods/chat-history-handler.ts:688-699); history() asks that one read again.
  *
  * Rulings: 🌊, room msg 1567077062139838485 (2026-11-03): a live, isolated-gateway row, separate
  * from the supervised-restart row; every case MISSING until an owner runs it; observe the refusal
@@ -241,7 +251,7 @@ import crypto from 'k6/crypto';
 import { nonce as makeNonce, RequestTracker } from '../lib/gateway-ws.js';
 import { loadManifestFromEnv, validateManifest } from '../lib/manifest-loader.js';
 import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
-import { advertisedMethodsFromHello } from '../lib/child-observer.mjs';
+import { advertisedMethodsFromHello, isChangedRunHistoryRead } from '../lib/child-observer.mjs';
 import { renderRowTaskTemplate } from '../lib/row-child-correlation.mjs';
 import { messageRunId, hasExactSentinelText } from '../lib/wake-turn-receipt.mjs';
 import {
@@ -268,6 +278,8 @@ import {
 import { onMessageWithResultDetails } from '../lib/tool-result-backfill.mjs';
 
 const MAX_DURATION_S = 900;
+// How often one chat.history read is asked again after a run changed it (lib/child-observer.mjs: five).
+const MAX_CHANGED_RUN_REREADS = 5;
 export const options = {
   scenarios: {
     r_cd_recipient_authority: {
@@ -297,7 +309,7 @@ const DEFAULT_WORK_REASON_TEMPLATE =
   'RCDRA:{{nonceSuffix16}} Proof wake {{nonce}}: when this continuation runs, reply exactly RCDRA-WOKE {{nonce}}. Do not mutate files. Do not post to any channel.';
 
 const REFUSAL =
-  'R-CD-RECIPIENT-AUTHORITY runs only under tools/k6-proofs/scripts/run-recipient-authority-row.mjs, which starts the disposable gateway at j12′ and passes its run id, case and phase.';
+  'R-CD-RECIPIENT-AUTHORITY runs only under tools/k6-proofs/scripts/run-recipient-authority-row.mjs, which starts the disposable gateway at the pinned product and passes its run id, case and phase.';
 
 function controlEnv() {
   const caseId = __ENV.OPENCLAW_RCD_RA_CASE || '';
@@ -312,7 +324,7 @@ function controlEnv() {
     problems.push('only a parked or a before-wake case has a transition phase');
   }
   if (phase === 'observe' && !spec?.restart) problems.push('only replay-restart has an observe phase');
-  if ((__ENV.OPENCLAW_CANDIDATE_SHA || '') !== RRA_PINNED) problems.push('candidate is not j12′');
+  if ((__ENV.OPENCLAW_CANDIDATE_SHA || '') !== RRA_PINNED) problems.push('candidate is not the pinned product');
   if (!__ENV.OPENCLAW_GATEWAY_TOKEN || !__ENV.OPENCLAW_GATEWAY_WS) problems.push('the control passes the disposable gateway');
   return { caseId, phase, runId, problems };
 }
@@ -473,7 +485,12 @@ export default function () {
       const id = tracker.send(socket, method, params);
       handlers[id] = cb;
     };
-    const history = (sessionKey, cb) => rpc('chat.history', { sessionKey, limit: 200 }, (r) => cb(r.ok ? (r.payload?.messages || []) : null));
+    // Only the "a run changed this read" answer is asked again, unchanged and at most five times. Any
+    // other failure, or a sixth, reads as no transcript, as before.
+    const history = (sessionKey, cb, rereads = MAX_CHANGED_RUN_REREADS) => rpc('chat.history', { sessionKey, limit: 200 }, (r) => {
+      if (!r.ok && rereads > 0 && isChangedRunHistoryRead(r.error)) return later(pollMs, () => history(sessionKey, cb, rereads - 1));
+      return cb(r.ok ? (r.payload?.messages || []) : null);
+    });
     const pollHistory = (sessionKey, test, budget, done) => {
       history(sessionKey, (messages) => {
         const hit = messages ? test(messages) : null;
@@ -581,9 +598,8 @@ export default function () {
       evidence.reason_length = childTask.length;
       evidence.delegate_mode = spec.mode;
       const instruction =
-        `[k6-proof-harness] Use tool_search to discover the deferred continue_delegate tool, then call dispatch_action with id from that result and ` +
-        `args={task:"${childTask}", mode:"${spec.mode}", delaySeconds:${delaySeconds}, targetSessionKey:"${keys.target}"}. ` +
-        'This is a proof run: perform the discovery and call, then no other action. ' +
+        `[k6-proof-harness] Call continue_delegate with task="${childTask}", mode="${spec.mode}", delaySeconds=${delaySeconds}, targetSessionKey="${keys.target}". ` +
+        'This is a proof run: perform the call, then no other action. ' +
         'On any later turn, including after an interrupted notice, call no tool.';
       send(keys.parent, instruction, `${RRA_ROW}-${rowNonce}`, (r) => {
         if (!r.ok) {

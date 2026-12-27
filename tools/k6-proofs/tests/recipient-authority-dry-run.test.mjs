@@ -171,6 +171,8 @@ function gatewayFor(world, sessions = {}) {
         parentKey = p.sessionKey;
         const refused = (code, message) => ok({ ok: false, toolName: p.name, error: { code, message } });
         if (world.invokeUnavailable) return refused('not_found', `Tool not available: ${p.name}`);
+        // A refusal in front of the tool can carry any text, the policy's own included.
+        if (world.invokeBlocked) return refused(world.invokeBlocked, 'cross-session continuation targeting is disabled by agents.defaults.continuation.crossSessionTargeting. Use the default return target.');
         if (world.invokeHeld) return ok({ ok: false, toolName: p.name, requiresApproval: true, error: { code: 'requires_approval', message: 'approval required' } });
         if (policy === 'disabled' && !world.admitsAnyway) return refused('internal_error', 'cross-session continuation targeting is disabled by agents.defaults.continuation.crossSessionTargeting. Use the default return target.');
         if (world.spawns) {
@@ -484,12 +486,15 @@ function harnessFor(caseId, driven, final, { timer = {}, reason = true, stage = 
   if (spec.reasonKind === 'dispatch-policy') {
     // The product's own lines: the timer armed at the end of the parent's turn, fired when due, refused.
     const armedAt = capturedAt + 1;
-    const dueAt = timer.dueAt ?? (transition.readback_at_ms ?? transitionAt) + 3;
+    const dueAt = timer.due?.(final) ?? timer.dueAt ?? (transition.readback_at_ms ?? transitionAt) + 3;
     const by = timer.parent ?? parent;
     if (timer.armed !== false) logEntries.push({ atMs: timer.armedLate ? transitionAt + 1 : armedAt, text: `[continuation:delegate-hedge-armed] fireIn=${dueAt - armedAt}ms fireAt=${dueAt} session=${by}`, generation: 0 });
     if (timer.twice) logEntries.push({ atMs: armedAt + 1, text: `[continuation:delegate-hedge-armed] fireIn=9ms fireAt=${dueAt} session=${by}`, generation: 0 });
-    if (timer.fired !== false) logEntries.push({ atMs: dueAt + 1, text: `[continuation:delegate-hedge-fired] session=${by}`, generation: 0 });
-    if (reason) logEntries.push({ atMs: timer.refusedAt ? timer.refusedAt(final) : dueAt + 2, text: `[continuation:delegate-rejected] policy.cross_session_targeting task=${timer.task ?? `RCDRA:${rowLib.rraProofId(driven.nonce)}`} Proof nonce session=${by}`, generation: 0 });
+    const firedAt = timer.firedAt?.(final) ?? dueAt + 1;
+    const fired = { atMs: firedAt, text: `[continuation:delegate-hedge-fired] session=${by}`, generation: 0 };
+    if (timer.fired !== false && !timer.refusedFirst) logEntries.push(fired);
+    if (reason) logEntries.push({ atMs: timer.refusedAt ? timer.refusedAt(final) : timer.sameMs ? firedAt : dueAt + 2, text: `[continuation:delegate-rejected] policy.cross_session_targeting task=${timer.task ?? `RCDRA:${rowLib.rraProofId(driven.nonce)}`} Proof nonce session=${by}`, generation: 0 });
+    if (timer.fired !== false && timer.refusedFirst) logEntries.push(fired);
   }
   if (reason && spec.reasonKind === 'return-refused') {
     const refusedAt = enqueueInstead ? 'enqueue' : stage ?? spec.refusedAt;
@@ -1725,6 +1730,13 @@ test('dry run: what the product did not show for a policy case is MISSING, never
     ['a refusal of another task', 'unauthorized-dispatch', {}, { timer: { task: 'RCDRA:0000000-zzzzzzzz' } }, 'refusal-reason-not-observed'],
     ['no refusal line', 'unauthorized-dispatch', {}, { reason: false }, 'refusal-reason-not-observed'],
     ['a refusal only after the policy was restored', 'unauthorized-dispatch', {}, { timer: { refusedAt: (final) => final.config.restore_sent_at_ms + 1 } }, 'policy-restored-before-refusal'],
+    ['a refusal before the timer fired', 'unauthorized-dispatch', {}, { timer: { refusedFirst: true, refusedAt: (final) => final.transition.readback_at_ms + 1 } }, 'refusal-not-after-timer-fire'],
+    ['a refusal logged ahead of the timer in the same millisecond', 'unauthorized-dispatch', {}, { timer: { refusedFirst: true, sameMs: true } }, 'refusal-not-after-timer-fire'],
+    ['off, refusal, on again, and only then the timer', 'unauthorized-dispatch', {}, { timer: { refusedFirst: true, refusedAt: (final) => final.transition.readback_at_ms + 1, due: (final) => final.config.restore_sent_at_ms + 1 } }, 'policy-restored-before-timer-fire'],
+    ['a child of a timer that fired once the policy was on again', 'unauthorized-dispatch', { spawns: true }, { timer: { firedAt: (final) => final.config.restore_sent_at_ms + 1 }, reason: false }, 'policy-restored-before-timer-fire'],
+    ['a child of a timer that fired as the policy was turned on', 'unauthorized-dispatch', { spawns: true }, { timer: { firedAt: (final) => final.config.restore_sent_at_ms }, reason: false }, 'policy-restored-before-timer-fire'],
+    ['the policy text from something in front of the tool', 'unauthorized-admission', { invokeBlocked: 'forbidden' }, {}, 'refusal-not-from-the-tool'],
+    ['the policy text under a validation error', 'unauthorized-admission', { invokeBlocked: 'validation_error' }, {}, 'refusal-not-from-the-tool'],
     ['a child under a timer nobody saw', 'unauthorized-dispatch', { spawns: true }, { timer: { armed: false }, reason: false }, 'timer-not-armed-before-policy-change'],
   ]) {
     const { graded } = await grade(caseId, world, harness);
@@ -1732,6 +1744,32 @@ test('dry run: what the product did not show for a policy case is MISSING, never
     assert.ok(graded.missing.includes(missing), `${name}: ${JSON.stringify(graded.missing)}`);
     assert.deepEqual(graded.contradictions, [], name);
   }
+});
+
+test('dry run: an admission answer counts only from inside the time the policy was off', async () => {
+  for (const world of [{}, { admitsAnyway: true }]) {
+    const { record } = await grade('unauthorized-admission', world);
+    assert.ok(record.transition.readbackAtMs < record.dispatch.sentAtMs && record.dispatch.capturedAtMs < record.config.restoreSentAtMs);
+    for (const [missing, change] of [
+      ['call-not-after-policy-readback', (r) => { r.transition.readbackAtMs = r.dispatch.capturedAtMs + 1; }],
+      ['call-not-after-policy-readback', (r) => { r.transition.readbackAtMs = r.dispatch.sentAtMs; }],
+      ['call-not-after-policy-readback', (r) => { r.dispatch.sentAtMs = null; }],
+      ['policy-restored-before-answer', (r) => { r.config.restoreSentAtMs = r.dispatch.capturedAtMs; }],
+    ]) {
+      const changed = structuredClone(record);
+      change(changed);
+      const graded = rowLib.gradeRecipientAuthorityCase(changed);
+      assert.equal(graded.verdict, 'MISSING-candidate', `${missing}: ${JSON.stringify(graded)}`);
+      assert.ok(graded.missing.includes(missing), `${missing}: ${JSON.stringify(graded.missing)}`);
+      assert.deepEqual(graded.contradictions, []);
+    }
+  }
+});
+
+test('dry run: a refusal in the timer line\'s own millisecond, logged after it, still counts', async () => {
+  const { record, graded } = await grade('unauthorized-dispatch', {}, { timer: { sameMs: true } });
+  assert.equal(record.reason.observedAtMs, record.timer.firedAtMs);
+  assert.equal(graded.verdict, 'PASS-candidate', JSON.stringify(graded));
 });
 
 test('dry run: a policy case the product did not refuse is FAIL', async () => {

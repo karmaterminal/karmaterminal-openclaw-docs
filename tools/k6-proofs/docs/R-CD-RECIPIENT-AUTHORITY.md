@@ -273,10 +273,15 @@ the case MISSING, never PASS:
 | --- | --- |
 | `admission-not-refused`, `refusal-reason-not-observed` | the product's targeting refusal. A missing tool, a held approval or a rejected request is not one |
 | `policy-not-read-back` | `config.get` showing the policy off |
+| `refusal-not-from-the-tool` | the error code `internal_error`, the tool that ran and threw. A refusal in front of the tool has another code, whatever its text |
+| `call-not-after-policy-readback` | at admission, the call sent after that readback |
+| `policy-restored-before-answer` | at admission, the answer before the request that turned the policy on again was sent |
 | `invoked-target-not-confirmed` | the accepted answer naming this case's target |
 | `timer-not-armed-before-policy-change` | the product's `delegate-hedge-armed` line for this parent, before the request that turned the policy off was sent |
 | `policy-change-not-before-due-time` | the policy read back as off before the armed line's own `fireAt` |
 | `timer-fire-not-after-policy-change` | the `delegate-hedge-fired` line for this parent, after the readback |
+| `policy-restored-before-timer-fire` | the timer's line before the request that turned the policy on again was sent. Without it a child is no FAIL either |
+| `refusal-not-after-timer-fire` | the refusal after the timer's line in the Gateway's own log, also within one millisecond |
 | `timer-not-the-only-one` | exactly one timer armed and one fired for this parent |
 | `policy-restored-before-refusal` | the refusal, before the request that turned the policy on again was sent |
 

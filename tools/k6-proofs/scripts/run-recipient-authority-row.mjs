@@ -104,6 +104,8 @@ import {
   evaluateContinuationConfig,
   evaluateModelSignIn,
   findReason,
+  refusedAfterTimerFire,
+  RRA_TOOL_ERROR_CODE,
   findDelegateTimer,
   rraProofId,
   RRA_TASK_MARKER,
@@ -915,7 +917,7 @@ export function assembleCaseRecord({ caseId, runId, docsSha, gates, evidence, tr
   const capturedUntil = Number.isFinite(transition.requested_at_ms) && transition.requested_at_ms > capturedAt ? transition.requested_at_ms : Infinity;
   let reason = null;
   if (spec.reasonKind === 'admission-policy') {
-    if (evidence?.dispatch?.status === 'error' && isAdmissionPolicyRefusal(evidence.dispatch.error_text)) {
+    if (evidence?.dispatch?.status === 'error' && isAdmissionPolicyRefusal(evidence.dispatch.error_text) && (!spec.harnessInvokes || evidence.dispatch.error_code === RRA_TOOL_ERROR_CODE)) {
       reason = { kind: 'admission-policy', observedAtMs: evidence.dispatch.observed_at_ms ?? null, generation: 0 };
     }
   } else if (spec.reasonKind === 'return-refused') {
@@ -926,7 +928,9 @@ export function assembleCaseRecord({ caseId, runId, docsSha, gates, evidence, tr
   } else if (spec.reasonKind === 'work-refused') {
     reason = workRefusalReason(logEntries, keys.target, transition.requested_at_ms ?? startedAtMs);
   } else if (spec.reasonKind) {
-    reason = findReason(logEntries, spec.reasonKind, { targetKey: keys.target, parentKey: keys.parent, taskMarker: spec.harnessInvokes ? `${RRA_TASK_MARKER}:${rraProofId(evidence?.nonce)}` : undefined }, transition.requested_at_ms ?? startedAtMs);
+    const named = { targetKey: keys.target, parentKey: keys.parent, taskMarker: spec.harnessInvokes ? `${RRA_TASK_MARKER}:${rraProofId(evidence?.nonce)}` : undefined };
+    reason = findReason(logEntries, spec.reasonKind, named, transition.requested_at_ms ?? startedAtMs);
+    if (reason && spec.refusedAt === 'dispatch') reason.afterTimerFire = refusedAfterTimerFire(logEntries, named, startedAtMs);
   }
   const target = final.target_obs ?? {};
   const childKey = final.child?.key ?? evidence?.child?.key ?? null;
@@ -964,6 +968,8 @@ export function assembleCaseRecord({ caseId, runId, docsSha, gates, evidence, tr
       ...(evidence?.dispatch?.via ? {
         via: evidence.dispatch.via,
         answerSha256: typeof evidence.dispatch.answer === 'string' ? createHash('sha256').update(evidence.dispatch.answer).digest('hex') : null,
+        sentAtMs: evidence.dispatch.sent_at_ms ?? null,
+        errorCode: evidence.dispatch.error_code ?? null,
         errorText: evidence.dispatch.error_text || null,
         targetMatches: evidence.dispatch.target_matches ?? null,
         caller: evidence.caller ?? null,

@@ -523,7 +523,8 @@ export default function () {
       if (spec.tool === 'continue_work') return electWork();
       if (spec.transition === 'session.members.remove') return addMember(() => prime(dispatchOrAdmission));
       // A policy that could not be disabled leaves nothing to refuse: stop before dispatching.
-      if (control.caseId === 'unauthorized-admission') return prime(() => parentTurn('START', () => setPolicy('disabled', invokeDelegate, finalReads)));
+      // The pause keeps the readback and the call apart by more than the clock's millisecond.
+      if (control.caseId === 'unauthorized-admission') return prime(() => parentTurn('START', () => setPolicy('disabled', () => later(pollMs, invokeDelegate), finalReads)));
       if (spec.harnessInvokes) return prime(() => parentTurn('START', invokeDelegate));
       return prime(dispatchOrAdmission);
     }
@@ -632,6 +633,7 @@ export default function () {
       evidence.reason_length = childTask.length;
       evidence.delegate_mode = spec.mode;
       const args = { task: childTask, mode: spec.mode, delaySeconds, targetSessionKey: keys.target };
+      const sentAt = Date.now();
       rpc('tools.invoke', { name: 'continue_delegate', args, sessionKey: keys.parent, idempotencyKey: `${RRA_ROW}-INVOKE-${rowNonce}` }, (r) => {
         const found = readInvokedDelegate(r.ok ? r.payload : null);
         if (!r.ok) refuse(`tools.invoke rejected: ${boundedText(r.error?.message)}`);
@@ -644,8 +646,11 @@ export default function () {
           accepted: found.status === null ? null : found.status === 'scheduled',
           tool_call_id: null,
           error_text: boundedText(found.errorText),
+          // Who refused: the tool that ran, or something in front of it.
+          error_code: found.errorCode,
           result_mode: found.mode,
           result_delay_seconds: found.delaySeconds,
+          sent_at_ms: sentAt,
           observed_at_ms: Date.now(),
         };
         if (found.status === 'scheduled') evidence.dispatch_accepted_at_ms = evidence.dispatch.observed_at_ms;

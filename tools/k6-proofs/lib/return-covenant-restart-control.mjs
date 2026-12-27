@@ -9,6 +9,7 @@
  * path:line anchors at F′, in scenarios/r-cd-return-covenant-authority.js.
  */
 import { createHash } from 'node:crypto';
+import path from 'node:path';
 import { canonicalJson } from './canonical-json.mjs';
 import {
   sealSignedObserverReceipt,
@@ -219,7 +220,7 @@ export const DISPOSABLE_LAYOUTS = Object.freeze({
 /** The folder's own name picks its layout. Every check of that layout is then exact. */
 export function disposableLayoutFor(proofGwDir) {
   const { comp, copilot } = DISPOSABLE_LAYOUTS;
-  return typeof proofGwDir === 'string' && proofGwDir.split('/').at(-1).startsWith(`${copilot.prefix}-`) ? copilot : comp;
+  return typeof proofGwDir === 'string' && path.basename(proofGwDir).startsWith(`${copilot.prefix}-`) ? copilot : comp;
 }
 export const DEFAULT_PLAN = Object.freeze({
   sampleIntervalMs: 500,

@@ -1384,6 +1384,15 @@ function copilotRun(caseKind) {
   return copilotRuns[caseKind];
 }
 
+test('the folder name picks the layout, with or without a slash at its end', () => {
+  for (const end of ['', '/', '//']) {
+    assert.equal(rcc.disposableLayoutFor(`/h/proof-gw-129388/copilot-12345678${end}`), rcc.DISPOSABLE_LAYOUTS.copilot);
+    assert.equal(rcc.disposableLayoutFor(`/h/proof-gw/comp-12345678${end}`), rcc.DISPOSABLE_LAYOUTS.comp);
+  }
+  assert.equal(rcc.disposableLayoutFor('copilot-12345678'), rcc.DISPOSABLE_LAYOUTS.copilot);
+  assert.equal(rcc.disposableLayoutFor(undefined), rcc.DISPOSABLE_LAYOUTS.comp);
+});
+
 test('copilot layout: a real restart inside the filesystem boundary grades PASS-candidate, with both generations proven', async () => {
   const { layout, result, env } = await copilotRun('positive');
   assert.equal(result.status, 'completed', JSON.stringify(result.refusals));

@@ -26,8 +26,18 @@ import { runK6Scenario } from './helpers/k6-node-runtime.mjs';
 const specOf = (caseId) => rowLib.rraCaseSpec?.(caseId) ?? RRA_CASES[caseId];
 /** What the control writes for a Gateway whose filesystem boundary it proved. */
 const PROVEN_BOUNDARY = Object.fromEntries(rowLib.RRA_BOUNDARY_CHECKS.map((name) => [name, true]));
-/** What the control writes for a run in which the proof workspace's AGENTS.md never changed. */
-const PROVEN_NOTE = control.workspaceNoteReceipt?.(['before-start', 'gateway-serving', 'after-last-case'].map((at) => ({ at, problem: null, fileSha256: 'a'.repeat(64) }))) ?? null;
+/** What the control writes for a run of so many Gateways in which the proof workspace's AGENTS.md never changed. */
+const FILE_CHARS = 1_300;
+const provenNote = (gateways = 1) => control.workspaceNoteReceipt(
+  [['before-start', null], ['gateway-serving', 0], ...Array.from({ length: gateways - 1 }, (_, i) => ['after-restart', i + 1]), ['after-last-case', null]]
+    .map(([at, gateway]) => ({ at, gateway, problem: null, fileSha256: 'a'.repeat(64), fileChars: FILE_CHARS })), gateways);
+/** What the control writes for the sessions of a case, each with one report that had all of AGENTS.md. */
+const provenPrompts = (keys, child) => {
+  const workspaceDir = '/proof/workspace';
+  const report = (key) => ({ key, generatedAtMs: 5, source: 'run', workspaceDir, workspaceContextChars: 2_000, filePath: `${workspaceDir}/AGENTS.md`, missing: false, rawChars: FILE_CHARS, injectedChars: FILE_CHARS, truncated: false, injectionStatus: null });
+  const seen = new Map([...Object.values(keys), child].filter(Boolean).map((key) => [key, new Map([[5, report(key)]])]));
+  return control.modelPromptReceipt({ keys: { ...keys, child }, seen, workspaceDir });
+};
 const EARLY_PINS = rowLib.RRA_EARLY_ENQUEUE_PINS ?? {};
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -517,6 +527,7 @@ async function grade(caseId, world = {}, harnessOptions = {}, gateway = gatewayF
   const { drive, transition, observe, final, frames, witness, captureGate, storeTimeline, storeReads } = await runCase(caseId, world, { gateway, witness: harness.witness !== false, capture });
   if (specOf(caseId).restart && harness.witness !== false) assert.equal((transition ?? drive).handoff?.ready_for_restart, true, 'the case hands over for the restart');
   const driven = transition ?? drive;
+  const stage = harnessFor(caseId, driven, final, { ...harness, witness, storeTimeline });
   const record = assembleCaseRecord({
     caseId,
     runId: RUN,
@@ -527,8 +538,9 @@ async function grade(caseId, world = {}, harnessOptions = {}, gateway = gatewayF
     observeEvidence: observe,
     witness,
     captureGate,
-    ...harnessFor(caseId, driven, final, { ...harness, witness, storeTimeline }),
-    workspaceNote: PROVEN_NOTE,
+    ...stage,
+    workspaceNote: provenNote(stage.generations.length),
+    modelPrompts: provenPrompts(drive.keys, final.child?.key ?? drive.child?.key),
     cleanup: { gatewayStopped: true, residue: false },
     startedAtMs: 1,
   });
@@ -552,7 +564,7 @@ test('dry run: every case drives its public surfaces and grades PASS-candidate a
 // The disclosed note in the proof workspace's AGENTS.md: the scenario neither knows nor sends it, and a run
 // in which it changed passes no case, however well the case itself went.
 test('dry run: every case that passes is MISSING workspace-note-unproven, and nothing else, once the note changed or was never read', async () => {
-  const changed = control.workspaceNoteReceipt([{ at: 'before-start', problem: null, fileSha256: 'a'.repeat(64) }, { at: 'after-last-case', problem: null, fileSha256: 'b'.repeat(64) }]);
+  const changed = control.workspaceNoteReceipt([{ at: 'before-start', problem: null, fileSha256: 'a'.repeat(64) }, { at: 'after-last-case', problem: null, fileSha256: 'b'.repeat(64) }], 1);
   assert.equal(changed.unchanged, false);
   for (const caseId of RRA_CASE_IDS) {
     const { record, frames, graded } = await grade(caseId, { ack: 'wake' });
@@ -562,6 +574,8 @@ test('dry run: every case that passes is MISSING workspace-note-unproven, and no
     for (const workspaceNote of [changed, null]) {
       assert.deepEqual(gradeRecipientAuthorityCase({ ...record, workspaceNote }), { verdict: 'MISSING-candidate', missing: ['workspace-note-unproven'], contradictions: [], partial: [] }, caseId);
     }
+    // The note was on disk, but nothing shows it reached the model.
+    assert.deepEqual(gradeRecipientAuthorityCase({ ...record, modelPrompts: null }), { verdict: 'MISSING-candidate', missing: ['workspace-note-not-in-prompt'], contradictions: [], partial: [] }, caseId);
   }
 });
 
@@ -1385,7 +1399,7 @@ test('dry run: (o3) a receipt shaped like rra-eaa61a458beaf344, its transition b
   const gates = { candidatePinned: true, buildInfoCommit: RRA_PINNED, stateIsolated: true, modelSignIn: true, crossSessionTargetingEnabled: true, gatewayStartedByHarness: true };
   const assemble = (captureGate) => assembleCaseRecord({
     caseId: workCase, runId: RUN, docsSha: 'd'.repeat(40), gates, evidence, captureGate, logEntries: [], timeline,
-    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: PROVEN_BOUNDARY }], workspaceNote: PROVEN_NOTE, cleanup: { gatewayStopped: true, residue: false }, startedAtMs: t.capturedAtMs - 30_000,
+    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: PROVEN_BOUNDARY }], workspaceNote: provenNote(), modelPrompts: provenPrompts(evidence.keys, null), cleanup: { gatewayStopped: true, residue: false }, startedAtMs: t.capturedAtMs - 30_000,
   });
   const record = assemble(null);
   assert.deepEqual(

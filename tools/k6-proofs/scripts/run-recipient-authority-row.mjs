@@ -26,8 +26,10 @@
  *      an observer key that is missing, loose or inside the target; a host that can't make the
  *      filesystem boundary, or a probe process inside it that can read a canary in the seat's home;
  *      a proof workspace whose AGENTS.md isn't a plain file that ends with exactly RRA_WORKSPACE_NOTE,
- *      once. The control never writes that note. It reads the file again once the Gateway serves, after a
- *      restart and after the last case; if it changed, no case of the run can pass;
+ *      once, or settings that could keep part of that file from the model. The control never writes that
+ *      note. It reads the file again once the Gateway serves, after a restart and after the last case; if
+ *      it changed, no case of the run can pass. It also samples, read-only, what OpenClaw itself recorded
+ *      of each turn's instructions: a case passes only if all of AGENTS.md was in them;
  *   2. start the gateway itself, with a cleared environment (the isolated state and config, a /tmp of
  *      its own so its file log is not the live one, OPENCLAW_SUPERVISOR_MODE=external so a restart
  *      takes the supervised branch, and a run marker), and refuse to go on unless the listener is
@@ -95,6 +97,7 @@ import {
   RRA_PINNED,
   RRA_ROW,
   RRA_WORKSPACE_FILE,
+  RRA_WORKSPACE_FILE_MAX_CHARS,
   RRA_WORKSPACE_NOTE,
   boundaryProven,
   countRoutedAfter,
@@ -116,6 +119,7 @@ import {
   rraCaseSpec,
   rraWorkCaptureDeadline,
   traceCorrelationMatches,
+  workspaceInjectionProblem,
   workspaceNoteProblem,
 } from '../lib/recipient-authority-row.mjs';
 import { extractEvidence } from './extract-k6-evidence.mjs';
@@ -294,6 +298,46 @@ function readAuthorityTable(databasePath) {
   }
 }
 
+/**
+ * OpenClaw's own report of each session's latest turn: which workspace files its instructions held, and how
+ * much of each (`systemPromptReport`, src/agents/system-prompt-report.ts:198-243 at eec5f911). Sizes and
+ * flags only; no text of a prompt is in the report.
+ */
+export function readPromptReports(databasePath) {
+  if (!existsSync(databasePath)) return [];
+  let database;
+  try {
+    database = new DatabaseSync(databasePath, { readOnly: true, timeout: 1000 });
+    return database.prepare("SELECT session_key, value_json FROM session_entry_snapshots WHERE field = 'systemPromptReport'").all().flatMap((row) => {
+      const report = JSON.parse(row.value_json);
+      const files = (report.injectedWorkspaceFiles ?? []).filter((file) => path.basename(String(file.path)) === RRA_WORKSPACE_FILE);
+      const [file] = files;
+      return [{
+        key: row.session_key,
+        generatedAtMs: report.generatedAt ?? null,
+        source: report.source ?? null,
+        workspaceDir: report.workspaceDir ?? null,
+        workspaceContextChars: report.systemPrompt?.projectContextChars ?? null,
+        filePath: files.length === 1 ? file.path : null,
+        missing: file?.missing ?? null,
+        rawChars: file?.rawChars ?? null,
+        injectedChars: file?.injectedChars ?? null,
+        truncated: file?.truncated ?? null,
+        injectionStatus: file?.injectionStatus ?? null,
+      }];
+    });
+  } catch {
+    // A busy or half-made store: the next sample reads it. A report never read leaves its case MISSING.
+    return [];
+  } finally {
+    try {
+      database?.close();
+    } catch {
+      // Nothing opened.
+    }
+  }
+}
+
 /** One gateway RPC over a fresh connection as the local CLI client (shared token keeps its scopes). */
 function gatewayRpc({ port, token, method, params, timeoutMs = 15_000 }) {
   return new Promise((resolve) => {
@@ -362,6 +406,7 @@ export function defaultPlatform() {
     unitState,
     httpReady,
     readAuthorityTable,
+    readPromptReports,
     gatewayRpc,
     listenerOwner: (port, pids) => listenerOwner(port, pids),
     procStat: (pid) => procStat(pid),
@@ -483,35 +528,61 @@ const WORKSPACE_NOTE_DETAILS = {
   'workspace-note-missing': `the workspace's ${RRA_WORKSPACE_FILE} doesn't hold the exact bytes of RRA_WORKSPACE_NOTE`,
   'workspace-note-repeated': `the workspace's ${RRA_WORKSPACE_FILE} holds the note's heading more than once`,
   'workspace-note-not-last': `the workspace's ${RRA_WORKSPACE_FILE} must end with the note, on lines of its own`,
+  'workspace-note-not-injected': 'contextInjection must be absent or "always", for the defaults and for main',
+  'workspace-note-limits': `bootstrapMaxChars and bootstrapTotalMaxChars must be absent, and ${RRA_WORKSPACE_FILE} at most ${RRA_WORKSPACE_FILE_MAX_CHARS} characters`,
 };
 
 /**
- * Read the proof workspace's AGENTS.md, as { problem, fileSha256 }: a refusal code or null, and the
- * SHA-256 of the whole file (null when it can't be read). Read-only: the control never writes the note.
+ * Read the proof workspace's AGENTS.md, as { problem, fileSha256, fileChars }: a refusal code or null, the
+ * SHA-256 of the whole file, and its length as OpenClaw counts it, without the end's white space (both null
+ * when it can't be read). Read-only: the control never writes the note.
  */
 export function readWorkspaceNote({ workspaceDir, proofGwDir }) {
-  if (!workspaceDir) return { problem: 'workspace-unresolved', fileSha256: null };
+  if (!workspaceDir) return { problem: 'workspace-unresolved', fileSha256: null, fileChars: null };
   try {
     const file = path.join(workspaceDir, RRA_WORKSPACE_FILE);
     if (!lstatSync(file).isFile() || !realpathSync(file).startsWith(`${proofGwDir}${path.sep}`)) throw new Error('not a plain file in the proof folder');
     const bytes = readFileSync(file);
-    return { problem: workspaceNoteProblem(bytes.toString('utf8')), fileSha256: sha256(bytes) };
+    const text = bytes.toString('utf8');
+    return { problem: workspaceNoteProblem(text), fileSha256: sha256(bytes), fileChars: text.trimEnd().length };
   } catch {
-    return { problem: 'workspace-note-file', fileSha256: null };
+    return { problem: 'workspace-note-file', fileSha256: null, fileChars: null };
   }
 }
 
-/** What every case receipt records of the note: its text, the file's hash and every read of it in the run. */
-export function workspaceNoteReceipt(reads) {
-  const fileSha256 = reads[0]?.fileSha256 ?? null;
+/**
+ * What every case receipt records of the note: its text, the file's hash and length, how many Gateways the
+ * run started and every read of the file, each { at, gateway, problem, fileSha256 }.
+ */
+export function workspaceNoteReceipt(allReads, gateways) {
+  const fileSha256 = allReads[0]?.fileSha256 ?? null;
+  const reads = allReads.map(({ at, gateway = null, problem, fileSha256: hash }) => ({ at, gateway, problem, fileSha256: hash }));
   return {
     file: RRA_WORKSPACE_FILE,
     text: RRA_WORKSPACE_NOTE,
     sha256: sha256(RRA_WORKSPACE_NOTE),
     fileSha256,
+    fileChars: allReads[0]?.fileChars ?? null,
+    gateways,
     reads,
     unchanged: reads.length > 0 && reads.every((read) => read.problem === null && read.fileSha256 === fileSha256),
   };
+}
+
+/**
+ * What a case receipt records of its sessions' instructions: for each session with a report, its part in the
+ * case, its key as a hash, and every report the control saw. `seen` holds all of the run's, by key.
+ */
+export function modelPromptReceipt({ keys, seen, workspaceDir }) {
+  return Object.entries(keys).flatMap(([role, key]) => {
+    const reports = [...(seen.get(key)?.values() ?? [])].toSorted((a, b) => a.generatedAtMs - b.generatedAtMs);
+    if (!key || reports.length === 0) return [];
+    return [{
+      role,
+      keySha256: hashKeyed(key),
+      reports: reports.map(({ key: _key, workspaceDir: dir, filePath, ...sizes }) => ({ ...sizes, ownWorkspace: dir === workspaceDir && filePath === path.join(workspaceDir, RRA_WORKSPACE_FILE) })),
+    }];
+  });
 }
 
 /**
@@ -568,6 +639,7 @@ export function evaluateRecipientAuthorityTarget(options, platform = defaultPlat
   if (config && target.proofGwDir) {
     workspaceDir = resolveProofWorkspace(config, { stateDir: target.stateDir, pathApi: path });
     noteRead = { at: 'before-start', ...readWorkspaceNote({ workspaceDir, proofGwDir: target.proofGwDir }) };
+    noteRead.problem ??= workspaceInjectionProblem(config, noteRead.fileChars);
     if (noteRead.problem) refuse(noteRead.problem, WORKSPACE_NOTE_DETAILS[noteRead.problem]);
   }
   // The filesystem boundary comes before any of the product's own code: planned for this target, then
@@ -830,10 +902,10 @@ async function witnessParkedCopy({ generation, sinceMs, targetKey, childKey, wai
  * observation of the parked copy before it released that phase ({ parkedCopyAtMs, releasedAtMs }).
  * The continue_work case's transition phase likewise continues its drive; `captureGate` is the
  * control's read of its capture before it released that phase (awaitWorkCapture, plus releasedAtMs),
- * null when the drive handed nothing over. `workspaceNote` is workspaceNoteReceipt's: the control fills it
- * in for every case once the run is over.
+ * null when the drive handed nothing over. `workspaceNote` is workspaceNoteReceipt's and `modelPrompts`
+ * modelPromptReceipt's: the control fills both in for every case once the run is over.
  */
-export function assembleCaseRecord({ caseId, runId, docsSha, gates, evidence, transitionEvidence = null, observeEvidence = null, witness = null, captureGate = null, workspaceNote = null, logEntries, timeline, generations, restartedAtMs = null, cleanup, startedAtMs }) {
+export function assembleCaseRecord({ caseId, runId, docsSha, gates, evidence, transitionEvidence = null, observeEvidence = null, witness = null, captureGate = null, workspaceNote = null, modelPrompts = null, logEntries, timeline, generations, restartedAtMs = null, cleanup, startedAtMs }) {
   const spec = rraCaseSpec(caseId);
   // The drive's evidence, carried forward by the transition phase when there was one.
   const driven = transitionEvidence ?? evidence;
@@ -881,6 +953,7 @@ export function assembleCaseRecord({ caseId, runId, docsSha, gates, evidence, tr
       restartedAtMs,
     },
     workspaceNote,
+    modelPrompts,
     scenario: {
       controlRunId: evidence?.control_run_id ?? null,
       transitionRunId: transitionEvidence ? transitionEvidence.control_run_id ?? null : undefined,
@@ -1158,12 +1231,12 @@ export async function runRecipientAuthorityRow(options, platform = defaultPlatfo
     return { ok: false, refusal: { schema: RRA_REFUSAL_SCHEMA, row: RRA_ROW, refusals: [{ code: 'gateway-boundary-unproven', detail: `the running Gateway's filesystem boundary doesn't hold: ${failed.join(', ')}` }] } };
   }
   const noteReads = [evaluated.noteRead];
-  const readNote = (at) => {
-    noteReads.push({ at, ...readWorkspaceNote({ workspaceDir, proofGwDir: target.proofGwDir }) });
-    return workspaceNoteReceipt(noteReads).unchanged;
+  const readNote = (at, gateway = null) => {
+    noteReads.push({ at, gateway, ...readWorkspaceNote({ workspaceDir, proofGwDir: target.proofGwDir }) });
+    return workspaceNoteReceipt(noteReads, generations.length).unchanged;
   };
   // The Gateway may have rewritten its workspace as it started: find that out before any case.
-  if (!readNote('gateway-serving')) {
+  if (!readNote('gateway-serving', current.index)) {
     await stopGeneration(current, platform);
     return { ok: false, refusal: { schema: RRA_REFUSAL_SCHEMA, row: RRA_ROW, refusals: [{ code: 'workspace-note-changed', detail: `the workspace's ${RRA_WORKSPACE_FILE} changed while the Gateway started` }] } };
   }
@@ -1171,17 +1244,28 @@ export async function runRecipientAuthorityRow(options, platform = defaultPlatfo
   const timeline = [];
   let sampling = true;
   const authorityDb = path.join(target.stateDir, 'agents', 'main', 'agent', 'openclaw-agent.sqlite');
-  // Every 500 ms: the epoch table, read-only, and whether the listener is still the control's own
+  // Every report of a turn's instructions the control saw, by session key and then by its time: a reset or
+  // a delete takes a session's report away, and the next turn replaces it.
+  const promptReports = new Map();
+  const readPrompts = () => {
+    for (const report of platform.readPromptReports(authorityDb)) {
+      if (!promptReports.has(report.key)) promptReports.set(report.key, new Map());
+      promptReports.get(report.key).set(report.generatedAtMs, report);
+    }
+  };
+  // Every 500 ms: the epoch table and the reports, read-only, and whether the listener is still the control's own
   // current generation (between a restart's old exit and its replacement there is none to own).
   let restarting = false;
   const sampler = (async () => {
     while (sampling) {
       timeline.push({ atMs: platform.now(), ...platform.readAuthorityTable(authorityDb) });
+      readPrompts();
       if (!restarting) verifyOwnership(current, target, platform);
       await platform.sleep(EPOCH_SAMPLE_MS);
     }
   })();
   const receipts = [];
+  const caseKeys = [];
   const stops = [];
   const secrets = [target.token, observerKey];
   try {
@@ -1243,7 +1327,7 @@ export async function runRecipientAuthorityRow(options, platform = defaultPlatfo
         restarting = false;
         if (restarted.replacement) {
           generations.push(restarted.replacement);
-          readNote('after-restart');
+          readNote('after-restart', restarted.replacement.index);
         }
         if (restarted.ok) {
           current = restarted.replacement;
@@ -1280,6 +1364,7 @@ export async function runRecipientAuthorityRow(options, platform = defaultPlatfo
         startedAtMs: caseStart,
       });
       receipts.push(record);
+      caseKeys.push({ ...evidence?.keys, child: observeEvidence?.child?.key ?? transitionEvidence?.child?.key ?? evidence?.child?.key });
       for (const value of Object.values(evidence?.keys ?? {})) secrets.push(value);
       // The child's key and every refused row's id stay private too: the record carries hashes only.
       secrets.push(evidence?.child?.key, transitionEvidence?.child?.key, observeEvidence?.child?.key);
@@ -1300,11 +1385,13 @@ export async function runRecipientAuthorityRow(options, platform = defaultPlatfo
   }
   // Read last with every Gateway stopped, so nothing of the run can change it later.
   readNote('after-last-case');
-  const workspaceNote = workspaceNoteReceipt(noteReads);
+  readPrompts();
+  const workspaceNote = workspaceNoteReceipt(noteReads, generations.length);
   const cleanup = { gatewayStopped: stops.every((stop) => stop.stopped), residue: platform.portListening(target.port) };
   const written = [];
-  for (const record of receipts) {
-    const sealed = sealCaseReceipt({ ...record, workspaceNote, cleanup }, observerKey);
+  for (const [index, record] of receipts.entries()) {
+    const modelPrompts = modelPromptReceipt({ keys: caseKeys[index], seen: promptReports, workspaceDir });
+    const sealed = sealCaseReceipt({ ...record, workspaceNote, modelPrompts, cleanup }, observerKey);
     const body = `${JSON.stringify(sealed, null, 2)}\n`;
     const epochSecrets = timeline.flatMap((sample) => (sample.rows ?? []).map((row) => row.epoch));
     const leaks = publicLeaks(body, [...secrets, ...epochSecrets]);

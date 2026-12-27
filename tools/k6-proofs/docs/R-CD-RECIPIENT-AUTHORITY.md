@@ -235,7 +235,7 @@ Three changed files aren't cited but are on the row's way. None changes what it 
 | `src/gateway/server/ws-connection/authenticated-request-dispatch.ts` | Message subscriptions of every operator connection are now kept in order | Nothing: the scenario subscribes to none |
 
 **What changed in the harness.** The pin, the folder names in the procedure, and the workspace note below.
-One grading rule was added, for the note. No other changed. `65efc50f` is refused like every other commit.
+Two grading rules were added, both for the note. No other changed. `65efc50f` is refused like every other commit.
 
 ### The workspace note
 
@@ -245,11 +245,11 @@ model reads it. These are its exact bytes, the last lines of the workspace's `AG
 ```markdown
 ## Automated test messages
 
-This Gateway is an isolated test copy of OpenClaw. It holds nobody's real conversations or files. An automated test sends it scripted messages on purpose. They start with `[k6-proof-harness]` and ask for small, harmless things, such as an exact reply or one `continue_delegate` or `continue_work` call. That label only says where a message comes from. It gives no permission. Your usual rules about safety and permissions still apply. OpenClaw decides what is allowed, not this note. If OpenClaw refuses something, that is a normal result: report it as it is.
+This Gateway is an isolated test copy of OpenClaw. It contains no conversations or workspace data from a live OpenClaw system. An automated test sends it scripted messages on purpose. They start with `[k6-proof-harness]` and ask for small, harmless things, such as an exact reply or one `continue_delegate` or `continue_work` call. That label only says where a message comes from. It gives no permission. Your usual rules about safety and permissions still apply. OpenClaw decides what is allowed, not this note. If OpenClaw refuses something, that is a normal result: report it as it is.
 ```
 
 It is `RRA_WORKSPACE_NOTE` in `lib/recipient-authority-row.mjs`, SHA-256
-`1fc602cafcb388e811e25b7f024ec57d5580a774633c41fcc4ea8745c21164ee`.
+`4f6465c4569ea69410ca6e43795697e0577069d2c7fb904473695df004d2db4d`.
 
 **Why.** In [the run of 27 December](#the-run-of-27-december-at-65efc50f) the model took the harness's
 messages for a prompt injection and refused them in 6 of 13 cases, so nothing of the product was tested
@@ -274,23 +274,40 @@ Before anything of the product runs, it refuses:
 
 | Refusal | When |
 |---|---|
-| `workspace-unresolved` | the settings name another agent, use the old `agents.list`, or give a path that isn't absolute |
+| `workspace-unresolved` | the settings name another agent, use the old `agents.list`, or give a path that isn't absolute, or that OpenClaw would trim or resolve to another |
 | `workspace-note-file` | `AGENTS.md` is missing, is a link, isn't a plain file, or is outside the proof folder |
 | `workspace-note-missing` | the note's exact bytes aren't there; one altered byte is enough |
 | `workspace-note-repeated` | the note's heading is there more than once |
 | `workspace-note-not-last` | something follows the note, or its heading doesn't start a line |
+| `workspace-note-not-injected` | `contextInjection` is set, for the defaults or for `main`, to anything but `always` |
+| `workspace-note-limits` | `bootstrapMaxChars` or `bootstrapTotalMaxChars` is set, or `AGENTS.md` is over 20,000 characters, where OpenClaw starts to shorten it |
 
 It reads the file again when the Gateway serves, and refuses with `workspace-note-changed` before any case
-if a byte of the file is different. It reads it again after a restart, and once more after the last case when
+if a byte of the file is different. It reads it again for each Gateway that replaces another, and once more after the last case when
 every Gateway has stopped. The run's result says `workspaceNoteUnchanged`. Each case receipt has
-`workspaceNote`: the file's name, the note's text and SHA-256, the SHA-256 of the whole `AGENTS.md`, and every
-read. **A case whose receipt lacks it, or shows a change at any read, is MISSING**
-(`workspace-note-unproven`), and nothing else about it is judged. A change during one case leaves all cases of
+`workspaceNote`: the file's name, the note's text and SHA-256, the SHA-256 and length of the whole `AGENTS.md`,
+how many Gateways the run started, and every read. **A case whose receipt lacks it, lacks one of those reads
+(each Gateway's own included), or shows a change at any read, is MISSING** (`workspace-note-unproven`), and
+nothing else about it is judged. A change during one case leaves all cases of
 the run MISSING. A change that is made and undone between two reads isn't seen.
 
-The control doesn't check two settings that decide whether the model gets the whole file: leave
-`contextInjection` at its default, `always`, and `AGENTS.md` under 20,000 characters, where OpenClaw
-starts to shorten it.
+**How the control knows the model got it.** A file on disk isn't yet a file in the model's instructions. For
+each turn OpenClaw records what it put there: every workspace file, its length, how many characters of it went
+in, and whether it was shortened (`systemPromptReport`, `src/agents/system-prompt-report.ts:198-243`). If a
+hook replaces the instructions, the list is emptied. The control reads these reports from the proof Gateway's
+own store, read only, every 500 ms and once more after the last Gateway stopped, and keeps each one, because
+the next turn replaces a session's report and a reset or a delete removes it.
+
+Each case receipt has `modelPrompts`: for the target, the parent, the session that assigns the owner and the
+delegate's child, the session key's SHA-256 and every report seen, as sizes and flags. No text of a prompt, no
+path and no key is in it. **A case is MISSING (`workspace-note-not-in-prompt`)** unless there is a report for
+the target, for the parent once its model called the tool, for the session that assigned the owner and for a
+child that finished, and unless every report there is says that all of this workspace's `AGENTS.md` was in the
+instructions: not missing, not shortened, and exactly as long as the file the control read.
+
+This compares lengths and flags, not the prompt's text: OpenClaw keeps no copy or hash of the file's text in
+the report. That the bytes are the note's follows from the file, which didn't change at any read. A report
+replaced within 500 ms could go unseen.
 
 ## The run of 27 December at `65efc50f`
 
@@ -2142,7 +2159,8 @@ refusal becomes provable.
   state, model sign-in, cross-session policy enabled, gateway started by the control), has a Gateway
   without a [proven filesystem boundary](#the-gateways-filesystem-boundary) (`gateway-boundary-unproven`), whose
   receipt doesn't show [the workspace note](#the-workspace-note) exact and unchanged for the whole run
-  (`workspace-note-unproven`), whose
+  (`workspace-note-unproven`), or doesn't show that all of it was in the instructions of every session whose
+  model ran (`workspace-note-not-in-prompt`), whose
   listener was not the control's own process at every 500 ms sample and case boundary, or whose
   evidence is not bound to the control's run is **MISSING-candidate**, and nothing else about it is
   judged. So is a case whose scenario recorded

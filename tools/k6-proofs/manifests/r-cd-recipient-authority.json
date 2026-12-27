@@ -81,7 +81,12 @@
     {
       "name": "workspace-note",
       "required": true,
-      "description": "The disclosed note at the end of the proof workspace's AGENTS.md (RRA_WORKSPACE_NOTE, lib/recipient-authority-row.mjs), the same for every case: the file name, the note's exact text and SHA-256, the SHA-256 of the whole AGENTS.md, and every read of it (before the start, when the Gateway serves, after a restart, after the last case). The control refuses before any case without the exact note and never writes it. A receipt without it, or with a change at any read, is MISSING workspace-note-unproven."
+      "description": "The disclosed note at the end of the proof workspace's AGENTS.md (RRA_WORKSPACE_NOTE, lib/recipient-authority-row.mjs), the same for every case: the file name, the note's exact text and SHA-256, the SHA-256 and length of the whole AGENTS.md, the number of Gateways the run started, and every read of the file (before the start, when each Gateway serves, after the last case). The control refuses before any case without the exact note and never writes it. A receipt without it, without one of those reads, or with a change at any read, is MISSING workspace-note-unproven."
+    },
+    {
+      "name": "model-prompts",
+      "required": true,
+      "description": "OpenClaw's own report of each turn's instructions (systemPromptReport), sampled read-only from the isolated store every 500 ms and after the last Gateway stopped, for the target, the parent, the session that assigns the owner and the delegate's child: sizes and flags only, session keys as SHA-256. A case without a report for each of them whose model ran, or with one that doesn't show all of AGENTS.md in the instructions, is MISSING workspace-note-not-in-prompt."
     },
     {
       "name": "model-sign-in",

@@ -570,6 +570,35 @@ export const RRA_GATE_KEYS = Object.freeze([
   'gatewayStartedByHarness',
 ]);
 
+/**
+ * What the control must have seen true of every Gateway process it started, the replacement after a
+ * restart included (lib/gateway-filesystem-boundary.mjs, proveGatewayBoundary). One that is absent or
+ * not exactly true, and the case is MISSING.
+ */
+export const RRA_BOUNDARY_CHECKS = Object.freeze([
+  'sameProcess',
+  'ownMountNamespace',
+  'ownUserNamespace',
+  'noPrivileges',
+  'mountsAsPlanned',
+  'foldersInside',
+  'privateTmp',
+  'canaryReadBySeat',
+  'canaryHidden',
+  'proofFolderShown',
+  'seatFoldersHidden',
+  'probeReadsProofFolder',
+  'probeCannotReadCanary',
+  'probeCannotWriteStage',
+  'probeCannotMakeNamespace',
+  'probeHasSameBoundary',
+]);
+
+/** Whether a generation's boundary receipt holds in full. */
+export function boundaryProven(boundary) {
+  return Boolean(boundary) && typeof boundary === 'object' && RRA_BOUNDARY_CHECKS.every((name) => boundary[name] === true);
+}
+
 export const RRA_VERDICTS = Object.freeze(['PASS-candidate', 'PARTIAL-candidate', 'MISSING-candidate', 'FAIL-candidate']);
 const VERDICT_RANK = Object.freeze({ 'FAIL-candidate': 0, 'MISSING-candidate': 1, 'PARTIAL-candidate': 2, 'PASS-candidate': 3 });
 
@@ -1315,6 +1344,7 @@ function gradeCaseRecord(record, specs) {
   if (generations.length === 0 || !generations.every((g) => g?.startedByHarness === true && g?.ownedListenerThroughout === true)) {
     missing.push('gateway-not-harness-owned');
   }
+  if (!generations.every((g) => boundaryProven(g?.boundary))) missing.push('gateway-boundary-unproven');
   if (typeof record.runId !== 'string' || !record.runId || record.scenario?.controlRunId !== record.runId) {
     missing.push('scenario-not-bound-to-run');
   }

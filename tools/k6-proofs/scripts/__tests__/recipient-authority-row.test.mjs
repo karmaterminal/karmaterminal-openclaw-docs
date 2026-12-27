@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import {
+  RRA_BOUNDARY_CHECKS,
   RRA_CASES,
   RRA_CASE_IDS,
   RRA_CASE_SCHEMA,
@@ -94,6 +95,8 @@ const GRANT_HEAD = '2907e656a892c0efa93821670e9488c07be12c17';
 /** Every former pin: a record, stage, setup receipt or candidate naming one is not about the pin. */
 const FORMER_PINS = [INTERIM, PRE_GRANT, GRANT_HEAD, MERGED_J12P];
 const WORK_CASE = 'work-revoked-visibility';
+/** What the control writes for a Gateway whose filesystem boundary it proved (lib/gateway-filesystem-boundary.mjs). */
+const provenBoundary = () => Object.fromEntries(RRA_BOUNDARY_CHECKS.map((name) => [name, true]));
 const sha256Hex = (value) => createHash('sha256').update(value).digest('hex');
 
 /* ------------------------------------------------------------------------------------ */
@@ -464,7 +467,7 @@ function completeRecord(caseId) {
       crossSessionTargetingEnabled: true,
       gatewayStartedByHarness: true,
     },
-    gateway: { generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }], restartedAtMs: null },
+    gateway: { generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], restartedAtMs: null },
     scenario: { controlRunId: RUN, refusals: [], preflightOk: true },
     dispatch: { accepted: true, status: 'scheduled', capturedAtMs: 1000, reasonHash: 'abcdef0123456789', reasonLength: 120, delegateMode: spec.mode, resultMode: spec.mode, resultDelaySeconds: 30, otherDelegateCalls: 0 },
     child: { spawned: true, bound: true, done: true },
@@ -540,7 +543,7 @@ function completeRecord(caseId) {
   }
   if (spec.restart) {
     record.gateway = {
-      generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }, { index: 1, startedByHarness: true, ownedListenerThroughout: true }],
+      generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }, { index: 1, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }],
       restartedAtMs: 6000,
     };
     record.reason = refusedReason(spec, { observedAtMs: 9000, generation: 1 });
@@ -1005,6 +1008,31 @@ test('a record not about j12′ on a harness-owned gateway is MISSING whatever e
     assert.equal(gradeRecipientAuthorityCase(record).verdict, 'MISSING-candidate');
   }
   assert.equal(gradeRecipientAuthorityCase(mutate(completeRecord('allowed'), (r) => { r.cleanup.residue = true; })).verdict, 'PARTIAL-candidate');
+});
+
+test('a case is MISSING unless every generation carries a boundary receipt that holds in full, and nothing else about it is judged', () => {
+  for (const caseId of RRA_CASE_IDS) {
+    const last = completeRecord(caseId).gateway.generations.length - 1;
+    for (const [label, spoil] of [
+      ['no receipt', (g) => { delete g.boundary; }],
+      ['a null receipt', (g) => { g.boundary = null; }],
+      ['an empty one', (g) => { g.boundary = {}; }],
+      ['a bare true', (g) => { g.boundary = true; }],
+      ...RRA_BOUNDARY_CHECKS.flatMap((name) => [
+        [`${name} false`, (g) => { g.boundary[name] = false; }],
+        [`${name} absent`, (g) => { delete g.boundary[name]; }],
+        [`${name} not a boolean`, (g) => { g.boundary[name] = 'true'; }],
+      ]),
+    ]) {
+      // Only the last generation: for replay-restart that is the replacement.
+      const graded = gradeRecipientAuthorityCase(mutate(completeRecord(caseId), (r) => { spoil(r.gateway.generations[last]); r.target.ackRuns = 9; r.parent.ackRows = 1; }));
+      assert.deepEqual([graded.verdict, graded.missing, graded.contradictions], ['MISSING-candidate', ['gateway-boundary-unproven'], []], `${caseId}: ${label}`);
+    }
+  }
+  const rows = RRA_CASE_IDS.map((caseId) => ({ record: completeRecord(caseId), verified: true }));
+  assert.equal(gradeRecipientAuthorityRow(rows).verdict, 'PASS-candidate');
+  delete rows[0].record.gateway.generations[0].boundary;
+  assert.equal(gradeRecipientAuthorityRow(rows).verdict, 'MISSING-candidate', 'one case without it, and the row is MISSING');
 });
 
 test('a transition that did not take effect is MISSING, never FAIL, whatever the return then did', () => {
@@ -1938,6 +1966,10 @@ function fakePlatform(fixture, overrides = {}) {
     listenerOwner: () => null,
     procStat: () => ({ state: 'S', ppid: 1, startTicks: 77 }),
     procEnvironHas: () => true,
+    // The boundary itself is tried for real in gateway-filesystem-boundary.test.mjs.
+    planBoundary: (input) => ({ ok: true, refusals: [], boundary: { planned: input } }),
+    checkBoundary: () => ({ ok: true, failed: [] }),
+    proveBoundary: () => provenBoundary(),
     runCli: (call) => {
       calls.runCli.push(call);
       return { code: 0, stdout: JSON.stringify({ auth: { storePath: path.join(fixture.dir, 'state', 'agents', 'main', 'agent', 'auth.json'), missingProvidersInUse: [], providers: [{ provider: fixture.provider, profiles: { count: 1 } }] } }), stderr: '' };
@@ -1982,6 +2014,11 @@ test('the control accepts a stopped j12′ proof-gw target and checks its sign-i
     assert.equal(env.OPENCLAW_STATE_DIR, path.join(fixture.dir, 'state'));
     assert.equal(env.OPENCLAW_CONFIG_PATH, path.join(fixture.dir, 'openclaw.json'));
     for (const key of Object.keys(env)) assert.ok(!/TOKEN|SYSTEMD|GATEWAY_WS/u.test(key), key);
+    // It ran in the boundary planned for this target, which hides the key, the artifacts and this checkout.
+    const { planned } = calls.runCli[0].boundary;
+    assert.deepEqual([planned.home, planned.proofDir, planned.stageDir, planned.node], [fixture.home, fixture.dir, fixture.stage, process.execPath]);
+    const artifacts = path.join(fixture.home, 'artifacts');
+    assert.deepEqual(planned.hidden, [fixture.keyFile, artifacts, `${artifacts}.private`, repoRoot]);
     assert.ok(!JSON.stringify(env).includes(path.join(fixture.home, '.openclaw')));
   } finally {
     fixture.cleanup();
@@ -2015,6 +2052,8 @@ test('the control refuses: another candidate, a non-j12′ build, a live-overlap
     ['port-in-use', {}, (o) => o, { portListening: () => true }],
     ['unit-not-stopped', {}, (o) => o, { unitState: () => 'active' }],
     ['model-sign-in-missing', {}, (o) => o, { runCli: () => ({ code: 0, stdout: JSON.stringify({ auth: { storePath: '/x/state/a', missingProvidersInUse: ['openai'], providers: [] } }), stderr: '' }) }],
+    ['gateway-boundary-tool-missing', {}, (o) => o, { planBoundary: () => ({ ok: false, refusals: [{ code: 'gateway-boundary-tool-missing', detail: 'unshare' }], boundary: null }) }],
+    ['gateway-boundary-unproven', {}, (o) => o, { checkBoundary: () => ({ ok: false, failed: ['probeCannotReadCanary'] }) }],
     ['observer-key-missing', {}, (o) => ({ ...o, observerKeyFile: undefined }), {}],
   ];
   for (const [code, fixtureOptions, options, overrides] of cases) {
@@ -2464,7 +2503,7 @@ test('the control assembles a case record from scenario evidence, product log li
     evidence,
     witness,
     ...harness,
-    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }],
+    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }],
     cleanup: { gatewayStopped: true, residue: false },
     startedAtMs: 500,
   });
@@ -2492,7 +2531,7 @@ test('the control assembles a case record from scenario evidence, product log li
   for (const secret of [evidence.keys.target, evidence.keys.parent, CHILD_KEY, DELIVERY_ID, '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222']) {
     assert.ok(!publicText.includes(secret), `public record leaks ${secret}`);
   }
-  const assemble = (logEntries, extra = {}) => assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, ...extra }, witness, logEntries, timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
+  const assemble = (logEntries, extra = {}) => assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, ...extra }, witness, logEntries, timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
   const grade = (logEntries, extra) => gradeRecipientAuthorityCase({ ...assemble(logEntries, extra), trace: { correlated: true } });
   const noReason = assemble(harness.logEntries.slice(0, 2));
   assert.equal(noReason.reason, null);
@@ -2566,7 +2605,7 @@ test('a sample taken after the transition is never read as the captured epoch', 
       { atMs: 2_000, state: 'read', rows: [{ session_key: target, epoch: advanced }] },
       { atMs: 3_000, state: 'read', rows: [{ session_key: target, epoch: advanced }] },
     ],
-    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }],
+    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }],
     cleanup: { gatewayStopped: true, residue: false },
     startedAtMs: 500,
   });
@@ -3090,7 +3129,7 @@ test('the control assembles the continue_work case: its capture from the store, 
   const logEntries = [{ atMs: 32_000, text: workConsole('wake', key), generation: 0 }];
   const assemble = (extra = {}) => assembleCaseRecord({
     caseId: WORK_CASE, runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence, logEntries, timeline,
-    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500, ...extra,
+    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500, ...extra,
   });
   const record = assemble();
   assert.deepEqual(record.epochs, { captured: sha256Hex(e1), capturedAfterMs: 1_100, capturedByMs: 1_600, afterTransition: sha256Hex(e2), final: sha256Hex(e2) });
@@ -3109,7 +3148,7 @@ test('the control assembles the continue_work case: its capture from the store, 
   const counted = assemble({ evidence: { ...evidence, target_obs: { ...evidence.target_obs, probeWokeRows: 1 } } });
   assert.deepEqual(counted, record);
   // The delegate cases' records carry no work field.
-  const delegateRecord = assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: revokedEvidence(), ...revokedHarness(revokedEvidence()), generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
+  const delegateRecord = assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: revokedEvidence(), ...revokedHarness(revokedEvidence()), generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
   assert.equal(Object.hasOwn(delegateRecord.dispatch, 'otherWorkCalls'), false);
   assert.equal(Object.hasOwn(delegateRecord.target, 'probeWokeRows'), false);
   // The row first appears only after the transition was requested: no capture before it.
@@ -3165,16 +3204,16 @@ test('the control counts sweep arming lines only while the transition was in fli
   const sweepLine = (atMs) => ({ atMs, text: '[session-delivery-recovery] session delivery: periodic sweep armed 1 pending entry that no runtime had scheduled', generation: 0 });
   const { requested_at_ms: requested, settled_at_ms: settled } = evidence.transition;
   assert.ok(settled > requested);
-  const assemble = (lines) => assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence, logEntries: [...harness.logEntries, ...lines], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
+  const assemble = (lines) => assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence, logEntries: [...harness.logEntries, ...lines], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
   assert.deepEqual(assemble([]).sweep, { armedInTransition: 0 });
   assert.deepEqual(assemble([sweepLine(requested), sweepLine(settled)]).sweep, { armedInTransition: 2 }, 'both ends count');
   assert.deepEqual(assemble([sweepLine(requested - 1), sweepLine(settled + 1)]).sweep, { armedInTransition: 0 }, 'before and after do not');
-  const unsettled = assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, transition: { ...evidence.transition, settled_at_ms: null } }, logEntries: [sweepLine(requested)], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
+  const unsettled = assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, transition: { ...evidence.transition, settled_at_ms: null } }, logEntries: [sweepLine(requested)], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
   assert.deepEqual(unsettled.sweep, { armedInTransition: null }, 'no span, no count');
   assert.equal(assembleCaseRecord({ caseId: 'allowed', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence, logEntries: [], timeline: [], generations: [], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 }).sweep, null, 'an allowed case records none');
   // A delete and re-create: the span ends at the delete's own response. A sweep while the create is
   // in flight reads an epoch the delete already advanced, so it can only refuse (review finding).
-  const reassign = (deleteSettled, lines) => assembleCaseRecord({ caseId: 'reassigned', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, transition: { ...evidence.transition, method: 'sessions.delete+sessions.create', delete_settled_at_ms: deleteSettled } }, logEntries: [...harness.logEntries, ...lines], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
+  const reassign = (deleteSettled, lines) => assembleCaseRecord({ caseId: 'reassigned', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, transition: { ...evidence.transition, method: 'sessions.delete+sessions.create', delete_settled_at_ms: deleteSettled } }, logEntries: [...harness.logEntries, ...lines], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
   const deleteSettled = requested + 50;
   assert.ok(deleteSettled < settled);
   assert.deepEqual(reassign(deleteSettled, [sweepLine(requested + 20)]).sweep, { armedInTransition: 1 }, 'a sweep inside the delete');

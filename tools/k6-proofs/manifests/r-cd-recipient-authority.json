@@ -76,7 +76,7 @@
     {
       "name": "harness-gateway-identity",
       "required": true,
-      "description": "The disposable gateway the control started and owned for the whole run: proof-gw directory and unit, a stage whose dist/build-info.json commit is j12′, the isolated state (never under ~/.openclaw), and per generation the PID, kernel start ticks and listener ownership re-verified every 500 ms and before and after every case. A gateway the control did not start is refused before any case."
+      "description": "The disposable gateway the control started and owned for the whole run: proof-gw directory and unit, a stage whose dist/build-info.json commit is j12′, the isolated state (never under ~/.openclaw), and per generation the PID, kernel start ticks and listener ownership re-verified every 500 ms and before and after every case, and the filesystem boundary the control proved of that process (names and booleans only): it sees the proof folder, the stage and Node (both read only), and nothing else of the seat. A gateway the control did not start is refused before any case."
     },
     {
       "name": "model-sign-in",

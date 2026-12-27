@@ -24,6 +24,8 @@ import { runK6Scenario } from './helpers/k6-node-runtime.mjs';
 // file still loads against a lib without it and each new pin fails on its own assertion. So is the
 // control's capture gate for work-revoked-visibility (docs#620, pins (o1)-(o4)).
 const specOf = (caseId) => rowLib.rraCaseSpec?.(caseId) ?? RRA_CASES[caseId];
+/** What the control writes for a Gateway whose filesystem boundary it proved. */
+const PROVEN_BOUNDARY = Object.fromEntries(rowLib.RRA_BOUNDARY_CHECKS.map((name) => [name, true]));
 const EARLY_PINS = rowLib.RRA_EARLY_ENQUEUE_PINS ?? {};
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -495,15 +497,15 @@ function harnessFor(caseId, driven, final, { reason = true, stage = null, j12Rea
           ]
         : []),
     ];
-    return { logEntries, timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }], restartedAtMs: null };
+    return { logEntries, timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: PROVEN_BOUNDARY }], restartedAtMs: null };
   }
   const timeline = [
     { atMs: capturedAt, state: 'read', rows: [{ session_key: target, epoch: e1 }] },
     { atMs: settledAt, state: 'read', rows: [{ session_key: target, epoch: durable ? e2 : e1 }] },
     { atMs: settledAt + 1_000, state: 'read', rows: [{ session_key: target, epoch: durable ? e2 : e1 }] },
   ];
-  const generations = [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }];
-  if (spec.restart) generations.push({ index: 1, startedByHarness: true, ownedListenerThroughout: true });
+  const generations = [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: PROVEN_BOUNDARY }];
+  if (spec.restart) generations.push({ index: 1, startedByHarness: true, ownedListenerThroughout: true, boundary: PROVEN_BOUNDARY });
   return { logEntries, timeline, generations, restartedAtMs };
 }
 
@@ -1364,7 +1366,7 @@ test('dry run: (o3) a receipt shaped like rra-eaa61a458beaf344, its transition b
   const gates = { candidatePinned: true, buildInfoCommit: RRA_PINNED, stateIsolated: true, modelSignIn: true, crossSessionTargetingEnabled: true, gatewayStartedByHarness: true };
   const assemble = (captureGate) => assembleCaseRecord({
     caseId: workCase, runId: RUN, docsSha: 'd'.repeat(40), gates, evidence, captureGate, logEntries: [], timeline,
-    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: t.capturedAtMs - 30_000,
+    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: PROVEN_BOUNDARY }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: t.capturedAtMs - 30_000,
   });
   const record = assemble(null);
   assert.deepEqual(

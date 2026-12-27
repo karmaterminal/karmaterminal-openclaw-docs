@@ -238,8 +238,8 @@ One claim further down no longer describes the product: the separate incognito c
 from the binding, because capturing the calling session refuses an incognito one for every election
 (`src/config/sessions/session-sharing-store.async.ts:71`). No case has an incognito session.
 
-**What changed in the harness.** The pin, the two fixes above, and one more kind of target folder. No
-grading rule changed. The pin is written once, in `RRA_PINNED` (`lib/recipient-authority-row.mjs`). To
+**What changed in the harness.** The pin, the two fixes above, one more kind of target folder, and the
+Gateway's filesystem boundary below. One grading rule was added, for that boundary. No other changed. The pin is written once, in `RRA_PINNED` (`lib/recipient-authority-row.mjs`). To
 move it again, compare the two products first, then change that line. `a22bd9c05c` is refused like every
 other commit: as a candidate, as a stage, in the setup receipt, in the scenario and in the grade.
 
@@ -248,14 +248,57 @@ now also takes `$HOME/proof-gw-129388/copilot-<sha8>`, the Gateway signed in wit
 the other live rows ran on. All of these must hold, on top of every check it already made: the root, the
 folder name and the unit name (`openclaw-proof-copilot-<sha8>`) are exact; `receipts/setup.json` names the
 pinned commit and the same stage directory; and the folder has a real `home/` of its own, which the
-control gives to the Gateway and to its commands instead of the seat's home. One thing is weaker than
-in the other rows: their Gateway runs in a systemd unit that hides the rest of `/home`, and the control
-starts its own process without that. The Gateway's settings deny it `exec`, `process`, `browser` and
-`nodes`, but its file tools can read what the account can read.
+control gives to the Gateway and to its commands instead of the seat's home.
 
-**Not verified.** No case has run at `65efc50f`. Two things only a run can show: that the model calls the
-`sessions` tool through Tool Search in `revoked-owner`, and that the Gateway the control starts comes up
-from a folder whose unit was stopped.
+### The Gateway's filesystem boundary
+
+The other live rows run their Gateway in a systemd unit that hides the rest of `/home`. The control
+starts its own process, because it follows that process by PID and restarts it, so it makes the boundary
+itself (`lib/gateway-filesystem-boundary.mjs`). There is no option to leave it out, and nothing of the
+product is started without it: not the Gateway, not `models status`, not `restart-handoff consume`.
+
+**How.** `unshare` makes a user and a mount namespace and a short shell script builds a new, empty root in
+it. Only the paths of a list are mounted there. `pivot_root` makes it the root and the old one is
+unmounted. Then `setpriv` drops every capability, sets no-new-privileges and starts Node. Every step execs
+the next, so Node has the PID the control started. No PID namespace is made: the port's owner, the process
+group and `--expected-pid` work as before.
+
+| The Gateway sees | How |
+|---|---|
+| the proof folder | read and write |
+| the stage; the file given as `--node` and the Node program it starts | read only |
+| `/tmp` | its own: the folder `tmp` in `<artifact-dir>.private`, and nothing else of that folder. A command gets an empty one that goes away with it |
+| `/usr` (with `/bin`, `/lib`), `/sys`, five devices, and the files of `/etc` named in `ETC_SHOWN` (account names, resolver, certificates, time zone, machine id and the like) | read only, except the devices |
+| `/proc` | the host's |
+
+Nothing else exists for it: not the observer key, the artifacts, this checkout or the rest of the seat's
+home, and not `/root`, `/run`, `/srv`, `/mnt`, `/opt`, `/data`, `/var` or any other folder of the host.
+
+**What it doesn't cover.** The network is not restricted, and neither are the kernel's IPC and key rings.
+The Gateway can still reach services on the host's loopback and beyond. It can list the host's processes
+with their names and command lines, but not read their files, environment or memory, and as the same
+account it could signal them. System files that every account can read stay readable in the places above.
+npm and a Node installation's other files aren't shown; only the Node program is.
+
+**How it's proven.** The control writes a canary file into the seat's home and a marker into the proof
+folder, reads both itself, and removes them right after. Before any of the product's code runs, a probe
+process started the same way must read the marker, must fail to read the canary (by its path and through
+`/proc`), must be unable to write to the stage and must be unable to make a namespace. Once the Gateway
+serves, and again once the replacement after a restart serves, the control looks at that very process: its
+namespaces, its capabilities, its whole mount table against the list, its open folders, and the canary and
+the seat's folders under `/proc/PID/root`, with the probe repeated. If a check fails, the control refuses
+with `gateway-boundary-unproven`, stops the Gateway, and no case is sent. A missing tool is
+`gateway-boundary-tool-missing`. Each generation in a case receipt carries the checks as names and
+booleans (`gateway.generations[].boundary`), with no path. **A case whose receipt lacks one, or has one
+that is not `true`, is MISSING** (`gateway-boundary-unproven`). That is the one grading rule this adds.
+
+The tests make the boundary for real around a small stand-in
+(`scripts/__tests__/gateway-filesystem-boundary.test.mjs`), with red controls: a stand-in without it, with
+one folder too many, with a writable stage, or holding an open folder of the seat is refused.
+
+**Not verified.** No case has run at `65efc50f`, and no OpenClaw Gateway has been started inside this
+boundary. Only a run can show that the Gateway comes up in it, from a folder whose unit was stopped, and
+that the model calls the `sessions` tool through Tool Search in `revoked-owner`.
 
 ## What it proves, and what it does not
 
@@ -1982,7 +2025,8 @@ refusal becomes provable.
 
 - A record that is not this row's, names another candidate than j12′ at `a22bd9c05c` (j12, the
   interim `e9dc1c31`, the pre-grant `1ab5a73e` and the grant's head `2907e656` included), lacks a gate (j12′ build, isolated
-  state, model sign-in, cross-session policy enabled, gateway started by the control), whose
+  state, model sign-in, cross-session policy enabled, gateway started by the control), has a Gateway
+  without a [proven filesystem boundary](#the-gateways-filesystem-boundary) (`gateway-boundary-unproven`), whose
   listener was not the control's own process at every 500 ms sample and case boundary, or whose
   evidence is not bound to the control's run is **MISSING-candidate**, and nothing else about it is
   judged. So is a case whose scenario recorded
@@ -2102,7 +2146,10 @@ set up with, and steps 1 to 4 are its `setup`, `login`, `login-finish` and `stop
    budget could evict a row session that holds no custody
    ([above](#the-merged-heads-other-lanes-on-the-rows-gateway)). The workspace must no longer hold
    `BOOTSTRAP.md`, or the model asks for its name instead of answering.
-3. **Stop the unit.** The control refuses a running unit or a busy port, and starts the Gateway itself.
+3. **Stop the unit.** The control refuses a running unit or a busy port, and starts the Gateway itself,
+   inside [its filesystem boundary](#the-gateways-filesystem-boundary). The host must allow user namespaces
+   to an ordinary account and have util-linux 2.39 or newer (`unshare`, `setpriv`, `mount`, `umount`,
+   `pivot_root`). Otherwise the control refuses. Don't work around that: use another host.
 4. **Make an observer key** outside the folder, mode 0600, at least 32 characters. The Gateway never
    sees it.
 5. **A clean docs checkout** at the reviewed docs SHA, and k6 v2.0.0.
@@ -2116,7 +2163,7 @@ set up with, and steps 1 to 4 are its `setup`, `login`, `login-finish` and `stop
    PIN=$(sed -n "s/^export const RRA_PINNED = '\([0-9a-f]\{40\}\)';$/\1/p" tools/k6-proofs/lib/recipient-authority-row.mjs)
    systemctl --user stop openclaw-proof-copilot-65efc50f 2>/dev/null || true   # the control checks it is down
    R=$HOME/proof-runs/rra-$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$R/bin"
-   NODE=$(jq -er .node_path "$P/receipts/setup.json"); STAGE=$(jq -er .stage_dir "$P/receipts/setup.json")
+   NODE=$(readlink -f "$(jq -er .node_path "$P/receipts/setup.json")"); STAGE=$(jq -er .stage_dir "$P/receipts/setup.json")
    [ "$(sha256sum "$NODE" | cut -d' ' -f1)" = "$(jq -er .node_sha256 "$P/receipts/setup.json")" ]
    printf '#!/bin/bash\nexec %q --no-opt "$@"\n' "$NODE" >"$R/bin/node"; chmod 700 "$R/bin/node"
    head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' >"$R/observer.key"
@@ -2129,6 +2176,11 @@ set up with, and steps 1 to 4 are its `setup`, `login`, `login-finish` and `stop
    The 13 cases took 32 minutes at `a22bd9c05c`, from the first dispatch to the last probe, and most of
    that is fixed waiting. A timeout stops the control, and the control stops the Gateway it started.
 
+   `--node` must be a full path. The wrapper is shown to the Gateway with the program it names, so it must
+   name the real file, not a link to it: that's what `readlink -f` is for. The key, the artifacts and this
+   checkout must stay outside the proof folder and the stage, or the control refuses
+   (`gateway-boundary-shows-seat`).
+
    `--cases a,b` runs a subset (always in the table's order). Timing can be tuned through
    `OPENCLAW_RCD_RA_DELAY_SECONDS` (30), `_PARK_MS` (15000), `_SWEEP_WAIT_MS` (160000, two sweep
    periods), `_WINDOW_MS`, `_POLL_MS`, `_BOOT_WAIT_MS`, `_DUPLICATE_WAIT_MS`, `_SAMPLE_GAP_MS`
@@ -2136,7 +2188,8 @@ set up with, and steps 1 to 4 are its `setup`, `login`, `login-finish` and `stop
    delay), `_PROBE_SETTLE_MS` (10000, the wait after the probe run's first answer before the final read, so a
    later ack row of that run is counted) and the control's own `_WITNESS_WAIT_MS` (120000, its wait
    for a parked case's witness; with none, no transition is sent and the case is MISSING). A refusal
-   prints the refusal JSON and exits 2 before anything starts. The control reads the gateway's
+   prints the refusal JSON and exits 2, before the Gateway starts or, if the running Gateway isn't the
+   control's own or its boundary doesn't hold, before any case is sent. The control reads the gateway's
    console, where the router's line and both refusal lines land at their default levels. A parked
    case runs as two k6 phases, drive and transition, and the control starts the transition only once
    that console shows the router's `Delivered to` line for the case's target from its child.
@@ -2186,6 +2239,8 @@ MISSING (`receipts-from-different-runs`). `--cases` runs a subset for diagnosis 
 | `scenarios/r-cd-recipient-authority.js` | the k6 case driver, with the j12′ path map; refuses outside the control |
 | `scripts/run-recipient-authority-row.mjs` | the control: gates, harness-owned gateway, log and epoch capture, the parked copy's witness before a parked case's transition phase, the store read of `work-revoked-visibility`'s capture before its transition phase (`awaitWorkCapture`), restart, signed receipts, `--grade-row` |
 | `lib/recipient-authority-row.mjs` | the case table with each stage's bytes, the parked-copy witness's bytes, the capture gate's deadline and its margin's bytes, the early-enqueue pins, the j12′ reason matchers, the shared probe text and `work-revoked-visibility`'s own, each with its text test and pinned hash (`rraCaseProbe` picks a case's), transcript observation and verdict rules (`allowed`'s two paths included) |
+| `lib/gateway-filesystem-boundary.mjs` | the filesystem boundary: what is shown, the command that makes it, the probe, and the check of the running Gateway |
+| `scripts/__tests__/gateway-filesystem-boundary.test.mjs` | that boundary made for real around a stand-in: what it can't read, write or undo, its PID, port and process group, the control's own run with a restart, the red controls, and the refusals without the tools or the kernel's leave. Skipped, with that reason, where the host can't make user namespaces |
 | `scripts/__tests__/recipient-authority-row.test.mjs` | registration, guard, every former pin (`e9dc1c31`, `1ab5a73e`, `2907e656`, `a22bd9c05c`) refused by the grade, the control's preflight and `--grade-row`, verdict, stages, j12-line and `Delivered to` negatives, the `continue_work` case, its own probe (the ruled text, its hash against `node:crypto`, its text test, the binding, `RCDRA-WOKE` in the probe run not graded, a receipt sealed through `93a93786` graded as there but for the probe's hash), the probe's text test and the grade of each probe answer, the "this turn" probe's receipts read `probe-text-unbound`, the parked-copy witness, the early-enqueue pins, `allowed`'s direct-wake and probe-mediated paths, the control's release on the router's line, the capture gate (`capture-unread-before-transition`, the deadline, the control's store read and its release), gates, signed receipts |
 | `tests/recipient-authority-dry-run.test.mjs` | the case driver under `k6-node-runtime` against a j12′-shaped scripted gateway, one case or all thirteen on one session store under one run id. It refuses `2907e656` and `a22bd9c05c` as a candidate before it sends a frame. Its probe turn writes no marker, and its primed model reads the probe literally (an unconditional `PROBE-OK` wins over the priming; 🌊's condition hands a target whose context holds the return back to it, where "this turn" would hand back only a return the probe turn drained). It has a negative for each ack `allowed-silent` and the refusal cases reject, the conditional probe's pins (a)-(e), 🌊's ordering ruling's pins: (p) the parked-copy witness, (q) an enqueue refusal failing the parked-copy case, (r) the early-enqueue pins, (w) `allowed`'s direct-wake path, (f) its fallback and (g) the fallback's negatives, and (h) the fallback under the context wording and under the old "this turn" wording. For `work-revoked-visibility` it reads the store through the control's own `awaitWorkCapture` on a scripted 500 ms sampler: pins (o1) the capture in time, (o2) none by the deadline, (o3) `rra-eaa61a458beaf344`'s shape and (o4) a wake turn after the gated transition. For its own probe (🌊's ruling (a)), its model stays silent under the shared condition, as both live runs did: pins (w1) the work probe answered, (w2) the shared probe and other hashes unbound, (w3) the work hash on a delegate case unbound, (w4) the work probe unanswered and (w5) a model echo of `RCDRA-WOKE` alone, not evidence of adoption |
 | `scripts/collect-continuation-trace.mjs` (shared) | collects a fired delegate's Tempo trace under the case's own mode (`invocation.modes`); tests in `scripts/__tests__/collect-continuation-trace.test.mjs` |

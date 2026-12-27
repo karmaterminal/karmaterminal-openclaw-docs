@@ -1634,7 +1634,9 @@ scenario and the grade refuse every other commit, the pin before it (`a22bd9c05c
 row has not run at the new pin, so it is MISSING; at `a22bd9c05c` all 13 cases passed once. Two things in
 the product broke or could break the runner and are fixed: `continue_delegate` can only be called
 directly now, and one `chat.history` answer has to be asked again. The control also takes the proof
-Gateway signed in with GitHub Copilot. What was compared is in the row's doc, "The move to `65efc50f`".
+Gateway signed in with GitHub Copilot. It starts the Gateway inside a filesystem boundary that hides the
+rest of the seat, proves that on the running process, and refuses to send a case if it can't; a receipt
+without that proof is MISSING. No OpenClaw Gateway has been started in it yet. What was compared is in the row's doc, "The move to `65efc50f`".
 The text below was written at `a22bd9c05c`; its rules still hold and its file lines are that commit's.
 
 🌊's rulings (room msgs 1567077062139838485 and 1567104742604406896, 2026-11-03; docs#536): a live,

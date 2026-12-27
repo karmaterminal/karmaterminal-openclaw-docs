@@ -163,13 +163,14 @@ const WORK_FINGERPRINT_DEBT = ['R-CW-5', 'R-CW-6'];
 /**
  * Rows whose dispatched delegate task no manifest template renders: a
  * scenario-owned task asking the child to mint its token (R-CD-SILENT), a bracket delegate built
- * around row tokens (R-CD-MODEL-TOKEN), or a depth-1 task that embeds the
+ * around row tokens (R-CD-MODEL-TOKEN and its no-modifier form), or a depth-1 task that embeds the
  * depth-2 task, model and disposable session key (R-CD-MODEL-CHAINED-ALT).
  * The scenario fingerprints the variable it dispatches and the manifest
  * declares no template the collector could mistake for it.
  */
 const SCENARIO_OWNED_DELEGATE_REASONS = {
   'R-CD-MODEL-CHAINED-ALT': 'depth1Task',
+  'R-CD-MODEL-DEFAULT-BRACKET': 'delegateTask',
   'R-CD-MODEL-TOKEN': 'delegateTask',
   'R-CD-SILENT': 'task',
 };
@@ -257,6 +258,7 @@ test('every trace-required continue_delegate row persists the safe fingerprint c
     'R-CD-CHAINED-DEPTH-2',
     'R-CD-MODEL-CHAINED-ALT',
     'R-CD-MODEL-DEFAULT',
+    'R-CD-MODEL-DEFAULT-BRACKET',
     'R-CD-MODEL-TOKEN',
     'R-CD-MODEL-TOOL',
     'R-CD-RECIPIENT-AUTHORITY',

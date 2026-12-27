@@ -1,4 +1,8 @@
-/** Scenario: R-CD-MODEL-TOKEN — bracket continue_delegate with model=<provider/model>. */
+/**
+ * Scenario: R-CD-MODEL-TOKEN — bracket continue_delegate with model=<provider/model>.
+ * With manifests/r-cd-model-default-bracket.json it runs R-CD-MODEL-DEFAULT-BRACKET:
+ * the same bracket with no model= modifier, compared with hop 1's served model.
+ */
 import ws from 'k6/ws';
 import { check } from 'k6';
 import { Counter, Trend } from 'k6/metrics';
@@ -44,6 +48,10 @@ import { onMessageWithToolResults } from '../lib/tool-result-backfill.mjs';
 //     proves a continuation dispatch, never which form made it;
 //   - model modifier: the delegate's served (else selected) model is the
 //     requested one.
+//   - no modifier (R-CD-MODEL-DEFAULT-BRACKET): hop-1's own text holds the raw
+//     bracket (the product strips it from displayed replies, not from the
+//     saved transcript) and no bracket in it says model=. The baseline is the
+//     model that served hop 1, the delegate's direct parent.
 const CONTINUATION_DELEGATE_TASK_PREFIX = '[continuation:chain-hop:';
 
 // A typed continue_delegate call by name or through Tool Search's dispatch_action (review F1).
@@ -58,9 +66,13 @@ export const options = {
 const failures = new Counter('proof_failures');
 const duration = new Trend('r_cd_model_token_duration');
 const manifest = loadManifestFromEnv();
+const INHERITS = manifest?.rowId === 'R-CD-MODEL-DEFAULT-BRACKET';
+const ROW = INHERITS ? 'R-CD-MODEL-DEFAULT-BRACKET' : 'R-CD-MODEL-TOKEN';
+const SLUG = ROW.toLowerCase();
+const SENTINEL = INHERITS ? 'MODEL-DEFAULT-BRACKET' : 'MODEL-TOKEN';
 // #559: no default override model. A bare alias such as "gpt" resolved to a
 // model the seat did not have and the row still reported the echoed alias.
-const DEFAULTS = { sessionKey: 'main', seat: 'cael-dgx', delaySeconds: 1, idempotencyKeyPrefix: 'R-CD-MODEL-TOKEN', taskNamePrefix: 'r-cd-model-token' };
+const DEFAULTS = { sessionKey: 'main', seat: 'cael-dgx', delaySeconds: 1, idempotencyKeyPrefix: ROW, taskNamePrefix: SLUG };
 const HARNESS_MARKER = '[k6-proof-harness]';
 // Re-read the served transcript until the sentinel binds; bounded and recorded.
 const SERVED_HISTORY_MAX_ATTEMPTS = 15;
@@ -68,7 +80,7 @@ const POST_DISPATCH_EVIDENCE_GATE_MS = Number(__ENV.OPENCLAW_MIN_TOKEN_EVIDENCE_
 function boolEnv(name) { return (__ENV[name] || '').toLowerCase() === 'true'; }
 function invocationCfg() {
   const inv = manifest?.invocation || {};
-  const requested = resolveRequestedModel(__ENV.OPENCLAW_ALT_MODEL, inv.model);
+  const requested = INHERITS ? { model: null, refusal: null } : resolveRequestedModel(__ENV.OPENCLAW_ALT_MODEL, inv.model);
   return {
     delaySeconds: Number(inv.delaySeconds ?? __ENV.OPENCLAW_DELEGATE_DELAY_SECONDS ?? DEFAULTS.delaySeconds),
     requestedModel: requested.model,
@@ -80,6 +92,15 @@ function invocationCfg() {
 }
 let finalEvidence = null;
 
+/** What R-CD-MODEL-DEFAULT-BRACKET still lacks before its verdict can be about inheritance, or null. */
+function noModifierGap(evidence) {
+  if (evidence.bracket_without_model_observed === false) return 'hop 1 wrote a bracket that carries model=';
+  if (evidence.bracket_without_model_observed !== true) return "hop 1's raw bracket text was not observed";
+  if (!evidence.bracket_token_observed) return 'the delegate is not bound to a bracket hop 1 wrote';
+  if (!evidence.hop1_served_model_byte) return 'hop 1 served model unproven: ' + (evidence.hop1_served_receipt?.reason || 'more than one model served its turn');
+  return null;
+}
+
 export default function () {
   const url = __ENV.OPENCLAW_GATEWAY_WS || 'ws://127.0.0.1:18789';
   const token = __ENV.OPENCLAW_GATEWAY_TOKEN;
@@ -87,7 +108,7 @@ export default function () {
   let sessionKey = requestedSessionKey;
   const createDisposableSession = boolEnv('OPENCLAW_CREATE_DISPOSABLE_SESSION') || boolEnv('OPENCLAW_CREATE_DISPOSABLE_SESSIONS');
   const seat = manifest?.seat || __ENV.OPENCLAW_SEAT_NAME || DEFAULTS.seat;
-  const rowNonce = nonce('R-CD-MODEL-TOKEN');
+  const rowNonce = nonce(ROW);
   const inv = invocationCfg();
   // The hop-1 task embeds the delegate task inside its bracket, so the hop-1
   // child carries both tokens and the delegate child carries only its own.
@@ -96,9 +117,9 @@ export default function () {
   if (!token) { console.error('OPENCLAW_GATEWAY_TOKEN is required'); failures.add(1); return; }
   if (manifest) { const errors = validateManifest(manifest); if (errors.length > 0) console.warn('Manifest validation warnings: ' + errors.join('; ')); }
   const evidence = {
-    row: 'R-CD-MODEL-TOKEN', manifest_loaded: !!manifest, nonce: rowNonce, seat, requestedSessionKey, sessionKey,
+    row: ROW, manifest_loaded: !!manifest, nonce: rowNonce, seat, requestedSessionKey, sessionKey,
     session_created: false, created_session_key: null, candidateSha: manifest?.candidateSha || __ENV.OPENCLAW_CANDIDATE_SHA || 'unset',
-    started: new Date().toISOString(), requested_model_byte: inv.requestedModel, requested_model_source: 'bracket model= modifier',
+    started: new Date().toISOString(), requested_model_byte: inv.requestedModel, requested_model_source: INHERITS ? 'none: the bracket carries no model= modifier' : 'bracket model= modifier',
     dispatch_refused: null, prompt_injected: false, subagent_spawn_requested: false,
     subagent_spawn_accepted: false, bracket_token_observed: false, bracket_model_modifier_observed: false,
     hop1_child_session_key: null, child_session_observed: false, child_session_key: null,
@@ -118,8 +139,16 @@ export default function () {
     spawn_text_seen: false, bracket_text_seen: false, model_modifier_text_seen: false,
     preflight: null, observation_refused: null, verdict_reason: null, redacted_events: [],
   };
+  if (INHERITS) {
+    Object.assign(evidence, {
+      // null until hop 1's own bracket text was read.
+      bracket_without_model_observed: null, hop1_served_model_byte: null, hop1_served_receipt: null,
+      // Extra evidence, never part of the verdict.
+      root_served_model_byte: null, root_served_receipt: null,
+    });
+  }
   const started = Date.now();
-  const gate = createPreflightGate('R-CD-MODEL-TOKEN');
+  const gate = createPreflightGate(ROW);
   // Depth 2: hop-1 names the parent in spawnedBy; the bracket delegate names hop-1.
   const observer = createChildObserver({ rootSessionKey: () => sessionKey, maxDepth: 2 });
   if (inv.requestedModelRefusal || !hop1Token || !delegateToken) {
@@ -129,8 +158,8 @@ export default function () {
     evidence.ended = new Date().toISOString(); evidence.duration_ms = Date.now() - started; duration.add(evidence.duration_ms);
     finalEvidence = { ...evidence, verdict: 'PARTIAL-candidate' };
     failures.add(1);
-    console.error('✗ R-CD-MODEL-TOKEN refused before dispatch: ' + evidence.dispatch_refused);
-    console.log('\n--- R-CD-MODEL-TOKEN EVIDENCE SUMMARY ---'); console.log(JSON.stringify(evidence, null, 2)); console.log('--- END EVIDENCE ---'); console.log('\n[R-CD-MODEL-TOKEN] VERDICT: PARTIAL-candidate');
+    console.error('✗ ' + ROW + ' refused before dispatch: ' + evidence.dispatch_refused);
+    console.log('\n--- ' + ROW + ' EVIDENCE SUMMARY ---'); console.log(JSON.stringify(evidence, null, 2)); console.log('--- END EVIDENCE ---'); console.log('\n[' + ROW + '] VERDICT: PARTIAL-candidate');
     return;
   }
   const res = ws.connect(url, {}, (socket) => {
@@ -173,14 +202,44 @@ export default function () {
         else requestHop1History(3000);
       }, k6TimeoutMs(delayMs));
     }
+    const bracketsIn = (m) => (assistantText(m) || '').match(/\[\[\s*CONTINUE_DELEGATE:[\s\S]*?\]\]/g) || [];
+    // One bracket with model= anywhere in hop 1's own text spoils the no-modifier form for good.
+    function noteHop1Brackets(messages) {
+      if (!INHERITS) return;
+      for (const m of messages) {
+        for (const bracket of bracketsIn(m)) {
+          if (/model\s*=/i.test(bracket)) evidence.bracket_without_model_observed = false;
+          else if (evidence.bracket_without_model_observed === null && bracket.includes(delegateToken)) evidence.bracket_without_model_observed = true;
+        }
+      }
+    }
+    // Hop 1's model is the one that wrote the bracket, and its only one: a turn split by a
+    // tool call can write the sentinel on one model and the bracket on another. Rows come from
+    // the last read plus every live row, since hop 1 may be deleted once it ends. A row seen
+    // twice names the same model twice; equal text alone never makes two rows one.
+    let hop1History = [];
+    const hop1LiveRows = [];
+    function noteHop1Served({ history = null, live = null }) {
+      if (!INHERITS) return;
+      if (history?.length) hop1History = history;
+      if (live) hop1LiveRows.push(live);
+      const receipt = servedReceiptFromHistory([...hop1History, ...hop1LiveRows], {
+        anchor: hop1Token,
+        carries: (m) => bracketsIn(m).some((bracket) => bracket.includes(delegateToken)),
+      });
+      evidence.hop1_served_receipt = receipt;
+      evidence.hop1_served_model_byte = receipt.conflict ? null : receipt.served;
+    }
     function onHop1History(messages) {
       hop1ReadInFlight = false;
+      noteHop1Brackets(messages);
+      noteHop1Served({ history: messages });
       evidence.hop1_typed_continue_delegate = evidence.hop1_typed_continue_delegate || typedContinueDelegate(messages);
       evidence.hop1_bracket_text_seen = evidence.hop1_bracket_text_seen || messages.some((m) => {
         const text = assistantText(m);
         return Boolean(text) && text.includes('[[CONTINUE_DELEGATE:') && text.includes(delegateToken);
       });
-      if (assistantSentinelFromHistory(messages, { marker: 'MODEL-TOKEN-HOP1', nonce: rowNonce, requireRunId: false })) {
+      if (assistantSentinelFromHistory(messages, { marker: SENTINEL + '-HOP1', nonce: rowNonce, requireRunId: false })) {
         evidence.hop1_turn_bound = true;
         if (hop1ReadAfterEnd) evidence.hop1_post_end_read = true;
         if (hop1ReadCovered) hop1CoveredRead = true;
@@ -199,6 +258,11 @@ export default function () {
         tracker.send(socket, 'sessions.describe', { key: evidence.child_session_key });
       }, k6TimeoutMs(delayMs));
     }
+    let rootReadId = null;
+    function requestRootServed() {
+      if (!INHERITS || rootReadId) return;
+      rootReadId = tracker.send(socket, 'chat.history', { sessionKey, limit: 100 });
+    }
     const served = { attempts: 0, inFlight: false, done: false };
     function requestServed(delayMs) {
       if (!evidence.child_session_key || served.done || served.inFlight || served.attempts >= SERVED_HISTORY_MAX_ATTEMPTS) return;
@@ -211,7 +275,7 @@ export default function () {
     }
     function onServedHistory(messages) {
       served.inFlight = false;
-      const receipt = servedReceiptFromHistory(messages, { anchor: delegateToken, sentinel: 'MODEL-TOKEN-DELEGATE-DONE ' + rowNonce });
+      const receipt = servedReceiptFromHistory(messages, { anchor: delegateToken, sentinel: SENTINEL + '-DELEGATE-DONE ' + rowNonce });
       evidence.child_served_receipt = receipt;
       evidence.child_served_model_byte = receipt.served;
       if (receipt.served || receipt.conflict) { served.done = true; return; }
@@ -266,13 +330,13 @@ export default function () {
         // Neither task names the requested model; only the bracket modifier does.
         // No fill-in placeholder: hop 1 relays this text, and a relay that fills it in
         // changes the bytes the dispatch span is matched by.
-        const delegateTask = delegateToken + ' Proof R-CD-MODEL-TOKEN delegate nonce ' + rowNonce + ': reply exactly MODEL-TOKEN-DELEGATE-DONE ' + rowNonce + ', then a space, the word MODEL, a space, and the provider/model you are running on, from runtime context. Do not mutate files. Do not post externally.';
-        const bracket = '[[CONTINUE_DELEGATE: ' + delegateTask + ' +' + inv.delaySeconds + 's | model=' + inv.requestedModel + ']]';
+        const delegateTask = delegateToken + ' Proof ' + ROW + ' delegate nonce ' + rowNonce + ': reply exactly ' + SENTINEL + '-DELEGATE-DONE ' + rowNonce + ', then a space, the word MODEL, a space, and the provider/model you are running on, from runtime context. Do not mutate files. Do not post externally.';
+        const bracket = '[[CONTINUE_DELEGATE: ' + delegateTask + ' +' + inv.delaySeconds + 's' + (INHERITS ? '' : ' | model=' + inv.requestedModel) + ']]';
         evidence.reason_hash = crypto.sha256(delegateTask, 'hex').slice(0, 16);
         evidence.reason_length = delegateTask.length;
         evidence.delegate_mode = 'normal';
-        const childTask = hop1Token + ' k6 proof R-CD-MODEL-TOKEN nonce ' + rowNonce + '. Reply exactly MODEL-TOKEN-HOP1 ' + rowNonce + ', then end your entire response with this exact terminal bracket on its own final line: ' + bracket + ' Do not call continue_delegate tool. Do not put any text after the closing brackets. Do not mutate files.';
-        const agentInstruction = HARNESS_MARKER + ' Call sessions_spawn exactly once with runtime="subagent", mode="run", taskName="' + taskName + '", label="k6 R-CD-MODEL-TOKEN ' + rowNonce + '", lightContext=' + (inv.lightContext ? 'true' : 'false') + ', context="isolated", cleanup="delete", and task=' + JSON.stringify(childTask) + '. After the sessions_spawn tool result is accepted, reply exactly MODEL-TOKEN-PARENT-SPAWNED ' + rowNonce + '. This is a proof run.';
+        const childTask = hop1Token + ' k6 proof ' + ROW + ' nonce ' + rowNonce + '. Reply exactly ' + SENTINEL + '-HOP1 ' + rowNonce + ', then end your entire response with this exact terminal bracket on its own final line: ' + bracket + ' Do not call continue_delegate tool. Do not put any text after the closing brackets. Do not mutate files.';
+        const agentInstruction = HARNESS_MARKER + ' Call sessions_spawn exactly once with runtime="subagent", mode="run", taskName="' + taskName + '", label="k6 ' + ROW + ' ' + rowNonce + '", lightContext=' + (inv.lightContext ? 'true' : 'false') + ', context="isolated", cleanup="delete", and task=' + JSON.stringify(childTask) + '. After the sessions_spawn tool result is accepted, reply exactly ' + SENTINEL + '-PARENT-SPAWNED ' + rowNonce + '. This is a proof run.';
         evidence.subagent_spawn_requested = true;
         spawnTracker = createToolReceiptTracker({ sessionKey, toolName: 'sessions_spawn', argField: 'task', needle: hop1Token });
         tracker.send(socket, 'sessions.send', { key: sessionKey, message: agentInstruction, idempotencyKey: inv.idempotencyKeyPrefix + '-DISPATCH-' + rowNonce });
@@ -283,8 +347,8 @@ export default function () {
     function afterHello(socket) {
       if (createDisposableSession) {
         socket.setTimeout(() => {
-          const disposableKey = ('r-cd-model-token-' + rowNonce).toLowerCase().replace(/[^a-z0-9-]/g, '-');
-          tracker.send(socket, 'sessions.create', { key: disposableKey, label: 'k6 R-CD-MODEL-TOKEN ' + rowNonce });
+          const disposableKey = (SLUG + '-' + rowNonce).toLowerCase().replace(/[^a-z0-9-]/g, '-');
+          tracker.send(socket, 'sessions.create', { key: disposableKey, label: 'k6 ' + ROW + ' ' + rowNonce });
         }, 250);
       } else socket.setTimeout(() => startProofFlow(socket), 500);
     }
@@ -301,7 +365,7 @@ export default function () {
         const msg = JSON.parse(raw);
         const preflight = gate.observe(msg);
         if (preflight === 'refused') {
-          console.error('✗ R-CD-MODEL-TOKEN preflight refused before dispatch: ' + gate.result.reason);
+          console.error('✗ ' + ROW + ' preflight refused before dispatch: ' + gate.result.reason);
           socket.close();
           return;
         }
@@ -334,9 +398,17 @@ export default function () {
           hop1Subscribed = classified.ok === true;
         }
         if (classified.kind === 'event' && classified.event === 'session.message' && evidence.hop1_child_session_key &&
-            eventSessionKey(classified.data) === evidence.hop1_child_session_key && typedContinueDelegate([classified.data?.message])) {
-          evidence.hop1_typed_continue_delegate = true;
-          updateBracketForm();
+            eventSessionKey(classified.data) === evidence.hop1_child_session_key) {
+          noteHop1Brackets([classified.data?.message]);
+          noteHop1Served({ live: classified.data?.message });
+          if (typedContinueDelegate([classified.data?.message])) {
+            evidence.hop1_typed_continue_delegate = true;
+            updateBracketForm();
+          }
+        }
+        if (rootReadId && msg.id === rootReadId && classified.ok) {
+          evidence.root_served_receipt = servedReceiptFromHistory(classified.payload?.messages, { anchor: hop1Token, sentinel: SENTINEL + '-PARENT-SPAWNED ' + rowNonce });
+          evidence.root_served_model_byte = evidence.root_served_receipt.served;
         }
         if (classified.kind === 'response' && classified.method === 'sessions.describe') {
           childMetadataRequestInFlight = false;
@@ -369,21 +441,22 @@ export default function () {
             if (eventStr.includes(HARNESS_MARKER)) console.log('ℹ Ignoring harness prompt echo event');
             else if (evidence.prompt_injected && evidence.dispatch_accepted_at_ms && (Date.now() - evidence.dispatch_accepted_at_ms) >= POST_DISPATCH_EVIDENCE_GATE_MS) {
               // Diagnostics only: the parent's own call carries all of these.
-              if (eventStr.includes('MODEL-TOKEN-PARENT-SPAWNED') || eventStr.includes('sessions_spawn')) evidence.spawn_text_seen = true;
-              if (eventStr.includes('MODEL-TOKEN-HOP1 ' + rowNonce) || eventStr.includes('[[CONTINUE_DELEGATE:')) evidence.bracket_text_seen = true;
-              if (eventStr.includes('model=' + evidence.requested_model_byte)) evidence.model_modifier_text_seen = true;
-              const done = childReturnModel(eventStr, 'MODEL-TOKEN-DELEGATE-DONE', rowNonce);
+              if (eventStr.includes(SENTINEL + '-PARENT-SPAWNED') || eventStr.includes('sessions_spawn')) evidence.spawn_text_seen = true;
+              if (eventStr.includes(SENTINEL + '-HOP1 ' + rowNonce) || eventStr.includes('[[CONTINUE_DELEGATE:')) evidence.bracket_text_seen = true;
+              if (eventStr.includes('model=' + (evidence.requested_model_byte || ''))) evidence.model_modifier_text_seen = true;
+              const done = childReturnModel(eventStr, SENTINEL + '-DELEGATE-DONE', rowNonce);
               if (done) {
                 evidence.return_payload = true;
                 evidence.child_self_reported_model = normalizeModel(done);
                 requestServed(500);
-                console.log('✓ MODEL-TOKEN-DELEGATE-DONE return sentinel observed (self-report is auxiliary, not used for equality)');
+                requestRootServed();
+                console.log('✓ ' + SENTINEL + '-DELEGATE-DONE return sentinel observed (self-report is auxiliary, not used for equality)');
               }
             }
           }
         }
         if (evidence.return_payload && evidence.child_session_key && !served.done) requestServed(500);
-        if (evidence.prompt_injected && evidence.subagent_spawn_accepted && evidence.bracket_token_observed && evidence.return_payload && evidence.child_session_metadata_observed && served.done) { console.log('All required R-CD-MODEL-TOKEN evidence gathered, closing early'); socket.close(); }
+        if (evidence.prompt_injected && evidence.subagent_spawn_accepted && evidence.bracket_token_observed && evidence.return_payload && evidence.child_session_metadata_observed && served.done) { console.log('All required ' + ROW + ' evidence gathered, closing early'); socket.close(); }
       } catch (e) { console.warn('parse error: ' + e); }
     });
     socket.on('error', (e) => { console.error('ws error: ' + (e && e.error ? e.error() : e)); failures.add(1); });
@@ -392,17 +465,27 @@ export default function () {
   const delegateModel = evidence.child_served_model_byte || evidence.child_selected_model_byte;
   evidence.bracket_model_modifier_observed = Boolean(delegateModel && evidence.requested_model_byte &&
     normalizeModel(delegateModel) === normalizeModel(evidence.requested_model_byte));
-  const complete = (!createDisposableSession || evidence.session_created) && evidence.prompt_injected && evidence.subagent_spawn_requested && evidence.subagent_spawn_accepted && evidence.bracket_token_observed && evidence.bracket_model_modifier_observed && evidence.child_session_observed && evidence.return_payload;
+  const inheritGap = INHERITS ? noModifierGap(evidence) : null;
+  // The no-modifier form also needs the delegate's persisted selection to be hop 1's model.
+  // Any other selection, or none read, means it did not simply inherit (a fallback included).
+  const modelForm = INHERITS
+    ? inheritGap === null && normalizeModel(evidence.child_selected_model_byte) === normalizeModel(evidence.hop1_served_model_byte)
+    : evidence.bracket_model_modifier_observed;
+  const complete = (!createDisposableSession || evidence.session_created) && evidence.prompt_injected && evidence.subagent_spawn_requested && evidence.subagent_spawn_accepted && evidence.bracket_token_observed && modelForm && evidence.child_session_observed && evidence.return_payload;
   evidence.preflight = gate.result;
   Object.assign(evidence, observer.summary());
-  const identity = classifyModelIdentity({
-    baseline: evidence.requested_model_byte,
+  let identity = classifyModelIdentity({
+    baseline: INHERITS ? evidence.hop1_served_model_byte : evidence.requested_model_byte,
     selected: evidence.child_selected_model_byte,
     served: evidence.child_served_model_byte,
     servedConflict: evidence.child_served_receipt?.conflict === true,
     activeFallback: evidence.child_active_fallback,
     complete,
   });
+  if (inheritGap) {
+    // Without a proven no-modifier bracket and baseline, neither PASS nor FAIL is about inheritance.
+    identity = { ...identity, verdict: 'PARTIAL-candidate', reason: inheritGap + (identity.reason ? '; ' + identity.reason : '') };
+  }
   // A served/selection mismatch on a bound child is authoritative; an unrelated
   // later observer error does not erase it (it is recorded as observer_reason).
   const finalVerdict = failClosedVerdict(identity.verdict, { gate, observer, keepProvenFail: true });
@@ -418,13 +501,13 @@ export default function () {
   evidence.verdict_reason = finalVerdict.reason;
   finalEvidence = { ...evidence, verdict: finalVerdict.verdict };
   check(res, { 'websocket connected': (r) => r && r.status === 101 });
-  check(null, { 'prompt injected': () => evidence.prompt_injected, 'subagent spawn requested': () => evidence.subagent_spawn_requested, 'subagent spawn accepted': () => evidence.subagent_spawn_accepted, 'bracket token observed': () => evidence.bracket_token_observed, 'bracket model modifier observed': () => evidence.bracket_model_modifier_observed, 'delegate return observed': () => evidence.return_payload, 'delegate-child selected model recorded': () => !!evidence.child_selected_model_byte, 'delegate-child served model (run-window bound)': () => !!evidence.child_served_model_byte, 'requested model served': () => evidence.model_matches });
+  check(null, { 'prompt injected': () => evidence.prompt_injected, 'subagent spawn requested': () => evidence.subagent_spawn_requested, 'subagent spawn accepted': () => evidence.subagent_spawn_accepted, 'bracket token observed': () => evidence.bracket_token_observed, [INHERITS ? 'bracket without model= observed' : 'bracket model modifier observed']: () => (INHERITS ? evidence.bracket_without_model_observed === true : evidence.bracket_model_modifier_observed), 'delegate return observed': () => evidence.return_payload, 'delegate-child selected model recorded': () => !!evidence.child_selected_model_byte, 'delegate-child served model (run-window bound)': () => !!evidence.child_served_model_byte, [INHERITS ? 'hop-1 served model inherited' : 'requested model served']: () => evidence.model_matches });
   if (finalVerdict.verdict !== 'PASS-candidate') failures.add(1);
-  console.log('\n--- R-CD-MODEL-TOKEN EVIDENCE SUMMARY ---'); console.log(JSON.stringify(evidence, null, 2)); console.log('--- END EVIDENCE ---'); console.log('\n[R-CD-MODEL-TOKEN] VERDICT: ' + finalVerdict.verdict);
+  console.log('\n--- ' + ROW + ' EVIDENCE SUMMARY ---'); console.log(JSON.stringify(evidence, null, 2)); console.log('--- END EVIDENCE ---'); console.log('\n[' + ROW + '] VERDICT: ' + finalVerdict.verdict);
 }
 
 export function handleSummary(data) {
   const timestamp = new Date().toISOString();
-  const summary = { row: 'R-CD-MODEL-TOKEN', sha: __ENV.OPENCLAW_CANDIDATE_SHA || 'unset', seat: __ENV.OPENCLAW_SEAT_NAME || 'cael-dgx', timestamp, verdict: finalEvidence?.verdict || 'PARTIAL-candidate', requestedModel: finalEvidence?.requested_model_byte || null, servedModel: finalEvidence?.child_served_model_byte || null, selectedModel: finalEvidence?.child_selected_model_byte || null, selectedModelSource: finalEvidence?.child_selected_model_source || null, dispatchRefused: finalEvidence?.dispatch_refused || null, auxiliarySelfReport: finalEvidence?.child_self_reported_model || null, classificationReason: finalEvidence?.model_classification_reason || null, metrics: { duration_ms: data.metrics.r_cd_model_token_duration?.values || null, failures: data.metrics.proof_failures?.values?.count || 0 } };
-  return { stdout: '\n[R-CD-MODEL-TOKEN] Summary: ' + summary.verdict + ' | SHA: ' + summary.sha + ' | Seat: ' + summary.seat + '\n', 'r-cd-model-token-summary.json': JSON.stringify(summary, null, 2) };
+  const summary = { row: ROW, sha: __ENV.OPENCLAW_CANDIDATE_SHA || 'unset', seat: __ENV.OPENCLAW_SEAT_NAME || 'cael-dgx', timestamp, verdict: finalEvidence?.verdict || 'PARTIAL-candidate', requestedModel: finalEvidence?.requested_model_byte || null, ...(INHERITS ? { hop1ServedModel: finalEvidence?.hop1_served_model_byte || null, bracketWithoutModel: finalEvidence?.bracket_without_model_observed ?? null } : {}), servedModel: finalEvidence?.child_served_model_byte || null, selectedModel: finalEvidence?.child_selected_model_byte || null, selectedModelSource: finalEvidence?.child_selected_model_source || null, dispatchRefused: finalEvidence?.dispatch_refused || null, auxiliarySelfReport: finalEvidence?.child_self_reported_model || null, classificationReason: finalEvidence?.model_classification_reason || null, metrics: { duration_ms: data.metrics.r_cd_model_token_duration?.values || null, failures: data.metrics.proof_failures?.values?.count || 0 } };
+  return { stdout: '\n[' + ROW + '] Summary: ' + summary.verdict + ' | SHA: ' + summary.sha + ' | Seat: ' + summary.seat + '\n', [SLUG + '-summary.json']: JSON.stringify(summary, null, 2) };
 }

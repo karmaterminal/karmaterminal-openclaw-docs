@@ -181,6 +181,7 @@ test('ROW_METHODS is the one method list and every manifest matches it', () => {
   const manifests = {
     'R-CD-1': 'r-cd-1', 'R-CD-2': 'r-cd-2', 'R-CD-3': 'r-cd-3', 'R-CD-4': 'r-cd-4',
     'R-CD-CHAINED-DEPTH-2': 'r-cd-chained-depth-2', 'R-CD-MODEL-DEFAULT': 'r-cd-model-default',
+    'R-CD-MODEL-DEFAULT-BRACKET': 'r-cd-model-default-bracket',
     'R-CD-MODEL-TOOL': 'r-cd-model-tool', 'R-CD-MODEL-TOKEN': 'r-cd-model-token',
     'R-CD-MODEL-CHAINED-ALT': 'r-cd-model-chained-alt', 'R-CD-TOKEN': 'r-cd-token',
     'R-CW-DELEGATE-SELF-CONTINUATION': 'r-cw-delegate-self', 'R-RC-2': 'r-rc-2',

@@ -93,10 +93,11 @@ const PRE_GRANT = '1ab5a73e14309922fa79edf4f93034bdb0acde62';
  * History, graded and refused; 🕯's two runs there (rra-88e4fd22f0b122a8, rra-a4d5318d426ad728) fold nowhere.
  */
 const GRANT_HEAD = '2907e656a892c0efa93821670e9488c07be12c17';
-/** The pin for a few hours of 27 December 2026. Its one run, 7 of 13 cases, stays its own. */
+/** Two pins of some hours each on 27 December 2026. Their runs stay their own: 7 of 13 cases, then 12 of 13 with one FAIL. */
 const FIRST_129388 = '65efc50fd0218b5b402ce5aa649b986b7f6e1abe';
+const SECOND_129388 = 'eec5f91191468cb0ad46816d7699f71ec38115a3';
 /** Every former pin: a record, stage, setup receipt or candidate naming one is not about the pin. */
-const FORMER_PINS = [INTERIM, PRE_GRANT, GRANT_HEAD, MERGED_J12P, FIRST_129388];
+const FORMER_PINS = [INTERIM, PRE_GRANT, GRANT_HEAD, MERGED_J12P, FIRST_129388, SECOND_129388];
 const WORK_CASE = 'work-revoked-visibility';
 /** What the control writes for a Gateway whose filesystem boundary it proved (lib/gateway-filesystem-boundary.mjs). */
 const provenBoundary = () => Object.fromEntries(RRA_BOUNDARY_CHECKS.map((name) => [name, true]));
@@ -180,10 +181,14 @@ test('the row is registered: manifest, control, scenario, docs, README line and 
   const docs = readFileSync(path.join(k6Root, 'docs', 'R-CD-RECIPIENT-AUTHORITY.md'), 'utf8');
   assert.match(docs, new RegExp(RRA_J12P));
   assert.ok(docs.includes(`**Now:** pinned to \`${RRA_PINNED}\``), 'the doc opens with the pin');
-  for (const heading of ['The move to `65efc50f`', 'The move to `eec5f911`', 'The run of 27 December at `65efc50f`']) assert.ok(docs.includes(`\n## ${heading}\n`), heading);
+  for (const heading of ['The pins', `The move to \`${RRA_PINNED.slice(0, 8)}\``, 'The move to `65efc50f`', 'The move to `eec5f911`', 'The run of 27 December at `65efc50f`', 'The run of 27 December at `eec5f911`']) assert.ok(docs.includes(`\n## ${heading}\n`), heading);
+  // The table of pins: the pin first, then every pin since j12′, each by its full commit.
+  const pins = [.../^\| ([^|]+) \| `([0-9a-f]{40})` \| /gm[Symbol.matchAll](docs)].map((row) => [row[1], row[2]]);
+  assert.deepEqual(pins[0], ['now', RRA_PINNED]);
+  assert.deepEqual(pins.slice(1).map(([, sha]) => sha), [SECOND_129388, FIRST_129388, MERGED_J12P]);
   assert.doesNotMatch(docs, /INTERIM/);
   // The owner procedure runs at the pin, which it reads from the lib, and at no former one.
-  assert.ok(docs.includes(`P=$B/${COPILOT}`) && docs.includes('--candidate "$PIN"'), 'the procedure\'s target and candidate');
+  assert.ok(docs.includes('P=$B/copilot-${PIN:0:8}\n') && docs.indexOf('PIN=$(sed') < docs.indexOf('P=$B/copilot-${PIN:0:8}') && docs.includes('--candidate "$PIN"'), 'the procedure\'s target and candidate');
   const readPin = /PIN=\$\((sed [^\n]+)\)/.exec(docs)?.[1];
   assert.equal(spawnSync('bash', ['-c', readPin], { cwd: repoRoot, encoding: 'utf8' }).stdout.trim(), RRA_PINNED, 'the procedure\'s own way to read the pin');
   for (const old of FORMER_PINS) {
@@ -276,19 +281,19 @@ test('the row is registered: manifest, control, scenario, docs, README line and 
   assert.match(docs, /5442236054/);
   const readme = readFileSync(path.join(k6Root, 'README.md'), 'utf8');
   const readmeLine = /^\| R-CD-RECIPIENT-AUTHORITY \| `run-recipient-authority-row\.mjs` \| [^\n]*$/m.exec(readme)?.[0] ?? '';
-  assert.ok(readmeLine.includes(`(disposable gateway at the pinned \`${RRA_PINNED.slice(0, 8)}\`)`), 'the README line names the pin');
+  assert.ok(readmeLine.includes('(disposable gateway at the one commit `RRA_PINNED` names)'), 'the README line names where the pin is');
   assert.doesNotMatch(readmeLine, /1ab5a73e|2907e656/);
   assert.doesNotMatch(readmeLine, /interim/i);
-  assert.ok(readmeLine.includes('not run there yet: MISSING until one run\'s thirteen cases grade'), 'and claims nothing for it');
-  assert.ok(readmeLine.includes('At the pin before it, `65efc50f`, one run passed 7 cases and didn\'t test the other 6. All thirteen passed once, at `a22bd9c05c`. Both are now refused.'), 'each former pin keeps its own run');
+  assert.ok(readmeLine.includes('MISSING at a new pin until one run\'s thirteen cases grade there'), 'and claims nothing for it');
+  assert.ok(readmeLine.includes('[The pins](docs/R-CD-RECIPIENT-AUTHORITY.md#the-pins)'), 'and links each former pin\'s own run');
   const readmeSection = /### R-CD-RECIPIENT-AUTHORITY [^\n]*\n[\s\S]*?(?=\n### )/.exec(readme)?.[0] ?? '';
   assert.match(readmeSection, new RegExp(MERGED_J12P));
-  assert.match(readmeSection, new RegExp(RRA_PINNED));
+  assert.ok(readmeSection.includes('`RRA_PINNED` in `lib/recipient-authority-row.mjs`'));
   assert.doesNotMatch(readmeSection, /INTERIM/);
   const pipeline = readFileSync(path.join(k6Root, 'k6-proofs-pipeline.xml'), 'utf8');
   assert.match(pipeline, /<Row id="R-CD-RECIPIENT-AUTHORITY" [^>]*issue="docs#536"/);
   const pipelineRow = /<Row id="R-CD-RECIPIENT-AUTHORITY" [\s\S]*?<\/Row>/.exec(pipeline)?.[0] ?? '';
-  assert.ok(pipelineRow.includes(`pinned commit ${RRA_PINNED.slice(0, 12)}`));
+  assert.ok(pipelineRow.includes('At the pinned commit RRA_PINNED ('));
   assert.doesNotMatch(pipelineRow, /INTERIM|e9dc1c318a2f|1ab5a73e1430|2907e656a892|a22bd9c05c4a/);
   assert.match(pipelineRow, /work-revoked-visibility/);
   assert.match(pipeline, /<Manifest>tools\/k6-proofs\/manifests\/r-cd-recipient-authority\.json<\/Manifest>/);
@@ -315,7 +320,7 @@ test('the row is registered: manifest, control, scenario, docs, README line and 
 test('the scenario header cites the j12′ product path at every boundary the verdict rests on', () => {
   const scenario = readFileSync(path.join(k6Root, 'scenarios', 'r-cd-recipient-authority.js'), 'utf8');
   assert.match(scenario, new RegExp(RRA_J12P), 'the commit the anchors are at');
-  assert.ok(scenario.includes('RRA_PINNED (lib/recipient-authority-row.mjs), eec5f911 since') && !scenario.includes(RRA_PINNED), 'the pin itself is imported, never copied');
+  assert.ok(scenario.includes('The pin is RRA_PINNED (lib/recipient-authority-row.mjs).') && !scenario.includes(RRA_PINNED), 'the pin itself is imported, never copied');
   assert.doesNotMatch(scenario, /INTERIM/);
   // Every anchor re-walked at the merged j12′: files it did not change keep their lines; the
   // refusal path and the continue_work binding are j12′'s own.
@@ -2221,8 +2226,9 @@ test('the control refuses: another candidate, a non-j12′ build, a live-overlap
     ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: GRANT_HEAD }), {}],
     // Nor does a22bd9c05c, the pin until 65efc50f, where the row passed once.
     ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: MERGED_J12P }), {}],
-    // Nor does 65efc50f, the pin before this one, where 7 of 13 cases passed.
+    // Nor do the two pins of 27 December before this one, where 7 and 12 of 13 cases passed.
     ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: FIRST_129388 }), {}],
+    ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: SECOND_129388 }), {}],
     // The pin is the exact full commit: not its first characters, another case, or one digit off.
     ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: RRA_PINNED.slice(0, 8) }), {}],
     ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: RRA_PINNED.toUpperCase() }), {}],

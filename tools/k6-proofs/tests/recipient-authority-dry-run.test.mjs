@@ -1,7 +1,7 @@
 // R-CD-RECIPIENT-AUTHORITY dry run against the mock-gateway pattern (helpers/k6-node-runtime.mjs).
 //
 // The real case driver (scenarios/r-cd-recipient-authority.js) runs in Node against a scripted
-// gateway shaped like the public surface of the pinned product (eec5f911): hello-ok, sessions.*,
+// gateway shaped like the public surface of the pinned product (RRA_PINNED): hello-ok, sessions.*,
 // session.visibility.set, session.members.*, config.get/patch, chat.history with direct rows for
 // continue_delegate and continue_work and Tool Search dispatch_action rows for sessions. The control's own
 // assembleCaseRecord then joins the evidence with scripted j12′ gateway log lines (the router's

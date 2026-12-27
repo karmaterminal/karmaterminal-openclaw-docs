@@ -1530,7 +1530,7 @@ true at `2273ef64d5`.
 | R-CD-MODEL-TOKEN | `r-cd-model-token` | websocket/bracket-token | PASS-candidate; runnable candidate requiring row review |
 | R-CD-MODEL-TOOL | `r-cd-model-tool` | websocket/typed-tool | PASS on authoritative requested/observed match; mismatch FAIL; unavailable metadata PARTIAL |
 | R-CD-RETURN-COVENANT-AUTHORITY | `run-return-covenant-restart-control.mjs` | disposable-gateway restart/read-only | PASS-candidate only with the full receipt chain; manual-only restart control on a stopped proof-gw gateway, review required before fold |
-| R-CD-RECIPIENT-AUTHORITY | `run-recipient-authority-row.mjs` | websocket/typed-tool (disposable gateway at the pinned `eec5f911`) | Pinned to `eec5f911` since 27 December 2026 and not run there yet: MISSING until one run's thirteen cases grade, PASS-candidate only when every case's signed receipt does. At the pin before it, `65efc50f`, one run passed 7 cases and didn't test the other 6. All thirteen passed once, at `a22bd9c05c`. Both are now refused. Manual-only, the control starts and owns an isolated proof-gw gateway, review required before fold. How each case got its form: [the row's doc](docs/R-CD-RECIPIENT-AUTHORITY.md) |
+| R-CD-RECIPIENT-AUTHORITY | `run-recipient-authority-row.mjs` | websocket/typed-tool (disposable gateway at the one commit `RRA_PINNED` names) | MISSING at a new pin until one run's thirteen cases grade there, PASS-candidate only when every case's signed receipt does. Which commit is pinned, which were, and how the row ended at each: [The pins](docs/R-CD-RECIPIENT-AUTHORITY.md#the-pins). Manual-only, the control starts and owns an isolated proof-gw gateway, review required before fold. How each case got its form: [the row's doc](docs/R-CD-RECIPIENT-AUTHORITY.md) |
 | R-CD-RETURN-OVERLAP | `r-cd-return-overlap` | offline/read-only | PASS-candidate; static committed-packet validator, no fresh gateway behavior |
 | R-CD-SILENT | `r-cd-silent` | websocket/typed-tool | PASS-candidate; runnable candidate requiring row review |
 | R-CD-TOKEN | `r-cd-token-bracket-delegate` | websocket/bracket-token | PASS-candidate; runnable candidate requiring row review |
@@ -1629,11 +1629,9 @@ is old-process restoration, never fresh-successor proof. Raw process output stay
 
 ### R-CD-RECIPIENT-AUTHORITY live recipient-authority row
 
-**The pin moved twice on 27 December 2026**, to `65efc50f` and then to
-`eec5f91191468cb0ad46816d7699f71ec38115a3`. The control, the scenario and the grade refuse every other
-commit, both former pins (`65efc50f` and `a22bd9c05c`, "j12′") included. The row has not run at the new pin,
-so it is MISSING. At `65efc50f` one run passed 7 of 13 cases. The other 6 were not tested, because the model
-took the harness's messages for a prompt injection and refused them. At `a22bd9c05c` all 13 passed once.
+The control, the scenario and the grade accept one commit, `RRA_PINNED` in `lib/recipient-authority-row.mjs`, and
+refuse every other, all former pins included. [The pins](docs/R-CD-RECIPIENT-AUTHORITY.md#the-pins) lists them, what
+changed at each move, and how the row ended there. No result is carried from one pin to another.
 
 Two things in the product broke or could break the runner and are fixed: `continue_delegate` can only be
 called directly now, and one `chat.history` answer has to be asked again. The control also takes the proof
@@ -1643,9 +1641,8 @@ without that proof is MISSING. The run at `65efc50f` was OpenClaw's first inside
 
 The proof workspace's `AGENTS.md` must end with a short disclosed note that says what the harness's messages
 are. It gives no permission and names no case. The control refuses without it, never writes it, and records
-it in every receipt; if the file changes during the run, every case is MISSING. The note, and what was
-compared between the pins, are in the row's doc: "The workspace note", "The move to `eec5f911`" and "The
-move to `65efc50f`".
+it in every receipt; if the file changes during the run, every case is MISSING. The note is in the row's
+doc, under "The workspace note".
 The text below was written at `a22bd9c05c`; its rules still hold and its file lines are that commit's.
 
 **The note and R-CD-4.** R-CD-4 can run on the same proof Gateway, whose `AGENTS.md` may hold that note.

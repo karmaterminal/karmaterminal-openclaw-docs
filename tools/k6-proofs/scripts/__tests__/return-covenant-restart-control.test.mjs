@@ -1368,13 +1368,17 @@ test('row verdict: the row re-checks the supervised negative itself; a receipt t
 /* The proof Gateway signed in with GitHub Copilot: its own home, inside the boundary   */
 /* ---------------------------------------------------------------------------------- */
 
+// Both row cases use one folder, the positive first, as on a proof host: the second case meets the
+// first one's sessions.
 const copilotRuns = {};
+let copilotLayout = null;
 function copilotRun(caseKind) {
   copilotRuns[caseKind] ??= (async () => {
-    const layout = await disposableLayout({ copilot: true });
+    if (caseKind !== 'positive') await copilotRun('positive');
+    const layout = await (copilotLayout ??= disposableLayout({ copilot: true }));
     const env = [];
     const base = rccControl.defaultPlatform();
-    const result = await runRestartControl(controlOptions(layout, { caseKind }), {
+    const result = await runRestartControl(controlOptions(layout, { caseKind, artifactDir: path.join(layout.home, 'artifacts', caseKind) }), {
       ...testPlatform,
       spawnGateway: (input) => { env.push(input.env); return base.spawnGateway(input); },
       runCli: (input) => { env.push(input.env); return base.runCli(input); },
@@ -1417,6 +1421,25 @@ test('copilot layout: the supervised negative holds, and the row grades PASS-can
   assert.equal('boundary' in neg.result.record.generations.replacement, false, 'a replacement that never served was never read');
   const row = rcc.gradeReturnCovenantRow([pos.result, neg.result].map(({ record, grade }) => ({ record, grade })));
   assert.equal(row.verdict, 'PASS-candidate', JSON.stringify(row.reasons));
+  // Two sessions of one folder, each with its own label.
+  const labels = JSON.parse(await readFile(path.join(pos.layout.dir, 'state', 'scripted-session-labels.json'), 'utf8'));
+  assert.equal(pos.layout, neg.layout);
+  assert.equal(Object.keys(labels).length, 2);
+  assert.equal(new Set(Object.values(labels)).size, 2);
+});
+
+test('copilot layout: a session label that is already taken stops the case before any restart, and the row is not PASS', async () => {
+  const layout = await disposableLayout({ copilot: true });
+  await writeFile(path.join(layout.dir, 'state', 'scripted-session-labels.json'), JSON.stringify({ '*': 'agent:main:another-session' }));
+  const { record, grade } = await runRestartControl(controlOptions(layout, { caseKind: 'negative-replacement-never-usable' }), testPlatform);
+  assert.match(record.authority.error, /label already in use/);
+  assert.equal(grade.verdict, 'MISSING-candidate');
+  assert.equal(grade.negativeControl.holds, false);
+  assert.equal(record.transition.requestedAtMs, undefined);
+  assert.equal(record.generations.replacement.started, false);
+  const pos = await copilotRun('positive');
+  const row = rcc.gradeReturnCovenantRow([pos.result, { record, grade }].map((entry) => ({ record: entry.record, grade: entry.grade })));
+  assert.notEqual(row.verdict, 'PASS-candidate');
 });
 
 test('copilot layout: a generation whose boundary was not proven in full is MISSING, never PASS', async () => {

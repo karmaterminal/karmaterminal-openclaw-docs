@@ -1187,7 +1187,7 @@ async function executeControl({ options, platform, plan, target, boundary, docs,
       port: target.port,
       token: target.token,
       scopes: establishScopes,
-      calls: [{ method: 'sessions.create', params: { key: sessionSlug, agentId, label: 'return-covenant restart control' } }],
+      calls: [{ method: 'sessions.create', params: { key: sessionSlug, agentId, label: `return-covenant restart control ${sessionSlug}` } }],
       timeoutMs: 15_000,
     });
     const created = establish.results[0]?.frame;

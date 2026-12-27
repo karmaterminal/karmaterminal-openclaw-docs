@@ -1,0 +1,849 @@
+{
+  "schema": "openclaw.proofs.manifest.v1",
+  "sha": "eec5f91191468cb0ad46816d7699f71ec38115a3",
+  "sha_short": "eec5f91191",
+  "capture_sha": "eec5f91191468cb0ad46816d7699f71ec38115a3",
+  "ship_sha": "eec5f91191468cb0ad46816d7699f71ec38115a3",
+  "proof_source_sha": "eec5f91191468cb0ad46816d7699f71ec38115a3",
+  "candidate_ref": "karmaterminal/openclaw codeagent/85651-upstream-1ba243c8-gates",
+  "composition": {
+    "upstream_parent": "d93c237b95c848a951276d9eb15ab9655aba41b8",
+    "integration_parent": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+    "note": "pure continuation line, no seat-only changes"
+  },
+  "packet_kind": "reviewed rows at the exact pure SHA: 4 live, of 37; the other 33 are missing; not terminal",
+  "execution_status": "REVIEWED_LIVE_ROWS_NOT_TERMINAL",
+  "acceptance_complete": false,
+  "terminal": false,
+  "index_points_here": false,
+  "execution_runtime_sha": "eec5f91191468cb0ad46816d7699f71ec38115a3",
+  "execution_runtime_provenance": "an isolated proof Gateway on emeric-nuc, built from this commit; no live seat runs it",
+  "exact_target_execution": true,
+  "exact_target_execution_rows": [
+    "R-CD-1",
+    "R-CD-2",
+    "R-CD-4",
+    "R-CW-1"
+  ],
+  "exact_product_fleet_runtime": false,
+  "harness": {
+    "commit": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+    "on_docs_main": true
+  },
+  "models": [
+    "github-copilot/claude-sonnet-5"
+  ],
+  "required_rows": [
+    "R-CD-1",
+    "R-CD-2",
+    "R-CD-3",
+    "R-CD-4",
+    "R-CD-CHAINED-DEPTH-2",
+    "R-CD-COLLECTION-ON-COLLAPSE",
+    "R-CD-MODEL-CHAINED-ALT",
+    "R-CD-MODEL-DEFAULT",
+    "R-CD-MODEL-TOKEN",
+    "R-CD-MODEL-TOOL",
+    "R-CD-RECIPIENT-AUTHORITY",
+    "R-CD-RETURN-COVENANT-AUTHORITY",
+    "R-CD-RETURN-OVERLAP",
+    "R-CD-SILENT",
+    "R-CD-TOKEN",
+    "R-CONFIG-DEFAULTS",
+    "R-CONFIG-INTERSESSION",
+    "R-CW-1",
+    "R-CW-2",
+    "R-CW-3",
+    "R-CW-4",
+    "R-CW-5",
+    "R-CW-6",
+    "R-CW-7",
+    "R-CW-DELEGATE-CHILD-LIVE",
+    "R-CW-DELEGATE-SELF-CONTINUATION",
+    "R-CW-DELEGATE-TOKEN",
+    "R-CW-MULTI",
+    "R-CW-MULTI-COLLAPSE",
+    "R-CW-TOKEN",
+    "R-OBS-1",
+    "R-OBS-2",
+    "R-OBS-STATUS",
+    "R-RC-1",
+    "R-RC-2",
+    "R-REGRESSION-TRAP-TESTS",
+    "R-TRACE-REDACTION-1121"
+  ],
+  "required_matrix": {
+    "count": 37,
+    "basis": "the matrix of PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe, unchanged",
+    "note": "The terminal matrix is not decided here."
+  },
+  "dispatch_allocation": {
+    "emeric-nuc-isolated-gateway": [
+      "R-CD-1",
+      "R-CD-2",
+      "R-CD-4",
+      "R-CW-1"
+    ],
+    "not-run-at-this-sha": [
+      "R-CD-3",
+      "R-CD-CHAINED-DEPTH-2",
+      "R-CD-COLLECTION-ON-COLLAPSE",
+      "R-CD-MODEL-CHAINED-ALT",
+      "R-CD-MODEL-DEFAULT",
+      "R-CD-MODEL-TOKEN",
+      "R-CD-MODEL-TOOL",
+      "R-CD-RECIPIENT-AUTHORITY",
+      "R-CD-RETURN-COVENANT-AUTHORITY",
+      "R-CD-RETURN-OVERLAP",
+      "R-CD-SILENT",
+      "R-CD-TOKEN",
+      "R-CONFIG-DEFAULTS",
+      "R-CONFIG-INTERSESSION",
+      "R-CW-2",
+      "R-CW-3",
+      "R-CW-4",
+      "R-CW-5",
+      "R-CW-6",
+      "R-CW-7",
+      "R-CW-DELEGATE-CHILD-LIVE",
+      "R-CW-DELEGATE-SELF-CONTINUATION",
+      "R-CW-DELEGATE-TOKEN",
+      "R-CW-MULTI",
+      "R-CW-MULTI-COLLAPSE",
+      "R-CW-TOKEN",
+      "R-OBS-1",
+      "R-OBS-2",
+      "R-OBS-STATUS",
+      "R-RC-1",
+      "R-RC-2",
+      "R-REGRESSION-TRAP-TESTS",
+      "R-TRACE-REDACTION-1121"
+    ]
+  },
+  "dispatch_allocation_note": "No bucket authorizes a run.",
+  "preflight_attachments": [
+    {
+      "attachment": "R-CW-5A",
+      "attached_to": "R-CW-5",
+      "manifest": "tools/k6-proofs/manifests/r-cw-5a-static.json",
+      "state": "missing",
+      "candidate_sha": "eec5f91191468cb0ad46816d7699f71ec38115a3"
+    },
+    {
+      "attachment": "R-CW-6A",
+      "attached_to": "R-CW-6",
+      "manifest": "tools/k6-proofs/manifests/r-cw-6a-static.json",
+      "state": "missing",
+      "candidate_sha": "eec5f91191468cb0ad46816d7699f71ec38115a3"
+    }
+  ],
+  "rollup": {
+    "total_rows": 37,
+    "pass": 3,
+    "partial": 1,
+    "thin": 0,
+    "fail": 0,
+    "honest_limit": 0,
+    "missing": 33
+  },
+  "review": {
+    "reviewer": "Cael",
+    "path": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/REVIEW.md",
+    "audit": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/AUDIT.json",
+    "source_manifest_sha256": "31e660a1db17fd505b60190a9826d7800f7b98959d97a81dc148f924f4b51b3a",
+    "source_files": 154
+  },
+  "method": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/METHOD.md",
+  "corpus": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/",
+  "generated": "2026-12-27",
+  "promotion": "none",
+  "build_string": "eec5f911: 3 pass, 1 partial, 33 missing",
+  "notes": "PROOFS/INDEX.json does not point here. Earlier corpora keep their own SHA; no verdict is carried.",
+  "rows": [
+    {
+      "row": "R-CD-1",
+      "title": "Typed continue_delegate() schedule/spawn/return.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-1.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-1/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-1/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T160040Z-r-cd-1-e8540c1d",
+      "reviewed_run": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-1/proofeec5f911/20261227T160040Z-r-cd-1-e8540c1d",
+      "traces": [
+        "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-1/proofeec5f911/20261227T160040Z-r-cd-1-e8540c1d/tempo-trace-55f675270c5a.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T160040Z-r-cd-1-e8540c1d",
+          "batch": "headeec5f911-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "The delegate was scheduled, its child ran, and its answer came back to the session that asked."
+    },
+    {
+      "row": "R-CD-2",
+      "title": "continue_delegate(mode='silent-wake') full path.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-2.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-2/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-2/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T160119Z-r-cd-2-8e872adc",
+      "reviewed_run": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-2/proofeec5f911/20261227T160119Z-r-cd-2-8e872adc",
+      "traces": [],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T160119Z-r-cd-2-8e872adc",
+          "batch": "headeec5f911-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "A silent delegate finished and woke its session, and nothing was posted to a channel. The harness did not keep this row's trace; it was fetched again afterwards and matches the receipt's fingerprints."
+    },
+    {
+      "row": "R-CD-3",
+      "title": "Stage continue_delegate(mode=post-compaction), then call request_compaction.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-3.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-3/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-3/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CD-4",
+      "title": "continue_delegate with targetSessionKey: a primed target session consumes the prompt-only delegate return and emits a nonce-bound acknowledgement; the dispatching session does not.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-4.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-4/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-4/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "partial",
+      "candidate_verdict": "PARTIAL-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T160234Z-r-cd-4-89894258",
+      "reviewed_run": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-4/proofeec5f911/20261227T160234Z-r-cd-4-89894258",
+      "traces": [
+        "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-4/proofeec5f911/20261227T160234Z-r-cd-4-89894258/tempo-trace-842310e4ac0c.json"
+      ],
+      "pending_receipts": [
+        "the target session's acknowledgment"
+      ],
+      "attempts": [
+        {
+          "run": "20261227T160234Z-r-cd-4-89894258",
+          "batch": "headeec5f911-b",
+          "exit": 99,
+          "verdict": "PARTIAL-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "The child finished and the Gateway logged a targeted delivery, but the target session never gave the required acknowledgment. The row could not show the return being used, and it does not show a routing fault."
+    },
+    {
+      "row": "R-CD-CHAINED-DEPTH-2",
+      "title": "Depth-2 delegate chain: parent→child→grandchild→return path.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-chained-depth-2.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-CHAINED-DEPTH-2/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-CHAINED-DEPTH-2/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CD-COLLECTION-ON-COLLAPSE",
+      "title": "Static validator for committed A→B→delayed-C collection-on-collapse proof receipts.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-collection-on-collapse.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-COLLECTION-ON-COLLAPSE/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-COLLECTION-ON-COLLAPSE/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CD-MODEL-CHAINED-ALT",
+      "title": "Depth-1 delegate schedules a depth-2 continue_delegate with explicit alternate model; depth-2 reports observed model/provider.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-model-chained-alt.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-MODEL-CHAINED-ALT/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-MODEL-CHAINED-ALT/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CD-MODEL-DEFAULT",
+      "title": "Default provider/model inheritance for continue_delegate tool and bracket/token forms when no override is supplied.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-model-default.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-MODEL-DEFAULT/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-MODEL-DEFAULT/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CD-MODEL-TOKEN",
+      "title": "continue_delegate bracket/token form parses and forwards model=<provider/model> to the delegate child.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-model-token.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-MODEL-TOKEN/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-MODEL-TOKEN/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CD-MODEL-TOOL",
+      "title": "continue_delegate typed tool form forwards an explicit model override to the delegate child.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-model-tool.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-MODEL-TOOL/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-MODEL-TOOL/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CD-RECIPIENT-AUTHORITY",
+      "title": "Live recipient-authority row: a targeted delegate return reaches only an authorized recipient.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-recipient-authority.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RECIPIENT-AUTHORITY/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RECIPIENT-AUTHORITY/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CD-RETURN-COVENANT-AUTHORITY",
+      "title": "Return-covenant lifecycle authority matrix.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-return-covenant-authority.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RETURN-COVENANT-AUTHORITY/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RETURN-COVENANT-AUTHORITY/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CD-RETURN-OVERLAP",
+      "title": "Offline/static validator for committed silent plus silent-wake delegate return overlap receipts in the current PROOFS corpus; proves collection/no-loss, not isolated wake causality.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-return-overlap.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RETURN-OVERLAP/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RETURN-OVERLAP/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CD-SILENT",
+      "title": "Typed continue_delegate(mode='silent') proof.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-silent.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-SILENT/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-SILENT/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CD-TOKEN",
+      "title": "Terminal [[CONTINUE_DELEGATE:...]] path from an explicitly agent-bound isolated raw-final-text parent; joins a runner-owned attempt to exactly one origin task, one token-scheduled delegate, completion, return, and Tempo topology.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-token.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-TOKEN/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-TOKEN/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CONFIG-DEFAULTS",
+      "title": "Read-only continuation config defaults via direct authenticated operator config.get RPC.",
+      "manifest": "tools/k6-proofs/manifests/r-config-defaults.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CONFIG-DEFAULTS/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CONFIG-DEFAULTS/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CONFIG-INTERSESSION",
+      "title": "Read-only continuation cross-session targeting config receipt via direct authenticated operator config.get RPC.",
+      "manifest": "tools/k6-proofs/manifests/r-config-intersession.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CONFIG-INTERSESSION/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CONFIG-INTERSESSION/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-1",
+      "title": "Typed continue_work() tool-form schedule + wake.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-1.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-1/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-1/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T160200Z-r-cw-1-7af7a04e",
+      "reviewed_run": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-1/proofeec5f911/20261227T160200Z-r-cw-1-7af7a04e",
+      "traces": [
+        "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-1/proofeec5f911/20261227T160200Z-r-cw-1-7af7a04e/tempo-trace-739abaec365d.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T160200Z-r-cw-1-7af7a04e",
+          "batch": "headeec5f911-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "A session scheduled its own later turn with `continue_work`, and that turn came."
+    },
+    {
+      "row": "R-CW-2",
+      "title": "Typed continue_work(delaySeconds=0) immediate wake proof.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-2.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-2/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-2/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-3",
+      "title": "continue_work reason telemetry/redaction partial candidate.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-3.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-3/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-3/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-4",
+      "title": "Chain depth hop counter: fires continue_work 3× in sequence, verifies hop increments from 1/200 → 3/200 in traced responses.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-4.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-4/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-4/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-5",
+      "title": "Cost-cap exhaustion uses a disposable exact-candidate typed-tool fixture; continue_work is intentionally not externally invocable through the gateway loopback.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-5.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-5/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-5/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-6",
+      "title": "The max-chain boundary uses a disposable exact-candidate runtime fixture; continue_work is intentionally not externally invocable through the gateway loopback.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-6.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-6/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-6/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-7",
+      "title": "Static validator for committed runtime traceparent propagation source/test receipts.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-7.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-7/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-7/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-DELEGATE-CHILD-LIVE",
+      "title": "Static validator for committed delegate-child self-continuation hop1/hop2 receipts.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-delegate-child-live.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-DELEGATE-CHILD-LIVE/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-DELEGATE-CHILD-LIVE/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-DELEGATE-SELF-CONTINUATION",
+      "title": "Fires continue_delegate that internally calls continue_work — proves hop-2 woke inside a delegate child session.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-delegate-self.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-DELEGATE-SELF-CONTINUATION/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-DELEGATE-SELF-CONTINUATION/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-DELEGATE-TOKEN",
+      "title": "Static validator for committed delegate child bare-token continuation receipts.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-delegate-token.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-DELEGATE-TOKEN/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-DELEGATE-TOKEN/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-MULTI",
+      "title": "Static validator for committed same-turn multi continue_work fanout/collapse receipts.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-multi.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-MULTI/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-MULTI/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-MULTI-COLLAPSE",
+      "title": "Static validator for committed synthetic stale/new continuation collapse proof receipts.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-multi-collapse.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-MULTI-COLLAPSE/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-MULTI-COLLAPSE/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-TOKEN",
+      "title": "Bracket/token CONTINUE_WORK path: lightContext subagent emits bare CONTINUE_WORK token at end-of-turn, hop-2 drives.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-token.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-TOKEN/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CW-TOKEN/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-OBS-1",
+      "title": "Session-status-card observability via the session_status tool.",
+      "manifest": "tools/k6-proofs/manifests/r-obs-1.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-OBS-1/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-OBS-1/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-OBS-2",
+      "title": "Offline/static validator for committed R-OBS-2 trace-tree/span-tree/span-count artifacts in the current PROOFS corpus.",
+      "manifest": "tools/k6-proofs/manifests/r-obs-2.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-OBS-2/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-OBS-2/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-OBS-STATUS",
+      "title": "Exact-SHA #1172 source contract: active continuation renders a line while a clean all-zero session omits it.",
+      "manifest": "tools/k6-proofs/manifests/r-obs-status.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-OBS-STATUS/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-OBS-STATUS/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-RC-1",
+      "title": "request_compaction below-threshold structured reject via disposable session/inventory-only path",
+      "manifest": "tools/k6-proofs/manifests/r-rc-1.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-RC-1/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-RC-1/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-RC-2",
+      "title": "Parent fires continue_delegate to a child that calls request_compaction.",
+      "manifest": "tools/k6-proofs/manifests/r-rc-2.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-RC-2/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-RC-2/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-REGRESSION-TRAP-TESTS",
+      "title": "Offline/static validator for committed continuation sibling-surface regression-trap test receipts in the current PROOFS corpus.",
+      "manifest": "tools/k6-proofs/manifests/r-regression-trap-tests.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-REGRESSION-TRAP-TESTS/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-REGRESSION-TRAP-TESTS/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    },
+    {
+      "row": "R-TRACE-REDACTION-1121",
+      "title": "Offline/static validator for committed #1121 trace-redaction contract evidence in the current PROOFS corpus.",
+      "manifest": "tools/k6-proofs/manifests/r-trace-redaction-1121.json",
+      "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-TRACE-REDACTION-1121/",
+      "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-TRACE-REDACTION-1121/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at eec5f911. No earlier verdict is carried."
+    }
+  ]
+}

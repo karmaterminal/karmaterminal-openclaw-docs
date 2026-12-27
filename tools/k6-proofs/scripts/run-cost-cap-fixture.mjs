@@ -25,6 +25,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import process from 'node:process';
 import { resolveCandidateNodeBin } from './lib/candidate-executables.mjs';
+import { generateCandidateSources } from './lib/candidate-generated-sources.mjs';
 import {
   candidateVitestEnv,
   runCandidateVitestSuite,
@@ -880,6 +881,7 @@ function runVerifiedCandidateWorktree({ sourceDir, candidateSha, artifactDir, ca
     const afterInstall = assertCandidateWorktreeIntegrity(worktreeDir, candidateSha, 'proof execution after install');
     const tsxExecutable = resolveCandidateLocalExecutable(worktreeDir, 'tsx');
     const vitestExecutable = resolveCandidateLocalExecutable(worktreeDir, 'vitest');
+    const generatedSources = generateCandidateSources(worktreeDir, { env: candidateVitestEnv() });
     const matrixRun = run(process.execPath, [tsxExecutable, '--eval', matrixEval(cap)], { cwd: worktreeDir });
     const matrix = matrixRun.ok ? parseLastJson(matrixRun.stdout, 'boundary matrix') : null;
     assertReservedPathAbsent(worktreeDir, '.r-cw-5-reports');
@@ -893,6 +895,7 @@ function runVerifiedCandidateWorktree({ sourceDir, candidateSha, artifactDir, ca
       dispatchSuite,
       toolSurface,
       dependency: {
+        generatedSources,
         packageManager: packageManager.packageManager,
         pnpmVersion: packageManager.pnpmVersion,
         pnpmIntegritySha512: packageManager.pnpmIntegritySha512,

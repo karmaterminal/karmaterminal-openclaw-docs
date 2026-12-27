@@ -23,6 +23,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import process from 'node:process';
+import { generateCandidateSources } from './lib/candidate-generated-sources.mjs';
 import { readPnpmEnvDocumentPins, splitPnpmLockfile } from './lib/pnpm-lockfile-documents.mjs';
 
 const DEFAULT_MAX_CHAIN_LENGTH = 3;
@@ -685,7 +686,9 @@ function runDisposableToolSurface({ sourceDir, candidateSha, artifactDir, maxCha
       worktreeDir,
       candidateBeforeInstall.candidatePackageManager,
     );
+    const generatedSources = generateCandidateSources(worktreeDir);
     const candidateRuntime = {
+      generatedSources,
       candidateWorktreeHead: candidateBeforeInstall.head,
       candidateLockfileSha256: candidateBeforeInstall.candidateLockfileSha256,
       candidateLockfileLayout: verifiedDependencies.dependencyProvenance.candidateLockfileLayout,

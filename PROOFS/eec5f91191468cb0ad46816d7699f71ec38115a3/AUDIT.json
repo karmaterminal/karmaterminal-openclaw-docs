@@ -1,0 +1,67 @@
+{
+  "product": "eec5f91191468cb0ad46816d7699f71ec38115a3",
+  "harness": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+  "manifestSha256": "31e660a1db17fd505b60190a9826d7800f7b98959d97a81dc148f924f4b51b3a",
+  "verifiedFiles": 154,
+  "recoveredTraceSha256": "d989abf442d8c1d569288afc39e7c0332325851598a4d51d1d5b16a466fedccf",
+  "rows": {
+    "R-CD-1": {
+      "runId": "20261227T160040Z-r-cd-1-e8540c1d",
+      "startedAt": "2026-12-27T16:00:40Z",
+      "verdict": "PASS-candidate",
+      "manifestAndScenarioExact": true,
+      "traceId": "55f675270c5a85bce86f8e6c80a2c498",
+      "chainId": "5c83a976-a485-4717-b85f-961d46bcef80",
+      "recoveredTraceScope": null,
+      "modelAttributes": [
+        {}
+      ]
+    },
+    "R-CD-2": {
+      "runId": "20261227T160119Z-r-cd-2-8e872adc",
+      "startedAt": "2026-12-27T16:01:19Z",
+      "verdict": "PASS-candidate",
+      "manifestAndScenarioExact": true,
+      "traceId": "83893a925068aa31987d9bd6d8937f40",
+      "chainId": "8bce709c-19e4-4333-8034-c7ff6099c518",
+      "recoveredTraceScope": "raw trace joined by authoritative trace/chain fingerprints; nonce/run acquisition remains signed producer evidence",
+      "modelAttributes": [
+        {
+          "openclaw.provider": "github-copilot",
+          "openclaw.model": "claude-sonnet-5"
+        },
+        {
+          "openclaw.provider": "github-copilot",
+          "openclaw.model": "claude-sonnet-5"
+        },
+        {
+          "openclaw.provider": "github-copilot",
+          "openclaw.model": "claude-sonnet-5"
+        }
+      ]
+    },
+    "R-CW-1": {
+      "runId": "20261227T160200Z-r-cw-1-7af7a04e",
+      "startedAt": "2026-12-27T16:02:00Z",
+      "verdict": "PASS-candidate",
+      "manifestAndScenarioExact": true,
+      "traceId": "739abaec365d2206127aec60af01cbda",
+      "chainId": "62498653-525e-4aae-8b4c-263855cab4a4",
+      "recoveredTraceScope": null,
+      "modelAttributes": []
+    },
+    "R-CD-4": {
+      "runId": "20261227T160234Z-r-cd-4-89894258",
+      "startedAt": "2026-12-27T16:02:34Z",
+      "verdict": "PARTIAL-candidate",
+      "manifestAndScenarioExact": true,
+      "traceId": "842310e4ac0c8952585c9c9e2f2b7ef8",
+      "chainId": "7d2938fa-5e00-4185-89e5-f6dc6e638921",
+      "recoveredTraceScope": null,
+      "modelAttributes": [
+        {}
+      ]
+    }
+  },
+  "signatureVerification": "Not independently recomputed; retained producer authentication attestations"
+}

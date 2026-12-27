@@ -6,7 +6,7 @@
 | `R-CW-5/`, `R-CW-6/` `proof3a09ae4c/<time>-fixture/` | the fixture's public receipts, copied byte for byte. `preflight-gate.json` is the row's grade |
 | `R-CD-RECIPIENT-AUTHORITY/`, `R-CD-RETURN-COVENANT-AUTHORITY/` | the public receipts of both attempts, copied byte for byte. `grade.txt` is the runner's own final grade |
 | `<row>/EVIDENCE.md` | the row's result, its runs and what they show |
-| `REVIEW.md`, `AUDIT.json` | Cael's review and his per-row checks. Two chat message IDs in `AUDIT.json` are replaced by `left out` |
+| `REVIEW.md`, `AUDIT.json` | Cael's review and his per-row checks |
 | `R-CD-MODEL-TOOL/ADDENDUM.md` | how that row's trace was found after the harness missed it |
 | `SHA256SUMS` | checksums of every file under `*/proof3a09ae4c/` (`sha256sum -c SHA256SUMS` in this directory) |
 

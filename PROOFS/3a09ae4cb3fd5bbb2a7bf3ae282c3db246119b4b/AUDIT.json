@@ -387,7 +387,6 @@
       "canonicalFoldForbidden": true,
       "reviewAddendum": {
         "decision": "manual PASS-candidate acceptance after anchored 16/16 replay",
-        "decisionMessageId": "left out",
         "binding": {
           "candidateSha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
           "runtimeBuildSha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
@@ -414,7 +413,8 @@
             "available": false,
             "reason": "offline inspection of preserved public artifacts; no gateway, Tempo query or re-fire occurred."
           }
-        ]
+        ],
+        "acceptedAt": "2026-12-27T20:44:19.699Z"
       },
       "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
     },
@@ -715,9 +715,9 @@
   },
   "CW3": {
     "manualAcceptance": true,
-    "messageId": "left out",
     "originalPartialUnchanged": true,
-    "nonceFingerprintIndependentlyRecomputed": false
+    "nonceFingerprintIndependentlyRecomputed": false,
+    "acceptedAt": "2026-12-27T20:44:19.699Z"
   },
   "authorityDisposition": {
     "recipientAuthority": "PASS-candidate accepted for new rra-86849fd122f58fe5 attempt; prior 11/13 MISSING unchanged.",

@@ -9,7 +9,8 @@
 4. A failed row ran again only after its cause was known and the harness or the test workspace was fixed. Both runs
    are kept.
 5. Cael checked all 982 source files against their checksums and judged every row from its receipts, without running
-   anything.
+   anything. He first accepted `R-CD-MODEL-DEFAULT` as a pass and then corrected it to partial, because its manifest
+   also requires the bracket form. His first review is kept unchanged beside the correction.
 
 Harness commits: `9902888932a86543a103e86c0e2a9e268687d501` for the first runs (docs#651) and
 `349ba0bd3984cf0153ff2246e93ef4bdfc6d5a3c` for the second runs (docs#653). Neither was on docs `main` at the time.

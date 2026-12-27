@@ -160,8 +160,8 @@
   ],
   "rollup": {
     "total_rows": 37,
-    "pass": 21,
-    "partial": 0,
+    "pass": 20,
+    "partial": 1,
     "thin": 0,
     "fail": 0,
     "honest_limit": 1,
@@ -172,13 +172,15 @@
     "path": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/REVIEW.md",
     "audit": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/AUDIT.json",
     "source_manifest_sha256": "e0a038bf9ef9287ce66edb73afd5ef30ccb48fe5f4e25d884c55a6ebb9a97a5f",
-    "source_files": 982
+    "source_files": 982,
+    "correction": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/CORRECTION-MODEL-DEFAULT.md",
+    "corrected_audit": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/AUDIT-CORRECTED.json"
   },
   "method": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/METHOD.md",
   "corpus": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/",
   "generated": "2026-12-27",
   "promotion": "none",
-  "build_string": "695f9e87: 21 pass, 1 honest limit, 15 missing",
+  "build_string": "695f9e87: 20 pass, 1 partial, 1 honest limit, 15 missing",
   "notes": "PROOFS/INDEX.json does not point here. Earlier corpora keep their own SHA; no verdict is carried.",
   "rows": [
     {
@@ -410,9 +412,9 @@
       "evidence_doc": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CD-MODEL-DEFAULT/EVIDENCE.md",
       "manifest": "tools/k6-proofs/manifests/r-cd-model-default.json",
       "owner": "isolated proof Gateway on emeric-nuc",
-      "state": "pass",
-      "candidate_verdict": "PASS-candidate",
-      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "state": "partial",
+      "candidate_verdict": "PARTIAL-candidate",
+      "verdict_authority": "Cael, independent receipt review and its correction, 27 December 2026 (CORRECTION-MODEL-DEFAULT.md, AUDIT-CORRECTED.json)",
       "review_status": "reviewed",
       "fired": true,
       "exact_target_execution": true,
@@ -422,7 +424,9 @@
       "traces": [
         "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CD-MODEL-DEFAULT/proof695f9e87/20261226T231548Z-r-cd-model-default-3d05c1fd/tempo-trace-c9e49d0f9090.json"
       ],
-      "pending_receipts": [],
+      "pending_receipts": [
+        "bracket form without a model override"
+      ],
       "attempts": [
         {
           "run": "20261226T231548Z-r-cd-model-default-3d05c1fd",
@@ -432,7 +436,7 @@
           "selected": true
         }
       ],
-      "summary": "Accepted on its own receipts at the exact product SHA."
+      "summary": "Only the typed form ran; its delegate inherited the parent's model. The manifest also requires the bracket form without a model, which has no receipt."
     },
     {
       "row": "R-CD-MODEL-TOKEN",

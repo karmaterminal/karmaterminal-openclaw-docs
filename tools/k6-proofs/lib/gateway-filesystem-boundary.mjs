@@ -49,12 +49,15 @@ const PROBE_TIMEOUT_MS = 60_000;
 /**
  * Arguments: the place for the new root, the working folder, uid, gid, the full paths of unshare and
  * setpriv, then `<kind> <source> <target>` for each thing shown, then `--` and the command. Every path
- * is an argument, never part of the text. The caller's PATH is put back before Node starts.
+ * is an argument, never part of the text. Its first step is to see that it is in a user namespace of its
+ * own: run as root without one, the mounts below would change the host. The caller's PATH is put back before Node starts.
  */
 const SCRIPT = `set -eu
 place=$1 cwd=$2 uid=$3 gid=$4 unshare=$5 setpriv=$6; shift 6
 given_path=$PATH; PATH=/usr/bin:/usr/sbin:/bin:/sbin
-step=root; trap 'echo "gateway-boundary: failed at $step" >&2' EXIT
+step=namespace; trap 'echo "gateway-boundary: failed at $step" >&2' EXIT
+read -r inner outer count < /proc/self/uid_map; [ "$inner $outer $count" = "0 $uid 1" ]
+step=root
 mount -t tmpfs -o mode=0755,size=16m,nosuid,nodev tmpfs "$place"
 while [ "$1" != -- ]; do
   kind=$1 from=$2 to=$place$3; step="show-$1"; shift 3

@@ -352,11 +352,11 @@ test('without its tools, or with a kernel that refuses, the control refuses befo
       rmSync(path.join(dir, 'unshare'));
       writeFileSync(path.join(dir, 'unshare'), '#!/bin/sh\necho "unshare: Operation not permitted" >&2\nexit 1\n', { mode: 0o755 });
     }, 'gateway-boundary-unproven', /probeReadsProofFolder/u],
-    // It runs the command and leaves the namespaces out: the first mount fails.
+    // It runs the command and leaves the namespaces out: the script stops before it mounts anything.
     ['an unshare that makes no namespace', (dir) => {
       rmSync(path.join(dir, 'unshare'));
       writeFileSync(path.join(dir, 'unshare'), '#!/bin/sh\nwhile [ "${1#--}" != "$1" ]; do shift; done\nexec "$@"\n', { mode: 0o755 });
-    }, 'gateway-boundary-unproven', /setup:root/u],
+    }, 'gateway-boundary-unproven', /setup:namespace/u],
   ]) {
     const at = await seat(t);
     const { calls, run } = controlRun(at, { platform: withTools(at, change) });

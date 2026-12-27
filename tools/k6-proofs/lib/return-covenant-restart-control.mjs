@@ -14,6 +14,7 @@ import {
   sealSignedObserverReceipt,
   validateSignedObserverReceiptIntegrity,
 } from './signed-observer-receipt.mjs';
+import { boundaryProven } from './recipient-authority-row.mjs';
 
 export const RCC_ROW = 'R-CD-RETURN-COVENANT-AUTHORITY';
 export const RCC_SCHEMA = 'openclaw.k6.return-covenant-restart-control.v1';
@@ -181,7 +182,7 @@ export const PROOF_GW_UNIT_PATTERN = /^openclaw-proof-comp-([0-9a-f]{8})$/u;
 /**
  * The isolated Gateway folders a control may own. Each layout is exact: one root under $HOME, one
  * folder name, one unit name, one setup receipt. The caller names the layout; nothing is guessed.
- * - comp: composite-launcher.sh, receipts/identity.json. The default, and all the restart control takes.
+ * - comp: composite-launcher.sh, receipts/identity.json. The default.
  * - copilot: the proof Gateway signed in with GitHub Copilot (proof-gw.sh with
  *   ROOT=$HOME/proof-gw-129388), receipts/setup.json. That Gateway runs with HOME=<folder>/home, so a
  *   control must too, and its setup receipt names the one stage directory it was set up for.
@@ -215,6 +216,11 @@ export const DISPOSABLE_LAYOUTS = Object.freeze({
     }),
   }),
 });
+/** The folder's own name picks its layout. Every check of that layout is then exact. */
+export function disposableLayoutFor(proofGwDir) {
+  const { comp, copilot } = DISPOSABLE_LAYOUTS;
+  return typeof proofGwDir === 'string' && proofGwDir.split('/').at(-1).startsWith(`${copilot.prefix}-`) ? copilot : comp;
+}
 export const DEFAULT_PLAN = Object.freeze({
   sampleIntervalMs: 500,
   preTriggerSamples: 4,
@@ -821,6 +827,16 @@ export function gradeRestartControl(record) {
     }
   } else if (finiteTime(old.readyAtMs)) {
     partial('branch-precondition-unrecorded', 'the old generation\'s supervisor hints were not read from /proc');
+  }
+
+  // A Gateway with a home of its own runs inside the filesystem boundary (lib/gateway-filesystem-boundary.mjs).
+  // Every generation that came up must have been seen inside it; without that there is nothing to judge.
+  if (disposableLayoutFor(record?.target?.proofGwDirName).ownHome) {
+    for (const [name, generation] of [['old', old], ['replacement', replacement]]) {
+      if (finiteTime(generation.readyAtMs) && !boundaryProven(generation.boundary)) {
+        missing('gateway-boundary-unproven', `the ${name} generation was not proven to run inside its filesystem boundary`);
+      }
+    }
   }
 
   const established = authority.epochSha256;

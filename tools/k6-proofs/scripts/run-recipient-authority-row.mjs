@@ -86,7 +86,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { canonicalJson } from '../lib/canonical-json.mjs';
 import { checkGatewayBoundary, confinedCommand, planGatewayBoundary, proveGatewayBoundary } from '../lib/gateway-filesystem-boundary.mjs';
-import { DISPOSABLE_LAYOUTS, evaluateDisposableTarget, sha256 } from '../lib/return-covenant-restart-control.mjs';
+import { disposableLayoutFor, evaluateDisposableTarget, sha256 } from '../lib/return-covenant-restart-control.mjs';
 import { sealSignedObserverReceipt, validateSignedObserverReceiptIntegrity } from '../lib/signed-observer-receipt.mjs';
 import {
   RRA_BOUNDARY_CHECKS,
@@ -500,12 +500,6 @@ function readObserverKey(file, proofGwDir, refuse) {
     refuse('observer-key-unreadable', 'the observer key file cannot be read');
     return null;
   }
-}
-
-/** The folder's own name picks its layout. Every check of that layout is then exact. */
-export function disposableLayoutFor(proofGwDir) {
-  const copilot = typeof proofGwDir === 'string' && path.basename(proofGwDir).startsWith(`${DISPOSABLE_LAYOUTS.copilot.prefix}-`);
-  return copilot ? DISPOSABLE_LAYOUTS.copilot : DISPOSABLE_LAYOUTS.comp;
 }
 
 function isolatedEnv(target, platform) {

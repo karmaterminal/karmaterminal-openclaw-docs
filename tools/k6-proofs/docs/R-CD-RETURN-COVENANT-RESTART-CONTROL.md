@@ -314,9 +314,12 @@ Fleet seats do not take it: they are systemd-supervised.
 ## How it runs
 
 1. **Guard.** Before starting anything, it refuses a target unless all of these hold:
-   - the target is `$HOME/proof-gw/comp-<sha8>` with no symlinked path;
-   - `receipts/identity.json` names `openclaw-proof-comp-<sha8>` and the candidate as
-     `composite_runtime_C`;
+   - the target is `$HOME/proof-gw/comp-<sha8>` with no symlinked path, or the proof Gateway signed
+     in with GitHub Copilot, `$HOME/proof-gw-129388/copilot-<sha8>` (see
+     [The Copilot proof Gateway](#the-copilot-proof-gateway));
+   - its setup receipt names its own unit and the candidate: `receipts/identity.json` with
+     `openclaw-proof-comp-<sha8>` and `composite_runtime_C`, or `receipts/setup.json` with
+     `openclaw-proof-copilot-<sha8>` and `commit`;
    - `openclaw.json` is mode 0600, binds loopback with its own token and carries no channels;
    - the port is neither 18789 nor the port in `~/.openclaw/openclaw.json`, and nothing listens on
      it;
@@ -365,6 +368,46 @@ Fleet seats do not take it: they are systemd-supervised.
    (`hmac-sha256-proof-observer-key-v1`), and writes raw logs and frames to
    `<artifact-dir>.private` (mode 0700, never published). The receipt names the case and its
    `kind`.
+
+## The Copilot proof Gateway
+
+`$HOME/proof-gw-129388/copilot-<sha8>` is the Gateway the other live rows run on. The control takes it
+too, once its unit is stopped. The folder's name picks the layout; every check of that layout is then
+exact. Four things differ from a `comp-<sha8>` target:
+
+- **Its own home.** Both generations and the `restart-handoff consume` command run with
+  `HOME=<folder>/home`, never the seat's.
+- **The filesystem boundary.** They also run inside the boundary the recipient-authority control uses
+  (`lib/gateway-filesystem-boundary.mjs`). The control plans it and tries it with a probe before it
+  starts anything, and there is no way to run without it: a host that doesn't hold it is refused.
+- **It is part of the grade.** Each generation that comes up is read through `/proc`, and its record
+  lists every check. The old one is read before the control sends its first request; the replacement
+  after the window is over, so that the read can't leave a gap in the matrix. One check that isn't true
+  makes the case MISSING (`gateway-boundary-unproven`). The negative's replacement never serves, so it
+  has no such list.
+- **The two row cases only.** The update-respawn controls are refused (`case-not-for-layout`).
+
+Neither case asks a model anything.
+
+```bash
+SHA=<candidate 40-hex>; DOCS=<this checkout's 40-hex>
+P=$HOME/proof-gw-129388/copilot-${SHA:0:8}               # set up and stopped
+STAGE=$(jq -er .stage_dir "$P/receipts/setup.json")
+OUT=$HOME/proof-runs/RCC-${SHA:0:8}; mkdir "$OUT"
+(umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$OUT.key")
+RCC=tools/k6-proofs/scripts/run-return-covenant-restart-control.mjs
+for CASE in positive negative-replacement-never-usable; do
+  node $RCC --proof-gw-dir "$P" --stage-dir "$STAGE" --candidate-sha "$SHA" --docs-sha "$DOCS" \
+    --case "$CASE" --artifact-dir "$OUT/$CASE" --observer-key-file "$OUT.key"
+done
+node $RCC --observer-key-file "$OUT.key" \
+  --grade-row "$OUT/positive/observer-receipt.json" \
+  --grade-row "$OUT/negative-replacement-never-usable/observer-receipt.json"
+```
+
+`--node` may name a wrapper that adds a flag to Node (a seat that needs `--no-opt`, for example); both
+generations and the product's command then start through it. The control exits 0 whenever a case ran,
+whatever its verdict, and 2 when it refused the target. Read the verdict from the receipts and `--grade-row`.
 
 ## Receipts and grading
 

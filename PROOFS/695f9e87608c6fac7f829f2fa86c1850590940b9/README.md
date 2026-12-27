@@ -4,14 +4,15 @@ Product: **`695f9e87608c6fac7f829f2fa86c1850590940b9`**, the pure continuation l
 [openclaw/openclaw#129388](https://github.com/openclaw/openclaw/pull/129388). No seat-only change is in it.
 
 **22 live rows ran at this exact commit and were reviewed: 21 pass, and one is an honest limit.**
-**The other 15 rows of the 37-row matrix have not run at this commit.** So this is not a complete corpus, and
+**Three more rows ran without a Gateway: one source check passes, and two fixtures are partial by their own rules.**
+**The other 12 rows of the 37-row matrix have not run at this commit.** So this is not a complete corpus, and
 `PROOFS/INDEX.json` does not point here.
 
 | | |
 | --- | --- |
 | Runtime | an isolated Gateway built from this commit. No live seat runs it |
 | Models | `github-copilot/claude-sonnet-5`, and `github-copilot/claude-haiku-4.5` where a row needs a second one |
-| Reviewer | Cael, who ran none of the rows: [`REVIEW.md`](REVIEW.md) and [`AUDIT.json`](AUDIT.json), then for one row [`CORRECTION-MODEL-DEFAULT.md`](CORRECTION-MODEL-DEFAULT.md) with [`AUDIT-CORRECTED.json`](AUDIT-CORRECTED.json), and last [`DEFAULT-BOTH-LEGS-ACCEPTANCE.md`](DEFAULT-BOTH-LEGS-ACCEPTANCE.md) |
+| Reviewer | Cael, who ran none of the rows: [`REVIEW.md`](REVIEW.md) and [`AUDIT.json`](AUDIT.json), then for one row [`CORRECTION-MODEL-DEFAULT.md`](CORRECTION-MODEL-DEFAULT.md) with [`AUDIT-CORRECTED.json`](AUDIT-CORRECTED.json), and last [`DEFAULT-BOTH-LEGS-ACCEPTANCE.md`](DEFAULT-BOTH-LEGS-ACCEPTANCE.md) and [`CW56-PARTIAL-ACCEPTANCE.md`](CW56-PARTIAL-ACCEPTANCE.md) |
 | Machine-readable | [`proofs-manifest.json`](proofs-manifest.json) |
 
 ## Rows that ran
@@ -51,6 +52,19 @@ Product: **`695f9e87608c6fac7f829f2fa86c1850590940b9`**, the pure continuation l
   leftover file. In the fifth, `R-CD-3`, the model wrote an unusable summary and the product correctly compacted
   nothing. The first runs are kept, and each `EVIDENCE.md` says what happened.
 
+## Rows that ran without a Gateway
+
+| row | result | what ran |
+| --- | --- | --- |
+| [`R-OBS-STATUS`](R-OBS-STATUS/EVIDENCE.md) | pass | the product's own function for the status line, read from its source |
+| [`R-CW-5`](R-CW-5/EVIDENCE.md) | partial | the cost cap, in the product's own code and tests |
+| [`R-CW-6`](R-CW-6/EVIDENCE.md) | partial | the chain length limit, in the product's own code and tests |
+
+- **`R-OBS-STATUS`** shows that the line appears for an active continuation and is left out for a clean session. It is
+  not a check of a running Gateway.
+- **`R-CW-5` and `R-CW-6`** passed everything they check. Their manifests cap them at partial, because no Gateway runs
+  and the preflight receipts `R-CW-5A` and `R-CW-6A` are missing.
+
 ## Rows that have not run at this commit
 
 | row | how it runs |
@@ -59,15 +73,12 @@ Product: **`695f9e87608c6fac7f829f2fa86c1850590940b9`**, the pure continuation l
 | [`R-CD-RECIPIENT-AUTHORITY`](R-CD-RECIPIENT-AUTHORITY/EVIDENCE.md) | live, but needs a runner of its own |
 | [`R-CD-RETURN-COVENANT-AUTHORITY`](R-CD-RETURN-COVENANT-AUTHORITY/EVIDENCE.md) | live, but needs a runner of its own |
 | [`R-CD-RETURN-OVERLAP`](R-CD-RETURN-OVERLAP/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
-| [`R-CW-5`](R-CW-5/EVIDENCE.md) | needs a runner of its own; PARTIAL-candidate at most by its manifest |
-| [`R-CW-6`](R-CW-6/EVIDENCE.md) | needs a runner of its own; PARTIAL-candidate at most by its manifest |
 | [`R-CW-7`](R-CW-7/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
 | [`R-CW-DELEGATE-CHILD-LIVE`](R-CW-DELEGATE-CHILD-LIVE/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
 | [`R-CW-DELEGATE-TOKEN`](R-CW-DELEGATE-TOKEN/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
 | [`R-CW-MULTI`](R-CW-MULTI/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
 | [`R-CW-MULTI-COLLAPSE`](R-CW-MULTI-COLLAPSE/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
 | [`R-OBS-2`](R-OBS-2/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
-| [`R-OBS-STATUS`](R-OBS-STATUS/EVIDENCE.md) | source contract: reads the product source, no Gateway |
 | [`R-REGRESSION-TRAP-TESTS`](R-REGRESSION-TRAP-TESTS/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
 | [`R-TRACE-REDACTION-1121`](R-TRACE-REDACTION-1121/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
 

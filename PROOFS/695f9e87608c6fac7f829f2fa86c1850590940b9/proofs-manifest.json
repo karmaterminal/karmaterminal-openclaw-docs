@@ -11,7 +11,7 @@
     "integration_parent": "b7e29d5a48b8c115c6e2560dbfb3d9966f5e326e",
     "note": "pure continuation line, no seat-only changes"
   },
-  "packet_kind": "reviewed live rows at the exact pure SHA: 22 of 37; the other 15 are missing; not terminal",
+  "packet_kind": "reviewed rows at the exact pure SHA: 22 live and 3 without a Gateway, of 37; the other 12 are missing; not terminal",
   "execution_status": "REVIEWED_LIVE_ROWS_NOT_TERMINAL",
   "acceptance_complete": false,
   "terminal": false,
@@ -37,9 +37,12 @@
     "R-CW-2",
     "R-CW-3",
     "R-CW-4",
+    "R-CW-5",
+    "R-CW-6",
     "R-CW-DELEGATE-SELF-CONTINUATION",
     "R-CW-TOKEN",
     "R-OBS-1",
+    "R-OBS-STATUS",
     "R-RC-1",
     "R-RC-2"
   ],
@@ -48,8 +51,10 @@
     "first_attempts": "9902888932a86543a103e86c0e2a9e268687d501",
     "second_attempts": "349ba0bd3984cf0153ff2246e93ef4bdfc6d5a3c",
     "on_docs_main": false,
-    "note": "docs#651, docs#653 and docs#657",
-    "bracket_form": "291a385521e4c00316029d4289d7c97943dad306"
+    "note": "docs#651, docs#653, docs#657 and docs#659",
+    "bracket_form": "291a385521e4c00316029d4289d7c97943dad306",
+    "source_check": "35decc5deab8dd306c1ad836ee5a42e3ba850ee5",
+    "fixtures": "d0f178ed47643a4418cc91943c478ea4be8d8c59"
   },
   "models": [
     "github-copilot/claude-sonnet-5",
@@ -129,17 +134,19 @@
       "R-CD-RECIPIENT-AUTHORITY",
       "R-CD-RETURN-COVENANT-AUTHORITY",
       "R-CD-RETURN-OVERLAP",
-      "R-CW-5",
-      "R-CW-6",
       "R-CW-7",
       "R-CW-DELEGATE-CHILD-LIVE",
       "R-CW-DELEGATE-TOKEN",
       "R-CW-MULTI",
       "R-CW-MULTI-COLLAPSE",
       "R-OBS-2",
-      "R-OBS-STATUS",
       "R-REGRESSION-TRAP-TESTS",
       "R-TRACE-REDACTION-1121"
+    ],
+    "no-gateway": [
+      "R-CW-5",
+      "R-CW-6",
+      "R-OBS-STATUS"
     ]
   },
   "dispatch_allocation_note": "No bucket authorizes a run.",
@@ -161,12 +168,12 @@
   ],
   "rollup": {
     "total_rows": 37,
-    "pass": 21,
-    "partial": 0,
+    "pass": 22,
+    "partial": 2,
     "thin": 0,
     "fail": 0,
     "honest_limit": 1,
-    "missing": 15
+    "missing": 12
   },
   "review": {
     "reviewer": "Cael",
@@ -176,13 +183,14 @@
     "source_files": 982,
     "correction": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/CORRECTION-MODEL-DEFAULT.md",
     "corrected_audit": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/AUDIT-CORRECTED.json",
-    "both_forms_acceptance": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/DEFAULT-BOTH-LEGS-ACCEPTANCE.md"
+    "both_forms_acceptance": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/DEFAULT-BOTH-LEGS-ACCEPTANCE.md",
+    "fixture_acceptance": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/CW56-PARTIAL-ACCEPTANCE.md"
   },
   "method": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/METHOD.md",
   "corpus": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/",
   "generated": "2026-12-27",
   "promotion": "none",
-  "build_string": "695f9e87: 21 pass, 1 honest limit, 15 missing",
+  "build_string": "695f9e87: 22 pass, 2 partial, 1 honest limit, 12 missing",
   "notes": "PROOFS/INDEX.json does not point here. Earlier corpora keep their own SHA; no verdict is carried.",
   "rows": [
     {
@@ -826,16 +834,38 @@
       "dir": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CW-5/",
       "evidence_doc": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CW-5/EVIDENCE.md",
       "manifest": "tools/k6-proofs/manifests/r-cw-5.json",
-      "owner": "unallocated",
-      "state": "missing",
-      "candidate_verdict": null,
-      "review_status": "not-run-at-this-sha",
-      "fired": false,
-      "exact_target_execution": false,
+      "owner": "disposable checkout on emeric-nuc",
+      "state": "partial",
+      "candidate_verdict": "PARTIAL-candidate",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
       "pending_receipts": [
-        "a run at this SHA"
+        "R-CW-5A preflight at this SHA",
+        "a run through a live Gateway"
       ],
-      "summary": "Not run at 695f9e87: needs a runner of its own; PARTIAL-candidate at most by its manifest. No earlier verdict is carried."
+      "summary": "The fixture passed every check of the cost cap in the product's own code. Partial by its manifest: no Gateway runs, and the R-CW-5A preflight is missing.",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026: partial by the manifest cap (CW56-PARTIAL-ACCEPTANCE.md)",
+      "harness_sha": "d0f178ed47643a4418cc91943c478ea4be8d8c59",
+      "run_id": "20261227T014030Z-fixture",
+      "reviewed_run": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CW-5/proof695f9e87/20261227T014030Z-fixture",
+      "traces": [],
+      "attempts": [
+        {
+          "run": "20261227T013042Z-fixture",
+          "batch": "fixture-1",
+          "exit": 1,
+          "verdict": "FAIL-fixture",
+          "selected": false
+        },
+        {
+          "run": "20261227T014030Z-fixture",
+          "batch": "fixture-2",
+          "exit": 0,
+          "verdict": "PARTIAL-candidate",
+          "selected": true
+        }
+      ]
     },
     {
       "row": "R-CW-6",
@@ -843,16 +873,38 @@
       "dir": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CW-6/",
       "evidence_doc": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CW-6/EVIDENCE.md",
       "manifest": "tools/k6-proofs/manifests/r-cw-6.json",
-      "owner": "unallocated",
-      "state": "missing",
-      "candidate_verdict": null,
-      "review_status": "not-run-at-this-sha",
-      "fired": false,
-      "exact_target_execution": false,
+      "owner": "disposable checkout on emeric-nuc",
+      "state": "partial",
+      "candidate_verdict": "PARTIAL-candidate",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
       "pending_receipts": [
-        "a run at this SHA"
+        "R-CW-6A preflight at this SHA",
+        "a run through a live Gateway"
       ],
-      "summary": "Not run at 695f9e87: needs a runner of its own; PARTIAL-candidate at most by its manifest. No earlier verdict is carried."
+      "summary": "The fixture passed every check of the chain length limit in the product's own code. Partial by its manifest: no Gateway runs, and the R-CW-6A preflight is missing.",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026: partial by the manifest cap (CW56-PARTIAL-ACCEPTANCE.md)",
+      "harness_sha": "d0f178ed47643a4418cc91943c478ea4be8d8c59",
+      "run_id": "20261227T014249Z-fixture",
+      "reviewed_run": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CW-6/proof695f9e87/20261227T014249Z-fixture",
+      "traces": [],
+      "attempts": [
+        {
+          "run": "20261227T013145Z-fixture",
+          "batch": "fixture-1",
+          "exit": 1,
+          "verdict": "FAIL-fixture",
+          "selected": false
+        },
+        {
+          "run": "20261227T014249Z-fixture",
+          "batch": "fixture-2",
+          "exit": 0,
+          "verdict": "PARTIAL-candidate",
+          "selected": true
+        }
+      ]
     },
     {
       "row": "R-CW-7",
@@ -1060,16 +1112,28 @@
       "dir": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/R-OBS-STATUS/",
       "evidence_doc": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/R-OBS-STATUS/EVIDENCE.md",
       "manifest": "tools/k6-proofs/manifests/r-obs-status.json",
-      "owner": "unallocated",
-      "state": "missing",
-      "candidate_verdict": null,
-      "review_status": "not-run-at-this-sha",
-      "fired": false,
-      "exact_target_execution": false,
-      "pending_receipts": [
-        "a run at this SHA"
-      ],
-      "summary": "Not run at 695f9e87: source contract: reads the product source, no Gateway. No earlier verdict is carried."
+      "owner": "offline on silas",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "pending_receipts": [],
+      "summary": "Accepted as a source check at the exact product SHA. No Gateway was involved.",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026: exact-source formatter contract, not a live or Gateway status proof",
+      "harness_sha": "35decc5deab8dd306c1ad836ee5a42e3ba850ee5",
+      "run_id": "20261227T013415Z-r-obs-status-b0819234",
+      "reviewed_run": "PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9/R-OBS-STATUS/proof695f9e87/20261227T013415Z-r-obs-status-b0819234",
+      "traces": [],
+      "attempts": [
+        {
+          "run": "20261227T013415Z-r-obs-status-b0819234",
+          "batch": "obs-status",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ]
     },
     {
       "row": "R-RC-1",

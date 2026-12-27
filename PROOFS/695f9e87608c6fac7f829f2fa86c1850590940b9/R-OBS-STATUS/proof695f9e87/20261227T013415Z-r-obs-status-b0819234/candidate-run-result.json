@@ -1,0 +1,65 @@
+{
+  "schema": "openclaw.k6.candidate-run-result.v1",
+  "candidateOnly": true,
+  "foldRequiresReview": true,
+  "canonicalFoldForbidden": true,
+  "candidate": {
+    "sha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+    "docsRef": "35decc5deab8dd306c1ad836ee5a42e3ba850ee5"
+  },
+  "harness": {
+    "docsRef": "35decc5deab8dd306c1ad836ee5a42e3ba850ee5",
+    "repository": "karmaterminal/karmaterminal-openclaw-docs",
+    "manifestPath": "tools/k6-proofs/manifests/r-obs-status.json",
+    "manifestSha256": "e8a5a251da940b6cda25c92d2f8e9cdf87f98cf7de99573edc5fa5381cdc1367",
+    "scenarioPath": "tools/k6-proofs/scenarios/r-obs-status.js",
+    "scenarioSha256": "87e3cf023a3876d47ae3f2092457331eaea89769fa419f99228230d78eac7d6c",
+    "manifestArtifact": "row-manifest.json",
+    "scenarioArtifact": "row-scenario.js"
+  },
+  "run": {
+    "id": "20261227T013415Z-r-obs-status-b0819234",
+    "rowId": "R-OBS-STATUS",
+    "seat": "silas-offline",
+    "scenario": "r-obs-status",
+    "executionKind": "row-list-runner",
+    "executionMode": "offline-only"
+  },
+  "result": {
+    "outcome": "PASS-candidate",
+    "outcomeSource": "summary-file",
+    "effectiveExitCode": 0,
+    "behaviorProof": false
+  },
+  "observability": {
+    "traceStatus": "not-applicable",
+    "traceCaptured": false,
+    "correlationReceiptPresent": false
+  },
+  "review": {
+    "status": "ready-for-human-review",
+    "pendingReceipts": [],
+    "complete": true
+  },
+  "artifacts": {
+    "manifest": "row-manifest.json",
+    "scenario": "row-scenario.js",
+    "runnerMetadata": "runner-metadata.json",
+    "runResult": "run-result.json",
+    "files": [
+      "evidence-lines.log",
+      "evidence-redaction.json",
+      "evidence.jsonl",
+      "gateway-journal-capture.json",
+      "gateway-journal-redaction.json",
+      "gateway-journal.log",
+      "r-obs-status-summary.json",
+      "row-manifest.json",
+      "row-scenario.js",
+      "run-result.json",
+      "runner-metadata.json"
+    ],
+    "tempoTraceJson": null,
+    "correlationReceipt": null
+  }
+}

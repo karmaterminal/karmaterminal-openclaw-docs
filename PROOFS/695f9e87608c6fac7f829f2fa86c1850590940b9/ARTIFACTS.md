@@ -3,6 +3,7 @@
 | path | what |
 | --- | --- |
 | `<row>/proof695f9e87/<run>/` | the harness's public files of that run, copied byte for byte |
+| `R-CW-5/`, `R-CW-6/` `proof695f9e87/<time>-fixture/` | the fixture's public receipts, copied byte for byte. `preflight-gate.json` is the row's grade |
 | `<row>/EVIDENCE.md` | the row's result, its runs and what they show |
 | `REVIEW.md`, `AUDIT.json` | Cael's review and his per-row checks |
 | `SHA256SUMS` | checksums of every file under `*/proof695f9e87/` (`sha256sum -c SHA256SUMS` in this directory) |

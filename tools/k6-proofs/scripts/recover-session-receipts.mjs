@@ -4,7 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { continueWorkChain, tokenWorkHops } from '../lib/continue-work-chain.mjs';
 import { toolReceiptsFromHistory } from '../lib/sentinel-binding.mjs';
-import { toolCallTarget, unwrapToolResult } from '../lib/tool-call-identity.mjs';
+import { callTargetById, toolCallTarget, unwrapToolResult } from '../lib/tool-call-identity.mjs';
 
 function usage() {
   console.error(`Usage: node tools/k6-proofs/scripts/recover-session-receipts.mjs \\
@@ -86,9 +86,10 @@ function toolCalls(message) {
 
 // A toolResult row's answer for `toolName`: its own JSON, or the tool's JSON inside
 // Tool Search's { tool, result } envelope (lib/tool-call-identity.mjs, #129388 H1).
+// A row with neither is read on the call its toolCallId names in `messages`.
 // A row of another tool, or an unreadable one, answers nothing.
-function toolResultObject(message, toolName) {
-  return unwrapToolResult(message, toolName).payload;
+function toolResultObject(messages, message, toolName) {
+  return unwrapToolResult(message, toolName, callTargetById(messages, message?.toolCallId)).payload;
 }
 
 function receipt(name, required, status, extra = {}) {
@@ -99,13 +100,13 @@ export function evaluate(row, nonce, messages) {
   const allText = messages.map(messageText).join('\n');
   const cwToolCalls = messages.flatMap(toolCalls).filter((c) => c.name === 'continue_work');
   const scheduledToolResults = messages
-    .map((message) => toolResultObject(message, 'continue_work'))
+    .map((message) => toolResultObject(messages, message, 'continue_work'))
     .filter((obj) => obj && obj.status === 'scheduled');
 
   if (row === 'R-CONFIG-DEFAULTS') {
     const configToolCalls = messages.flatMap(toolCalls).filter((c) => c.name === 'gateway');
     const configToolResults = messages
-      .map((message) => toolResultObject(message, 'gateway'))
+      .map((message) => toolResultObject(messages, message, 'gateway'))
       .filter((obj) => obj?.ok === true && obj?.result?.path === 'agents.defaults.continuation');
     const sentinel = String(allText).match(new RegExp('CONFIG-DEFAULTS ' + nonce + ' ENABLED (true|false) MAXCHAIN (\\d+) MAXDELEGATES (\\d+) COSTCAP (\\d+)'));
     return [

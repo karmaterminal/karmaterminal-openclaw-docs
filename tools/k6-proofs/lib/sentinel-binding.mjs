@@ -151,12 +151,13 @@ export function callsTool(message, toolName) {
     message.content.some((part) => isToolCallOf(part, toolName));
 }
 
-/** The nonce-bound calls of `toolName` in one assistant row: [{ id, args }]. */
+/** The nonce-bound calls of `toolName` in one assistant row: [{ id, args, target }]. */
 export function boundToolCalls(message, { toolName, argField, needle }) {
   if (role(message) !== 'assistant' || !Array.isArray(message.content) || !needle) return [];
   return message.content
     .filter((part) => isRecord(part) && typeof part.id === 'string' && part.id && isToolCallOf(part, toolName))
-    .map((part) => ({ id: part.id, args: toolCallTarget(part).args }))
+    .map((part) => ({ part, target: toolCallTarget(part) }))
+    .map(({ part, target }) => ({ id: part.id, args: target.args, target }))
     .filter((call) => typeof call.args[argField] === 'string' && call.args[argField].includes(needle));
 }
 
@@ -164,14 +165,15 @@ export function boundToolCalls(message, { toolName, argField, needle }) {
  * The structured answer a toolResult row gives for a call of `toolName`: the
  * tool's own JSON, read through Tool Search's { tool, result } envelope when
  * the row is the dispatcher's (lib/tool-call-identity.mjs unwrapToolResult).
- * Null when the row is unreadable for that tool.
+ * `call` is the target of the call its toolCallId names; a dispatcher row with
+ * no envelope is read on it. Null when the row is unreadable for that tool.
  */
-export function toolResultPayload(message, toolName) {
-  return unwrapToolResult(message, toolName).payload;
+export function toolResultPayload(message, toolName, call = null) {
+  return unwrapToolResult(message, toolName, call).payload;
 }
 
 function receiptFor(call, message, toolName, extra) {
-  const { payload, dispatched, reason } = unwrapToolResult(message, toolName);
+  const { payload, dispatched, reason } = unwrapToolResult(message, toolName, call.target);
   return {
     toolCallId: call.id,
     status: typeof payload?.status === 'string' ? payload.status : null,

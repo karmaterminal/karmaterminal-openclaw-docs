@@ -46,7 +46,7 @@ function shellQuote(value) {
  * @param {(harness: {proofsDir: string}) => Promise<void>} [options.beforeCommit]
  *   edit the harness checkout before it is committed as the approved docs ref
  */
-export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict = 'PASS-candidate', tempo, beforeCommit = null }) {
+export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict = 'PASS-candidate', tempo, beforeCommit = null, routineLauncher = false, tokenBudget, launcherArgs = [], expectBudgetRefusal = false, modelBinding = {} }) {
   const root = await mkdtemp(path.join(tmpdir(), 'row-runner-fixture-'));
   const bin = path.join(root, 'bin');
   const out = path.join(root, 'out');
@@ -76,7 +76,7 @@ export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict
     await writeExecutable(path.join(bin, 'openclaw'), '#!/bin/sh\nprintf \'%s\\n\' \'{"enabled":true,"maxChainLength":3,"maxDelegatesPerTurn":3,"costCapTokens":3}\'\n');
     await writeExecutable(path.join(bin, 'hostname'), `#!/bin/sh\nprintf '%s\\n' ${SEAT}\n`);
     await writeExecutable(path.join(bin, 'journalctl'), '#!/bin/sh\ncase " $* " in *" --show-cursor "*) printf \'%s\\n\' \'-- cursor: row-runner-fixture\' ;; esac\n');
-    await writeExecutable(path.join(bin, 'k6'), `#!/bin/sh\nif [ "\${1:-}" = version ]; then printf '%s\\n' 'k6 v2.0.0'; exit 0; fi\ncat ${shellQuote(k6Output)}\n`);
+    await writeExecutable(path.join(bin, 'k6'), `#!/bin/sh\nif [ "\${1:-}" = version ]; then printf '%s\\n' 'k6 v2.0.0'; exit 0; fi\nprintf '%s\\n%s\\n' "\${OPENCLAW_ALT_MODEL:-}" "\${OPENCLAW_EXPECTED_MODEL:-}" > ${shellQuote(path.join(root, 'k6-model-env.txt'))}\ncat ${shellQuote(k6Output)}\n`);
     const env = { ...process.env };
     // An ambient isolated-gateway service name would make the collector query a
     // different service than the fixture's seat convention.
@@ -97,11 +97,33 @@ export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict
       OPENCLAW_SESSION_KEY: 'agent:main:row-runner-fixture',
       OPENCLAW_SEAT_NAME: SEAT,
     });
+    delete env.OPENCLAW_PROOFS_TOKEN_BUDGET;
+    delete env.OPENCLAW_ALT_MODEL;
+    delete env.OPENCLAW_EXPECTED_MODEL;
+    if (tokenBudget !== undefined) env.OPENCLAW_PROOFS_TOKEN_BUDGET = tokenBudget;
     let result;
+    let command = 'bash';
+    let args = ['scripts/run-proofs.sh', '--live', '--docs-ref', harness.docsRef, '--out-dir', out, rowId, RUNNER_CANDIDATE_SHA];
+    if (routineLauncher) {
+      // The launcher, not the fixture environment, must supply the runner's build stamp.
+      delete env.OPENCLAW_RUNTIME_BUILD_SHA;
+      const bindingFile = path.join(root, 'binding.json');
+      await writeFile(bindingFile, JSON.stringify({
+        candidateSha: RUNNER_CANDIDATE_SHA, runtimeSha: RUNNER_CANDIDATE_SHA,
+        docsSha: harness.docsRef, gatewayWs: env.OPENCLAW_GATEWAY_WS,
+        unit: env.OPENCLAW_GATEWAY_UNIT, seat: SEAT,
+        session: 'agent:main:proof-disposable-runner-fixture', rows: [rowId],
+        requiredDepth: 2, expectedDepth: 5,
+        ...modelBinding,
+      }));
+      await chmod(out, 0o700);
+      command = process.execPath;
+      args = ['scripts/run-routine-proof.mjs', '--binding', bindingFile, '--out-dir', out, '--execute', ...launcherArgs];
+    }
     try {
       const { stdout, stderr } = await run(
-        'bash',
-        ['scripts/run-proofs.sh', '--live', '--docs-ref', harness.docsRef, '--out-dir', out, rowId, RUNNER_CANDIDATE_SHA],
+        command,
+        args,
         { cwd: path.join(harness.checkout, 'tools/k6-proofs'), env, timeout: 90_000, maxBuffer: 16 * 1024 * 1024 },
       );
       result = { code: 0, stdout, stderr };
@@ -109,8 +131,15 @@ export async function runRowThroughRunner(repoRoot, { rowId, evidence, vuVerdict
       if (typeof error.code !== 'number') throw error;
       result = { code: error.code, stdout: error.stdout, stderr: error.stderr };
     }
-    const runBase = path.join(out, RUNNER_CANDIDATE_SHA, rowId, SEAT);
+    const runBase = path.join(out, ...(routineLauncher ? ['rows'] : []), RUNNER_CANDIDATE_SHA, rowId, SEAT);
     const runIds = await readdir(runBase).catch(() => []);
+    if (expectBudgetRefusal) {
+      if (result.code !== 80 || runIds.length !== 0) {
+        throw new Error(`expected budget refusal before rows, got ${result.code}/${runIds.length}\n${result.stdout}\n${result.stderr}`);
+      }
+      return { result, budgetReceipt: JSON.parse(await readFile(path.join(out, 'rows/token-budget-receipt.json'), 'utf8')),
+        cleanup: () => rm(root, { recursive: true, force: true }) };
+    }
     if (runIds.length !== 1) {
       throw new Error(`expected one ${rowId} run directory, found ${runIds.length}\n${result.stdout}\n${result.stderr}`);
     }

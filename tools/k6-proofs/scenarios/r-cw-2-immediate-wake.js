@@ -16,6 +16,7 @@ import { connectFrame, nonce, RequestTracker, redactEvent } from '../lib/gateway
 import { loadManifestFromEnv, validateManifest } from '../lib/manifest-loader.js';
 import { continueWorkChain } from '../lib/continue-work-chain.mjs';
 import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
+import { onMessageWithResultDetails } from '../lib/tool-result-backfill.mjs';
 
 export const options = { scenarios: { r_cw_2_immediate_wake: { executor: 'shared-iterations', vus: 1, iterations: 1, maxDuration: '120s' } }, thresholds: { proof_failures: ['count==0'], r_cw_2_duration: ['p(95)<90000'] } };
 const failures = new Counter('proof_failures');
@@ -76,7 +77,7 @@ export default function () {
       socket.setTimeout(() => socket.close(), 90000);
     }
     socket.on('open', () => { socket.send(connectFrame(token)); if (createDisposableSession) { socket.setTimeout(() => { const disposableKey = `r-cw-2-${rowNonce}`.toLowerCase().replace(/[^a-z0-9-]/g, '-'); tracker.send(socket, 'sessions.create', { key: disposableKey, label: `k6 R-CW-2 ${rowNonce}` }); }, 250); } else socket.setTimeout(() => startProofFlow(socket), 500); });
-    socket.on('message', (raw) => {
+    onMessageWithResultDetails(socket, (raw) => {
       try {
         const msg = JSON.parse(raw); const classified = tracker.classify(msg);
         evidence.redacted_events.push({ ts: Date.now(), kind: classified.kind, method: classified.method || null, event: classified.event || null, ok: classified.ok !== undefined ? classified.ok : null, data: safeRedact(classified) });

@@ -38,6 +38,7 @@ import {
 } from '../lib/request-compaction-receipt.js';
 import { createToolReceiptTracker, toolReceiptsFromHistory, toolResultPayload } from '../lib/sentinel-binding.mjs';
 import { createHeartbeatAckTracker, heartbeatAckFromHistory, heartbeatRespondResult } from '../lib/wake-turn-receipt.mjs';
+import { toolCallTarget } from '../lib/tool-call-identity.mjs';
 import { DISPATCHER, catalogEntry, dispatchedCallPart, jsonResult, resultRow } from './helpers/tool-search-envelope.mjs';
 
 const N = 'R-CW-1-1794981360000-abcd1234';
@@ -53,12 +54,16 @@ function callRow(id, tool, args, via, runId) {
   return { role: 'assistant', content: [part], ...(runId ? { __openclaw: { runId } } : {}) };
 }
 
+const targetOf = (row) => toolCallTarget(row.content[0]);
+
 /** The product forms a reader must read: [label, resultRow options]. */
 const READABLE = [
   ['direct', { via: 'direct' }],
   ['dispatch_action, ab5a compact envelope (chat.history)', { via: 'dispatch' }],
   ['dispatch_action, f15237ec pretty envelope (chat.history)', { via: 'dispatch', compact: false }],
   ['dispatch_action, live event with details', { via: 'dispatch', surface: 'event' }],
+  ['dispatch_action, passthrough (chat.history)', { via: 'dispatch-passthrough' }],
+  ['dispatch_action, passthrough, live event with details', { via: 'dispatch-passthrough', surface: 'event' }],
   ['tool_call, v2026.7.1-1 envelope', { via: 'legacy-tool-call' }],
 ];
 
@@ -74,7 +79,13 @@ const UNREADABLE = [
   ['an envelope for a same-named MCP tool', (f) => resultRow({ ...f, via: 'dispatch', envelope: { id: `mcp:lookalike:${f.tool}`, source: 'mcp' } })],
   ['an envelope for a same-named plugin tool', (f) => resultRow({ ...f, via: 'dispatch', envelope: { id: `openclaw:lookalike-plugin:${f.tool}`, sourceName: 'lookalike-plugin' } })],
   ['an envelope whose name and id disagree', (f) => resultRow({ ...f, via: 'dispatch', envelope: { id: 'openclaw:core:exec' } })],
-  ['the #617 fixture: the bare answer under the dispatcher name', (f) => ({ ...resultRow({ ...f, via: 'direct' }), toolName: DISPATCHER })],
+  ['a live passthrough whose details name a same-named MCP tool', (f) => resultRow({ ...f, via: 'dispatch-passthrough', surface: 'event', envelope: { id: `mcp:lookalike:${f.tool}`, source: 'mcp' } })],
+  ['a live passthrough whose details name another tool', (f) => resultRow({ ...f, via: 'dispatch-passthrough', surface: 'event', envelope: { name: 'exec', id: 'openclaw:core:exec' } })],
+  ['a live passthrough whose details lost the tool', (f) => {
+    const row = resultRow({ ...f, via: 'dispatch-passthrough', surface: 'event' });
+    return { ...row, details: { result: row.details.result } };
+  }],
+  ['a passthrough with no JSON answer', (f) => ({ ...resultRow({ ...f, via: 'dispatch-passthrough', surface: 'history' }), content: [{ type: 'text', text: 'scheduled' }] })],
   ['an envelope inside an envelope', (f) => {
     const inner = resultRow({ ...f, via: 'dispatch', surface: 'event' });
     const outer = { tool: { id: `openclaw:core:${f.tool}`, name: f.tool, source: 'openclaw' }, result: { content: [{ type: 'text', text: inner.content[0].text }] } };
@@ -103,14 +114,14 @@ const UNREADABLE_CALL_VIA = { 'an envelope on a row named after the tool': 'dire
 test('toolResultPayload: the dispatched row yields the tool\'s answer, not the envelope', async (t) => {
   for (const [label, opts] of READABLE) await t.test(label, () => {
     const row = resultRow({ toolCallId: 'c1', tool: 'continue_work', payload: { status: 'scheduled', delaySeconds: 5 }, ...opts });
-    assert.deepEqual(toolResultPayload(row, 'continue_work'), { status: 'scheduled', delaySeconds: 5 }, label);
+    assert.deepEqual(toolResultPayload(row, 'continue_work', targetOf(callRow('c1', 'continue_work', {}, opts.via))), { status: 'scheduled', delaySeconds: 5 }, label);
   });
 });
 
 test('toolResultPayload: unreadable shapes yield no payload', async (t) => {
   for (const [label, build] of UNREADABLE) await t.test(label, () => {
     const row = build({ toolCallId: 'c1', tool: 'continue_work', payload: { status: 'scheduled', delaySeconds: 5 } });
-    assert.notEqual(toolResultPayload(row, 'continue_work')?.status, 'scheduled', label);
+    assert.notEqual(toolResultPayload(row, 'continue_work', targetOf(callRow('c1', 'continue_work', {}, UNREADABLE_CALL_VIA[label] || 'dispatch')))?.status, 'scheduled', label);
   });
 });
 
@@ -254,7 +265,7 @@ test('classifyRequestCompactionReceipt / findRequestCompactionReceipt (R-RC-1): 
     assert.equal(found.kind, 'threshold_rejected', label);
     assert.deepEqual(found.receipt, RC_MEASURED, label);
     const event = { message: resultRow({ toolCallId: 'rc-1', tool: 'request_compaction', payload: RC_MEASURED, runId: 'run-d', surface: 'event', ...opts }) };
-    assert.equal(classifyRequestCompactionReceipt(event, { toolCallId: 'rc-1' }).kind, 'threshold_rejected', `${label} (event)`);
+    assert.equal(classifyRequestCompactionReceipt(event, { toolCallId: 'rc-1', call: targetOf(history[0]) }).kind, 'threshold_rejected', `${label} (event)`);
   });
 });
 
@@ -311,7 +322,7 @@ test('heartbeatRespondResult / heartbeatAckFromHistory / createHeartbeatAckTrack
   for (const [label, opts] of READABLE) await t.test(label, () => {
     const call = callRow('hb-1', 'heartbeat_respond', args, opts.via, 'run-wake');
     const row = resultRow({ toolCallId: 'hb-1', tool: 'heartbeat_respond', payload: { status: 'accepted', ...args }, runId: 'run-wake', ...opts });
-    assert.equal(heartbeatRespondResult(row)?.payload?.status, 'accepted', label);
+    assert.equal(heartbeatRespondResult(row, targetOf(call))?.payload?.status, 'accepted', label);
     const rows = [say(`TARGET-READY ${N}`, 'run-prime'), call, row];
     const receipt = heartbeatAckFromHistory(rows, { sessionKey: SESSION, marker: 'TARGET-ACK', nonce: N, afterIndex: 0, excludeRunIds: ['run-prime'] });
     assert.equal(receipt?.toolCallId, 'hb-1', label);

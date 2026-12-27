@@ -46,6 +46,7 @@ import { closeSocketAfterDelay } from '../lib/socket-close.js';
 import { createHeartbeatAckTracker, messageRunId } from '../lib/wake-turn-receipt.mjs';
 import { createChildObserver, createPreflightGate, failClosedVerdict, reconcileChildIdentity } from '../lib/child-observer.mjs';
 import { createToolReceiptTracker, toolReceiptsFromHistory } from '../lib/sentinel-binding.mjs';
+import { onMessageWithToolResults } from '../lib/tool-result-backfill.mjs';
 import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
 
 export const options = {
@@ -397,7 +398,7 @@ export default function () {
       socket.setTimeout(() => { if (gate.timeout(10000)) socket.close(); }, 10000);
     });
 
-    socket.on('message', (raw) => {
+    onMessageWithToolResults(socket, (raw) => {
       try {
         const msg = JSON.parse(raw);
         const preflight = gate.observe(msg);

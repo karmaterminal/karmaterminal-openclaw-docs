@@ -1,4 +1,4 @@
-import { isToolSearchDispatcherName, toolCallTarget, unwrapToolResult } from './tool-call-identity.mjs';
+import { callTargetById, isToolSearchDispatcherName, toolCallTarget, unwrapToolResult } from './tool-call-identity.mjs';
 import { hasExactSentinelText } from './wake-turn-receipt.mjs';
 function isRecord(value) {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -47,13 +47,14 @@ export function requestCompactionToolCallIdForNonce(messages, rowNonce) {
  * That is a row named request_compaction, or a Tool Search dispatcher row
  * (named dispatch_action) whose { tool, result } envelope names the OpenClaw
  * request_compaction, or, given the bound call's `toolCallId`, the dispatcher's
- * row for exactly that call, read through the same envelope (#129388 H1). The
+ * row for exactly that call, read through the same envelope (#129388 H1), or on
+ * `call`, that call's target, when the row carries no envelope. The
  * receipt is the tool's own answer, never the dispatcher's envelope.
  */
-export function classifyRequestCompactionReceipt(eventPayload, { toolCallId = null } = {}) {
+export function classifyRequestCompactionReceipt(eventPayload, { toolCallId = null, call = null } = {}) {
   const message = eventPayload?.message || eventPayload?.payload?.message || eventPayload;
   if (!isRecord(message) || message.role !== 'toolResult') return { kind: 'unrelated' };
-  const read = unwrapToolResult(message, 'request_compaction');
+  const read = unwrapToolResult(message, 'request_compaction', toolCallId && message.toolCallId === toolCallId ? call : null);
   const dispatcherRow = isToolSearchDispatcherName(message.toolName);
   const boundDispatcherRow = dispatcherRow && Boolean(toolCallId) && message.toolCallId === toolCallId;
   const namedDispatcherRow = dispatcherRow && read.payload !== null;
@@ -88,8 +89,9 @@ export function findRequestCompactionReceipt(messages, { rowNonce, toolCallId } 
   const expectedToolCallId = toolCallId || requestCompactionToolCallIdForNonce(items, rowNonce);
   if (!expectedToolCallId) return { kind: 'missing' };
 
+  const call = callTargetById(items, expectedToolCallId);
   for (let index = items.length - 1; index >= 0; index -= 1) {
-    const result = classifyRequestCompactionReceipt(items[index], { toolCallId: expectedToolCallId });
+    const result = classifyRequestCompactionReceipt(items[index], { toolCallId: expectedToolCallId, call });
     if (result.kind === 'unrelated' || result.toolCallId !== expectedToolCallId) continue;
     return { ...result, nonceBound: true };
   }
@@ -260,9 +262,10 @@ export function childReportAfterReceipt(messages, { rowNonce } = {}) {
   if (typeof rowNonce !== 'string' || !rowNonce) return none;
   const toolCallId = requestCompactionToolCallIdForNonce(items, rowNonce);
   if (!toolCallId) return none;
+  const call = callTargetById(items, toolCallId);
   let resultIndex = -1;
   for (let i = 0; i < items.length; i += 1) {
-    const result = classifyRequestCompactionReceipt(items[i], { toolCallId });
+    const result = classifyRequestCompactionReceipt(items[i], { toolCallId, call });
     if (result.kind !== 'unrelated' && result.toolCallId === toolCallId) { resultIndex = i; break; }
   }
   if (resultIndex < 0) return none;
@@ -301,11 +304,12 @@ export function childPostCompactionReport(messages, { rowNonce } = {}) {
   const toolCallId = requestCompactionToolCallIdForNonce(items, rowNonce);
   if (!toolCallId) return { index: -1 };
   const runOf = (m) => (typeof m?.__openclaw?.runId === 'string' && m.__openclaw.runId) || null;
+  const call = callTargetById(items, toolCallId);
   let callRun = null;
   let resultIndex = -1;
   items.forEach((m, i) => {
     if (m?.role === 'assistant' && Array.isArray(m.content) && m.content.some((p) => p?.type === 'toolCall' && p.id === toolCallId)) callRun = runOf(m);
-    const result = classifyRequestCompactionReceipt(m, { toolCallId });
+    const result = classifyRequestCompactionReceipt(m, { toolCallId, call });
     if (resultIndex < 0 && result.kind !== 'unrelated' && result.toolCallId === toolCallId &&
         RC2_ACCEPTED_STATUSES.includes(result.receipt?.status)) resultIndex = i;
   });

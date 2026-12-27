@@ -53,6 +53,7 @@ import {
 import { createChildObserver, createPreflightGate, failClosedVerdict, reconcileChildIdentity } from '../lib/child-observer.mjs';
 
 import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
+import { onMessageWithResultDetails } from '../lib/tool-result-backfill.mjs';
 export const options = {
   scenarios: {
     r_rc_2_delegate_request_compaction: {
@@ -312,7 +313,7 @@ export default function () {
       socket.setTimeout(() => { if (gate.timeout(10000)) socket.close(); }, 10000);
     });
 
-    socket.on('message', (raw) => {
+    onMessageWithResultDetails(socket, (raw) => {
       try {
         const msg = JSON.parse(raw);
         const preflight = gate.observe(msg);

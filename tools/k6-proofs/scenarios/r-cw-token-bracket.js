@@ -52,6 +52,7 @@ import { loadManifestFromEnv, validateManifest } from '../lib/manifest-loader.js
 import { gatewayLifecycleRunId } from '../lib/gateway-lifecycle.js';
 import { tokenWorkHops } from '../lib/continue-work-chain.mjs';
 import { createToolReceiptTracker, eventSessionKey, requesterCallTexts, tokenReplyFromHistory, toolReceiptsFromHistory } from '../lib/sentinel-binding.mjs';
+import { onMessageWithToolResults } from '../lib/tool-result-backfill.mjs';
 import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
 
 export const options = {
@@ -338,7 +339,7 @@ export default function () {
       }
     });
 
-    socket.on('message', (raw) => {
+    onMessageWithToolResults(socket, (raw) => {
       try {
         const msg = JSON.parse(raw);
         const classified = tracker.classify(msg);

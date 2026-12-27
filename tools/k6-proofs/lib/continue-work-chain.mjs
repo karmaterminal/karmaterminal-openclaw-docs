@@ -53,12 +53,12 @@ function turnEnd(messages, from) {
   return messages.length;
 }
 
-function scheduledResultIndex(messages, toolCallId, from, end) {
+function scheduledResultIndex(messages, call, from, end) {
   for (let i = from + 1; i < end; i += 1) {
     const m = messages[i];
-    if (role(m) !== 'toolresult' || m.toolCallId !== toolCallId) continue;
+    if (role(m) !== 'toolresult' || m.toolCallId !== call.id) continue;
     if (m.isError === true) return -1;
-    return toolResultPayload(m, 'continue_work')?.status === 'scheduled' ? i : -1;
+    return toolResultPayload(m, 'continue_work', call.target)?.status === 'scheduled' ? i : -1;
   }
   return -1;
 }
@@ -97,15 +97,15 @@ export function continueWorkChain(messages, { nonce, scheduledMarkers = [], done
   for (let h = 0; h < scheduledMarkers.length; h += 1) {
     const end = turnEnd(list, windowStart);
     let callIndex = -1;
-    let toolCallId = null;
+    let hopCall = null;
     for (let i = windowStart + 1; i < end && callIndex < 0; i += 1) {
       const [call] = boundToolCalls(list[i], { toolName: 'continue_work', argField: 'reason', needle: nonce });
-      if (call) { callIndex = i; toolCallId = call.id; }
+      if (call) { callIndex = i; hopCall = call; }
     }
     const hop = { callIndex, resultIndex: -1, sentinelIndex: -1, wakeIndex: -1 };
     hops.push(hop);
     if (callIndex < 0) return out(`hop ${h + 1}: no nonce-bound continue_work call in its turn`);
-    hop.resultIndex = scheduledResultIndex(list, toolCallId, callIndex, end);
+    hop.resultIndex = scheduledResultIndex(list, hopCall, callIndex, end);
     if (hop.resultIndex < 0) return out(`hop ${h + 1}: the continue_work result is not "scheduled"`);
     hop.sentinelIndex = sentinelIndex(list, scheduledMarkers[h], nonce, hop.resultIndex, end);
     if (hop.sentinelIndex < 0) return out(`hop ${h + 1}: ${scheduledMarkers[h]} is not in the turn after the scheduled result`);

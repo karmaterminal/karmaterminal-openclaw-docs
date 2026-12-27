@@ -229,7 +229,7 @@ async function normalizeFromRunDir(runDir) {
   const candidate = files.includes('candidate-run-result.json')
     ? await readOptionalJson(path.join(runDir, 'candidate-run-result.json'))
     : null;
-  await consumeRunReadiness(runDir, metadata, process.env.OPENCLAW_GATEWAY_TOKEN);
+  const readinessReceipt = await consumeRunReadiness(runDir, metadata, process.env.OPENCLAW_GATEWAY_TOKEN);
   const evidenceRows = files.includes('evidence.jsonl') ? await readEvidenceJsonl(path.join(runDir, 'evidence.jsonl')) : [];
   const summaryName = pickSummaryFile(files);
   const summary = summaryName ? await readJson(path.join(runDir, summaryName)) : {};
@@ -302,7 +302,7 @@ async function normalizeFromRunDir(runDir) {
     },
     receipts: withTraceFindings(receiptRowsFrom({ result: {}, manifest, runResult }).map((receipt) => ({
       ...receipt,
-      status: receipt.status === 'unknown' ? receiptStatusFromEvidence(receipt.name, evidenceRows, true) : receipt.status,
+      status: receipt.status === 'unknown' ? receiptStatusFromEvidence(receipt.name, evidenceRows, Boolean(readinessReceipt)) : receipt.status,
     })), traceFindings),
     failureClass: proofFailures > 0
       ? 'threshold'

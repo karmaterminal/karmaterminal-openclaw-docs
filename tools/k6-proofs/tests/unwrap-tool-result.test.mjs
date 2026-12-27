@@ -6,8 +6,8 @@
 // wrapped and capped), src/plugins/tool-metadata.ts:56-71 (core vs plugin sourceName).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { unwrapToolResult } from '../lib/tool-call-identity.mjs';
-import { DISPATCHER, dispatchedResult, jsonResult, resultRow } from './helpers/tool-search-envelope.mjs';
+import { toolCallTarget, unwrapToolResult } from '../lib/tool-call-identity.mjs';
+import { DISPATCHER, dispatchedCallPart, dispatchedResult, jsonResult, resultRow } from './helpers/tool-search-envelope.mjs';
 
 const ANSWER = { status: 'scheduled', delaySeconds: 5 };
 const row = (fields) => resultRow({ toolCallId: 'c1', tool: 'continue_work', payload: ANSWER, ...fields });
@@ -50,6 +50,13 @@ test('a failed inner result: details carry the failure kind beside the envelope;
   assert.deepEqual(unwrapToolResult(wrapped, 'continue_work').payload, answer);
 });
 
+test('a passed-through answer says whether the envelope or the call id identified its tool (openclaw#211665)', () => {
+  const live = unwrapToolResult(row({ via: 'dispatch-passthrough', surface: 'event' }), 'continue_work');
+  const history = unwrapToolResult(row({ via: 'dispatch-passthrough' }), 'continue_work', toolCallTarget(dispatchedCallPart('c1', 'continue_work', {})));
+  assert.equal(live.identity, 'envelope'); assert.equal(history.identity, 'call-id');
+  assert.deepEqual(live.payload, history.payload); assert.equal(live.dispatched && history.dispatched, true);
+});
+
 test('every unreadable shape names why', () => {
   const env = (overrides) => row({ via: 'dispatch', envelope: overrides });
   const text = (value) => ({ ...row({ via: 'dispatch' }), content: [{ type: 'text', text: JSON.stringify(value) }] });
@@ -59,7 +66,10 @@ test('every unreadable shape names why', () => {
     ['the result row is named exec, not continue_work', { ...row({}), toolName: 'exec' }, 'continue_work'],
     ['the result carries no JSON object', { ...row({}), content: [{ type: 'text', text: 'scheduled' }] }, 'continue_work'],
     ['a direct result row carries a Tool Search envelope', { ...row({ via: 'dispatch' }), toolName: 'continue_work' }, 'continue_work'],
-    ['the dispatcher result carries no { tool, result } envelope', { ...row({}), toolName: DISPATCHER }, 'continue_work'],
+    ['the dispatcher result carries half an envelope', text({ result: { content: [] } }), 'continue_work'],
+    ['the result carries no envelope and no dispatched call of continue_work was given for it', row({ via: 'dispatch-passthrough' }), 'continue_work'],
+    ['the dispatcher details are not a { tool, result } envelope', { ...row({}), toolName: DISPATCHER, details: { tool: {} } }, 'continue_work'],
+    ['the envelope tool id "mcp:lookalike:continue_work" is not openclaw:core:continue_work', row({ via: 'dispatch-passthrough', surface: 'event', envelope: { id: 'mcp:lookalike:continue_work', source: 'mcp' } }), 'continue_work'],
     ['the envelope names tool "sessions_spawn", not continue_work', env({ name: 'sessions_spawn', id: 'openclaw:core:sessions_spawn' }), 'continue_work'],
     ['the envelope tool id "mcp:lookalike:continue_work" is not openclaw:core:continue_work', env({ id: 'mcp:lookalike:continue_work', source: 'mcp' }), 'continue_work'],
     ['the envelope tool id "openclaw:lookalike-plugin:continue_work" is not openclaw:core:continue_work', env({ id: 'openclaw:lookalike-plugin:continue_work' }), 'continue_work'],

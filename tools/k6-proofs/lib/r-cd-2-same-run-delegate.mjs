@@ -27,8 +27,8 @@ function toolNameMatches(name) {
 
 // The tool's own status, through Tool Search's { tool, result } envelope when
 // the row is the dispatcher's (#129388 H1). An unreadable row has none.
-function resultStatus(message) {
-  const status = unwrapToolResult(message, TOOL).payload?.status;
+function resultStatus(message, call) {
+  const status = unwrapToolResult(message, TOOL, call).payload?.status;
   return typeof status === 'string' ? status : null;
 }
 
@@ -39,7 +39,7 @@ function resultStatus(message) {
  * another status, otherwise null.
  */
 export function createSameRunDelegateTracker({ acceptedRunId, nonce }) {
-  const calls = new Set();
+  const calls = new Map();
   return {
     observe(eventData) {
       if (!acceptedRunId || !nonce || !isRecord(eventData)) return null;
@@ -54,13 +54,13 @@ export function createSameRunDelegateTracker({ acceptedRunId, nonce }) {
           const target = toolCallTarget(part);
           if (!target || !toolNameMatches(target.name)) continue;
           const task = target.args.task;
-          if (typeof task === 'string' && task.includes(nonce)) calls.add(part.id);
+          if (typeof task === 'string' && task.includes(nonce)) calls.set(part.id, target);
         }
         return null;
       }
       if (role === 'toolresult' && typeof message.toolCallId === 'string' && calls.has(message.toolCallId)) {
         if (message.isError === true) return 'failed';
-        return resultStatus(message) === 'scheduled' ? 'scheduled' : 'failed';
+        return resultStatus(message, calls.get(message.toolCallId)) === 'scheduled' ? 'scheduled' : 'failed';
       }
       return null;
     },

@@ -18,6 +18,7 @@ import { loadManifestFromEnv, validateManifest } from '../lib/manifest-loader.js
 import { continueWorkChain } from '../lib/continue-work-chain.mjs';
 
 import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
+import { onMessageWithResultDetails } from '../lib/tool-result-backfill.mjs';
 export const options = {
   scenarios: { r_cw_4_chain_depth: { executor: 'shared-iterations', vus: 1, iterations: 1, maxDuration: '10m' } },
   thresholds: { proof_failures: ['count==0'], r_cw_4_duration: ['p(95)<600000'] },
@@ -85,7 +86,7 @@ export default function () {
       socket.setTimeout(() => socket.close(), k6TimeoutMs(Math.max(600000, (inv.delaySeconds * 4 + 360) * 1000)));
     }
     socket.on('open', () => { socket.send(connectFrame(token)); if (createDisposableSession) { socket.setTimeout(() => { const disposableKey = disposableSubagentKey(rowNonce); tracker.send(socket, 'sessions.create', { key: disposableKey, label: `k6 R-CW-4 ${rowNonce}` }); }, 250); } else socket.setTimeout(() => startProofFlow(socket), 500); });
-    socket.on('message', (raw) => {
+    onMessageWithResultDetails(socket, (raw) => {
       try {
         const msg = JSON.parse(raw); const classified = tracker.classify(msg);
         evidence.redacted_events.push({ ts:Date.now(), kind:classified.kind, method:classified.method||null, event:classified.event||null, ok:classified.ok!==undefined?classified.ok:null, data:classified.payload?redactEvent(classified.payload):null });

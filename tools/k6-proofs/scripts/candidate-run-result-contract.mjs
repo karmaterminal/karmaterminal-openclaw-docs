@@ -10,6 +10,7 @@ import {
 } from '../lib/r-cd-2-authority-context.mjs';
 import { validateRcdTokenAuthoritativeReceipt } from '../lib/r-cd-token-authoritative-receipt.mjs';
 import { traceReviewDebt } from '../lib/continuation-trace-requirement.mjs';
+import { assertOfflineManifest } from './offline-contract.mjs';
 
 export const CANDIDATE_RUN_RESULT_SCHEMA = 'openclaw.k6.candidate-run-result.v1';
 export const PROOF_ROW_MANIFEST_SCHEMA = 'openclaw.k6.proof-row-manifest.v1';
@@ -55,7 +56,7 @@ const ENVELOPE_KEYS = {
     required: ['docsRef', 'repository', 'manifestPath', 'manifestSha256', 'scenarioPath', 'scenarioSha256', 'manifestArtifact', 'scenarioArtifact'],
     optional: [],
   },
-  run: { required: ['id', 'rowId', 'seat', 'scenario', 'executionKind'], optional: [] },
+  run: { required: ['id', 'rowId', 'seat', 'scenario', 'executionKind'], optional: ['executionMode'] },
   result: { required: ['outcome', 'outcomeSource', 'effectiveExitCode', 'behaviorProof'], optional: [] },
   observability: { required: ['traceStatus', 'traceCaptured', 'correlationReceiptPresent'], optional: [] },
   review: { required: ['status', 'pendingReceipts', 'complete'], optional: [] },
@@ -243,6 +244,15 @@ export function candidateEnvelopeMatchesSiblings({
 
   if (!manifest || manifest.schema !== PROOF_ROW_MANIFEST_SCHEMA || manifest.review?.candidateOnly !== true || manifest.review?.foldRequiresReview !== true) return false;
   if (!metadata || !runResult || runResult.candidateOnly !== true || runResult.foldRequiresReview !== true) return false;
+  if ((envelope.run.executionMode || 'live') !== (metadata.executionMode || 'live')) return false;
+  if (metadata.executionMode === 'offline-only') {
+    try { assertOfflineManifest(manifest); } catch { return false; }
+    const obs = runResult.observability;
+    if (metadata.runtimeBuildSha !== null || metadata.sessionConfigured !== false || metadata.readiness !== null ||
+        signingKey || existsSync(path.join(runDir, 'seat-readiness.json')) ||
+        obs?.traceStatus !== 'not-applicable' || obs.traceId || obs.tempoTraceJson || obs.correlationReceipt ||
+        obs.serviceLogStatus !== 'not-applicable') return false;
+  } else if (metadata.executionMode && metadata.executionMode !== 'live') return false;
   if (runResult.effectiveExitCode !== 0 || runResult.review?.status !== 'ready-for-human-review' || !Array.isArray(runResult.review?.pendingReceipts) || runResult.review.pendingReceipts.length !== 0) return false;
 
   const rowId = nonEmptyString(metadata.row);

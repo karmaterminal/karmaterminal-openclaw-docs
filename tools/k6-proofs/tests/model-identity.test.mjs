@@ -107,6 +107,18 @@ test('active fallback to another model: FAIL even with a matching selection', ()
   assert.match(r.reason, /active fallback/);
 });
 
+test('the active model named by the provider response id is no fallback; another model or provider is', () => {
+  const selected = { modelProvider: 'github-copilot', model: 'claude-haiku-4.5' };
+  const active = (activeModel, activeModelProvider = 'github-copilot') =>
+    activeFallbackFromSessionMetadata({ ...selected, activeModel, activeModelProvider });
+  assert.equal(active('claude-haiku-4-5-20251001'), null);
+  assert.equal(active('claude-haiku-4.5'), null);
+  assert.equal(active('claude-haiku-4-6-20251001'), 'github-copilot/claude-haiku-4-6-20251001');
+  assert.equal(active('claude-haiku-4-5-turbo'), 'github-copilot/claude-haiku-4-5-turbo');
+  assert.equal(active('claude-sonnet-5'), 'github-copilot/claude-sonnet-5');
+  assert.equal(active('claude-haiku-4-5-20251001', 'anthropic'), 'anthropic/claude-haiku-4-5-20251001');
+});
+
 test('a run window that served more than one model: FAIL', () => {
   const r = classifyModelIdentity({ baseline: SOL, selected: SOL, served: SOL, servedConflict: true, complete: true });
   assert.equal(r.verdict, 'FAIL-candidate');
@@ -141,6 +153,20 @@ test('servedModelFromMessage: provider/model, responseModel reroute, dated snaps
   assert.equal(servedModelFromMessage({ role: 'assistant', provider: 'anthropic', model: 'claude-a', responseModel: 'claude-b' }), 'anthropic/claude-b');
   assert.equal(servedModelFromMessage({ role: 'assistant', model: 'gpt-5.6-sol' }), null, 'no provider, no byte-comparable model');
   assert.equal(servedModelFromMessage({ role: 'user', provider: 'openai', model: 'gpt-5.6-sol' }), null);
+});
+
+test('servedModelFromMessage: a version dot answered as a dash is the same model, nothing else is', () => {
+  const served = (model, responseModel) => servedModelFromMessage({ role: 'assistant', provider: 'github-copilot', model, responseModel });
+  // As Copilot answered on 2026-12-26.
+  assert.equal(served('claude-haiku-4.5', 'claude-haiku-4-5-20251001'), 'github-copilot/claude-haiku-4.5');
+  assert.equal(served('claude-haiku-4.5', 'claude-haiku-4-5'), 'github-copilot/claude-haiku-4.5');
+  for (const [model, other] of [
+    ['claude-haiku-4.5', 'claude-sonnet-5'], ['claude-haiku-4.5', 'claude-haiku-4-6-20251001'],
+    ['claude-haiku-4.5', 'claude-haiku-4-20250514'], ['claude-haiku-4', 'claude-haiku-4-5-20251001'],
+    ['claude-haiku-4.5', 'claude-haiku-4-55-20251001'], ['claude-haiku-4.5', 'claude-haiku-4-5-latest'],
+    ['claude-haiku-4.5', 'claude-haiku-4-5-2025100'], ['claude-haiku-4.5', 'claude-haiku-45-20251001'],
+    ['claude-haiku-4.5', 'claude.haiku.4.5'], ['claude-haiku-4.5', 'x-claude-haiku-4-5-20251001'],
+  ]) assert.equal(served(model, other), `github-copilot/${other}`, `${model} answered as ${other}`);
 });
 
 // Transcript shapes: packages/llm-core/src/types.ts:390-420 (AssistantMessage).

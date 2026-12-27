@@ -7,6 +7,9 @@
 #   cd tools/k6-proofs
 #   ./scripts/run-proofs.sh [--dry-run] [--out-dir /tmp/k6-proof-runs] \
 #     [--docs-ref <40-hex>] [--token-budget <tokens>] [R-CD-2,R-CD-4] [candidate_sha]
+# --offline-only executes an explicit offline/source-contract selection without
+# Gateway readiness, deployed runtime, session, journal or Tempo claims. It
+# rejects live controls and credentials; source contracts still fetch exact SHA.
 #
 # A live run binds itself to one immutable docs/harness commit before any row
 # fires. --docs-ref (or OPENCLAW_PROOFS_DOCS_REF) is resolved and frozen once at
@@ -147,6 +150,9 @@ trap 'ACTIVE_TOKEN_CAUSE=signal-int; exit 130' INT
 trap 'ACTIVE_TOKEN_CAUSE=signal-term; exit 143' TERM
 
 DRY_RUN=true
+OFFLINE_ONLY=false
+EXPLICIT_OTHER_MODE=false
+SESSION_FLAG=false
 ROWS=""
 CANDIDATE_SHA=""
 DOCS_REF_INPUT="${OPENCLAW_PROOFS_DOCS_REF:-}"
@@ -208,9 +214,10 @@ declare -A BUDGET_ROW_STATUS=()
 
 while [[ "$#" -gt 0 ]]; do
   case $1 in
-    --dry-run) DRY_RUN=true; shift ;;
-    --live) DRY_RUN=false; shift ;;
-    --session) SESSION_SELECTOR="$2"; shift 2 ;;
+    --offline-only) OFFLINE_ONLY=true; DRY_RUN=false; shift ;;
+    --dry-run) EXPLICIT_OTHER_MODE=true; DRY_RUN=true; shift ;;
+    --live) EXPLICIT_OTHER_MODE=true; DRY_RUN=false; shift ;;
+    --session) SESSION_FLAG=true; SESSION_SELECTOR="$2"; shift 2 ;;
     --out-dir) OUT_ROOT="$2"; shift 2 ;;
     --docs-ref) DOCS_REF_INPUT="$2"; shift 2 ;;
     --token-budget)
@@ -238,6 +245,7 @@ fi
 
 RUN_MODE="live"
 if [[ "$DRY_RUN" == "true" ]]; then RUN_MODE="dry-run"; fi
+if [[ "$OFFLINE_ONLY" == "true" ]]; then RUN_MODE="offline-only"; DRY_RUN=false; fi
 ROW_SELECTION_JSON="$(printf '%s' "$ROWS" | jq -R 'split(",") | map(ascii_upcase)')"
 
 mkdir -p "$OUT_ROOT"
@@ -277,6 +285,15 @@ run_with_minimal_env() {
     LC_ALL="${LC_ALL:-C}" \
     TMPDIR="${TMPDIR:-/tmp}" \
     "$@"
+}
+
+fetch_source_contract() {
+  if [[ "$OFFLINE_ONLY" == "true" ]]; then
+    # No curl config, ambient credentials, proxies or protocol-changing redirects.
+    run_with_minimal_env curl -q --proto '=https' --proto-redir '=https' --fail --silent --show-error --location --max-time 20 "$1"
+  else
+    curl --fail --silent --show-error --location --max-time 20 "$1"
+  fi
 }
 
 # Replace local filesystem locations with stable placeholders before any
@@ -808,6 +825,9 @@ token_budget_trip_json() {
 # The budget's shape is checked here, before anything else runs: bash only, no
 # node, because this may still be the unverified checkout's copy of the runner.
 # A malformed budget is refused outright; it is never read as no budget.
+if [[ "$OFFLINE_ONLY" == "true" && ( -n "$TOKEN_BUDGET_INPUT" || "$TOKEN_BUDGET_FLAG_SEEN" == "true" ) ]]; then
+  fail_harness "offline-admission" "offline-only refuses token budgets" '{"check":"offline-inputs"}'
+fi
 if [[ -n "$TOKEN_BUDGET_INPUT" || "$TOKEN_BUDGET_FLAG_SEEN" == "true" ]]; then
   if [[ "$TOKEN_BUDGET_INPUT" =~ ^[1-9][0-9]{0,14}$ ]]; then
     TOKEN_BUDGET="$TOKEN_BUDGET_INPUT"
@@ -822,6 +842,31 @@ if [[ -n "$TOKEN_BUDGET_INPUT" || "$TOKEN_BUDGET_FLAG_SEEN" == "true" ]]; then
   fi
 fi
 
+if [[ "$OFFLINE_ONLY" == "true" ]]; then
+  if [[ -e "$OUT_ROOT/seat-readiness.json" ]]; then
+    fail_harness "offline-admission" "offline artifact root contains live readiness" '{"check":"offline-artifact-root"}'
+  fi
+  OFFLINE_ENV_INVALID=false
+  # Shell builtins only before the immutable harness gate. Do not execute an
+  # unverified helper from the operator checkout to inspect admission inputs.
+  while IFS= read -r OFFLINE_ENV_NAME; do
+    [[ -n "${!OFFLINE_ENV_NAME:-}" ]] || continue
+    case "$OFFLINE_ENV_NAME" in
+      OPENCLAW_PROOFS_DOCS_REF|OPENCLAW_CANDIDATE_SHA|OPENCLAW_SEAT_NAME|OPENCLAW_PROOFS_ORIGIN_ROOT|OPENCLAW_PROOFS_HARNESS_SNAPSHOT|OPENCLAW_PROOFS_HARNESS_SNAPSHOT_TOKEN) continue ;;
+    esac
+    if [[ "${OFFLINE_ENV_NAME^^}" =~ ^OPENCLAW_|TOKEN|SECRET|PASSWORD|CREDENTIAL|API_KEY|AUTH|PROXY|TEMPO|LOKI|PROMETHEUS ]]; then
+      OFFLINE_ENV_INVALID=true
+    fi
+  done < <(compgen -e)
+  if [[ "$EXPLICIT_OTHER_MODE" == "true" || "$SESSION_FLAG" == "true" || "$OFFLINE_ENV_INVALID" == "true" ]]; then
+    fail_harness "offline-admission" "offline-only refuses mixed modes, credentials, targets and live controls" '{"check":"offline-inputs"}'
+  fi
+  if ! [[ "$ROWS" =~ ^[A-Za-z0-9-]+(,[A-Za-z0-9-]+)*$ ]] ||
+     ! jq -e 'length == (unique | length)' <<<"$ROW_SELECTION_JSON" >/dev/null; then
+    fail_harness "offline-admission" "offline-only requires an explicit nonempty unique row list" '{"check":"offline-selection"}'
+  fi
+fi
+
 if [[ -z "$CANDIDATE_SHA" && -z "${OPENCLAW_CANDIDATE_SHA:-}" ]]; then
   CANDIDATE_SHA="$(harness_git rev-parse HEAD 2>/dev/null || echo 'unknown')"
 fi
@@ -831,9 +876,12 @@ export OPENCLAW_SEAT_NAME="${OPENCLAW_SEAT_NAME:-$(hostname)}"
 
 # Portable observability endpoints. Defaults preserve the dandelion fleet, but
 # reviewers can override without editing scripts or docs-local config.
+if [[ "$OFFLINE_ONLY" != "true" ]]; then
 export OPENCLAW_PROOFS_TEMPO_BASE_URL="${OPENCLAW_PROOFS_TEMPO_BASE_URL:-${TEMPO_BASE_URL:-http://tempo.dandelion.cult}}"
 export OPENCLAW_PROOFS_LOKI_BASE_URL="${OPENCLAW_PROOFS_LOKI_BASE_URL:-${LOKI_BASE_URL:-http://loki.dandelion.cult}}"
 export OPENCLAW_PROOFS_PROMETHEUS_BASE_URL="${OPENCLAW_PROOFS_PROMETHEUS_BASE_URL:-${PROMETHEUS_BASE_URL:-http://prometheus.dandelion.cult}}"
+
+fi
 
 echo "=========================================================="
 echo "Project 81: Seat-Aware k6 Proof Runner"
@@ -1240,6 +1288,15 @@ if [[ "$DRY_RUN" == "false" ]]; then
   echo "Harness contract binding: frozen manifest/scenario digests for every selected runnable row."
 fi
 
+if [[ "$OFFLINE_ONLY" == "true" ]]; then
+  for BIND_ROW in "${ROW_ARRAY[@]}"; do
+    BIND_MANIFEST="$(find_manifest_relpath "${BIND_ROW^^}")"
+    if ! node "$SCRIPT_DIR/offline-contract.mjs" "$BIND_MANIFEST"; then
+      fail_harness "offline-admission" "selected row is not explicitly offline-safe" '{"check":"offline-declaration"}'
+    fi
+  done
+fi
+
 # Runtime and session resolution run only in the verified snapshot runner: the
 # bootstrap must not invoke external tooling or resolve session state while it is
 # still executing unproven bytes.
@@ -1248,6 +1305,7 @@ fi
 DEPLOYED_BUILD_STAMP="${OPENCLAW_RUNTIME_BUILD_SHA:-unknown}"
 export OPENCLAW_RUNTIME_BUILD_SHA="$DEPLOYED_BUILD_STAMP"
 
+if [[ "$OFFLINE_ONLY" != "true" ]]; then
 # Resolve Session Key
 if [[ -z "${OPENCLAW_SESSION_KEY:-}" ]]; then
   echo "Resolving session key for selector: $SESSION_SELECTOR"
@@ -1277,9 +1335,15 @@ if [[ -z "${OPENCLAW_GATEWAY_TOKEN:-}" ]]; then
   fi
 fi
 
+fi
+
 SEAT_READINESS_JSON="$OUT_ROOT/seat-readiness.json"
 SEAT_READINESS_SHA256=""
-if [[ "$DRY_RUN" == "false" ]]; then
+SIGNED_GATEWAY_FINGERPRINT=""
+SIGNED_GATEWAY_UNIT=""
+SIGNED_REQUIRED_DEPTH=null
+SIGNED_EXPECTED_DEPTH=null
+if [[ "$DRY_RUN" == "false" && "$OFFLINE_ONLY" != "true" ]]; then
   for READINESS_VAR in OPENCLAW_GATEWAY_WS OPENCLAW_GATEWAY_UNIT OPENCLAW_REQUIRED_MAX_SPAWN_DEPTH OPENCLAW_EXPECTED_MAX_SPAWN_DEPTH; do
     if [[ -z "${!READINESS_VAR:-}" ]]; then
       fail_harness "seat-readiness" "$READINESS_VAR must be supplied explicitly" \
@@ -1365,6 +1429,7 @@ jq -n \
   --arg runnerScriptSha256 "$RUNNER_SCRIPT_SHA256" \
   --arg mode "$RUN_MODE" \
   --arg matrixId "$MATRIX_ID" \
+  --argjson corpusIdentity "$(jq '{currentProofSha:.current_sha,sourceEvidenceSha:(.static_evidence_sha // .current_sha)}' "$EXEC_ROOT/PROOFS/INDEX.json")" \
   --arg startedAt "$RUN_MATRIX_STARTED_AT" \
   --argjson identityVerified "$HARNESS_IDENTITY_VERIFIED" \
   --argjson rowSelection "$(safe_row_selection_json)" \
@@ -1374,6 +1439,7 @@ jq -n \
     classification: "harness-provenance",
     matrixId: $matrixId,
     mode: $mode,
+    corpusIdentity: $corpusIdentity,
     docsRef: (if $docsRef == "" then null else $docsRef end),
     docsRefSource: $docsRefSource,
     repository: (if $repository == "" then null else $repository end),
@@ -1495,10 +1561,12 @@ for ROW_ID in "${ROW_ARRAY[@]}"; do
     # The exact scenario source travels with the receipt so a reviewer can prove
     # which contract bytes produced it without trusting the run directory name.
     cp "scenarios/$SCENARIO_FILE" "$RUN_DIR/row-scenario.js"
+    if [[ "$OFFLINE_ONLY" != "true" ]]; then
     cp "$SEAT_READINESS_JSON" "$RUN_DIR/seat-readiness.json"
     if ! node scripts/verify-seat-readiness.mjs "$RUN_DIR/seat-readiness.json"; then
       fail_harness "seat-readiness" "run-local signed target readiness receipt failed verification" \
         "$(jq -n --arg row "$ROW_ID" '{check:"run-local-signed-readiness-receipt",row:$row}')"
+    fi
     fi
     assert_copied_artifact_frozen "$ROW_ID" "$RUN_DIR/row-manifest.json" "$ROW_MANIFEST_DIGEST"
     assert_copied_artifact_frozen "$ROW_ID" "$RUN_DIR/row-scenario.js" "$ROW_SCENARIO_DIGEST"
@@ -1535,13 +1603,14 @@ for ROW_ID in "${ROW_ARRAY[@]}"; do
       --arg manifestSha256 "$ROW_MANIFEST_DIGEST" \
       --arg scenarioPath "$ROW_SCENARIO_REL" \
       --arg scenarioSha256 "$ROW_SCENARIO_DIGEST" \
+      --arg mode "$RUN_MODE" \
       --arg readinessSha256 "$SEAT_READINESS_SHA256" \
       --arg gatewayUrlFingerprint "$SIGNED_GATEWAY_FINGERPRINT" \
       --arg gatewayUnit "$SIGNED_GATEWAY_UNIT" \
       --argjson selectedRows "$ROW_SELECTION_JSON" \
       --argjson requiredMaxSpawnDepth "$SIGNED_REQUIRED_DEPTH" \
       --argjson expectedMaxSpawnDepth "$SIGNED_EXPECTED_DEPTH" \
-      '{row:$row, scenario:$scenario, candidateSha:$candidate, runtimeBuildSha:$runtime, seat:$seat, sessionConfigured:true, startedAt:$started, docsRef:$docsRef, repository:$repository, matrixId:$matrixId, runId:$runId, manifestPath:$manifestPath, manifestSha256:$manifestSha256, scenarioPath:$scenarioPath, scenarioSha256:$scenarioSha256,readiness:{receipt:"seat-readiness.json",sha256:$readinessSha256,gatewayUrlFingerprint:$gatewayUrlFingerprint,unit:$gatewayUnit,selectedRows:$selectedRows,requiredMaxSpawnDepth:$requiredMaxSpawnDepth,expectedMaxSpawnDepth:$expectedMaxSpawnDepth}}' \
+      '{row:$row, scenario:$scenario, candidateSha:$candidate, runtimeBuildSha:$runtime, seat:$seat, sessionConfigured:true, startedAt:$started, docsRef:$docsRef, repository:$repository, matrixId:$matrixId, runId:$runId, manifestPath:$manifestPath, manifestSha256:$manifestSha256, scenarioPath:$scenarioPath, scenarioSha256:$scenarioSha256,readiness:{receipt:"seat-readiness.json",sha256:$readinessSha256,gatewayUrlFingerprint:$gatewayUrlFingerprint,unit:$gatewayUnit,selectedRows:$selectedRows,requiredMaxSpawnDepth:$requiredMaxSpawnDepth,expectedMaxSpawnDepth:$expectedMaxSpawnDepth}} | .executionMode=$mode | if $mode == "offline-only" then .runtimeBuildSha=null | .sessionConfigured=false | .readiness=null else . end' \
       > "$RUN_DIR/runner-metadata.json"
     if [[ "$ROW_ID" == "R-CD-2" ]]; then
       if ! node "$R_CD_2_RECEIPT_RESOLVER" \
@@ -1638,11 +1707,12 @@ for ROW_ID in "${ROW_ARRAY[@]}"; do
     PRIVATE_K6_LOG="$(mktemp "${TMPDIR:-/tmp}/openclaw-k6-log.XXXXXX")"
     PRIVATE_EVIDENCE_FILE="$(mktemp "${TMPDIR:-/tmp}/openclaw-k6-evidence.XXXXXX")"
     PRIVATE_GATEWAY_LOG="$(mktemp "${TMPDIR:-/tmp}/openclaw-gateway-journal.XXXXXX")"
-    GATEWAY_UNIT="$(jq -er '.bindings.unit' "$RUN_DIR/seat-readiness.json")"
+    GATEWAY_UNIT=""
+    if [[ "$OFFLINE_ONLY" != "true" ]]; then GATEWAY_UNIT="$(jq -er '.bindings.unit' "$RUN_DIR/seat-readiness.json")"; fi
     GATEWAY_JOURNAL_CURSOR=""
     GATEWAY_JOURNAL_METHOD="unavailable"
     GATEWAY_JOURNAL_RC=1
-    if command -v journalctl >/dev/null 2>&1; then
+    if [[ "$OFFLINE_ONLY" != "true" ]] && command -v journalctl >/dev/null 2>&1; then
       GATEWAY_JOURNAL_CURSOR="$(
         journalctl --user -u "$GATEWAY_UNIT" --show-cursor -n 0 --no-pager 2>/dev/null \
           | sed -n 's/^-- cursor: //p' \
@@ -1667,10 +1737,10 @@ for ROW_ID in "${ROW_ARRAY[@]}"; do
       else
         SOURCE_CONTRACT_FILE="$(mktemp "${TMPDIR:-/tmp}/openclaw-k6-source.XXXXXX")"
         SOURCE_CONTRACT_URL="https://raw.githubusercontent.com/${SOURCE_CONTRACT_REPOSITORY}/${OPENCLAW_CANDIDATE_SHA}/${SOURCE_CONTRACT_PATH}"
-        if ! curl --fail --silent --show-error --location --max-time 20 "$SOURCE_CONTRACT_URL" > "$SOURCE_CONTRACT_FILE"; then
+        if ! fetch_source_contract "$SOURCE_CONTRACT_URL" > "$SOURCE_CONTRACT_FILE"; then
           if [[ -n "$SOURCE_CONTRACT_LEGACY_PATH" ]]; then
             SOURCE_CONTRACT_URL="https://raw.githubusercontent.com/${SOURCE_CONTRACT_REPOSITORY}/${OPENCLAW_CANDIDATE_SHA}/${SOURCE_CONTRACT_LEGACY_PATH}"
-            if curl --fail --silent --show-error --location --max-time 20 "$SOURCE_CONTRACT_URL" > "$SOURCE_CONTRACT_FILE"; then
+            if fetch_source_contract "$SOURCE_CONTRACT_URL" > "$SOURCE_CONTRACT_FILE"; then
               SOURCE_CONTRACT_PATH="$SOURCE_CONTRACT_LEGACY_PATH"
             else
               echo "[$ROW_ID] EXACT CANDIDATE SOURCE PREFETCH FAILED; running k6 as BAD_PROOF." >&2
@@ -1729,7 +1799,11 @@ for ROW_ID in "${ROW_ARRAY[@]}"; do
       # sessions off now, before this row's post-processing.
       token_budget_checkpoint
     else
-      k6 run "scenarios/$SCENARIO_FILE" > "$PRIVATE_K6_LOG" 2>&1
+      if [[ "$OFFLINE_ONLY" == "true" ]]; then
+        run_with_minimal_env env OPENCLAW_CANDIDATE_SHA="$OPENCLAW_CANDIDATE_SHA" OPENCLAW_SEAT_NAME="$OPENCLAW_SEAT_NAME" OPENCLAW_ROW_MANIFEST="$MANIFEST_FILE" OPENCLAW_STATUS_SOURCE_PATH="${OPENCLAW_STATUS_SOURCE_PATH:-}" OPENCLAW_STATUS_SOURCE_RELATIVE_PATH="${OPENCLAW_STATUS_SOURCE_RELATIVE_PATH:-}" k6 run "scenarios/$SCENARIO_FILE" > "$PRIVATE_K6_LOG" 2>&1
+      else
+        k6 run "scenarios/$SCENARIO_FILE" > "$PRIVATE_K6_LOG" 2>&1
+      fi
       k6_rc=$?
     fi
     set -e
@@ -1757,7 +1831,7 @@ for ROW_ID in "${ROW_ARRAY[@]}"; do
       GATEWAY_JOURNAL_RC="$?"
       GATEWAY_JOURNAL_METHOD="cursor"
     fi
-    if [[ "$GATEWAY_JOURNAL_RC" -ne 0 ]] && command -v journalctl >/dev/null 2>&1; then
+    if [[ "$OFFLINE_ONLY" != "true" && "$GATEWAY_JOURNAL_RC" -ne 0 ]] && command -v journalctl >/dev/null 2>&1; then
       journalctl \
         --user \
         -u "$GATEWAY_UNIT" \
@@ -1774,6 +1848,7 @@ for ROW_ID in "${ROW_ARRAY[@]}"; do
     if [[ "$GATEWAY_JOURNAL_RC" -ne 0 ]]; then
       GATEWAY_JOURNAL_STATUS="unavailable"
     fi
+    if [[ "$OFFLINE_ONLY" == "true" ]]; then GATEWAY_JOURNAL_STATUS="not-applicable"; GATEWAY_JOURNAL_METHOD="not-applicable"; fi
     jq -n \
       --arg unit "$GATEWAY_UNIT" \
       --arg method "$GATEWAY_JOURNAL_METHOD" \
@@ -1918,7 +1993,7 @@ for ROW_ID in "${ROW_ARRAY[@]}"; do
     CORRELATION_RECEIPT_PATH=""
     CORRELATION_RECEIPT=""
     REVIEW_PENDING_RECEIPTS='[]'
-    if [[ "$GATEWAY_JOURNAL_STATUS" != "captured" ]]; then
+    if [[ "$OFFLINE_ONLY" != "true" && "$GATEWAY_JOURNAL_STATUS" != "captured" ]]; then
       REVIEW_PENDING_RECEIPTS='["gateway-journal"]'
     fi
     # A row the budget stopped mid-run can never read as review-complete.
@@ -1949,7 +2024,14 @@ for ROW_ID in "${ROW_ARRAY[@]}"; do
     # captured. Anything less leaves both receipts pending (#600), so the
     # envelope writer cannot call the review complete.
     token_budget_checkpoint
-    if [[ "$TRACE_CONTINUATION" == "true" ]]; then
+    if [[ "$OFFLINE_ONLY" == "true" ]]; then
+      TRACE_STATUS="not-applicable"
+      if [[ -n "$TRACE_ID" ]]; then POSTPROCESS_RC=1; fi
+      TRACE_ID=""
+      if [[ "$TRACE_REQUIRED" == "true" ]]; then
+        REVIEW_PENDING_RECEIPTS="$(jq -cn --argjson current "$REVIEW_PENDING_RECEIPTS" --argjson trace "$TRACE_PENDING_RECEIPTS" '$current + $trace | unique')"
+      fi
+    elif [[ "$TRACE_CONTINUATION" == "true" ]]; then
       COLLECTOR_RESULT="$RUN_DIR/continuation-trace-collector.json"
       COLLECTOR_ERROR="$RUN_DIR/continuation-trace-collector.error.log"
       TRACE_COLLECTED=false
@@ -2182,7 +2264,7 @@ for ROW_ID in "${ROW_ARRAY[@]}"; do
     PRIVATE_EVIDENCE_FILE=""
     PRIVATE_GATEWAY_LOG=""
 
-    if [[ "$GATEWAY_JOURNAL_RC" -ne 0 && "${OPENCLAW_PROOFS_SERVICE_LOG_REQUIRED:-true}" == "true" ]]; then
+    if [[ "$OFFLINE_ONLY" != "true" && "$GATEWAY_JOURNAL_RC" -ne 0 && "${OPENCLAW_PROOFS_SERVICE_LOG_REQUIRED:-true}" == "true" ]]; then
       POSTPROCESS_RC=1
     fi
 
@@ -2299,7 +2381,11 @@ for ROW_ID in "${ROW_ARRAY[@]}"; do
     echo "[$ROW_ID] COMPLETED."
 
     # Observability hints
-    echo "Observability check: query Grafana for run/nonce or review Tempo traces if trace ID was emitted."
+    if [[ "$OFFLINE_ONLY" == "true" ]]; then
+      echo "Offline evidence only: no deployed runtime, signed Gateway readiness, session or fresh trace."
+    else
+      echo "Observability check: query Grafana for run/nonce or review Tempo traces if trace ID was emitted."
+    fi
   fi
 done
 

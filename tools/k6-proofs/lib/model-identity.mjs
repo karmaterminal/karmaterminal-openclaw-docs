@@ -52,7 +52,19 @@ export function activeFallbackFromSessionMetadata(session) {
   });
   if (!active) return null;
   const selected = modelFromSessionMetadata(session);
-  return selected && selected === active ? null : active;
+  // The gateway can report the provider's own response id here (Copilot:
+  // claude-haiku-4-5-20251001 for claude-haiku-4.5). Same provider, same model:
+  // no fallback. Another provider always counts, whatever the name.
+  if (selected && sameRoute(active, selected)) return null;
+  return active;
+}
+
+function sameRoute(active, selected) {
+  if (active === selected) return true;
+  const a = active.indexOf('/');
+  const s = selected.indexOf('/');
+  if (a < 0 || s < 0 || active.slice(0, a) !== selected.slice(0, s)) return false;
+  return namesSameModel(active.slice(a + 1), selected.slice(s + 1));
 }
 
 // A provider's concrete response id may add a release-date suffix to the
@@ -60,9 +72,17 @@ export function activeFallbackFromSessionMetadata(session) {
 // shape is read as the same model; any other different responseModel is the
 // served model (e.g. Anthropic server-side fallback sets it to the fallback,
 // openclaw packages/ai/src/.../anthropic-server-fallback.ts:136-137).
-function isDatedSnapshotOf(responseModel, model) {
-  if (!responseModel.startsWith(model)) return false;
-  return /^-(\d{4}-\d{2}-\d{2}|\d{8})$/.test(responseModel.slice(model.length));
+// The one spelling difference read through is a version's dot written as a dash:
+// Copilot offers claude-haiku-4.5 and answers claude-haiku-4-5-20251001.
+function dashedVersion(id) {
+  return id.replace(/(?<=\d)\.(?=\d)/g, '-');
+}
+function namesSameModel(responseModel, model) {
+  const served = dashedVersion(responseModel);
+  const requested = dashedVersion(model);
+  if (served === requested) return true;
+  if (!served.startsWith(requested)) return false;
+  return /^-(\d{4}-\d{2}-\d{2}|\d{8})$/.test(served.slice(requested.length));
 }
 
 /**
@@ -78,7 +98,7 @@ export function servedModelFromMessage(message) {
   const model = normalizeModel(message.model);
   const responseModel = normalizeModel(message.responseModel);
   if (!model) return null;
-  const id = responseModel && responseModel !== model && !isDatedSnapshotOf(responseModel, model)
+  const id = responseModel && !namesSameModel(responseModel, model)
     ? responseModel
     : model;
   if (id.includes('/')) return id;

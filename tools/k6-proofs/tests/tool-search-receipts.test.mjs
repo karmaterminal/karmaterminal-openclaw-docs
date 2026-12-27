@@ -44,7 +44,8 @@ const dispatchedResult = (id, tool, payload, { runId = null, isError = false } =
 
 test('a continue_delegate call made through dispatch_action is that call, with its inner args', () => {
   const calls = boundToolCalls(dispatched('cd-1', 'continue_delegate', { task: `k6 ${N}`, mode: 'silent' }), { toolName: 'continue_delegate', argField: 'task', needle: N });
-  assert.deepEqual(calls, [{ id: 'cd-1', args: { task: `k6 ${N}`, mode: 'silent' } }]);
+  assert.deepEqual(calls.map(({ id, args }) => ({ id, args })), [{ id: 'cd-1', args: { task: `k6 ${N}`, mode: 'silent' } }]);
+  assert.equal(calls[0].target.ref, 'continue_delegate');
 });
 
 test('the catalog id form (openclaw:core:<tool>) and the shipped tool_call name both resolve to the tool', () => {

@@ -28,6 +28,7 @@ import { connectFrame, nonce, RequestTracker, redactEvent } from '../lib/gateway
 import { loadManifestFromEnv, validateManifest } from '../lib/manifest-loader.js';
 import { gatewayLifecycleRunId } from '../lib/gateway-lifecycle.js';
 import { MINTED_TOKEN_PATTERN, assistantSentinelFromEvent, createToolReceiptTracker, eventSessionKey, requesterCallTexts, textParts } from '../lib/sentinel-binding.mjs';
+import { onMessageWithToolResults } from '../lib/tool-result-backfill.mjs';
 
 import { k6TimeoutMs } from '../lib/k6-timeout.mjs';
 export const options = {
@@ -173,7 +174,7 @@ export default function () {
       } else socket.setTimeout(() => startProofFlow(socket), 500);
     });
 
-    socket.on('message', (raw) => {
+    onMessageWithToolResults(socket, (raw) => {
       try {
         const msg = JSON.parse(raw); const classified = tracker.classify(msg);
         evidence.redacted_events.push({ ts: Date.now(), kind: classified.kind, method: classified.method || null, event: classified.event || null, ok: classified.ok !== undefined ? classified.ok : null, data: safeRedact(classified) });

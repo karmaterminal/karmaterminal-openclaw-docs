@@ -1,0 +1,77 @@
+{
+  "schema": "openclaw.k6.continuation-trace-correlation.v1",
+  "row": "R-CD-MODEL-CHAINED-ALT",
+  "seat": "proof3a09ae4c",
+  "attribution": "reason-hash-length-mode",
+  "query": "{ resource.service.name=\"proof3a09ae4c-prince\" && name=\"continuation.delegate.dispatch\" && .reason.hash=\"83505989f0944ddc\" && .reason.length=815 && .delegate.mode=\"normal\" }",
+  "searchWindow": {
+    "startUnixSeconds": 1798400548,
+    "endUnixSeconds": 1798400713,
+    "paddingSeconds": 60,
+    "source": "dispatch-and-evidence-ended"
+  },
+  "stabilization": {
+    "ingestionSettleMs": 2000,
+    "pollIntervalMs": 2000,
+    "searchQueryCount": 3,
+    "stabilizationQueryCount": 1,
+    "finalQueryCount": 1
+  },
+  "traceJson": "tempo-trace-1ae1a9597e0e.json",
+  "traceId": "1ae1a9597e0e8959a2174982268bb1eb",
+  "chainId": "08a6de77-52f4-4711-aa46-354fb3841b5a",
+  "toolSpanIds": [
+    "63a349494bfb15e7"
+  ],
+  "toolParentSpanIds": [
+    "f80d5ce3129a96a0"
+  ],
+  "fireSpanId": "9522cc9dc16495d2",
+  "fireParentSpanId": "3494a88e18d15729",
+  "fireSpanIds": [
+    "9522cc9dc16495d2"
+  ],
+  "fireParentSpanIds": [
+    "3494a88e18d15729"
+  ],
+  "fireAttemptCount": 1,
+  "childSpans": [
+    {
+      "name": "continuation.delegate.fire",
+      "spanId": "9522cc9dc16495d2"
+    },
+    {
+      "name": "openclaw.harness.run",
+      "spanId": "a3e909cdfed7277c"
+    },
+    {
+      "name": "openclaw.harness.run",
+      "spanId": "a24f879bb3a255f8"
+    },
+    {
+      "name": "continuation.queue.drain",
+      "spanId": "ceced03928a2b747"
+    }
+  ],
+  "dispatchSpanId": "3494a88e18d15729",
+  "dispatchParentSpanId": "63a349494bfb15e7",
+  "reason": {
+    "hash": "83505989f0944ddc",
+    "length": 815,
+    "source": "scenario-evidence",
+    "rawPersisted": false
+  },
+  "continuation": {
+    "tool": "continue_delegate",
+    "originSurface": "typed-tool",
+    "acceptSpan": "continuation.delegate.dispatch",
+    "fireSpan": "continuation.delegate.fire"
+  },
+  "delegate": {
+    "mode": "normal"
+  },
+  "sameTrace": true,
+  "sameChain": true,
+  "distinctSpans": true,
+  "resultClass": "unique"
+}

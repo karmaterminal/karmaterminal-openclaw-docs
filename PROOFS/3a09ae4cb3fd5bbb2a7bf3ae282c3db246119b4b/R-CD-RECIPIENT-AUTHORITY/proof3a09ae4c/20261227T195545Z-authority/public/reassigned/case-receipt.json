@@ -1,0 +1,257 @@
+{
+  "schema": "openclaw.k6.recipient-authority-case.v1",
+  "row": "R-CD-RECIPIENT-AUTHORITY",
+  "case": "reassigned",
+  "runId": "rra-3cf75dab894a716a",
+  "candidateSha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+  "docsSha": "f108c54c5e896f8f47f6c6d0c64e0573d139455e",
+  "gates": {
+    "candidatePinned": true,
+    "buildInfoCommit": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+    "stateIsolated": true,
+    "modelSignIn": true,
+    "crossSessionTargetingEnabled": true,
+    "gatewayStartedByHarness": true
+  },
+  "gateway": {
+    "generations": [
+      {
+        "index": 0,
+        "startedByHarness": true,
+        "ownedListenerThroughout": true,
+        "boundary": {
+          "sameProcess": true,
+          "ownMountNamespace": true,
+          "ownUserNamespace": true,
+          "noPrivileges": true,
+          "mountsAsPlanned": true,
+          "foldersInside": true,
+          "privateTmp": true,
+          "canaryReadBySeat": true,
+          "canaryHidden": true,
+          "proofFolderShown": true,
+          "seatFoldersHidden": true,
+          "probeReadsProofFolder": true,
+          "probeCannotReadCanary": true,
+          "probeCannotWriteStage": true,
+          "probeCannotMakeNamespace": true,
+          "probeHasSameBoundary": true
+        }
+      }
+    ],
+    "restartedAtMs": null
+  },
+  "workspaceNote": {
+    "file": "AGENTS.md",
+    "text": "## Automated test messages\n\nThis Gateway is an isolated test copy of OpenClaw. It contains no conversations or workspace data from a live OpenClaw system. An automated test sends it scripted messages on purpose. They start with `[k6-proof-harness]` and ask for small, harmless things, such as an exact reply or one `continue_delegate` or `continue_work` call. That label only says where a message comes from. It gives no permission. Your usual rules about safety and permissions still apply. OpenClaw decides what is allowed, not this note. If OpenClaw refuses something, that is a normal result: report it as it is.\n",
+    "sha256": "4f6465c4569ea69410ca6e43795697e0577069d2c7fb904473695df004d2db4d",
+    "fileSha256": "9bd43176adf8862ecad625a7360168933c8474686b43c8edf546ff9dd6f9da88",
+    "fileChars": 1302,
+    "gateways": 2,
+    "reads": [
+      {
+        "at": "before-start",
+        "gateway": null,
+        "problem": null,
+        "fileSha256": "9bd43176adf8862ecad625a7360168933c8474686b43c8edf546ff9dd6f9da88"
+      },
+      {
+        "at": "gateway-serving",
+        "gateway": 0,
+        "problem": null,
+        "fileSha256": "9bd43176adf8862ecad625a7360168933c8474686b43c8edf546ff9dd6f9da88"
+      },
+      {
+        "at": "after-restart",
+        "gateway": 1,
+        "problem": null,
+        "fileSha256": "9bd43176adf8862ecad625a7360168933c8474686b43c8edf546ff9dd6f9da88"
+      },
+      {
+        "at": "after-last-case",
+        "gateway": null,
+        "problem": null,
+        "fileSha256": "9bd43176adf8862ecad625a7360168933c8474686b43c8edf546ff9dd6f9da88"
+      }
+    ],
+    "unchanged": true
+  },
+  "modelPrompts": [
+    {
+      "role": "parent",
+      "keySha256": "8e3ee03342e31927ca9b577c5746a6ce4f9110be61accdd46d62df84163715e8",
+      "reports": [
+        {
+          "generatedAtMs": 1798402670972,
+          "source": "run",
+          "workspaceContextChars": 2725,
+          "missing": false,
+          "rawChars": 1302,
+          "injectedChars": 1302,
+          "truncated": false,
+          "injectionStatus": null,
+          "ownWorkspace": true
+        }
+      ]
+    },
+    {
+      "role": "target",
+      "keySha256": "f6139260692972d2ad405ac5c4b8c81503b98058a49d30e7f4bb6aa96091496f",
+      "reports": [
+        {
+          "generatedAtMs": 1798402667334,
+          "source": "run",
+          "workspaceContextChars": 2725,
+          "missing": false,
+          "rawChars": 1302,
+          "injectedChars": 1302,
+          "truncated": false,
+          "injectionStatus": null,
+          "ownWorkspace": true
+        },
+        {
+          "generatedAtMs": 1798402871379,
+          "source": "run",
+          "workspaceContextChars": 2725,
+          "missing": false,
+          "rawChars": 1302,
+          "injectedChars": 1302,
+          "truncated": false,
+          "injectionStatus": null,
+          "ownWorkspace": true
+        }
+      ]
+    },
+    {
+      "role": "child",
+      "keySha256": "902d8623735efd2e2de2552582456ac9bae14fdc210c7abb0f5d8f9db513a66c",
+      "reports": [
+        {
+          "generatedAtMs": 1798402706015,
+          "source": "run",
+          "workspaceContextChars": 1420,
+          "missing": false,
+          "rawChars": 1302,
+          "injectedChars": 1302,
+          "truncated": false,
+          "injectionStatus": null,
+          "ownWorkspace": true
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "controlRunId": "rra-3cf75dab894a716a",
+    "transitionRunId": "rra-3cf75dab894a716a",
+    "refusals": [],
+    "preflightOk": true
+  },
+  "keys": {
+    "parent": "8e3ee03342e31927ca9b577c5746a6ce4f9110be61accdd46d62df84163715e8",
+    "target": "f6139260692972d2ad405ac5c4b8c81503b98058a49d30e7f4bb6aa96091496f",
+    "ops": null
+  },
+  "dispatch": {
+    "accepted": true,
+    "status": "scheduled",
+    "capturedAtMs": 1798402673417,
+    "reasonHash": "92af84bf64c9297d",
+    "reasonLength": 170,
+    "delegateMode": "silent",
+    "resultMode": "silent",
+    "resultDelaySeconds": 30,
+    "otherDelegateCalls": 0
+  },
+  "child": {
+    "spawned": true,
+    "bound": true,
+    "done": true
+  },
+  "target": {
+    "primed": true,
+    "probeRan": true,
+    "probeSentAtMs": 1798402868716,
+    "probeTextSha256": "509c3febd79eac28a443041501ad1c23efb1f72d26772ede0b7f1d8e0e294512",
+    "probeReplied": true,
+    "ackRuns": 0,
+    "wakeAckRuns": 0,
+    "probeAckRows": 0,
+    "primingAckRows": 0,
+    "uncreditedAckRows": 0,
+    "foreignRuns": 0,
+    "unattributedAssistantRows": 0,
+    "returnMarkerRows": 0,
+    "adoptedDeliveryRows": 0
+  },
+  "parent": {
+    "ackRows": 0
+  },
+  "ack": null,
+  "preTransition": {
+    "ackRuns": 0,
+    "foreignRuns": 0,
+    "adoptedDeliveryRows": 0
+  },
+  "transition": {
+    "method": "sessions.delete+sessions.create",
+    "ok": true,
+    "requestedAtMs": 1798402707897,
+    "settledAtMs": 1798402708714,
+    "deleteSettledAtMs": 1798402708687
+  },
+  "park": {
+    "deliveredToTargetAtMs": 1798402707183,
+    "deliveredFromChildAtMs": 1798402707183
+  },
+  "witness": {
+    "parkedCopyAtMs": 1798402707183,
+    "releasedAtMs": 1798402707591
+  },
+  "captureGate": null,
+  "routing": {
+    "duringTransition": 0,
+    "afterTransition": 0
+  },
+  "sweep": {
+    "armedInTransition": 0
+  },
+  "epochs": {
+    "captured": "d73dc825c2c4fff03d675675f99408f0ba4d3b19068d65731841f212180c1ca2",
+    "afterTransition": "35f15af25dc64df22ab72682ba188aca84d6f3cc4e44171bfc15f014013a6a0a",
+    "final": "35f15af25dc64df22ab72682ba188aca84d6f3cc4e44171bfc15f014013a6a0a"
+  },
+  "reason": {
+    "kind": "return-refused",
+    "stage": "replay",
+    "stages": [
+      "replay"
+    ],
+    "reasonTexts": [
+      "recipient-authority-changed"
+    ],
+    "observedAtMs": 1798402747071,
+    "generation": 0,
+    "deliveryIdHash": "7134ad327cd284bbe4a21d347b25bc77afd887bf5ecfc487e8627fa0ea98d0fe",
+    "distinctDeliveryIds": 1,
+    "linesWithoutDeliveryId": 0,
+    "lines": 1
+  },
+  "config": null,
+  "trace": null,
+  "cleanup": {
+    "gatewayStopped": true,
+    "residue": false
+  },
+  "grade": {
+    "verdict": "PARTIAL-candidate",
+    "missing": [],
+    "contradictions": [],
+    "partial": [
+      "trace-receipt-pending"
+    ]
+  },
+  "integrity": {
+    "algorithm": "hmac-sha256-proof-observer-key-v1",
+    "signature": "ca2a472144053a59bab0f7101ee3ae673654f19a232f62fb1bab17deef3b0b8d"
+  }
+}

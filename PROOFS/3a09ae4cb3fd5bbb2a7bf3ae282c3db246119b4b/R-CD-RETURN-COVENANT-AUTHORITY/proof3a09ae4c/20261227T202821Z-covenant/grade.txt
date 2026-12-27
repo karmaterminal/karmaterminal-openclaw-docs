@@ -1,0 +1,80 @@
+{
+  "schema": "openclaw.k6.return-covenant-row-verdict.v1",
+  "row": "R-CD-RETURN-COVENANT-AUTHORITY",
+  "verdict": "PARTIAL-candidate",
+  "corpusStateCeiling": "partial",
+  "gradedFrom": [
+    "positive",
+    "negative-replacement-never-usable"
+  ],
+  "candidateSha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+  "docsSha": "4f8ea76250156382cf4c7b1045e828c9f46cb29c",
+  "positive": {
+    "present": true,
+    "case": "positive",
+    "verdict": "PASS-candidate",
+    "missingReceipts": [],
+    "failures": [],
+    "partials": [],
+    "missingBehaviour": [],
+    "outageInterval": {
+      "observed": true,
+      "lastServingBefore": {
+        "atMs": 1798403309904,
+        "generation": "old",
+        "listenerInode": 13832332,
+        "ownerPid": 3129689
+      },
+      "firstServingAfter": {
+        "atMs": 1798403318917,
+        "generation": "replacement",
+        "listenerInode": 13823757,
+        "ownerPid": 3130449
+      },
+      "ms": 9013,
+      "open": false,
+      "unservedSamples": 17,
+      "resolutionMs": 500
+    }
+  },
+  "supervisedNegative": {
+    "present": true,
+    "case": "negative-replacement-never-usable",
+    "verdict": "MISSING-candidate",
+    "nonPass": true,
+    "failure": null,
+    "failureBodyRetained": false,
+    "outageInterval": {
+      "observed": false,
+      "lastServingBefore": null,
+      "firstServingAfter": null,
+      "ms": null,
+      "open": false,
+      "unservedSamples": 0,
+      "resolutionMs": null,
+      "reason": "no-transition-observed"
+    },
+    "outageObserved": false,
+    "authorityRetained": false,
+    "noFallback": false,
+    "fallbackBranch": "none-on-supervised-branch",
+    "holds": false
+  },
+  "reasons": [
+    {
+      "code": "supervised-negative-not-holding",
+      "detail": "the supervised negative is non-PASS but does not hold (failure, failureBodyRetained, outageObserved, authorityRetained, noFallback)"
+    }
+  ],
+  "namedLimits": [
+    {
+      "name": "in-process-restart",
+      "class": "limit",
+      "anchor": "src/cli/gateway-cli/run-loop.ts:572-580",
+      "detail": "an unmanaged gateway restarted without an update-process reason restarts in-process under the same PID; neither the row claim nor an update-respawn control covers it"
+    }
+  ],
+  "controls": [],
+  "unverifiedReceipts": []
+}
+ROW VERDICT: PARTIAL-candidate

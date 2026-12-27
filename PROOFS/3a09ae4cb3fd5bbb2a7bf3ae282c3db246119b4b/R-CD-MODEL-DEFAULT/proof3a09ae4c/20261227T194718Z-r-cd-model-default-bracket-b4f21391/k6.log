@@ -1,0 +1,225 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: scenarios/r-cd-model-token.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 4m0s max duration (incl. graceful stop):
+              * r_cd_model_token: 1 iterations shared among 1 VUs (maxDuration: 3m30s, gracefulStop: 30s)
+
+time="2026-12-27T11:47:20-08:00" level=info msg="✓ disposable session created: <redacted-session-key>" source=console
+time="2026-12-27T11:47:21-08:00" level=info msg="ℹ Ignoring harness prompt echo event" source=console
+time="2026-12-27T11:47:21-08:00" level=info msg="✓ sessions.send accepted — parent agent turn triggered" source=console
+
+running (0m01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m01.0s/3m30s  0/1 shared iters
+
+running (0m02.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m02.0s/3m30s  0/1 shared iters
+
+running (0m03.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m03.0s/3m30s  0/1 shared iters
+
+running (0m04.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m04.0s/3m30s  0/1 shared iters
+
+running (0m05.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m05.0s/3m30s  0/1 shared iters
+
+running (0m06.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m06.0s/3m30s  0/1 shared iters
+
+running (0m07.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m07.0s/3m30s  0/1 shared iters
+
+running (0m08.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m08.0s/3m30s  0/1 shared iters
+
+running (0m09.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m09.0s/3m30s  0/1 shared iters
+
+running (0m10.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m10.0s/3m30s  0/1 shared iters
+
+running (0m11.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m11.0s/3m30s  0/1 shared iters
+time="2026-12-27T11:47:32-08:00" level=info msg="ℹ Ignoring harness prompt echo event" source=console
+time="2026-12-27T11:47:32-08:00" level=info msg="ℹ Ignoring harness prompt echo event" source=console
+
+running (0m12.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m12.0s/3m30s  0/1 shared iters
+
+running (0m13.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m13.0s/3m30s  0/1 shared iters
+
+running (0m14.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m14.0s/3m30s  0/1 shared iters
+
+running (0m15.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m15.0s/3m30s  0/1 shared iters
+
+running (0m16.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m16.0s/3m30s  0/1 shared iters
+
+running (0m17.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m17.0s/3m30s  0/1 shared iters
+time="2026-12-27T11:47:38-08:00" level=info msg="ℹ Ignoring harness prompt echo event" source=console
+
+running (0m18.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m18.0s/3m30s  0/1 shared iters
+time="2026-12-27T11:47:38-08:00" level=info msg="ℹ Ignoring harness prompt echo event" source=console
+
+running (0m19.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m19.0s/3m30s  0/1 shared iters
+
+running (0m20.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m20.0s/3m30s  0/1 shared iters
+
+running (0m21.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m21.0s/3m30s  0/1 shared iters
+
+running (0m22.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m22.0s/3m30s  0/1 shared iters
+
+running (0m23.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m23.0s/3m30s  0/1 shared iters
+
+running (0m24.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m24.0s/3m30s  0/1 shared iters
+
+running (0m25.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m25.0s/3m30s  0/1 shared iters
+
+running (0m26.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m26.0s/3m30s  0/1 shared iters
+
+running (0m27.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m27.0s/3m30s  0/1 shared iters
+
+running (0m28.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m28.0s/3m30s  0/1 shared iters
+
+running (0m29.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m29.0s/3m30s  0/1 shared iters
+
+running (0m30.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m30.0s/3m30s  0/1 shared iters
+
+running (0m31.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m31.0s/3m30s  0/1 shared iters
+time="2026-12-27T11:47:52-08:00" level=info msg="✓ MODEL-DEFAULT-BRACKET-DELEGATE-DONE return sentinel observed (self-report is auxiliary, not used for equality)" source=console
+time="2026-12-27T11:47:52-08:00" level=info msg="✓ MODEL-DEFAULT-BRACKET-DELEGATE-DONE return sentinel observed (self-report is auxiliary, not used for equality)" source=console
+
+running (0m32.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m32.0s/3m30s  0/1 shared iters
+
+running (0m33.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m33.0s/3m30s  0/1 shared iters
+
+running (0m34.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m34.0s/3m30s  0/1 shared iters
+time="2026-12-27T11:47:55-08:00" level=info msg="✓ MODEL-DEFAULT-BRACKET-DELEGATE-DONE return sentinel observed (self-report is auxiliary, not used for equality)" source=console
+time="2026-12-27T11:47:55-08:00" level=info msg="✓ MODEL-DEFAULT-BRACKET-DELEGATE-DONE return sentinel observed (self-report is auxiliary, not used for equality)" source=console
+time="2026-12-27T11:47:55-08:00" level=info msg="✓ MODEL-DEFAULT-BRACKET-DELEGATE-DONE return sentinel observed (self-report is auxiliary, not used for equality)" source=console
+
+running (0m35.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m35.0s/3m30s  0/1 shared iters
+
+running (0m36.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m36.0s/3m30s  0/1 shared iters
+
+running (0m37.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m37.0s/3m30s  0/1 shared iters
+
+running (0m38.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m38.0s/3m30s  0/1 shared iters
+time="2026-12-27T11:47:58-08:00" level=info msg="✓ MODEL-DEFAULT-BRACKET-DELEGATE-DONE return sentinel observed (self-report is auxiliary, not used for equality)" source=console
+
+running (0m39.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m39.0s/3m30s  0/1 shared iters
+time="2026-12-27T11:48:00-08:00" level=info msg="✓ MODEL-DEFAULT-BRACKET-DELEGATE-DONE return sentinel observed (self-report is auxiliary, not used for equality)" source=console
+time="2026-12-27T11:48:00-08:00" level=info msg="✓ MODEL-DEFAULT-BRACKET-DELEGATE-DONE return sentinel observed (self-report is auxiliary, not used for equality)" source=console
+time="2026-12-27T11:48:00-08:00" level=info msg="✓ MODEL-DEFAULT-BRACKET-DELEGATE-DONE return sentinel observed (self-report is auxiliary, not used for equality)" source=console
+time="2026-12-27T11:48:00-08:00" level=info msg="✓ MODEL-DEFAULT-BRACKET-DELEGATE-DONE return sentinel observed (self-report is auxiliary, not used for equality)" source=console
+
+running (0m40.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m40.0s/3m30s  0/1 shared iters
+
+running (0m41.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m41.0s/3m30s  0/1 shared iters
+
+running (0m42.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m42.0s/3m30s  0/1 shared iters
+
+running (0m43.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m43.0s/3m30s  0/1 shared iters
+time="2026-12-27T11:48:04-08:00" level=info msg="✓ MODEL-DEFAULT-BRACKET-DELEGATE-DONE return sentinel observed (self-report is auxiliary, not used for equality)" source=console
+time="2026-12-27T11:48:04-08:00" level=info msg="✓ MODEL-DEFAULT-BRACKET-DELEGATE-DONE return sentinel observed (self-report is auxiliary, not used for equality)" source=console
+time="2026-12-27T11:48:04-08:00" level=info msg="✓ MODEL-DEFAULT-BRACKET-DELEGATE-DONE return sentinel observed (self-report is auxiliary, not used for equality)" source=console
+
+running (0m44.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m44.0s/3m30s  0/1 shared iters
+
+running (0m45.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m45.0s/3m30s  0/1 shared iters
+
+running (0m46.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m46.0s/3m30s  0/1 shared iters
+
+running (0m47.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m47.0s/3m30s  0/1 shared iters
+
+running (0m48.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m48.0s/3m30s  0/1 shared iters
+
+running (0m49.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m49.0s/3m30s  0/1 shared iters
+
+running (0m50.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m50.0s/3m30s  0/1 shared iters
+
+running (0m51.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m51.0s/3m30s  0/1 shared iters
+
+running (0m52.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m52.0s/3m30s  0/1 shared iters
+
+running (0m53.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m53.0s/3m30s  0/1 shared iters
+
+running (0m54.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m54.0s/3m30s  0/1 shared iters
+
+running (0m55.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m55.0s/3m30s  0/1 shared iters
+
+running (0m56.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m56.0s/3m30s  0/1 shared iters
+
+running (0m57.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m57.0s/3m30s  0/1 shared iters
+
+running (0m58.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m58.0s/3m30s  0/1 shared iters
+
+running (0m59.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  0m59.0s/3m30s  0/1 shared iters
+
+running (1m00.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_token   [   0% ] 1 VUs  1m00.0s/3m30s  0/1 shared iters
+time="2026-12-27T11:48:20-08:00" level=info msg="✓ token form bound: hop-1 turn with no typed continue_delegate call (by name or dispatch_action), plus a continuation-dispatched delegate" source=console
+time="2026-12-27T11:48:20-08:00" level=info msg="✓ delegate child session metadata observed" source=console
+time="2026-12-27T11:48:21-08:00" level=info msg="All required R-CD-MODEL-DEFAULT-BRACKET evidence gathered, closing early" source=console
+PUBLIC_EVIDENCE {"row":"R-CD-MODEL-DEFAULT-BRACKET","manifest_loaded":true,"seat":"proof3a09ae4c","session_created":true,"candidateSha":"3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b","started":"2026-12-27T19:47:20.643Z","requested_model_byte":null,"requested_model_source":"none: the bracket carries no model= modifier","dispatch_refused":null,"prompt_injected":true,"subagent_spawn_requested":true,"subagent_spawn_accepted":true,"bracket_token_observed":true,"bracket_model_modifier_observed":false,"child_session_observed":true,"event_hop1_candidates":[],"event_child_candidates":[],"child_identity_conflict":false,"child_identity_reason":null,"child_session_metadata_observed":true,"child_selected_model_byte":"github-copilot/claude-sonnet-5","child_selected_model_source":"gateway sessions.describe persisted model selection (delegate child; not a served receipt)","child_active_fallback":null,"child_served_model_byte":"github-copilot/claude-sonnet-5","child_served_receipt":{"servedModels":["github-copilot/claude-sonnet-5"],"conflict":false,"stopReason":"stop","errorMessage":null,"provider":"github-copilot","model":"claude-sonnet-5","responseModel":"claude-sonnet-5","messageIndex":1,"anchorIndex":0,"served":"github-copilot/claude-sonnet-5","reason":null},"child_self_reported_model":"github-copilot/claude-sonnet-5","child_session_metadata":{"key":"<redacted-session-key>","provider":"github-copilot","model":"claude-sonnet-5","modelSelectionLocked":false},"model_matches":true,"selection_matches":true,"return_payload":true,"hop1_token":"MTOK1:0840643-sdtklz8k","delegate_token":"MTOKD:0840643-sdtklz8k","reason_hash":"f7c1c54520520d4e","reason_length":371,"delegate_mode":"normal","dispatch_accepted_at_ms":1798400841517,"trace_id":null,"model_classification_reason":null,"spawn_receipt_status":"accepted","hop1_turn_bound":true,"hop1_typed_continue_delegate":false,"hop1_history_reads":1,"hop1_post_end_read":true,"delegate_task_continuation_prefix":true,"hop1_bracket_text_seen":true,"spawn_text_seen":true,"bracket_text_seen":true,"model_modifier_text_seen":false,"preflight":{"ok":true,"missing":[],"reason":null,"advertised_count":589},"observation_refused":null,"verdict_reason":null,"bracket_without_model_observed":true,"hop1_served_model_byte":"github-copilot/claude-sonnet-5","hop1_served_receipt":{"servedModels":["github-copilot/claude-sonnet-5"],"conflict":false,"stopReason":"stop","errorMessage":null,"provider":"github-copilot","model":"claude-sonnet-5","responseModel":"claude-sonnet-5","messageIndex":1,"anchorIndex":0,"served":"github-copilot/claude-sonnet-5","reason":null},"root_served_model_byte":"github-copilot/claude-sonnet-5","root_served_receipt":{"servedModels":["github-copilot/claude-sonnet-5"],"conflict":false,"stopReason":"stop","errorMessage":null,"provider":"github-copilot","model":"claude-sonnet-5","responseModel":"claude-sonnet-5","messageIndex":7,"anchorIndex":0,"served":"github-copilot/claude-sonnet-5","reason":null},"child_served_history_attempts":1,"ended":"2026-12-27T19:48:21.504Z","duration_ms":60861,"observation_incomplete":null,"observation_errors":[],"observation_changed_run_reads":[],"observer_list_responses":4,"observer_rows_seen":2,"observer_history_responses":4,"observer_history_retries":0,"observer_history_unbound":[],"observer_rounds_completed":3,"observer_rounds_invalid":0,"observer_children_recorded":2,"observer_reason":null}
+time="2026-12-27T11:48:21-08:00" level=info msg="\n[R-CD-MODEL-DEFAULT-BRACKET] VERDICT: PASS-candidate" source=console
+
+[R-CD-MODEL-DEFAULT-BRACKET] Summary: PARTIAL-candidate | SHA: 3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b | Seat: proof3a09ae4c
+
+running (1m00.9s), 0/1 VUs, 1 complete and 0 interrupted iterations
+r_cd_model_token ✓ [ 100% ] 1 VUs  1m00.9s/3m30s  1/1 shared iters

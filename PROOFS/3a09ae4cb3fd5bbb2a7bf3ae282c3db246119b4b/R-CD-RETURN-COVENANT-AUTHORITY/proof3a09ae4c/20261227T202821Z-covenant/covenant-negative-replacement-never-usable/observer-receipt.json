@@ -1,0 +1,221 @@
+{
+  "schema": "openclaw.k6.return-covenant-restart-control.v1#observer-receipt",
+  "row": "R-CD-RETURN-COVENANT-AUTHORITY",
+  "runId": "rcc-5490aa5fbed967ae8817b4f54015de49",
+  "case": "negative-replacement-never-usable",
+  "kind": "row-negative",
+  "candidateSha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+  "docsSha": "4f8ea76250156382cf4c7b1045e828c9f46cb29c",
+  "generatedAt": "2026-12-27T20:30:18.374Z",
+  "verdict": "MISSING-candidate",
+  "grade": {
+    "verdict": "MISSING-candidate",
+    "corpusStateCeiling": "missing",
+    "kind": "row-negative",
+    "feedsRowVerdict": true,
+    "receipts": {
+      "transition-http-body": "missing",
+      "replacement-process-output": "missing",
+      "generation-fingerprints": "missing",
+      "observation-record": "missing",
+      "signed-cleanup-receipt": "present"
+    },
+    "missingReceipts": [
+      "transition-http-body",
+      "replacement-process-output",
+      "generation-fingerprints",
+      "observation-record"
+    ],
+    "failures": [],
+    "partials": [],
+    "missingBehaviour": [
+      {
+        "code": "observation-record-missing",
+        "detail": "no planned window and observation matrix were recorded"
+      },
+      {
+        "code": "authority-not-established",
+        "detail": "no recipient-authority generation was established before the transition"
+      },
+      {
+        "code": "transition-not-requested",
+        "detail": "no transition request reached the gateway"
+      }
+    ],
+    "limits": [],
+    "negativeControl": {
+      "expected": "non-PASS with the observed failure, the outage, the old authority (epoch and fingerprint) and the failure body retained, and no fallback on the supervised branch",
+      "nonPass": true,
+      "failureObserved": false,
+      "replacementNeverUsable": true,
+      "outageObserved": false,
+      "oldAuthorityRetained": false,
+      "failureBodyRetained": false,
+      "noFallback": false,
+      "holds": false
+    },
+    "outageInterval": {
+      "observed": false,
+      "lastServingBefore": null,
+      "firstServingAfter": null,
+      "ms": null,
+      "open": false,
+      "unservedSamples": 0,
+      "resolutionMs": null,
+      "reason": "no-transition-observed"
+    },
+    "fallback": {
+      "branch": "none-on-supervised-branch",
+      "class": "not-applicable",
+      "detail": "the supervised branch (src/cli/gateway-cli/run-loop.ts:497-561) writes the handoff and exits; it has no in-process fallback once the handoff is written"
+    }
+  },
+  "record": {
+    "schema": "openclaw.k6.return-covenant-restart-control.v1",
+    "row": "R-CD-RETURN-COVENANT-AUTHORITY",
+    "runId": "rcc-5490aa5fbed967ae8817b4f54015de49",
+    "case": "negative-replacement-never-usable",
+    "kind": "row-negative",
+    "candidateSha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+    "docsSha": "4f8ea76250156382cf4c7b1045e828c9f46cb29c",
+    "docs": {
+      "sha": "4f8ea76250156382cf4c7b1045e828c9f46cb29c",
+      "clean": true
+    },
+    "startedAt": "2026-12-27T20:30:10.592Z",
+    "target": {
+      "port": 18797,
+      "unit": "openclaw-proof-copilot-3a09ae4c",
+      "unitState": "inactive",
+      "proofGwDirName": "copilot-3a09ae4c",
+      "identity": {
+        "pure_candidate_P": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+        "composite_runtime_C": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+        "unit": "openclaw-proof-copilot-3a09ae4c",
+        "port": 18797
+      },
+      "stageBuild": {
+        "commit": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+        "buildId": "2026.12.21-3a09ae4cb3fd-2026-12-27T17-45-20.000Z"
+      },
+      "livePortsRefused": [
+        18789
+      ],
+      "supervisorMode": "external",
+      "restartBranch": "supervised",
+      "restartReason": "gateway.restart",
+      "supervisorHintKeys": [
+        "OPENCLAW_SUPERVISOR_MODE",
+        "OPENCLAW_SYSTEMD_UNIT",
+        "INVOCATION_ID",
+        "SYSTEMD_EXEC_PID",
+        "JOURNAL_STREAM",
+        "OPENCLAW_SERVICE_MARKER",
+        "OPENCLAW_SERVICE_KIND",
+        "OPENCLAW_NO_RESPAWN"
+      ],
+      "guard": "passed"
+    },
+    "plan": {
+      "sampleIntervalMs": 500,
+      "preTriggerSamples": 4,
+      "bootTimeoutMs": 120000,
+      "transitionDeadlineMs": 45000,
+      "readinessDeadlineMs": 60000,
+      "observationWindowMs": 90000,
+      "probeTimeoutMs": 1000,
+      "helloTimeoutMs": 2000,
+      "maxSampleGapMs": 7000
+    },
+    "authority": {
+      "established": false,
+      "agentId": "main",
+      "createOk": false,
+      "error": "{\"code\":\"INVALID_REQUEST\",\"message\":\"label already in use: return-covenant restart control\"}"
+    },
+    "generations": {
+      "old": {
+        "started": true,
+        "pid": 3131340,
+        "startTicks": 136300719,
+        "spawnedAtMs": 1798403410595,
+        "readyAtMs": 1798403416890,
+        "listen": {
+          "port": 18797,
+          "inode": 13842625
+        },
+        "bootIdSha256": "846a3d4f74ad7a2b3ed2bebd9097c43f69136005a969e7bd00c8cac3dfe2d270",
+        "buildId": "2026.12.21-3a09ae4cb3fd-2026-12-27T17-45-20.000Z",
+        "supervisorHints": [
+          "OPENCLAW_SUPERVISOR_MODE"
+        ],
+        "boundary": {
+          "sameProcess": true,
+          "ownMountNamespace": true,
+          "ownUserNamespace": true,
+          "noPrivileges": true,
+          "mountsAsPlanned": true,
+          "foldersInside": true,
+          "privateTmp": true,
+          "canaryReadBySeat": true,
+          "canaryHidden": true,
+          "proofFolderShown": true,
+          "seatFoldersHidden": true,
+          "probeReadsProofFolder": true,
+          "probeCannotReadCanary": true,
+          "probeCannotWriteStage": true,
+          "probeCannotMakeNamespace": true,
+          "probeHasSameBoundary": true
+        },
+        "exit": {
+          "code": 0,
+          "signal": null
+        },
+        "exitedAtMs": 1798403418350,
+        "stoppedByCleanup": true,
+        "stdout": {
+          "bytes": 21407,
+          "sha256": "f9a9d9ef67f3997b52f14dfefef8d7d8b7361e2ffb3b5512ce937e631baa919f",
+          "tail": "mples=11/13 workerHeapMb=281.8 workerHeapSource=cached\n2026-12-27T20:30:16.452+00:00 [gateway] startup outcomes: internal-hooks=skipped (not-configured); internal-startup-hook=skipped (no-handlers-loaded); gateway-start-hooks=skipped (no-handlers-loaded); gmail-watcher=skipped (hooks-disabled); gmail-model=skipped (not-configured)\n2026-12-27T20:30:16.455+00:00 [gateway] startup phase: runtime.post-attach 849.6ms total=5751.6ms rssMb=1103.3 heapUsedMb=322.7 workers=13 workerHeapSamples=11/13 workerHeapMb=281.8 workerHeapSource=cached\n2026-12-27T20:30:16.456+00:00 [gateway] startup phase: runtime.worker-pool-metrics starting total=5752.4ms\n2026-12-27T20:30:16.457+00:00 [gateway] startup phase: runtime.worker-pool-metrics 1.4ms total=5753.8ms rssMb=1103.3 heapUsedMb=323.3 workers=13 workerHeapSamples=11/13 workerHeapMb=281.8 workerHeapSource=cached\n2026-12-27T20:30:16.506+00:00 [gateway] startup phase: post-attach.durable-processes starting total=5802.7ms\n2026-12-27T20:30:16.515+00:00 [gateway] startup phase: post-attach.durable-processes 8.6ms total=5811.3ms rssMb=1110.0 heapUsedMb=331.5 workers=13 workerHeapSamples=11/13 workerHeapMb=281.8 workerHeapSource=cached\n2026-12-27T20:30:16.515+00:00 [gateway] startup phase: post-attach.agent-deletions starting total=5811.8ms\n2026-12-27T20:30:16.541+00:00 [gateway] startup phase: post-attach.agent-deletions 26.1ms total=5837.8ms rssMb=1120.3 heapUsedMb=328.9 workers=13 workerHeapSamples=11/13 workerHeapMb=281.8 workerHeapSource=cached\n2026-12-27T20:30:16.542+00:00 [gateway] startup phase: post-attach.subagent-registry starting total=5838.5ms\n2026-12-27T20:30:16.543+00:00 [gateway] startup phase: post-attach.subagent-registry 1.2ms total=5839.7ms rssMb=1120.3 heapUsedMb=329.1 workers=13 workerHeapSamples=11/13 workerHeapMb=281.8 workerHeapSource=cached\n2026-12-27T20:30:16.543+00:00 [gateway] startup phase: post-attach.restart-discovery starting total=5840.1ms\n2026-12-27T20:30:16.767+00:00 [gateway] startup phase: post-attach.restart-discovery 224.0ms total=6064.1ms rssMb=1238.6 heapUsedMb=335.4 workers=16 workerHeapSamples=12/16 workerHeapMb=300.4 workerHeapSource=cached\n2026-12-27T20:30:16.864+00:00 [gateway] startup phase: ready 96.4ms total=6160.5ms rssMb=1279.7 heapUsedMb=338.7 workers=16 workerHeapSamples=12/16 workerHeapMb=300.4 workerHeapSource=cached\n2026-12-27T20:30:16.864+00:00 [gateway] ready\n2026-12-27T20:30:16.865+00:00 [restart-resume] startup restart resume: []\n2026-12-27T20:30:16.887+00:00 [ws] client connected conn=f940aca0-3182-402d-be15-67f54255cc47 client=gateway-client name=gateway-client mode=backend role=operator auth=token version=k6-proof-rcc-v1 platform=node build=legacy remote=127.0.0.1\n2026-12-27T20:30:17.040+00:00 [ws] client connected conn=e52126d6-8e8a-4797-b993-f828c5606b29 client=gateway-client name=gateway-client mode=backend role=operator auth=token version=k6-proof-rcc-v1 platform=node build=legacy remote=127.0.0.1\n2026-12-27T20:30:17.176+00:00 [ws] ⇄ res ✗ sessions.create 129ms errorCode=INVALID_REQUEST errorMessage=label already in use: return-covenant restart control bytes=152 conn=e52126d6…6b29 id=rcc-0-11dcdaf5f471\n2026-12-27T20:30:17.179+00:00 [admission] closed: restart-signal fence\n2026-12-27T20:30:17.185+00:00 [admission] closed: stop (SIGTERM)\n2026-12-27T20:30:17.185+00:00 [gateway] received SIGTERM; shutting down\n2026-12-27T20:30:17.197+00:00 [gateway] shutdown budget at shutdown: drain=74982ms shutdown=84982ms reserve=10000ms exitMargin=5000ms; source=startup shutdown budget=85000ms\n2026-12-27T20:30:17.201+00:00 [restart-resume] shutdown restart resume: []\n2026-12-27T20:30:17.272+00:00 [gmail-watcher] gmail watcher stopped\n2026-12-27T20:30:17.306+00:00 [plugins] diagnostics-otel: OTLP traces export to http://otel.dandelion.cult:4318 succeeded\n2026-12-27T20:30:18.216+00:00 [shutdown] completed cleanly in 1017ms\n2026-12-27T20:30:18.217+00:00 [gateway] shutdown step restart.close.gateway settled after 1018ms\n2026-12-27T20:30:18.237+00:00 [lifecycle] stopped after SIGTERM 3 times in 5 min (external supervisor manages this Gateway)\n"
+        },
+        "stderr": {
+          "bytes": 16404,
+          "sha256": "8a33a71e23716cd3c53ea9d042c8a23dcccad3f9218404360c50d9166ae1e458",
+          "tail": "way] startup phase: cli.bootstrap.admission.workspace-readiness 0.5ms total=1544.1ms start=1543.6ms agentCount=1 rssMb=313.4 heapUsedMb=116.4 workers=2 workerHeapSamples=2/2 workerHeapMb=39.5 workerHeapSource=cached\n[gateway] startup phase: cli.bootstrap.admission.device-identity starting total=1732.8ms\n[gateway] startup phase: cli.bootstrap.admission.device-identity 15.3ms total=1748.1ms start=1732.8ms rssMb=347.7 heapUsedMb=117.6 workers=3 workerHeapSamples=3/3 workerHeapMb=72.3 workerHeapSource=cached\n[gateway] startup phase: cli.bootstrap.plugin-plan-import starting total=1759.0ms\n[gateway] startup phase: cli.bootstrap.plugin-plan-import 3.2ms total=1762.3ms start=1759.0ms rssMb=347.7 heapUsedMb=119.1 workers=3 workerHeapSamples=3/3 workerHeapMb=72.3 workerHeapSource=cached\n[gateway] startup phase: cli.bootstrap.plugin-plan starting total=1762.5ms\n[gateway] startup phase: cli.bootstrap.plugin-plan 3.6ms total=1766.0ms start=1762.5ms rssMb=347.7 heapUsedMb=119.4 workers=3 workerHeapSamples=3/3 workerHeapMb=72.3 workerHeapSource=cached\n[gateway] startup phase: cli.command.config-ready 1122.4ms total=1768.3ms start=645.9ms rssMb=347.7 heapUsedMb=120.4 workers=3 workerHeapSamples=3/3 workerHeapMb=72.3 workerHeapSource=cached\n[gateway] startup phase: cli.main.gateway-run-reload-environment starting total=1768.4ms\n[gateway] startup phase: cli.main.gateway-run-reload-environment 0.3ms total=1768.7ms start=1768.4ms rssMb=347.7 heapUsedMb=120.5 workers=3 workerHeapSamples=3/3 workerHeapMb=72.3 workerHeapSource=cached\n[gateway] startup phase: cli.main.gateway-run-bootstrap 1123.4ms total=1768.8ms start=645.3ms rssMb=347.7 heapUsedMb=120.5 workers=3 workerHeapSamples=3/3 workerHeapMb=72.3 workerHeapSource=cached\n[gateway] startup phase: cli.bootstrap.lifecycle-runtime starting total=1921.1ms\n[gateway] startup phase: cli.bootstrap.lifecycle-runtime 53.9ms total=1975.1ms start=1921.1ms rssMb=393.3 heapUsedMb=138.6 workers=3 workerHeapSamples=3/3 workerHeapMb=72.3 workerHeapSource=cached\n2026-12-27T20:30:12.692+00:00 [gateway] Unable to read systemd stop timeout; user manager gloss-head-3a09ae4c.service: systemctl show exited 1: busctl --user machine Manager.Version: exit 1; Failed to connect to system scope bus via machine transport: No supported service manager detected. Manage the Gateway through the supervisor or terminal that started it.; using 90000ms default. Check the running unit with systemctl show.\n[gateway] startup phase: cli.bootstrap.gateway-lock starting total=1989.7ms\n[gateway] startup phase: cli.bootstrap.gateway-lock 106.5ms total=2096.2ms start=1989.7ms rssMb=469.0 heapUsedMb=141.0 workers=6 workerHeapSamples=5/6 workerHeapMb=114.9 workerHeapSource=cached\n[gateway] startup phase: cli.bootstrap.boot-lifecycle starting total=2098.6ms\n[gateway] startup phase: cli.bootstrap.boot-lifecycle 303.8ms total=2402.4ms start=2098.6ms rssMb=535.6 heapUsedMb=142.0 workers=7 workerHeapSamples=6/7 workerHeapMb=146.3 workerHeapSource=cached\n[gateway] startup phase: gateway.server-start-import starting total=2537.2ms\n[gateway] startup phase: gateway.server-start-import 551.0ms total=3088.2ms start=2537.2ms rssMb=582.3 heapUsedMb=194.3 workers=7 workerHeapSamples=6/7 workerHeapMb=146.3 workerHeapSource=cached\n2026-12-27T20:30:16.063+00:00 [state/agent-db] agent database integrity gate for main: reason=no-proof, mode=deferred, outcome=pending, elapsedMs=26\n2026-12-27T20:30:17.197+00:00 [gateway] Unable to read systemd stop timeout; user manager gloss-head-3a09ae4c.service: systemctl show exited 1: busctl --user machine Manager.Version: exit 1; Failed to connect to system scope bus via machine transport: No supported service manager detected. Manage the Gateway through the supervisor or terminal that started it.; using 90000ms default. Check the running unit with systemctl show.\n2026-12-27T20:30:17.197+00:00 [gateway] Retaining the startup shutdown budget of 85000ms because the current supervisor stop timeout could not be confirmed.\n2026-12-27T20:30:18.185+00:00 [state/agent-db] agent database clean-close receipt: clean; agent=main\n"
+        }
+      },
+      "replacement": {
+        "started": false
+      }
+    },
+    "transition": {
+      "httpBodies": {}
+    },
+    "observation": {
+      "samples": [],
+      "endAtMs": 1798403417172
+    },
+    "cleanup": {
+      "completed": true,
+      "completedAtMs": 1798403418372,
+      "childrenStopped": true,
+      "orphansTerminated": [],
+      "residualPids": [],
+      "unverifiedPids": [],
+      "escalatedToSigkill": [],
+      "portReleased": true,
+      "blockerClosed": null,
+      "stateRetainedForShred": true
+    },
+    "observerKey": {
+      "available": true,
+      "algorithmFingerprint": "414e310926478f7b"
+    },
+    "errors": [],
+    "fallback": null
+  },
+  "integrity": {
+    "algorithm": "hmac-sha256-proof-observer-key-v1",
+    "signature": "e73930e72a244779e1d209734ddaaf93f6d2ba86607c744fd26b65a8cb02d356"
+  }
+}

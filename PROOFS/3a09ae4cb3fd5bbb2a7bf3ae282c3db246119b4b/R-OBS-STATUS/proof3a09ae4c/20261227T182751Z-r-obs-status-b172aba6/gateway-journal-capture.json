@@ -1,0 +1,10 @@
+{
+  "schema": "openclaw.k6.gateway-journal-capture.v1",
+  "unit": "",
+  "method": "not-applicable",
+  "status": "not-applicable",
+  "startedAt": "2026-12-27T18:27:51Z",
+  "endedAt": "2026-12-27T18:27:53Z",
+  "exitCode": 1,
+  "rawLines": 0
+}

@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /**
- * The product is the one commit RRA_PINNED names (lib/recipient-authority-row.mjs). It moved from j12′
- * to 65efc50f and then to eec5f911, both on 27 December 2026. "j12′" below is the pin before those two.
- * Both former pins are refused like every other commit; docs/R-CD-RECIPIENT-AUTHORITY.md, "The move to
- * 65efc50f" and "The move to eec5f911", says what changed in between.
+ * The product is the one commit RRA_PINNED names (lib/recipient-authority-row.mjs). "j12′" below is an
+ * earlier pin, a22bd9c05c. Every former pin is refused like every other commit;
+ * docs/R-CD-RECIPIENT-AUTHORITY.md, "The pins", lists them and links what changed in between.
  * The target is one of two exact folders (DISPOSABLE_LAYOUTS): $HOME/proof-gw/comp-<sha8>, or the proof
  * Gateway signed in with GitHub Copilot, $HOME/proof-gw-129388/copilot-<sha8>.
  *

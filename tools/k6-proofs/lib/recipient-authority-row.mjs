@@ -3,10 +3,9 @@
  * 1567077062139838485, 2026-11-03; bound issue karmaterminal/karmaterminal-openclaw-docs#536),
  * re-anchored to j12′, the explicit-refusal successor (🌊's ruling, room msg 1567104742604406896).
  *
- * The product is the one commit RRA_PINNED names. It moved twice on 27 December 2026: to 65efc50f, then
- * to eec5f911. The path:line anchors in this file, and the name j12′, are an earlier pin, a22bd9c05c. The
- * behaviour they cite was read again at 65efc50f and at eec5f911: docs/R-CD-RECIPIENT-AUTHORITY.md, "The
- * move to 65efc50f" and "The move to eec5f911", have the lines there.
+ * The product is the one commit RRA_PINNED names. The path:line anchors in this file, and the name j12′,
+ * are an earlier pin, a22bd9c05c. The behaviour they cite was read again at every pin since:
+ * docs/R-CD-RECIPIENT-AUTHORITY.md, "The pins", lists them and links what changed at each move.
  *
  * One disposable gateway, started by run-recipient-authority-row.mjs, runs each case as its own
  * receipt. A case drives a real continue_delegate with targetSessionKey from a model turn (the
@@ -63,9 +62,10 @@ export const RRA_ROW = 'R-CD-RECIPIENT-AUTHORITY';
 /**
  * The candidate every case record, stage, setup receipt and scenario run must name, as an exact full
  * commit. This line is the only place the pin is written: to move the row, compare the two products
- * first (the row's doc says what to compare), then change it here. Every other commit is refused.
+ * first (the row's doc says what to compare), change it here, and add its row to the doc's table "The
+ * pins". No other file names it. Every other commit is refused.
  */
-export const RRA_PINNED = 'eec5f91191468cb0ad46816d7699f71ec38115a3';
+export const RRA_PINNED = '7e26536b31aeedc94c8785572dd808e7bc3cdf35';
 /**
  * j12′, history: the pin until 65efc50f, the merged head with the delegate dispatch grant and the
  * incognito fanout refusal (karmaterminal/openclaw codeagent/j12prime-candidate). Every cite in a file

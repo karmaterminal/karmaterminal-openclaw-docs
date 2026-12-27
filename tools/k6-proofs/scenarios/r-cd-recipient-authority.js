@@ -1,10 +1,9 @@
 /**
  * Scenario: R-CD-RECIPIENT-AUTHORITY, one case of the live isolated-gateway row.
  *
- * The pin is RRA_PINNED (lib/recipient-authority-row.mjs), eec5f911 since 27 December 2026, and 65efc50f
- * for some hours before that. The product path below was walked at the pin before those two, j12′
- * (a22bd9c05c), and its line numbers are that commit's. docs/R-CD-RECIPIENT-AUTHORITY.md, "The move to
- * 65efc50f" and "The move to eec5f911", compares them. What changed for this file, all of it at 65efc50f:
+ * The pin is RRA_PINNED (lib/recipient-authority-row.mjs). The product path below was walked at an earlier
+ * pin, j12′ (a22bd9c05c), and its line numbers are that commit's. docs/R-CD-RECIPIENT-AUTHORITY.md, "The
+ * pins", links the comparison for every move since. What changed for this file, all of it at 65efc50f:
  * - continue_delegate and continue_work are no longer in the Tool Search catalog (catalogMode
  *   "direct-only", src/agents/tools/continue-delegate-tool.ts:267, continue-work-tool.ts:46,
  *   src/agents/tool-search-catalog.ts:244), so the dispatch asks for a direct call. The sessions tool

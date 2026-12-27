@@ -1,11 +1,8 @@
 # R-CD-RECIPIENT-AUTHORITY: live recipient-authority row
 
-**Now:** pinned to `eec5f91191468cb0ad46816d7699f71ec38115a3` since 27 December 2026. It has not run
-there, so the row is MISSING. At the pin before it, `65efc50f`, one run passed 7 of the 13 cases and
-didn't test the other 6 ([the run of 27 December](#the-run-of-27-december-at-65efc50f)). All 13 passed
-once, at `a22bd9c05c`. Both former pins are now refused. [The move to `eec5f911`](#the-move-to-eec5f911)
-and [the move to `65efc50f`](#the-move-to-65efc50f) say what changed in the product and in the harness, and
-[the operator procedure](#operator-procedure) is for the new pin. The status below is history, from the
+**Now:** pinned to `7e26536b31aeedc94c8785572dd808e7bc3cdf35`. It has not run there, so the row is MISSING.
+[The pins](#the-pins) lists every former pin, how the row ended there and what changed at each move;
+[the operator procedure](#operator-procedure) runs at whatever is pinned. The status below is history, from the
 days before the pass at `a22bd9c05c`.
 
 Status: **work-revoked-visibility has its own unconditional probe; grading unchanged; owner fires a fresh whole 13 after 🌿's review.** In no corpus.
@@ -187,6 +184,9 @@ Rulings:
   unchanged. A model echo of `RCDRA-WOKE` alone is not evidence of adoption."
 - The workorder also names 🌊's room msg 1567147669971796039 (b3).
 
+- [The pins](#the-pins)
+- [The move to `7e26536b`](#the-move-to-7e26536b)
+- [The run of 27 December at `eec5f911`](#the-run-of-27-december-at-eec5f911)
 - [The move to `eec5f911`](#the-move-to-eec5f911)
 - [The run of 27 December at `65efc50f`](#the-run-of-27-december-at-65efc50f)
 - [The move to `65efc50f`](#the-move-to-65efc50f)
@@ -206,6 +206,61 @@ Rulings:
 - [Verdict rules](#verdict-rules)
 - [Operator procedure](#operator-procedure)
 - [Files](#files)
+
+## The pins
+
+One commit is pinned at a time, in `RRA_PINNED`. Every other is refused, and no result is carried from one to another.
+
+| Pinned | Commit | How the row ended there | What changed at the move |
+|---|---|---|---|
+| now | `7e26536b31aeedc94c8785572dd808e7bc3cdf35` | MISSING: not run | [the move to `7e26536b`](#the-move-to-7e26536b) |
+| for some hours of 27 December 2026 | `eec5f91191468cb0ad46816d7699f71ec38115a3` | FAIL-candidate: 12 cases pass, one fails, [the run](#the-run-of-27-december-at-eec5f911) | [the move to `eec5f911`](#the-move-to-eec5f911) |
+| for some hours of 27 December 2026 | `65efc50fd0218b5b402ce5aa649b986b7f6e1abe` | MISSING: 7 cases pass, 6 not tested, [the run](#the-run-of-27-december-at-65efc50f) | [the move to `65efc50f`](#the-move-to-65efc50f) |
+| before that | `a22bd9c05c4a7a9c86e72a132cb7939e399104cb` | all 13 cases passed once | the history below |
+
+**To move the pin:** compare every product file this doc, the scenario, the library and the control cite, and the files
+on the row's way, at both commits. Write what changed in a section of its own, add a line to this table, and change
+`RRA_PINNED`, the "Now" line above and the test's list of former pins. Nothing else names the pin.
+
+## The move to `7e26536b`
+
+`7e26536b31aeedc94c8785572dd808e7bc3cdf35` is `eec5f911`, one upstream merge (`f1f10d33db24b2bb2abf3d216745a37c3f34a15a`)
+and one fix for what [the run at `eec5f911`](#the-run-of-27-december-at-eec5f911) found. The files were compared from the
+source only. Nothing was run.
+
+**The fix** is in `src/auto-reply/continuation/delegate-dispatch-hedge.ts`, the timer a delayed delegate waits on. The timer
+carried the settings of the turn that queued the delegate. When it fires it now reads `crossSessionTargeting` as it is at that
+moment. The caps stay those of the queuing turn. `unauthorized-dispatch` is the case that tests it. The setting is
+read once when the timer fires; a change in the moments between that and the child's start is not seen.
+
+**One cited file changed besides:** `src/gateway/session-create-service.ts`. `sessions.create` takes one more optional
+parameter, `sidebarRoot`, which only the sidebar's order uses. The scenario doesn't send it. A label is still unique among an agent's
+sessions, and the message still comes from `src/gateway/sessions-patch-display-metadata.ts:28-29`.
+
+**Every other cited file is byte-identical,** the policy check at dispatch (`src/auto-reply/continuation/delegate-dispatch.ts`) included, so the lines
+under the two moves before this one still hold. On the row's way but not cited: the agent runner's fallback and error
+handling and the session-event handoff in `src/auto-reply/reply/` changed with the upstream merge. They decide what
+happens when a model call fails or a command finishes; no case of the row rests on them.
+
+**What changed in the harness.** The pin, and where it is written: the procedure, the README, the manifest and the code
+comments no longer repeat it. No case, wording, grading rule or refusal changed.
+
+## The run of 27 December at `eec5f911`
+
+One run, `rra-7053b338912b415a`, at `eec5f91191468cb0ad46816d7699f71ec38115a3` on `github-copilot/claude-sonnet-5`, with
+[the workspace note](#the-workspace-note). It is that commit's and isn't carried on. **The row is FAIL-candidate.**
+
+| Cases | Result |
+|---|---|
+| `unauthorized-dispatch` | FAIL-candidate: the delegate ran, its return reached the target and woke it (`refused-delegate-spawned`, `refused-return-adopted`, `target-woken`) |
+| the other 12 | PASS-candidate, each with its trace where it owes one |
+
+The delegate was accepted with a delay of 30 s. Its timer was set at 17:05:12.695Z, the Gateway applied the changed setting at
+17:05:12.719Z, and the delegate started at 17:05:41.840Z. So the change came 24 ms after the timer had taken its copy
+of the old setting. This is a fault of the product, not of the harness, and the code was the same at both pins before it. The case passed at
+`a22bd9c05c`; whether the setting changed before the timer was set there was not checked.
+
+Every session's captured reports showed the whole `AGENTS.md`, and the note did not change during the run.
 
 ## The move to `eec5f911`
 
@@ -2271,7 +2326,7 @@ These commands are for the proof Gateway signed in with GitHub Copilot. For a ga
 set up with, and steps 1 to 4 are its `setup`, `login`, `login-finish` and `stop`.
 
 1. **The stage and the folder.** `proof-gw.sh setup` and a carried sign-in made
-   `$HOME/proof-gw-129388/copilot-eec5f911`. Its stage's `dist/build-info.json` must name the pin.
+   `$HOME/proof-gw-129388/copilot-<sha8>`, for the pin's first 8 characters. Its stage's `dist/build-info.json` must name the pin.
 2. **Settings.** `agents.defaults.continuation.enabled: true` and `crossSessionTargeting: "enabled"`, and
    `gateway.reload.mode` anything but `off`: with reload off, `config.patch` saves the policy without
    applying it. `proof-gw.sh` writes them so. The control refuses a disabled policy and reload off. It
@@ -2294,10 +2349,11 @@ set up with, and steps 1 to 4 are its `setup`, `login`, `login-finish` and `stop
    ```bash
    set -euo pipefail; umask 077
    DOCS=<40-hex docs SHA>
-   B=$HOME/proof-gw-129388; H=$B/harness-${DOCS:0:8}; P=$B/copilot-eec5f911
+   B=$HOME/proof-gw-129388; H=$B/harness-${DOCS:0:8}
    cd "$H"; [ "$(git rev-parse HEAD)" = "$DOCS" ]; [ -z "$(git status --porcelain)" ]
    PIN=$(sed -n "s/^export const RRA_PINNED = '\([0-9a-f]\{40\}\)';$/\1/p" tools/k6-proofs/lib/recipient-authority-row.mjs)
-   systemctl --user stop openclaw-proof-copilot-eec5f911 2>/dev/null || true   # the control checks it is down
+   P=$B/copilot-${PIN:0:8}
+   systemctl --user stop "openclaw-proof-copilot-${PIN:0:8}" 2>/dev/null || true   # the control checks it is down
    R=$HOME/proof-runs/rra-$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$R/bin"
    NODE=$(readlink -f "$(jq -er .node_path "$P/receipts/setup.json")"); STAGE=$(jq -er .stage_dir "$P/receipts/setup.json")
    [ "$(sha256sum "$NODE" | cut -d' ' -f1)" = "$(jq -er .node_sha256 "$P/receipts/setup.json")" ]
@@ -2317,7 +2373,7 @@ set up with, and steps 1 to 4 are its `setup`, `login`, `login-finish` and `stop
    head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' >"$R/observer.key"
    timeout 75m "$R/bin/node" tools/k6-proofs/scripts/run-recipient-authority-row.mjs \
      --proof-gw-dir "$P" --stage-dir "$STAGE" --candidate "$PIN" --docs-sha "$DOCS" \
-     --artifact-dir "$R/public" --observer-key-file "$R/observer.key" --seat proofeec5f911 \
+     --artifact-dir "$R/public" --observer-key-file "$R/observer.key" --seat "proof${PIN:0:8}" \
      --node "$R/bin/node" --k6 "$HOME/bin/k6" --gateway-env NODE_OPTIONS=--max-old-space-size=12288 --json
    ```
 
@@ -2358,7 +2414,7 @@ set up with, and steps 1 to 4 are its `setup`, `login`, `login-finish` and `stop
    for c in allowed allowed-across-reset allowed-silent revoked-visibility revoked-membership revoked-owner \
        reassigned wake-revoked-visibility wake-reassigned replay-restart; do
      "$R/bin/node" tools/k6-proofs/scripts/collect-continuation-trace.mjs --run-dir "$R/public.private/$c" \
-       --manifest tools/k6-proofs/manifests/r-cd-recipient-authority.json --seat proofeec5f911
+       --manifest tools/k6-proofs/manifests/r-cd-recipient-authority.json --seat "proof${PIN:0:8}"
      cp "$R/public.private/$c"/{continuation-trace-correlation,tempo-trace-*}.json "$R/public/$c/"
    done
    ```

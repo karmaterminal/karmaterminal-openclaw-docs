@@ -5,7 +5,7 @@
  *
  *   node tools/k6-proofs/scripts/watch-workspace-note.mjs --row R-CD-4 --candidate <40-hex> \
  *     --proof-gw-dir $HOME/proof-gw-129388/copilot-<sha8> --unit openclaw-proof-copilot-<sha8> \
- *     --out <new file> -- <the row's own command and its arguments>
+ *     --evidence-dir <the row's --out-dir> --out <new file> -- <the row's own command and its arguments>
  *
  * It changes nothing about the row: the command runs as given, with this process's environment and
  * output, once, and its exit code is returned as it is. The row's verdict is not read and not judged.
@@ -15,16 +15,21 @@
  * While the command runs it samples, every 500 ms and read-only, OpenClaw's own report of each turn's
  * instructions (`systemPromptReport`), and reads AGENTS.md and the unit's InvocationID again at the end.
  *
- * `noteShown` in the output is true only if the file never changed, the Gateway was the same one, at least
- * one turn ran, every session the row's pattern names had a report, and every report of a turn that ended
- * in the window had all of AGENTS.md. It speaks for the turns it captured: the next turn replaces a
+ * The row's own sessions are bound exactly. The receipt's `task_identity_token` holds the end of the run's
+ * nonce, which its scenario puts at the end of the parent's and the target's session key. The child is the one
+ * session OpenClaw's store records as spawned by that parent. Any other session in the window is `other`.
+ *
+ * `noteShown` in the output is true only if the file never changed, the Gateway was the same one, the row's
+ * parent, target and child are each bound to one session and each had a report, and every report of a turn that
+ * ended in the window, of any session, had all of AGENTS.md. It speaks for the turns it captured: the next turn replaces a
  * session's report, so one replaced within 500 ms isn't seen, and a report gives the file's length and
  * flags, not the prompt's text. Session keys leave as SHA-256; no prompt text and no path is written.
  */
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { sha256 } from '../lib/return-covenant-restart-control.mjs';
 import { promptHeldNote, resolveProofWorkspace, workspaceInjectionProblem, RRA_WORKSPACE_FILE, RRA_WORKSPACE_NOTE } from '../lib/recipient-authority-row.mjs';
@@ -33,16 +38,61 @@ import { modelPromptReceipt, readPromptReports, readWorkspaceNote } from './run-
 export const NOTE_WATCH_SCHEMA = 'openclaw.k6.workspace-note-watch.v1';
 const SAMPLE_MS = 500;
 
-/** The sessions a row's scenario makes, by the start of their name, and whether the model must have run there. */
+/** How a row's receipt and its scenario name the run's sessions: the token's prefix, and the start of each key. */
 export const NOTE_WATCH_ROWS = Object.freeze({
-  'R-CD-4': Object.freeze({ parent: 'agent:main:r-cd-4-parent-', target: 'agent:main:r-cd-4-target-', child: 'agent:main:subagent:' }),
+  'R-CD-4': Object.freeze({ token: 'RCD4:', parent: 'agent:main:r-cd-4-parent-', target: 'agent:main:r-cd-4-target-' }),
 });
+export const NOTE_WATCH_ROLES = Object.freeze(['parent', 'target', 'child']);
+
+/** The run's identity token from the one evidence.jsonl under `dir` that is this row's at this candidate, else null. */
+export function readRowToken(dir, { row, candidate }) {
+  try {
+    const files = readdirSync(dir, { recursive: true }).filter((file) => path.basename(file) === 'evidence.jsonl');
+    const lines = files.flatMap((file) => readFileSync(path.join(dir, file), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)));
+    const [evidence] = lines;
+    if (lines.length !== 1 || evidence.row !== row || evidence.candidateSha !== candidate) return null;
+    const token = evidence.task_identity_token;
+    const { token: prefix } = NOTE_WATCH_ROWS[row];
+    return typeof token === 'string' && token.startsWith(prefix) && /^[a-zA-Z0-9-]{16}$/u.test(token.slice(prefix.length)) ? token : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Every session of the store, with the session OpenClaw records as its parent. */
+export function readSessionLineage(databasePath) {
+  let database;
+  try {
+    database = new DatabaseSync(databasePath, { readOnly: true, timeout: 1000 });
+    return database.prepare('SELECT session_key AS key, parent_session_key AS parent, spawned_by AS spawnedBy FROM session_nodes').all().map((row) => ({ ...row }));
+  } catch {
+    return [];
+  } finally {
+    try {
+      database?.close();
+    } catch {
+      // Nothing opened.
+    }
+  }
+}
+
+/** The run's own sessions, { parent, target, child }: each the only session that fits, else null. */
+export function bindRowSessions({ row, token, lineage }) {
+  const only = (found) => (found.length === 1 ? found[0].key : null);
+  const names = NOTE_WATCH_ROWS[row];
+  const end = token ? token.slice(names.token.length).toLowerCase() : null;
+  const named = (start) => (end ? only(lineage.filter(({ key }) => key.startsWith(start) && key.endsWith(end))) : null);
+  const parent = named(names.parent);
+  // Its parent was made for this one run, so a second child is one the row can't account for.
+  const child = parent ? only(lineage.filter((session) => session.parent === parent || session.spawnedBy === parent)) : null;
+  return { parent, target: named(names.target), child };
+}
 
 export function parseWatchArgs(argv) {
   const split = argv.indexOf('--');
   if (split < 0 || split === argv.length - 1) throw new Error('give the row\'s command after --');
   const options = { command: argv.slice(split + 1) };
-  const names = { '--row': 'row', '--candidate': 'candidate', '--proof-gw-dir': 'proofGwDir', '--unit': 'unit', '--out': 'out' };
+  const names = { '--row': 'row', '--candidate': 'candidate', '--proof-gw-dir': 'proofGwDir', '--unit': 'unit', '--evidence-dir': 'evidenceDir', '--out': 'out' };
   for (let i = 0; i < split; i += 2) {
     const name = names[argv[i]];
     if (!name || i + 1 >= split || options[name] !== undefined) throw new Error(`unknown, repeated or empty option: ${argv[i]}`);
@@ -59,6 +109,7 @@ export function defaultWatchPlatform() {
     now: () => Date.now(),
     sleep: (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }),
     readPromptReports,
+    readSessionLineage,
     invocation: (unit) => {
       const shown = spawnSync('systemctl', ['--user', 'show', unit, '-p', 'InvocationID', '-p', 'ActiveState', '--value'], { encoding: 'utf8' });
       const lines = String(shown.stdout ?? '').trim().split('\n');
@@ -76,6 +127,8 @@ export function defaultWatchPlatform() {
 export async function watchWorkspaceNote(options, platform = defaultWatchPlatform()) {
   const refuse = (refusal) => ({ ok: false, refusal });
   if (existsSync(options.out)) return refuse('out-exists');
+  // The receipt must be this command's own.
+  if (existsSync(options.evidenceDir)) return refuse('evidence-dir-exists');
   let proofGwDir;
   let config;
   let build;
@@ -123,12 +176,13 @@ export async function watchWorkspaceNote(options, platform = defaultWatchPlatfor
   const endedAtMs = platform.now();
   const after = readWorkspaceNote({ workspaceDir, proofGwDir });
 
-  const pattern = NOTE_WATCH_ROWS[options.row];
-  const roleOf = (key) => Object.keys(pattern).find((role) => key.startsWith(pattern[role])) ?? 'other';
+  const token = readRowToken(options.evidenceDir, options);
+  const bound = bindRowSessions({ row: options.row, token, lineage: platform.readSessionLineage(database) });
+  const roleOf = (key) => NOTE_WATCH_ROLES.find((role) => bound[role] === key) ?? 'other';
   const sessions = [...seen.keys()].flatMap((key) => modelPromptReceipt({ keys: { [roleOf(key)]: key }, seen, workspaceDir }));
   const unchanged = after.problem === null && after.fileSha256 === before.fileSha256;
   const sameGateway = platform.invocation(options.unit) === invocation;
-  const missingRoles = Object.keys(pattern).filter((role) => !sessions.some((session) => session.role === role));
+  const missingRoles = NOTE_WATCH_ROLES.filter((role) => !sessions.some((session) => session.role === role));
   const reports = sessions.flatMap((session) => session.reports);
   const whole = reports.filter((report) => promptHeldNote(report, before.fileChars)).length;
   const record = {
@@ -140,6 +194,8 @@ export async function watchWorkspaceNote(options, platform = defaultWatchPlatfor
     commandExitCode: exitCode,
     note: { file: RRA_WORKSPACE_FILE, text: RRA_WORKSPACE_NOTE, sha256: sha256(RRA_WORKSPACE_NOTE), fileSha256: before.fileSha256, fileChars: before.fileChars, unchanged },
     sameGateway,
+    rowToken: token,
+    boundSessions: Object.fromEntries(NOTE_WATCH_ROLES.map((role) => [role, bound[role] ? sha256(bound[role]) : null])),
     missingRoles,
     turns: { seen: reports.length, withTheWholeFile: whole },
     sessions,

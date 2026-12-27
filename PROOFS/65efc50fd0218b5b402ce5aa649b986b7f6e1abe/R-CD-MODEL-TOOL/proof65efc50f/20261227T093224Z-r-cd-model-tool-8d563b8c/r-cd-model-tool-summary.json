@@ -1,0 +1,25 @@
+{
+  "row": "R-CD-MODEL-TOOL",
+  "sha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+  "seat": "proof65efc50f",
+  "timestamp": "2026-12-27T09:32:43.157Z",
+  "verdict": "PARTIAL-candidate",
+  "requestedModel": "github-copilot/claude-haiku-4.5",
+  "servedModel": null,
+  "selectedModel": null,
+  "selectedModelSource": null,
+  "dispatchRefused": null,
+  "auxiliarySelfReport": null,
+  "classificationReason": null,
+  "metrics": {
+    "duration_ms": {
+      "med": 16038,
+      "max": 16038,
+      "p(90)": 16038,
+      "p(95)": 16038,
+      "avg": 16038,
+      "min": 16038
+    },
+    "failures": 0
+  }
+}

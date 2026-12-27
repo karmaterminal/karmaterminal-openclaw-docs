@@ -1,0 +1,8 @@
+{
+  "schema": "openclaw.k6.public-service-log-redaction.v1",
+  "generatedAt": "2026-12-27T09:39:01.440Z",
+  "totalLines": 47,
+  "retainedLines": 42,
+  "removedSensitiveValues": 4,
+  "output": "gateway-journal.log"
+}

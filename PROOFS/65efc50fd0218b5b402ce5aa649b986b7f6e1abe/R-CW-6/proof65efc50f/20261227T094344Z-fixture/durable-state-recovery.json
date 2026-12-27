@@ -1,0 +1,58 @@
+{
+  "schema": "openclaw.project81.r-cw-6.durable-state-recovery.v1",
+  "passed": true,
+  "configuredMaximum": 3,
+  "persistedCount": 3,
+  "reloadedCount": 3,
+  "recoveredBudgetReason": "chain-capped",
+  "recoveredAttemptScheduled": false,
+  "candidateWorktreeHead": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+  "candidateLockfileSha256": "75f852659e4d82b5885e71f1fb52c82949cad9c262070bb1c78944fe75d8ab24",
+  "candidateLockfileLayout": "env-and-lockfile-documents",
+  "candidateLockfileDocumentSha256": "b15b55b089f8830b0366f202428a91d70dfd0449bec31df2562765b3caf81cd6",
+  "candidatePackageManagerDependencies": {
+    "pnpm": "12.15.0"
+  },
+  "installedLockfileSha256": "b15b55b089f8830b0366f202428a91d70dfd0449bec31df2562765b3caf81cd6",
+  "lockfileMatchesCandidate": true,
+  "candidatePackageManager": "pnpm@12.15.0+sha512.b3951d6d6ff4a9f13dc7cf56cd28d2b8eb37dbcc9c68e52e1e1191873ea9f82a017287ab50baadc5ccc494f036c67c0e47eb13608c2fa36f47711b61ea128e61",
+  "candidatePackageManagerVersion": "12.15.0",
+  "executingPackageManagerVersion": "12.15.0",
+  "installedPackageManager": "pnpm@12.15.0",
+  "installedPackageManagerVersion": "12.15.0",
+  "virtualStoreDir": ".pnpm",
+  "virtualStoreContainedWithinCandidateNodeModules": true,
+  "installCommand": [
+    "pnpm",
+    "install",
+    "--frozen-lockfile",
+    "--prefer-offline",
+    "--ignore-scripts"
+  ],
+  "installExitCode": 0,
+  "localExecutableContract": {
+    "tsx": {
+      "path": "node_modules/.bin/tsx",
+      "realpathWithinVerifiedDependencyTree": true
+    },
+    "vitest": {
+      "path": "node_modules/.bin/vitest",
+      "realpathWithinVerifiedDependencyTree": true
+    }
+  },
+  "worktreeIntegrity": {
+    "beforeInstall": {
+      "headMatchesCandidate": true,
+      "trackedClean": true
+    },
+    "afterInstall": {
+      "headMatchesCandidate": true,
+      "trackedClean": true
+    },
+    "afterProofSurfaces": {
+      "headMatchesCandidate": true,
+      "trackedClean": true
+    }
+  },
+  "hostToolchainHermetic": false
+}

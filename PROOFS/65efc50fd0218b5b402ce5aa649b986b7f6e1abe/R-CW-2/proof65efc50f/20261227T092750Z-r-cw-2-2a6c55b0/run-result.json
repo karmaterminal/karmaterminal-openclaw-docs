@@ -1,0 +1,56 @@
+{
+  "k6ExitCode": 0,
+  "postprocessExitCode": 0,
+  "effectiveExitCode": 0,
+  "endedAt": "2026-12-27T09:28:04Z",
+  "verdict": "PASS-candidate",
+  "verdictSource": "vu-log",
+  "summaryFileVerdict": "PASS-candidate",
+  "vuLogVerdict": "PASS-candidate",
+  "summaryFiles": [
+    "r-cw-2-immediate-wake-summary.json"
+  ],
+  "evidence": {
+    "row": "R-CW-2",
+    "manifest_loaded": true,
+    "seat": "proof65efc50f",
+    "session_created": false,
+    "candidateSha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+    "started": "2026-12-27T09:27:52.806Z",
+    "dispatch_accepted": true,
+    "scheduled_sentinel": true,
+    "immediate_wake_observed": true,
+    "chain_reason": null,
+    "history_reads": 2,
+    "scheduled_text_seen": true,
+    "woke_text_seen": true,
+    "prompt_echo_ignored": true,
+    "reason_hash": "c2ae2d67ecaad04b",
+    "reason_length": 55,
+    "dispatch_accepted_at_ms": 1798363673858,
+    "scheduled_result_at_ms": 1798363683914,
+    "wake_delay_ms": 2663,
+    "trace_id": null,
+    "ended": "2026-12-27T09:28:03.914Z",
+    "duration_ms": 11108
+  },
+  "candidateOnly": true,
+  "foldRequiresReview": true,
+  "authoritativeReceipt": null,
+  "observability": {
+    "traceStatus": "present",
+    "traceId": "806a2a358adde9c1d97a465d1e616820",
+    "tempoTraceJson": "tempo-trace-806a2a358add.json",
+    "correlationReceipt": "continuation-trace-correlation.json",
+    "lifecycleReceipt": null,
+    "serviceLogStatus": "captured",
+    "serviceLog": "gateway-journal.log",
+    "serviceLogCapture": "gateway-journal-capture.json",
+    "serviceLogRedaction": "gateway-journal-redaction.json"
+  },
+  "review": {
+    "status": "ready-for-human-review",
+    "pendingReceipts": [],
+    "rowReview": null
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "schema": "openclaw.k6.r-cd-2-authoritative-receipt.v1",
+  "row": "R-CD-2",
+  "authoritativeSource": "r-cd-2-row-scoped-resolver",
+  "candidateOnly": true,
+  "foldRequiresReview": true,
+  "identity": {
+    "schema": "openclaw.k6.r-cd-2-authority-identity.v1",
+    "candidateSha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+    "runtimeBuildSha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+    "docsRef": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+    "repository": "karmaterminal/karmaterminal-openclaw-docs",
+    "seat": "proof65efc50f",
+    "matrixId": "20261227T092408Z-a2cdc5a2301c-07e435d4",
+    "runId": "20261227T092411Z-r-cd-2-07e435d4",
+    "row": "R-CD-2",
+    "scenario": "r-cd-2-silent-wake.js",
+    "harness": {
+      "manifestPath": "tools/k6-proofs/manifests/r-cd-2.json",
+      "manifestSha256": "020bc56aca8eb07e1d5fce9c3e6f1ebc706c5c2b4a290197311a74d46bdb0e01",
+      "scenarioPath": "tools/k6-proofs/scenarios/r-cd-2-silent-wake.js",
+      "scenarioSha256": "a4e5c276b3066c08a2d2ed2e5e9917ec3055f0324f5f76e42ae1141e6eefb28c"
+    }
+  },
+  "diagnostics": {
+    "lifecycle": {
+      "sessionCreated": true,
+      "sessionUnbound": true,
+      "sendAccepted": true,
+      "sendRunCaptured": true,
+      "dispatchTerminalSentinel": true,
+      "dispatchTerminalSentinelSameRun": true,
+      "terminalSuccessSameRun": true,
+      "typedDelegateAttemptedSameRun": true,
+      "typedDelegateSuccessSameRun": true,
+      "typedDelegateFailureFree": true,
+      "replaySafe": true,
+      "wakeLifecycle": true,
+      "wakeSessionBound": true,
+      "postWakeQuiet": true,
+      "noChannelDelivery": true,
+      "dispatchFailureFree": true,
+      "sendRunFingerprint": true,
+      "wakeRunFingerprint": true,
+      "distinctWakeRun": true,
+      "rowNonceFingerprint": true,
+      "terminalRunMatchesSend": true,
+      "acceptedSendTraceShape": true,
+      "dispatchAcceptedBeforeSentinel": true,
+      "sentinelBeforeLifecycleEnd": true,
+      "lifecycleEndBeforeWake": true,
+      "wakeBeforeQuietWindow": true
+    },
+    "topology": {
+      "typedTool": true,
+      "silentWake": true,
+      "exactlyOneToolSpan": true,
+      "traceId": true,
+      "chainId": true,
+      "dispatchSpan": true,
+      "fireSpan": true,
+      "distinctDispatchAndFire": true,
+      "sendRunBinding": true,
+      "nonceBinding": true,
+      "acceptedTraceBinding": true,
+      "acceptedTraceSource": true,
+      "collectorUnique": true,
+      "authenticatedAcquisition": true
+    },
+    "joins": {
+      "acceptedTrace": true,
+      "acceptedRun": true,
+      "rowNonce": true
+    },
+    "lifecycleComplete": true,
+    "topologyComplete": true,
+    "joinComplete": true
+  },
+  "binding": {
+    "localEvidenceFingerprint": "a775e52fd1b220e3330602586245e537d754785deed271dbd23e905c90f7af14",
+    "topologyFingerprint": "2292b1f56ab4386234a2742f7ecb8b407f7868ed0c8ca26abf2adcb045e7e336"
+  },
+  "verdict": "PASS-candidate",
+  "lifecycle": {
+    "typedTool": "continue_delegate",
+    "mode": "silent-wake",
+    "sameTrace": true,
+    "sameChain": true,
+    "typedToolObserved": true,
+    "dispatchObserved": true,
+    "fireObserved": true,
+    "dispatchTerminalSentinelObserved": true,
+    "dispatchTerminalSentinelSameRunWindow": true,
+    "terminalSuccessSameRun": true,
+    "wakeLifecycleObserved": true,
+    "unboundSessionVerified": true,
+    "noChannelVerified": true,
+    "replayDiagnosticObserved": false,
+    "traceFingerprint": "183ad45940c8220e",
+    "acceptedSendTraceFingerprint": "183ad45940c8220e",
+    "acceptedSendTraceSource": "unique-reason-bound-trace",
+    "acceptedSendRunFingerprint": "d3e63fcc9c2a018f",
+    "rowNonceFingerprint": "057433379004e55a",
+    "chainFingerprint": "3159629d4f225149",
+    "delegateFingerprint": "64c033dd1721a620"
+  },
+  "integrity": {
+    "algorithm": "hmac-sha256-gateway-token-v1",
+    "signature": "cfb6984beeb212a79a3b2e2795e5509281e839118f6f92c33ee0049512d4f45a"
+  }
+}

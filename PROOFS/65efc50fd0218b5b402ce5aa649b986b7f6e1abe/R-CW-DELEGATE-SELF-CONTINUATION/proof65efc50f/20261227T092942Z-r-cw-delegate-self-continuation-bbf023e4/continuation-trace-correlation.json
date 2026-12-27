@@ -1,0 +1,73 @@
+{
+  "schema": "openclaw.k6.continuation-trace-correlation.v1",
+  "row": "R-CW-DELEGATE-SELF-CONTINUATION",
+  "seat": "proof65efc50f",
+  "attribution": "reason-hash-length-mode",
+  "query": "{ resource.service.name=\"proof65efc50f-prince\" && name=\"continuation.delegate.dispatch\" && .reason.hash=\"29cfcb538873e8ad\" && .reason.length=566 && .delegate.mode=\"normal\" }",
+  "searchWindow": {
+    "startUnixSeconds": 1798363726,
+    "endUnixSeconds": 1798363872,
+    "paddingSeconds": 60,
+    "source": "dispatch-and-evidence-ended"
+  },
+  "stabilization": {
+    "ingestionSettleMs": 2000,
+    "pollIntervalMs": 2000,
+    "searchQueryCount": 3,
+    "stabilizationQueryCount": 1,
+    "finalQueryCount": 1
+  },
+  "traceJson": "tempo-trace-99a1996a8a4a.json",
+  "traceId": "99a1996a8a4af40f79ca351624996c6e",
+  "chainId": "2374473e-0d59-47bb-a3a6-5940e513650a",
+  "toolSpanIds": [
+    "9b40170853941172"
+  ],
+  "toolParentSpanIds": [
+    "544ec328c612741b"
+  ],
+  "fireSpanId": "89735289f09dbc2a",
+  "fireParentSpanId": "6264adcbaec1434e",
+  "fireSpanIds": [
+    "89735289f09dbc2a"
+  ],
+  "fireParentSpanIds": [
+    "6264adcbaec1434e"
+  ],
+  "fireAttemptCount": 1,
+  "childSpans": [
+    {
+      "name": "openclaw.harness.run",
+      "spanId": "86ca18552cefd0e6"
+    },
+    {
+      "name": "continuation.delegate.fire",
+      "spanId": "89735289f09dbc2a"
+    },
+    {
+      "name": "continuation.queue.drain",
+      "spanId": "c64e34b071208000"
+    }
+  ],
+  "dispatchSpanId": "6264adcbaec1434e",
+  "dispatchParentSpanId": "9b40170853941172",
+  "reason": {
+    "hash": "29cfcb538873e8ad",
+    "length": 566,
+    "source": "manifest-nonce",
+    "rawPersisted": false
+  },
+  "continuation": {
+    "tool": "continue_delegate",
+    "originSurface": "typed-tool",
+    "acceptSpan": "continuation.delegate.dispatch",
+    "fireSpan": "continuation.delegate.fire"
+  },
+  "delegate": {
+    "mode": "normal"
+  },
+  "sameTrace": true,
+  "sameChain": true,
+  "distinctSpans": true,
+  "resultClass": "unique"
+}

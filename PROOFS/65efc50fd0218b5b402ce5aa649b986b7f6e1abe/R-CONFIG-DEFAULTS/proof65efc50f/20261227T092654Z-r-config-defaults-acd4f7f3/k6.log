@@ -1,0 +1,22 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: scenarios/r-config-defaults.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 1m15s max duration (incl. graceful stop):
+              * r_config_defaults: 1 iterations shared among 1 VUs (maxDuration: 45s, gracefulStop: 30s)
+
+PUBLIC_EVIDENCE {"row":"R-CONFIG-DEFAULTS","manifest_loaded":true,"seat":"proof65efc50f","candidateSha":"65efc50fd0218b5b402ce5aa649b986b7f6e1abe","started":"2026-12-27T09:26:56.816Z","rpc":{"method":"config.get","operator_surface":true,"requested_scopes":["operator.admin"],"granted_scopes":["operator.admin"],"response_ok":true,"response_shape":{"config_present":true,"continuation_present":true}},"config_read":true,"enabled":true,"max_chain_length":10,"max_delegates_per_turn":5,"cost_cap_tokens":2000000,"trace_id":null,"correlation":{"service":"proof65efc50f-prince","query_window_start":"2026-12-27T09:26:56.816Z","query_window_end":"2026-12-27T09:26:56.823Z"},"ended":"2026-12-27T09:26:56.823Z","duration_ms":7}
+time="2026-12-27T01:26:56-08:00" level=info msg="\n[R-CONFIG-DEFAULTS] VERDICT: PASS-candidate" source=console
+
+[R-CONFIG-DEFAULTS] Summary: PASS-candidate | SHA: 65efc50fd0218b5b402ce5aa649b986b7f6e1abe | Seat: proof65efc50f
+
+running (0m00.0s), 0/1 VUs, 1 complete and 0 interrupted iterations
+r_config_defaults ✓ [ 100% ] 1 VUs  00.0s/45s  1/1 shared iters

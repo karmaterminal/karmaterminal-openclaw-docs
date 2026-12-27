@@ -1,0 +1,39 @@
+{
+  "schema": "openclaw.k6.harness-provenance.v1",
+  "classification": "harness-provenance",
+  "matrixId": "20261227T092408Z-a2cdc5a2301c-07e435d4",
+  "mode": "live",
+  "corpusIdentity": {
+    "currentProofSha": "e821503d0764d72b0d53a17e329b1efe9446690a",
+    "sourceEvidenceSha": "1cc8f4e3d617ef6f173283ef83d7b739a4995734"
+  },
+  "docsRef": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+  "docsRefSource": "approved-input",
+  "repository": "karmaterminal/karmaterminal-openclaw-docs",
+  "harnessIdentityVerified": true,
+  "candidateSha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+  "runtimeIdentity": {
+    "seat": "proof65efc50f",
+    "runtimeBuildSha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+    "candidateMatchesRuntime": true,
+    "seatReadinessReceipt": "seat-readiness.json",
+    "seatReadinessSha256": "100400dd9d6713688d134dfd12ba2e0aa0dbb2f5283e69ca23b1d2c0a970aa49"
+  },
+  "runnerScript": "tools/k6-proofs/scripts/run-proofs.sh",
+  "runnerScriptSha256": "1980026354c5ed91a55f9bf8003bbb134d60502483478b7b01f23833c6616943",
+  "rowSelection": [
+    "R-CD-2"
+  ],
+  "rows": [
+    {
+      "rowId": "R-CD-2",
+      "manifestPath": "tools/k6-proofs/manifests/r-cd-2.json",
+      "manifestSha256": "020bc56aca8eb07e1d5fce9c3e6f1ebc706c5c2b4a290197311a74d46bdb0e01",
+      "scenarioPath": "tools/k6-proofs/scenarios/r-cd-2-silent-wake.js",
+      "scenarioSha256": "a4e5c276b3066c08a2d2ed2e5e9917ec3055f0324f5f76e42ae1141e6eefb28c"
+    }
+  ],
+  "candidateOnly": true,
+  "foldRequiresReview": true,
+  "startedAt": "2026-12-27T09:24:08Z"
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "openclaw.k6.candidate-run-result.v1",
+  "candidateOnly": true,
+  "foldRequiresReview": true,
+  "canonicalFoldForbidden": true,
+  "candidate": {
+    "sha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+    "docsRef": "a2cdc5a2301ca110c50cb293941fe693b10021f4"
+  },
+  "harness": {
+    "docsRef": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+    "repository": "karmaterminal/karmaterminal-openclaw-docs",
+    "manifestPath": "tools/k6-proofs/manifests/r-cd-model-token.json",
+    "manifestSha256": "858496098db3b38a9a8c3289ed21d117061439677d723dbd188c8d4a20527f0c",
+    "scenarioPath": "tools/k6-proofs/scenarios/r-cd-model-token.js",
+    "scenarioSha256": "8f018fa54d727e379cd24af28bb22216cfe35b89105a0fb7034d283a6122f071",
+    "manifestArtifact": "row-manifest.json",
+    "scenarioArtifact": "row-scenario.js"
+  },
+  "run": {
+    "id": "20261227T093259Z-r-cd-model-token-81dcc294",
+    "rowId": "R-CD-MODEL-TOKEN",
+    "seat": "proof65efc50f",
+    "scenario": "r-cd-model-token",
+    "executionKind": "row-list-runner",
+    "executionMode": "live"
+  },
+  "result": {
+    "outcome": "PASS-candidate",
+    "outcomeSource": "vu-log",
+    "effectiveExitCode": 0,
+    "behaviorProof": false
+  },
+  "observability": {
+    "traceStatus": "present",
+    "traceCaptured": true,
+    "correlationReceiptPresent": true
+  },
+  "review": {
+    "status": "ready-for-human-review",
+    "pendingReceipts": [],
+    "complete": true
+  },
+  "artifacts": {
+    "manifest": "row-manifest.json",
+    "scenario": "row-scenario.js",
+    "runnerMetadata": "runner-metadata.json",
+    "runResult": "run-result.json",
+    "files": [
+      "evidence-lines.log",
+      "evidence-redaction.json",
+      "evidence.jsonl",
+      "gateway-journal-capture.json",
+      "gateway-journal-redaction.json",
+      "gateway-journal.log",
+      "r-cd-model-token-summary.json",
+      "row-manifest.json",
+      "row-scenario.js",
+      "run-result.json",
+      "runner-metadata.json",
+      "seat-readiness.json"
+    ],
+    "tempoTraceJson": "tempo-trace-9ba22a08734f.json",
+    "correlationReceipt": "continuation-trace-correlation.json"
+  }
+}

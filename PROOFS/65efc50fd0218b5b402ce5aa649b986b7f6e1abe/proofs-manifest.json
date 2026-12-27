@@ -1,0 +1,1176 @@
+{
+  "schema": "openclaw.proofs.manifest.v1",
+  "sha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+  "sha_short": "65efc50fd0",
+  "capture_sha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+  "ship_sha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+  "proof_source_sha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+  "candidate_ref": "karmaterminal/openclaw codeagent/85651-upstream-1ba243c8-gates",
+  "composition": {
+    "upstream_parent": "f324a9d037af9181fb162e2532e66ed636ff2b3a",
+    "integration_parent": "2ac680565ebd05774c513ad183cc03bfc7fa4619",
+    "note": "pure continuation line, no seat-only changes"
+  },
+  "packet_kind": "reviewed rows at the exact pure SHA: 22 live and 3 without a Gateway, of 37; the other 12 are missing; not terminal",
+  "execution_status": "REVIEWED_LIVE_ROWS_NOT_TERMINAL",
+  "acceptance_complete": false,
+  "terminal": false,
+  "index_points_here": false,
+  "execution_runtime_sha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
+  "execution_runtime_provenance": "an isolated proof Gateway on emeric-nuc, built from this commit; no live seat runs it",
+  "exact_target_execution": true,
+  "exact_target_execution_rows": [
+    "R-CD-1",
+    "R-CD-2",
+    "R-CD-3",
+    "R-CD-4",
+    "R-CD-CHAINED-DEPTH-2",
+    "R-CD-MODEL-CHAINED-ALT",
+    "R-CD-MODEL-DEFAULT",
+    "R-CD-MODEL-TOKEN",
+    "R-CD-MODEL-TOOL",
+    "R-CD-SILENT",
+    "R-CD-TOKEN",
+    "R-CONFIG-DEFAULTS",
+    "R-CONFIG-INTERSESSION",
+    "R-CW-1",
+    "R-CW-2",
+    "R-CW-3",
+    "R-CW-4",
+    "R-CW-5",
+    "R-CW-6",
+    "R-CW-DELEGATE-SELF-CONTINUATION",
+    "R-CW-TOKEN",
+    "R-OBS-1",
+    "R-OBS-STATUS",
+    "R-RC-1",
+    "R-RC-2"
+  ],
+  "exact_product_fleet_runtime": false,
+  "harness": {
+    "commit": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+    "on_docs_main": true
+  },
+  "models": [
+    "github-copilot/claude-sonnet-5",
+    "github-copilot/claude-haiku-4.5"
+  ],
+  "required_rows": [
+    "R-CD-1",
+    "R-CD-2",
+    "R-CD-3",
+    "R-CD-4",
+    "R-CD-CHAINED-DEPTH-2",
+    "R-CD-COLLECTION-ON-COLLAPSE",
+    "R-CD-MODEL-CHAINED-ALT",
+    "R-CD-MODEL-DEFAULT",
+    "R-CD-MODEL-TOKEN",
+    "R-CD-MODEL-TOOL",
+    "R-CD-RECIPIENT-AUTHORITY",
+    "R-CD-RETURN-COVENANT-AUTHORITY",
+    "R-CD-RETURN-OVERLAP",
+    "R-CD-SILENT",
+    "R-CD-TOKEN",
+    "R-CONFIG-DEFAULTS",
+    "R-CONFIG-INTERSESSION",
+    "R-CW-1",
+    "R-CW-2",
+    "R-CW-3",
+    "R-CW-4",
+    "R-CW-5",
+    "R-CW-6",
+    "R-CW-7",
+    "R-CW-DELEGATE-CHILD-LIVE",
+    "R-CW-DELEGATE-SELF-CONTINUATION",
+    "R-CW-DELEGATE-TOKEN",
+    "R-CW-MULTI",
+    "R-CW-MULTI-COLLAPSE",
+    "R-CW-TOKEN",
+    "R-OBS-1",
+    "R-OBS-2",
+    "R-OBS-STATUS",
+    "R-RC-1",
+    "R-RC-2",
+    "R-REGRESSION-TRAP-TESTS",
+    "R-TRACE-REDACTION-1121"
+  ],
+  "required_matrix": {
+    "count": 37,
+    "basis": "the matrix of PROOFS/695f9e87608c6fac7f829f2fa86c1850590940b9, unchanged",
+    "note": "The terminal matrix is not decided here."
+  },
+  "dispatch_allocation": {
+    "emeric-nuc-isolated-gateway": [
+      "R-CD-1",
+      "R-CD-2",
+      "R-CD-3",
+      "R-CD-4",
+      "R-CD-CHAINED-DEPTH-2",
+      "R-CD-MODEL-CHAINED-ALT",
+      "R-CD-MODEL-DEFAULT",
+      "R-CD-MODEL-TOKEN",
+      "R-CD-MODEL-TOOL",
+      "R-CD-SILENT",
+      "R-CD-TOKEN",
+      "R-CONFIG-DEFAULTS",
+      "R-CONFIG-INTERSESSION",
+      "R-CW-1",
+      "R-CW-2",
+      "R-CW-3",
+      "R-CW-4",
+      "R-CW-DELEGATE-SELF-CONTINUATION",
+      "R-CW-TOKEN",
+      "R-OBS-1",
+      "R-RC-1",
+      "R-RC-2"
+    ],
+    "no-gateway": [
+      "R-CW-5",
+      "R-CW-6",
+      "R-OBS-STATUS"
+    ],
+    "not-run-at-this-sha": [
+      "R-CD-COLLECTION-ON-COLLAPSE",
+      "R-CD-RECIPIENT-AUTHORITY",
+      "R-CD-RETURN-COVENANT-AUTHORITY",
+      "R-CD-RETURN-OVERLAP",
+      "R-CW-7",
+      "R-CW-DELEGATE-CHILD-LIVE",
+      "R-CW-DELEGATE-TOKEN",
+      "R-CW-MULTI",
+      "R-CW-MULTI-COLLAPSE",
+      "R-OBS-2",
+      "R-REGRESSION-TRAP-TESTS",
+      "R-TRACE-REDACTION-1121"
+    ]
+  },
+  "dispatch_allocation_note": "No bucket authorizes a run.",
+  "preflight_attachments": [
+    {
+      "attachment": "R-CW-5A",
+      "attached_to": "R-CW-5",
+      "manifest": "tools/k6-proofs/manifests/r-cw-5a-static.json",
+      "state": "missing",
+      "candidate_sha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe"
+    },
+    {
+      "attachment": "R-CW-6A",
+      "attached_to": "R-CW-6",
+      "manifest": "tools/k6-proofs/manifests/r-cw-6a-static.json",
+      "state": "missing",
+      "candidate_sha": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe"
+    }
+  ],
+  "rollup": {
+    "total_rows": 37,
+    "pass": 22,
+    "partial": 2,
+    "thin": 0,
+    "fail": 0,
+    "honest_limit": 1,
+    "missing": 12
+  },
+  "review": {
+    "reviewer": "Cael",
+    "path": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/REVIEW.md",
+    "audit": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/AUDIT.json",
+    "source_manifest_sha256": "c1266a8263d964d38380795b453a63aef42ba92b19c6aeedc80a3b9c2bb74d98",
+    "source_files": 883
+  },
+  "method": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/METHOD.md",
+  "corpus": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/",
+  "generated": "2026-12-27",
+  "promotion": "none",
+  "build_string": "65efc50f: 22 pass, 2 partial, 1 honest limit, 12 missing",
+  "notes": "PROOFS/INDEX.json does not point here. Earlier corpora keep their own SHA; no verdict is carried.",
+  "rows": [
+    {
+      "row": "R-CD-1",
+      "title": "Typed continue_delegate() schedule/spawn/return.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-1.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-1/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-1/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T092336Z-r-cd-1-4caba50e",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-1/proof65efc50f/20261227T092336Z-r-cd-1-4caba50e",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-1/proof65efc50f/20261227T092336Z-r-cd-1-4caba50e/tempo-trace-37ab0e106862.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T092336Z-r-cd-1-4caba50e",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-CD-2",
+      "title": "continue_delegate(mode='silent-wake') full path.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-2.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-2/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-2/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T092411Z-r-cd-2-07e435d4",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-2/proof65efc50f/20261227T092411Z-r-cd-2-07e435d4",
+      "traces": [],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T092411Z-r-cd-2-07e435d4",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-CD-3",
+      "title": "Stage continue_delegate(mode=post-compaction), then call request_compaction.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-3.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-3/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-3/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T093729Z-r-cd-3-418b7d69",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-3/proof65efc50f/20261227T093729Z-r-cd-3-418b7d69",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-3/proof65efc50f/20261227T093729Z-r-cd-3-418b7d69/tempo-trace-90cb576eb30d.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T093729Z-r-cd-3-418b7d69",
+          "batch": "head65efc50f-b",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-CD-4",
+      "title": "continue_delegate with targetSessionKey: a primed target session consumes the prompt-only delegate return and emits a nonce-bound acknowledgement; the dispatching session does not.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-4.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-4/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-4/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T093538Z-r-cd-4-abeefd9f",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-4/proof65efc50f/20261227T093538Z-r-cd-4-abeefd9f",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-4/proof65efc50f/20261227T093538Z-r-cd-4-abeefd9f/tempo-trace-2b0c53c9395a.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T093538Z-r-cd-4-abeefd9f",
+          "batch": "head65efc50f-b",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-CD-CHAINED-DEPTH-2",
+      "title": "Depth-2 delegate chain: parent→child→grandchild→return path.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-chained-depth-2.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-CHAINED-DEPTH-2/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-CHAINED-DEPTH-2/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T092449Z-r-cd-chained-depth-2-1aea0b4d",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-CHAINED-DEPTH-2/proof65efc50f/20261227T092449Z-r-cd-chained-depth-2-1aea0b4d",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-CHAINED-DEPTH-2/proof65efc50f/20261227T092449Z-r-cd-chained-depth-2-1aea0b4d/tempo-trace-b67152644746.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T092449Z-r-cd-chained-depth-2-1aea0b4d",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-CD-COLLECTION-ON-COLLAPSE",
+      "title": "Static validator for committed A→B→delayed-C collection-on-collapse proof receipts.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-collection-on-collapse.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-COLLECTION-ON-COLLAPSE/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-COLLECTION-ON-COLLAPSE/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at 65efc50f: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CD-MODEL-CHAINED-ALT",
+      "title": "Depth-1 delegate schedules a depth-2 continue_delegate with explicit alternate model; depth-2 reports observed model/provider.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-model-chained-alt.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-CHAINED-ALT/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-CHAINED-ALT/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T093343Z-r-cd-model-chained-alt-6908cb75",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-CHAINED-ALT/proof65efc50f/20261227T093343Z-r-cd-model-chained-alt-6908cb75",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-CHAINED-ALT/proof65efc50f/20261227T093343Z-r-cd-model-chained-alt-6908cb75/tempo-trace-0c92899062e1.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T093343Z-r-cd-model-chained-alt-6908cb75",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-CD-MODEL-DEFAULT",
+      "title": "Default provider/model inheritance for continue_delegate tool and bracket/token forms when no override is supplied.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-model-default.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-DEFAULT/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-DEFAULT/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T092544Z-r-cd-model-default-20e54dae",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-DEFAULT/proof65efc50f/20261227T092544Z-r-cd-model-default-20e54dae",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-DEFAULT/proof65efc50f/20261227T092544Z-r-cd-model-default-20e54dae/tempo-trace-e6f4c65e8648.json",
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-DEFAULT/proof65efc50f/20261227T093911Z-r-cd-model-default-bracket-8f1bbed7/tempo-trace-640a9326d3d2.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T092544Z-r-cd-model-default-20e54dae",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true,
+          "form": "typed"
+        },
+        {
+          "run": "20261227T093911Z-r-cd-model-default-bracket-8f1bbed7",
+          "batch": "65efc50f-g",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true,
+          "form": "bracket",
+          "manifest": "tools/k6-proofs/manifests/r-cd-model-default-bracket.json"
+        }
+      ],
+      "summary": "Two runs, one typed and one bracket, both without a model. The delegate ran on its parent's model, which is also this Gateway's default, so inheriting and falling back to the default look the same.",
+      "supplemental_run": {
+        "row": "R-CD-MODEL-DEFAULT-BRACKET",
+        "run_id": "20261227T093911Z-r-cd-model-default-bracket-8f1bbed7",
+        "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-DEFAULT/proof65efc50f/20261227T093911Z-r-cd-model-default-bracket-8f1bbed7",
+        "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4"
+      }
+    },
+    {
+      "row": "R-CD-MODEL-TOKEN",
+      "title": "continue_delegate bracket/token form parses and forwards model=<provider/model> to the delegate child.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-model-token.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-TOKEN/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-TOKEN/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T093259Z-r-cd-model-token-81dcc294",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-TOKEN/proof65efc50f/20261227T093259Z-r-cd-model-token-81dcc294",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-TOKEN/proof65efc50f/20261227T093259Z-r-cd-model-token-81dcc294/tempo-trace-9ba22a08734f.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T093259Z-r-cd-model-token-81dcc294",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-CD-MODEL-TOOL",
+      "title": "continue_delegate typed tool form forwards an explicit model override to the delegate child.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-model-tool.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-TOOL/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-TOOL/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T093224Z-r-cd-model-tool-8d563b8c",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-TOOL/proof65efc50f/20261227T093224Z-r-cd-model-tool-8d563b8c",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-MODEL-TOOL/proof65efc50f/20261227T093224Z-r-cd-model-tool-8d563b8c/tempo-trace-c46f38acb7c1.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T093224Z-r-cd-model-tool-8d563b8c",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-CD-RECIPIENT-AUTHORITY",
+      "title": "Live recipient-authority row: a targeted delegate return reaches only an authorized recipient.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-recipient-authority.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-RECIPIENT-AUTHORITY/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-RECIPIENT-AUTHORITY/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at 65efc50f: live, but needs a runner of its own. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CD-RETURN-COVENANT-AUTHORITY",
+      "title": "Return-covenant lifecycle authority matrix.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-return-covenant-authority.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-RETURN-COVENANT-AUTHORITY/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-RETURN-COVENANT-AUTHORITY/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at 65efc50f: live, but needs a runner of its own. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CD-RETURN-OVERLAP",
+      "title": "Offline/static validator for committed silent plus silent-wake delegate return overlap receipts in the current PROOFS corpus; proves collection/no-loss, not isolated wake causality.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-return-overlap.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-RETURN-OVERLAP/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-RETURN-OVERLAP/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at 65efc50f: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CD-SILENT",
+      "title": "Typed continue_delegate(mode='silent') proof.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-silent.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-SILENT/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-SILENT/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T092619Z-r-cd-silent-5ce40dea",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-SILENT/proof65efc50f/20261227T092619Z-r-cd-silent-5ce40dea",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-SILENT/proof65efc50f/20261227T092619Z-r-cd-silent-5ce40dea/tempo-trace-699e35012c50.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T092619Z-r-cd-silent-5ce40dea",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-CD-TOKEN",
+      "title": "Terminal [[CONTINUE_DELEGATE:...]] path from an explicitly agent-bound isolated raw-final-text parent; joins a runner-owned attempt to exactly one origin task, one token-scheduled delegate, completion, return, and Tempo topology.",
+      "manifest": "tools/k6-proofs/manifests/r-cd-token.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-TOKEN/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-TOKEN/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T093444Z-r-cd-token-4532c5a4",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-TOKEN/proof65efc50f/20261227T093444Z-r-cd-token-4532c5a4",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CD-TOKEN/proof65efc50f/20261227T093444Z-r-cd-token-4532c5a4/tempo-trace-3b38368adc7b.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T093444Z-r-cd-token-4532c5a4",
+          "batch": "head65efc50f-b",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-CONFIG-DEFAULTS",
+      "title": "Read-only continuation config defaults via direct authenticated operator config.get RPC.",
+      "manifest": "tools/k6-proofs/manifests/r-config-defaults.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CONFIG-DEFAULTS/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CONFIG-DEFAULTS/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T092654Z-r-config-defaults-acd4f7f3",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CONFIG-DEFAULTS/proof65efc50f/20261227T092654Z-r-config-defaults-acd4f7f3",
+      "traces": [],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T092654Z-r-config-defaults-acd4f7f3",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-CONFIG-INTERSESSION",
+      "title": "Read-only continuation cross-session targeting config receipt via direct authenticated operator config.get RPC.",
+      "manifest": "tools/k6-proofs/manifests/r-config-intersession.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CONFIG-INTERSESSION/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CONFIG-INTERSESSION/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T092704Z-r-config-intersession-ee71b1c2",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CONFIG-INTERSESSION/proof65efc50f/20261227T092704Z-r-config-intersession-ee71b1c2",
+      "traces": [],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T092704Z-r-config-intersession-ee71b1c2",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-CW-1",
+      "title": "Typed continue_work() tool-form schedule + wake.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-1.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-1/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-1/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T092714Z-r-cw-1-43e68931",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-1/proof65efc50f/20261227T092714Z-r-cw-1-43e68931",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-1/proof65efc50f/20261227T092714Z-r-cw-1-43e68931/tempo-trace-7676331000ae.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T092714Z-r-cw-1-43e68931",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-CW-2",
+      "title": "Typed continue_work(delaySeconds=0) immediate wake proof.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-2.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-2/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-2/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T092750Z-r-cw-2-2a6c55b0",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-2/proof65efc50f/20261227T092750Z-r-cw-2-2a6c55b0",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-2/proof65efc50f/20261227T092750Z-r-cw-2-2a6c55b0/tempo-trace-806a2a358add.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T092750Z-r-cw-2-2a6c55b0",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-CW-3",
+      "title": "continue_work reason telemetry/redaction partial candidate.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-3.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-3/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-3/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T092820Z-r-cw-3-1f4e13e3",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-3/proof65efc50f/20261227T092820Z-r-cw-3-1f4e13e3",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-3/proof65efc50f/20261227T092820Z-r-cw-3-1f4e13e3/tempo-trace-f2689787a369.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T092820Z-r-cw-3-1f4e13e3",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PARTIAL-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "The harness records PARTIAL-candidate until the telemetry check has been read. Cael read and accepted it. The recorded file is unchanged."
+    },
+    {
+      "row": "R-CW-4",
+      "title": "Chain depth hop counter: fires continue_work 3× in sequence, verifies hop increments from 1/200 → 3/200 in traced responses.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-4.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-4/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-4/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T092853Z-r-cw-4-9ce8e414",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-4/proof65efc50f/20261227T092853Z-r-cw-4-9ce8e414",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-4/proof65efc50f/20261227T092853Z-r-cw-4-9ce8e414/tempo-trace-923d473aa099.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T092853Z-r-cw-4-9ce8e414",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-CW-5",
+      "title": "Cost-cap exhaustion uses a disposable exact-candidate typed-tool fixture; continue_work is intentionally not externally invocable through the gateway loopback.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-5.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-5/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-5/EVIDENCE.md",
+      "owner": "disposable checkout on emeric-nuc",
+      "state": "partial",
+      "candidate_verdict": "PARTIAL-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T094124Z-fixture",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-5/proof65efc50f/20261227T094124Z-fixture",
+      "traces": [],
+      "pending_receipts": [
+        "R-CW-5A preflight at this SHA",
+        "a run through a live Gateway"
+      ],
+      "attempts": [
+        {
+          "run": "20261227T094124Z-fixture",
+          "batch": "no-gateway",
+          "exit": 0,
+          "verdict": "PARTIAL-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "The fixture passed every check of the cost cap in the product's own code. Partial by its manifest: no Gateway runs, and the R-CW-5A preflight is missing."
+    },
+    {
+      "row": "R-CW-6",
+      "title": "The max-chain boundary uses a disposable exact-candidate runtime fixture; continue_work is intentionally not externally invocable through the gateway loopback.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-6.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-6/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-6/EVIDENCE.md",
+      "owner": "disposable checkout on emeric-nuc",
+      "state": "partial",
+      "candidate_verdict": "PARTIAL-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T094344Z-fixture",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-6/proof65efc50f/20261227T094344Z-fixture",
+      "traces": [],
+      "pending_receipts": [
+        "R-CW-6A preflight at this SHA",
+        "a run through a live Gateway"
+      ],
+      "attempts": [
+        {
+          "run": "20261227T094344Z-fixture",
+          "batch": "no-gateway",
+          "exit": 0,
+          "verdict": "PARTIAL-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "The fixture passed every check of the chain length limit in the product's own code. Partial by its manifest: no Gateway runs, and the R-CW-6A preflight is missing."
+    },
+    {
+      "row": "R-CW-7",
+      "title": "Static validator for committed runtime traceparent propagation source/test receipts.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-7.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-7/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-7/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at 65efc50f: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-DELEGATE-CHILD-LIVE",
+      "title": "Static validator for committed delegate-child self-continuation hop1/hop2 receipts.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-delegate-child-live.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-DELEGATE-CHILD-LIVE/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-DELEGATE-CHILD-LIVE/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at 65efc50f: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-DELEGATE-SELF-CONTINUATION",
+      "title": "Fires continue_delegate that internally calls continue_work — proves hop-2 woke inside a delegate child session.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-delegate-self.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-DELEGATE-SELF-CONTINUATION/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-DELEGATE-SELF-CONTINUATION/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T092942Z-r-cw-delegate-self-continuation-bbf023e4",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-DELEGATE-SELF-CONTINUATION/proof65efc50f/20261227T092942Z-r-cw-delegate-self-continuation-bbf023e4",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-DELEGATE-SELF-CONTINUATION/proof65efc50f/20261227T092942Z-r-cw-delegate-self-continuation-bbf023e4/tempo-trace-99a1996a8a4a.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T092942Z-r-cw-delegate-self-continuation-bbf023e4",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-CW-DELEGATE-TOKEN",
+      "title": "Static validator for committed delegate child bare-token continuation receipts.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-delegate-token.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-DELEGATE-TOKEN/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-DELEGATE-TOKEN/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at 65efc50f: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-MULTI",
+      "title": "Static validator for committed same-turn multi continue_work fanout/collapse receipts.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-multi.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-MULTI/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-MULTI/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at 65efc50f: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-MULTI-COLLAPSE",
+      "title": "Static validator for committed synthetic stale/new continuation collapse proof receipts.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-multi-collapse.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-MULTI-COLLAPSE/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-MULTI-COLLAPSE/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at 65efc50f: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+    },
+    {
+      "row": "R-CW-TOKEN",
+      "title": "Bracket/token CONTINUE_WORK path: lightContext subagent emits bare CONTINUE_WORK token at end-of-turn, hop-2 drives.",
+      "manifest": "tools/k6-proofs/manifests/r-cw-token.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-TOKEN/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-TOKEN/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T093023Z-r-cw-token-f5284353",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-TOKEN/proof65efc50f/20261227T093023Z-r-cw-token-f5284353",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-CW-TOKEN/proof65efc50f/20261227T093023Z-r-cw-token-f5284353/tempo-trace-05f114406d5e.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T093023Z-r-cw-token-f5284353",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-OBS-1",
+      "title": "Session-status-card observability via the session_status tool.",
+      "manifest": "tools/k6-proofs/manifests/r-obs-1.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-OBS-1/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-OBS-1/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T093059Z-r-obs-1-6c30cebf",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-OBS-1/proof65efc50f/20261227T093059Z-r-obs-1-6c30cebf",
+      "traces": [],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T093059Z-r-obs-1-6c30cebf",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-OBS-2",
+      "title": "Offline/static validator for committed R-OBS-2 trace-tree/span-tree/span-count artifacts in the current PROOFS corpus.",
+      "manifest": "tools/k6-proofs/manifests/r-obs-2.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-OBS-2/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-OBS-2/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at 65efc50f: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+    },
+    {
+      "row": "R-OBS-STATUS",
+      "title": "Exact-SHA #1172 source contract: active continuation renders a line while a clean all-zero session omits it.",
+      "manifest": "tools/k6-proofs/manifests/r-obs-status.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-OBS-STATUS/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-OBS-STATUS/EVIDENCE.md",
+      "owner": "offline on silas",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T091622Z-r-obs-status-4c38080e",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-OBS-STATUS/proof65efc50f/20261227T091622Z-r-obs-status-4c38080e",
+      "traces": [],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T091622Z-r-obs-status-4c38080e",
+          "batch": "no-gateway",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted as a source check at the exact product SHA. No Gateway was involved."
+    },
+    {
+      "row": "R-RC-1",
+      "title": "request_compaction below-threshold structured reject via disposable session/inventory-only path",
+      "manifest": "tools/k6-proofs/manifests/r-rc-1.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-RC-1/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-RC-1/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T093118Z-r-rc-1-45d74bf9",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-RC-1/proof65efc50f/20261227T093118Z-r-rc-1-45d74bf9",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-RC-1/proof65efc50f/20261227T093118Z-r-rc-1-45d74bf9/tempo-trace-b09b0f9c1549.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T093118Z-r-rc-1-45d74bf9",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Accepted on its own receipts at the exact product SHA."
+    },
+    {
+      "row": "R-RC-2",
+      "title": "Parent fires continue_delegate to a child that calls request_compaction.",
+      "manifest": "tools/k6-proofs/manifests/r-rc-2.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-RC-2/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-RC-2/EVIDENCE.md",
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "honest_limit",
+      "candidate_verdict": "HONEST-LIMIT-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
+      "run_id": "20261227T093141Z-r-rc-2-31226f48",
+      "reviewed_run": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-RC-2/proof65efc50f/20261227T093141Z-r-rc-2-31226f48",
+      "traces": [
+        "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-RC-2/proof65efc50f/20261227T093141Z-r-rc-2-31226f48/tempo-trace-6e02b941a8c6.json"
+      ],
+      "pending_receipts": [],
+      "attempts": [
+        {
+          "run": "20261227T093141Z-r-rc-2-31226f48",
+          "batch": "head65efc50f-a",
+          "exit": 0,
+          "verdict": "HONEST-LIMIT-candidate",
+          "selected": true
+        }
+      ],
+      "summary": "Refused below the 70% context threshold, bound to this call. It does not show the compaction path."
+    },
+    {
+      "row": "R-REGRESSION-TRAP-TESTS",
+      "title": "Offline/static validator for committed continuation sibling-surface regression-trap test receipts in the current PROOFS corpus.",
+      "manifest": "tools/k6-proofs/manifests/r-regression-trap-tests.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-REGRESSION-TRAP-TESTS/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-REGRESSION-TRAP-TESTS/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at 65efc50f: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+    },
+    {
+      "row": "R-TRACE-REDACTION-1121",
+      "title": "Offline/static validator for committed #1121 trace-redaction contract evidence in the current PROOFS corpus.",
+      "manifest": "tools/k6-proofs/manifests/r-trace-redaction-1121.json",
+      "dir": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-TRACE-REDACTION-1121/",
+      "evidence_doc": "PROOFS/65efc50fd0218b5b402ce5aa649b986b7f6e1abe/R-TRACE-REDACTION-1121/EVIDENCE.md",
+      "owner": "unallocated",
+      "state": "missing",
+      "candidate_verdict": null,
+      "review_status": "not-run-at-this-sha",
+      "fired": false,
+      "exact_target_execution": false,
+      "pending_receipts": [
+        "a run at this SHA"
+      ],
+      "summary": "Not run at 65efc50f: offline: checks committed corpus files, runs no product. No earlier verdict is carried."
+    }
+  ]
+}

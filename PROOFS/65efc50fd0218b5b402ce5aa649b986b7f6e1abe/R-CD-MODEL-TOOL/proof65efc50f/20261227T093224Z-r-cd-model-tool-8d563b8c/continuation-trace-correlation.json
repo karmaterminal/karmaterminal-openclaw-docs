@@ -1,0 +1,73 @@
+{
+  "schema": "openclaw.k6.continuation-trace-correlation.v1",
+  "row": "R-CD-MODEL-TOOL",
+  "seat": "proof65efc50f",
+  "attribution": "reason-hash-length-mode",
+  "query": "{ resource.service.name=\"proof65efc50f-prince\" && name=\"continuation.delegate.dispatch\" && .reason.hash=\"5e02e62bc5d59a61\" && .reason.length=397 && .delegate.mode=\"normal\" }",
+  "searchWindow": {
+    "startUnixSeconds": 1798363887,
+    "endUnixSeconds": 1798364023,
+    "paddingSeconds": 60,
+    "source": "dispatch-and-evidence-ended"
+  },
+  "stabilization": {
+    "ingestionSettleMs": 2000,
+    "pollIntervalMs": 2000,
+    "searchQueryCount": 6,
+    "stabilizationQueryCount": 1,
+    "finalQueryCount": 1
+  },
+  "traceJson": "tempo-trace-c46f38acb7c1.json",
+  "traceId": "c46f38acb7c1b923d106eda3e83f119d",
+  "chainId": "fd8dad5a-4a6d-43cc-bb76-ec522451ed94",
+  "toolSpanIds": [
+    "0658d266bf35cc3d"
+  ],
+  "toolParentSpanIds": [
+    "1ec12d8d3af5a6e5"
+  ],
+  "fireSpanId": "327d3f54de3d6d67",
+  "fireParentSpanId": "959f34fc158a75d8",
+  "fireSpanIds": [
+    "327d3f54de3d6d67"
+  ],
+  "fireParentSpanIds": [
+    "959f34fc158a75d8"
+  ],
+  "fireAttemptCount": 1,
+  "childSpans": [
+    {
+      "name": "openclaw.harness.run",
+      "spanId": "765ec86a7bafe954"
+    },
+    {
+      "name": "continuation.delegate.fire",
+      "spanId": "327d3f54de3d6d67"
+    },
+    {
+      "name": "continuation.queue.drain",
+      "spanId": "3cc0fde7e319b10b"
+    }
+  ],
+  "dispatchSpanId": "959f34fc158a75d8",
+  "dispatchParentSpanId": "0658d266bf35cc3d",
+  "reason": {
+    "hash": "5e02e62bc5d59a61",
+    "length": 397,
+    "source": "manifest-nonce",
+    "rawPersisted": false
+  },
+  "continuation": {
+    "tool": "continue_delegate",
+    "originSurface": "typed-tool",
+    "acceptSpan": "continuation.delegate.dispatch",
+    "fireSpan": "continuation.delegate.fire"
+  },
+  "delegate": {
+    "mode": "normal"
+  },
+  "sameTrace": true,
+  "sameChain": true,
+  "distinctSpans": true,
+  "resultClass": "unique"
+}

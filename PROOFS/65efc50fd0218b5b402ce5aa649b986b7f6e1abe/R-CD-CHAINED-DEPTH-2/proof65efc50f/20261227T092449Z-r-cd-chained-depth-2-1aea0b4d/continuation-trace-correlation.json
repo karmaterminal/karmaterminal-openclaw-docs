@@ -1,0 +1,77 @@
+{
+  "schema": "openclaw.k6.continuation-trace-correlation.v1",
+  "row": "R-CD-CHAINED-DEPTH-2",
+  "seat": "proof65efc50f",
+  "attribution": "reason-hash-length-mode",
+  "query": "{ resource.service.name=\"proof65efc50f-prince\" && name=\"continuation.delegate.dispatch\" && .reason.hash=\"72bec8109eaee488\" && .reason.length=441 && .delegate.mode=\"silent-wake\" }",
+  "searchWindow": {
+    "startUnixSeconds": 1798363433,
+    "endUnixSeconds": 1798363594,
+    "paddingSeconds": 60,
+    "source": "dispatch-and-evidence-ended"
+  },
+  "stabilization": {
+    "ingestionSettleMs": 2000,
+    "pollIntervalMs": 2000,
+    "searchQueryCount": 3,
+    "stabilizationQueryCount": 1,
+    "finalQueryCount": 1
+  },
+  "traceJson": "tempo-trace-b67152644746.json",
+  "traceId": "b67152644746e9415260f99363f3c3ad",
+  "chainId": "263dd522-87da-4558-9ce5-d087c0f3b38e",
+  "toolSpanIds": [
+    "2845e0b8bbc92e00"
+  ],
+  "toolParentSpanIds": [
+    "3e61fa6e16753c06"
+  ],
+  "fireSpanId": "a5f25f1be1f6675f",
+  "fireParentSpanId": "147863cbb49617b4",
+  "fireSpanIds": [
+    "a5f25f1be1f6675f"
+  ],
+  "fireParentSpanIds": [
+    "147863cbb49617b4"
+  ],
+  "fireAttemptCount": 1,
+  "childSpans": [
+    {
+      "name": "continuation.delegate.fire",
+      "spanId": "a5f25f1be1f6675f"
+    },
+    {
+      "name": "openclaw.harness.run",
+      "spanId": "4698a1315fbbad80"
+    },
+    {
+      "name": "openclaw.harness.run",
+      "spanId": "5cae6b22dd84d3c1"
+    },
+    {
+      "name": "continuation.queue.drain",
+      "spanId": "07f857b10bde49cf"
+    }
+  ],
+  "dispatchSpanId": "147863cbb49617b4",
+  "dispatchParentSpanId": "2845e0b8bbc92e00",
+  "reason": {
+    "hash": "72bec8109eaee488",
+    "length": 441,
+    "source": "manifest-nonce",
+    "rawPersisted": false
+  },
+  "continuation": {
+    "tool": "continue_delegate",
+    "originSurface": "typed-tool",
+    "acceptSpan": "continuation.delegate.dispatch",
+    "fireSpan": "continuation.delegate.fire"
+  },
+  "delegate": {
+    "mode": "silent-wake"
+  },
+  "sameTrace": true,
+  "sameChain": true,
+  "distinctSpans": true,
+  "resultClass": "unique"
+}

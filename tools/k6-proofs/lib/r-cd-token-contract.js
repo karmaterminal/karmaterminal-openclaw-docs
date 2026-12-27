@@ -1,5 +1,7 @@
 /** Fail-closed evidence accounting for R-CD-TOKEN. k6/Node compatible. */
 
+import { mintedTokenFromHistory, tokenReplyFromHistory } from './sentinel-binding.mjs';
+
 const RAW_FINAL_TEXT = 'raw-final-text';
 const MESSAGE_BODY = 'message-body';
 const TERMINAL_STATUSES = new Set(['completed', 'failed', 'cancelled', 'timed_out']);
@@ -305,9 +307,9 @@ export function tokenSessionLedgerHasTerminalSessions(ledger) {
   );
 }
 
-/** The PARTIAL reason for a targeted return that was correlated but cannot be bound (#1727). */
+/** The PARTIAL reason for a targeted return that was correlated but not bound (#1727). */
 export const TOKEN_TARGETED_RETURN_UNBOUND_REASON =
-  'targeted-return correlated; no product-stamped delivery→run join observable';
+  'targeted-return correlated; the origin did not answer with a token the delegate minted';
 
 /** Names of the R-CD-TOKEN receipts still missing, for an explicit PARTIAL reason. */
 export function tokenPartialReasons(evidence) {
@@ -389,12 +391,18 @@ function contentText(message) {
 // (targeted_return_*), never as a bound return, and the row stays PARTIAL with
 // TOKEN_TARGETED_RETURN_UNBOUND_REASON. Neither the order nor a signed receipt
 // stands in for the missing join.
+//
+// - minted-token: what binds a targeted return. The delegate invents a
+//   12-character token in its own run and the origin answers with that token.
+//   The origin's task, the bracket and every other harness-sent text lack it,
+//   so an unrelated wake cannot produce it: the origin had to receive this
+//   delegate's result. Same rule as R-CD-1 and R-CD-3 (sentinel-binding.mjs).
 // ---------------------------------------------------------------------------
 
 const HARNESS_MARKER = '[k6-proof-harness]';
 const BRACKET_OPEN = '[[CONTINUE_DELEGATE:';
 /** Routes on which a return can bind at the products this row runs against. */
-export const TOKEN_BOUND_RETURN_ROUTES = Object.freeze(['direct-announce']);
+export const TOKEN_BOUND_RETURN_ROUTES = Object.freeze(['direct-announce', 'minted-token']);
 
 function isRecord(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -484,6 +492,37 @@ export function parseTokenSourceReturn(
   };
 }
 
+/**
+ * The token the delegate minted: its own assistant row, stamped with its own
+ * run, `<marker> <nonce> TOKEN <12 characters>`, absent from its task and from
+ * every harness-sent text. Returns { token, timestamp } or null.
+ */
+export function parseTokenMintedSource(messages, { expectedDelegateRunId, marker, nonce, sentTexts = [] }) {
+  const minted = mintedTokenFromHistory(messages, { marker, nonce, sentTexts });
+  if (!minted.token || !expectedDelegateRunId || minted.runId !== String(expectedDelegateRunId)) return null;
+  return { token: minted.token, timestamp: minted.timestamp };
+}
+
+/**
+ * A bound targeted return: a row of the origin child, outside its bracket run
+ * and not earlier than the token, answers with the delegate's minted token.
+ */
+function mintedTokenReturn(messages, {
+  expectedTargetSessionKey, expectedDelegateChildSessionKey, originSpawnRunId, minted, marker, nonce, hash,
+}) {
+  if (!minted?.token || !expectedDelegateChildSessionKey) return null;
+  const reply = tokenReplyFromHistory(messages, {
+    marker, nonce, token: minted.token, excludeRunIds: [originSpawnRunId], notBeforeTimestamp: minted.timestamp,
+  });
+  if (!reply.bound) return null;
+  return {
+    route: 'minted-token',
+    targetSessionHash: hash(String(expectedTargetSessionKey)),
+    sourceSessionHash: hash(String(expectedDelegateChildSessionKey)),
+    returnRunIdHash: hash(reply.runId),
+  };
+}
+
 function directAnnounceReturn(eventData, { expectedSentinel, expectedDelegateChildSessionKey, hash }) {
   const message = eventData.message;
   if (!message || !['user', 'system'].includes(String(message.role || '').toLowerCase())) return null;
@@ -549,11 +588,16 @@ function onExpectedTarget(eventData, options) {
 
 /**
  * Parse only the structured session.message return surface, never arbitrary
- * JSON. Only the direct-announce row binds (its header names the source).
+ * JSON. A direct-announce row binds by its header, an answer by the delegate's
+ * minted token.
  */
 export function parseTokenReturnEvent(eventData, options) {
   if (!onExpectedTarget(eventData, options)) return null;
-  return directAnnounceReturn(eventData, options);
+  const direct = directAnnounceReturn(eventData, options);
+  if (direct) return direct;
+  const runId = rowRunId(eventData);
+  if (!runId) return null;
+  return mintedTokenReturn([{ ...eventData.message, __openclaw: { ...eventData.message.__openclaw, runId } }], options);
 }
 
 /** Correlate a live targeted return on the origin child. Never a bound return. */
@@ -564,8 +608,9 @@ export function correlateTokenTargetedReturnEvent(eventData, options) {
 
 /**
  * Recover a bound return from the origin child's own transcript
- * (chat.history): exactly one direct-announce row. Under cleanup "delete" this
- * transcript is gone once the origin's announce completes.
+ * (chat.history): exactly one direct-announce row, or an answer with the
+ * delegate's minted token. Under cleanup "delete" this transcript is gone once
+ * the origin's announce completes.
  */
 export function parseTokenReturnHistory(messages, options) {
   if (!Array.isArray(messages) || !options || typeof options.hash !== 'function') return null;
@@ -573,7 +618,8 @@ export function parseTokenReturnHistory(messages, options) {
   const matches = messages
     .map((message) => directAnnounceReturn({ sessionKey: target, message }, options))
     .filter(Boolean);
-  return matches.length === 1 ? matches[0] : null;
+  if (matches.length > 0) return matches.length === 1 ? matches[0] : null;
+  return mintedTokenReturn(messages, options);
 }
 
 /**
@@ -599,6 +645,8 @@ export function correlateTokenTargetedReturnHistory(messages, options) {
 /** Only a bound route binds; legacy evidence without a route is the header route. */
 function returnRouteBound(evidence) {
   const route = evidence?.return_route;
+  if (route === 'minted-token' && ![evidence.minted_token_hash, evidence.bound_return_run_id_hash]
+    .every((value) => typeof value === 'string' && /^[0-9a-f]{16}$/.test(value))) return false;
   return route === undefined || route === null || TOKEN_BOUND_RETURN_ROUTES.includes(route);
 }
 

@@ -415,7 +415,7 @@ test('classification: a correlated targeted return stays PARTIAL with its precis
   });
   assert.equal(classifyTokenEvidence(correlated), 'PARTIAL-candidate');
   assert.deepEqual(tokenPartialReasons(correlated), [TOKEN_TARGETED_RETURN_UNBOUND_REASON]);
-  assert.equal(TOKEN_TARGETED_RETURN_UNBOUND_REASON, 'targeted-return correlated; no product-stamped delivery→run join observable');
+  assert.equal(TOKEN_TARGETED_RETURN_UNBOUND_REASON, 'targeted-return correlated; the origin did not answer with a token the delegate minted');
   assert.deepEqual(tokenPartialReasons({ ...correlated, targeted_return_correlated: false }), ['bound delegate return not observed']);
   // Only the direct announce binds; legacy evidence without a route is that route.
   assert.equal(classifyTokenEvidence(completeEvidence()), 'PASS-candidate');

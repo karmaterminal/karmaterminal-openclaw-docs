@@ -24,7 +24,7 @@
 //   :175-381) writes a durable systemEvent row and queues a system event whose
 //   text is the runtime-context "[Internal task completion event]" block
 //   (session_key: <delegate child>, then the child result carrying
-//   RCDT-RETURN-<tag>), then requests a `delegate-return` wake on the origin
+//   RCDT-RETURN <tag>), then requests a `delegate-return` wake on the origin
 //   child after a 250 ms coalesce (continuation-wake.ts:41, :186-206).
 // - the wake hands that text to an ordinary session-event turn on the origin
 //   child as its own user message (session-event-context.ts:87-110), with
@@ -117,7 +117,9 @@ const ORIGIN_DELETED_ROUND = at('2026-10-29T13:38:07.258Z') + 1;
 const tagOf = (nonce) => createHash('sha256').update(String(nonce)).digest('hex').slice(0, 16);
 const hash16 = (value) => createHash('sha256').update(String(value)).digest('hex').slice(0, 16);
 const TAG = tagOf(ROW_NONCE);
-const SENTINEL = `RCDT-RETURN-${TAG}`;
+const SENTINEL = `RCDT-RETURN ${TAG}`;
+const TOKEN = 'k3v9x2m7q1za';
+const MINTED = `${SENTINEL} TOKEN ${TOKEN}`;
 
 const event = (name, payload) => ({ type: 'event', event: name, payload });
 
@@ -212,6 +214,7 @@ function directAnnounce({ sentinel, sourceSession = DELEGATE }) {
  * - targetedDelivery: whether the product delivered this delegate's return to
  *   the origin (default true). Hidden product state only: it decides the wake's
  *   input row (`state.originInputs`), which no surface the harness reads shows
+ * - delegateTaskSuffix: text the origin added to the task it handed over
  * - wakeRunId: the woken run's id as the origin row reports it (lastRunId)
  */
 function scriptedGateway({
@@ -228,6 +231,7 @@ function scriptedGateway({
   deleteAtRound = ORIGIN_DELETED_ROUND,
   deliverUnsubscribed = false,
   preIdentityFrames = [],
+  delegateTaskSuffix = '',
 }) {
   const state = {
     parentKey: null, tag: null, sentinel: null, originTitle: null, childTask: null, delegateTask: null,
@@ -258,7 +262,7 @@ function scriptedGateway({
     ...originHistory(state),
   ];
   const delegateTranscript = () => [
-    stamped(text('user', `[Subagent Task] [continuation:chain-hop:1] Delegated task (turn 1/200): ${state.delegateTask}`), null, state.times.delegateSpawned),
+    stamped(text('user', `[Subagent Task] [continuation:chain-hop:1] Delegated task (turn 1/200): ${state.delegateTask}${delegateTaskSuffix}`), null, state.times.delegateSpawned),
     ...(state.round >= delegateAnswerRound && delegateAnswer(state) !== null
       ? [stamped(text('assistant', delegateAnswer(state)), delegateAnswerRunId, state.times.delegateEnded - 1)]
       : []),
@@ -299,7 +303,7 @@ function scriptedGateway({
         state.tag = /RCDT-O-([0-9a-f]{16})/u.exec(state.originTitle || '')?.[1];
         state.delegateTask = /\[\[CONTINUE_DELEGATE: (.+) \+\d+s\]\]/u.exec(state.childTask || '')?.[1];
         assert.ok(state.originTitle && state.childTask && state.tag && state.delegateTask, 'the dispatch names the origin label, child task and delegate task');
-        state.sentinel = `RCDT-RETURN-${state.tag}`;
+        state.sentinel = `RCDT-RETURN ${state.tag}`;
         clock.set(ACCEPTED_AT_MS);
         state.times.accepted = ACCEPTED_AT_MS;
         return [
@@ -552,7 +556,7 @@ test('both forms: the direct-announce delivery still binds', async () => {
   assertReturnBound(fired, 'bound-session-message-return', 'direct-announce');
 });
 
-const NO_STAMPED_JOIN = 'targeted-return correlated; no product-stamped delivery→run join observable';
+const NO_STAMPED_JOIN = 'targeted-return correlated; the origin did not answer with a token the delegate minted';
 
 /** The harness's conclusion, without the two real-clock stamps. */
 function harnessView(evidence) {
@@ -633,7 +637,7 @@ test('negative: transcript recovery keeps every binding', async () => {
     // An unstamped row.
     { originHistory: (state) => [stamped(text('assistant', state.sentinel), null)] },
     // Another row run's sentinel.
-    { originHistory: () => [stamped(text('assistant', `RCDT-RETURN-${tagOf(OTHER_RUN_NONCE)}`), WAKE_RUN)] },
+    { originHistory: () => [stamped(text('assistant', `RCDT-RETURN ${tagOf(OTHER_RUN_NONCE)}`), WAKE_RUN)] },
     // No delegate source leg.
     { originHistory: (state) => [stamped(text('assistant', state.sentinel), WAKE_RUN)], delegateAnswer: () => null },
     // Two candidate answers: not exactly one.
@@ -653,7 +657,7 @@ test('negative: a wrong sentinel does not bind', async () => {
   for (const answer of [
     (state) => `RCDT-HOP1-${state.tag}`,
     (state) => `${state.sentinel}0`,
-    (state) => `RCDT-RETURN ${state.tag}`,
+    (state) => `RCDT-RETURN-${state.tag}`,
     (state) => `[k6-proof-harness] ${state.sentinel}`,
   ]) {
     const fired = await fireRcdToken({ wake: (state) => targetedReturnWake({ sentinel: state.sentinel, answer: answer(state) }) });
@@ -662,7 +666,7 @@ test('negative: a wrong sentinel does not bind', async () => {
 });
 
 test('negative: another run does not bind', async () => {
-  const otherSentinel = `RCDT-RETURN-${tagOf(OTHER_RUN_NONCE)}`;
+  const otherSentinel = `RCDT-RETURN ${tagOf(OTHER_RUN_NONCE)}`;
   for (const options of [
     // Another row run's sentinel, from the origin and the delegate alike.
     { wake: () => targetedReturnWake({ sentinel: otherSentinel }), delegateAnswer: () => otherSentinel },
@@ -712,7 +716,70 @@ test('the origin child is told how to answer the delegate return on its woken tu
   // completion arrives, and never in the bracket turn itself.
   const fired = await fireRcdToken();
   const childTask = JSON.parse(/task=("(?:[^"\\]|\\.)*")/u.exec(fired.dispatch)[1]);
-  assert.match(childTask, new RegExp(`only after an internal task completion contains ${SENTINEL}, reply exactly ${SENTINEL}`));
+  assert.ok(childTask.includes(`only after an internal task completion contains ${SENTINEL} TOKEN and a token value, reply exactly ${SENTINEL} TOKEN <the token value from that completion>.`));
   assert.ok(childTask.indexOf(SENTINEL) < childTask.indexOf('[[CONTINUE_DELEGATE:'), 'the later-turn instruction precedes the terminal bracket');
   assert.ok(childTask.trimEnd().endsWith('Do not mutate files.'));
+});
+
+// The delegate invents a token; the origin can only answer with it after
+// receiving that delegate's result. No text sent to the origin carries it.
+const withToken = (options = {}) => ({
+  delegateAnswer: () => MINTED,
+  wake: (state) => targetedReturnWake({ sentinel: state.sentinel, answer: MINTED }),
+  ...options,
+});
+
+test('minted token: the origin answers with the token the delegate invented, and the return binds', async () => {
+  const fired = await fireRcdToken(withToken());
+  assertReturnBound(fired, 'bound-session-message-return', 'minted-token');
+  assert.equal(fired.evidence.minted_token_hash, hash16(TOKEN));
+  assert.equal(fired.evidence.bound_return_run_id_hash, hash16(WAKE_RUN));
+  assert.deepEqual(fired.evidence.partial_reasons, []);
+  const sent = fired.frames.filter((frame) => frame.method === 'sessions.send').map((frame) => JSON.stringify(frame));
+  assert.ok(sent.length === 1 && !sent[0].includes(TOKEN), 'no harness text carries the token');
+  assert.ok(!fired.log.includes(TOKEN), 'the evidence carries only the token hash');
+});
+
+test('minted token: an answer ahead of the source leg, and one only in the transcript, still bind', async () => {
+  const early = await fireRcdToken(withToken({ delegateAnswerRound: DELEGATE_DONE_ROUND + 4 }));
+  assertReturnBound(early, 'bound-session-message-return', 'minted-token');
+  const recovered = await fireRcdToken(withToken({
+    wake: () => [lifecycle({ runId: WAKE_RUN, sessionKey: ORIGIN, phase: 'start' })],
+    originHistory: (state) => state.round >= WAKE_END_ROUND ? [stamped(text('assistant', MINTED), WAKE_RUN)] : [],
+    originDeleted: false,
+  }));
+  assertReturnBound(recovered, 'bound-target-transcript-return', 'minted-token');
+});
+
+test('minted token negatives: a made-up token, a token of another run or session, and the bracket run never bind', async () => {
+  const other = `${SENTINEL} TOKEN zzzz00001111`;
+  for (const [name, options] of Object.entries({
+    'the origin made one up': { wake: (state) => targetedReturnWake({ sentinel: state.sentinel, answer: other }) },
+    'the delegate minted none': { delegateAnswer: (state) => state.sentinel },
+    'the delegate row is another run': { delegateAnswerRunId: UNRELATED_WAKE_RUN },
+    'the token is not 12 characters': {
+      delegateAnswer: () => `${SENTINEL} TOKEN short`,
+      wake: (state) => targetedReturnWake({ sentinel: state.sentinel, answer: `${SENTINEL} TOKEN short` }),
+    },
+    'the answer is in another session': {
+      wake: (state) => targetedReturnWake({ sentinel: state.sentinel, answer: MINTED, sessionKey: UNRELATED }),
+      deliverUnsubscribed: true,
+    },
+    'the answer is the bracket run': {
+      wake: (state) => targetedReturnWake({ sentinel: state.sentinel, answer: MINTED, answerRunId: ORIGIN_RUN, startRunId: ORIGIN_RUN }),
+    },
+    'the answer has no run': { wake: (state) => targetedReturnWake({ sentinel: state.sentinel, answer: MINTED, answerRunId: null }) },
+  })) {
+    const { evidence, receipt } = await fireRcdToken(withToken(options));
+    assert.equal(evidence.delegate_return_observed, false, name);
+    assert.equal(evidence.return_route, null, name);
+    assert.equal(classifyTokenEvidence(evidence), 'PARTIAL-candidate', name);
+    assert.equal(receipt.verdict, 'PARTIAL-candidate', name);
+  }
+});
+
+test('minted token: a token already in the delegate task is not minted', async () => {
+  const fired = await fireRcdToken(withToken({ delegateTaskSuffix: ` ${TOKEN}` }));
+  assert.equal(fired.evidence.minted_token_hash, null);
+  assert.equal(fired.evidence.delegate_return_observed, false);
 });

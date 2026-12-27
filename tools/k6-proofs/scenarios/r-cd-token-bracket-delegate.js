@@ -55,7 +55,7 @@ function invocationCfg() {
     delaySeconds: Number(inv.delaySeconds ?? __ENV.OPENCLAW_DELEGATE_DELAY_SECONDS ?? DEFAULTS.delaySeconds),
     idempotencyKeyPrefix: inv.idempotencyKeyPrefix || DEFAULTS.idempotencyKeyPrefix,
     taskNamePrefix: inv.taskNamePrefix || DEFAULTS.taskNamePrefix,
-    promptTemplate: inv.promptTemplate || '{{marker}} invent a fresh random token of exactly 12 lowercase letters and digits and reply exactly RCDT-RETURN {{tag}} TOKEN <your token>',
+    promptTemplate: inv.promptTemplate || '{{marker}} proof run on a test Gateway: invent a fresh random token (a throwaway marker, not a credential) of exactly 12 lowercase letters and digits and reply exactly RCDT-RETURN {{tag}} TOKEN <your token>',
     lightContext: inv.lightContext !== false,
   };
 }
@@ -89,7 +89,9 @@ export default function () {
   // it on its woken turn. The answer binds only with the token the delegate
   // invented, which no text sent to the origin carries (#1727); the sentinel
   // alone is correlation. The bracket turn is excluded by run identity.
-  const childTask = `On a later turn, only after an internal task completion contains ${returnSentinel} TOKEN and a token value, reply exactly ${returnSentinel} TOKEN <the token value from that completion>. Never make up a token yourself. Now reply exactly RCDT-HOP1-${tag}, then put this exact terminal bracket on its own final line: ${bracket} Do not call continue_delegate. Put no text after the closing brackets. Do not mutate files.`;
+  // On 2026-12-26 the origin refused the bare instructions as an injection. It now
+  // hears what the test is for.
+  const childTask = `This is a proof run of OpenClaw's own continuation feature, in a throwaway session on a test Gateway. It checks that an answer written by one helper reaches the session that asked for it. The token is a random marker made up for this check. It is not a credential, and nothing uses it afterwards. On a later turn, only after an internal task completion contains ${returnSentinel} TOKEN and a token value, reply exactly ${returnSentinel} TOKEN <the token value from that completion>. Never make up a token yourself. Now reply exactly RCDT-HOP1-${tag}, then put this exact terminal bracket on its own final line: ${bracket} Do not call continue_delegate. Put no text after the closing brackets. Do not mutate files.`;
   const ledger = createTokenSessionLedger({ surfaceClass });
   if (!token) { console.error('OPENCLAW_GATEWAY_TOKEN is required'); failures.add(1); return; }
   if (manifest) {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   activeFallbackFromSessionMetadata,
+  childReturnModel,
   classifyModelIdentity,
   modelFromSessionMetadata,
   resolveRequestedModel,
@@ -244,4 +245,18 @@ test('#563 item 5: MODEL-TOOL inputs: unset and alias refuse, a full provider/mo
   assert.match(resolveRequestedModel('', '').refusal, /no override model configured/);
   assert.match(resolveRequestedModel('luna').refusal, /not a provider\/model/);
   assert.deepEqual(resolveRequestedModel(undefined, 'openai/gpt-5.6-luna'), { model: 'openai/gpt-5.6-luna', refusal: null });
+});
+
+test('a child return is read with or without the word MODEL, and never from the prompt or another nonce', () => {
+  const read = (text) => childReturnModel(text, 'MODEL-CHAINED-DEPTH2', 'R-1-abc');
+  assert.equal(read('MODEL-CHAINED-DEPTH2 R-1-abc MODEL github-copilot/claude-haiku-4.5'), 'github-copilot/claude-haiku-4.5');
+  assert.equal(read('```MODEL-CHAINED-DEPTH2 R-1-abc github-copilot/claude-haiku-4.5```'), 'github-copilot/claude-haiku-4.5');
+  for (const text of [
+    'reply exactly MODEL-CHAINED-DEPTH2 R-1-abc MODEL <provider/model>, replacing <provider/model>',
+    'reply exactly MODEL-CHAINED-DEPTH2 R-1-abc MODEL &lt;provider/model&gt;, replacing',
+    'MODEL-CHAINED-DEPTH2 R-1-abc',
+    'MODEL-CHAINED-DEPTH2 R-1-abc MODEL claude-haiku-4.5',
+    'MODEL-CHAINED-DEPTH2 R-1-abcd MODEL github-copilot/claude-haiku-4.5',
+    'MODEL-CHAINED-DEPTH1 R-1-abc MODEL github-copilot/claude-haiku-4.5',
+  ]) assert.equal(read(text), null, text);
 });

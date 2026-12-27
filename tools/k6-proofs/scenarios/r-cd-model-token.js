@@ -8,6 +8,7 @@ import { loadManifestFromEnv, validateManifest } from '../lib/manifest-loader.js
 import { childSessionKeyForTokenOnly, compactTaskIdentityToken } from '../lib/row-child-correlation.mjs';
 import { createChildObserver, createPreflightGate, failClosedVerdict, reconcileChildIdentity } from '../lib/child-observer.mjs';
 import {
+  childReturnModel,
   activeFallbackFromSessionMetadata,
   classifyModelIdentity,
   modelFromSessionMetadata,
@@ -65,7 +66,6 @@ const HARNESS_MARKER = '[k6-proof-harness]';
 const SERVED_HISTORY_MAX_ATTEMPTS = 15;
 const POST_DISPATCH_EVIDENCE_GATE_MS = Number(__ENV.OPENCLAW_MIN_TOKEN_EVIDENCE_DELAY_MS || 1500);
 function boolEnv(name) { return (__ENV[name] || '').toLowerCase() === 'true'; }
-function escapeRegex(value) { return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 function invocationCfg() {
   const inv = manifest?.invocation || {};
   const requested = resolveRequestedModel(__ENV.OPENCLAW_ALT_MODEL, inv.model);
@@ -372,10 +372,10 @@ export default function () {
               if (eventStr.includes('MODEL-TOKEN-PARENT-SPAWNED') || eventStr.includes('sessions_spawn')) evidence.spawn_text_seen = true;
               if (eventStr.includes('MODEL-TOKEN-HOP1 ' + rowNonce) || eventStr.includes('[[CONTINUE_DELEGATE:')) evidence.bracket_text_seen = true;
               if (eventStr.includes('model=' + evidence.requested_model_byte)) evidence.model_modifier_text_seen = true;
-              const done = eventStr.match(new RegExp('MODEL-TOKEN-DELEGATE-DONE\\s+' + escapeRegex(rowNonce) + '\\s+MODEL\\s+([A-Za-z0-9_.\\/-]+)'));
+              const done = childReturnModel(eventStr, 'MODEL-TOKEN-DELEGATE-DONE', rowNonce);
               if (done) {
                 evidence.return_payload = true;
-                evidence.child_self_reported_model = normalizeModel(done[1]);
+                evidence.child_self_reported_model = normalizeModel(done);
                 requestServed(500);
                 console.log('✓ MODEL-TOKEN-DELEGATE-DONE return sentinel observed (self-report is auxiliary, not used for equality)');
               }

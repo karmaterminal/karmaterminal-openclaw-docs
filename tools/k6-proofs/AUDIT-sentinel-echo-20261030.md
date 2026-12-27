@@ -131,7 +131,7 @@ stays safe.
 | `r-cw-token-bracket.js` (R-CW-TOKEN) | `subagent_spawn_accepted`: `PARENT-SPAWNED`, **or `sessions_spawn`, or `childSessionKey`** | the parent's own `sessions_spawn` call | **V1** |
 | | `token_emitted_or_stripped`: `TOKEN-HOP1 <nonce>` **or `CONTINUE_WORK`** | **spawn task** | **V1** |
 | | `hop_2_executed`, `parent_return`: `TOKEN-HOP2-DONE <nonce>` | **spawn task** | **V1** |
-| `r-obs-1.js` (R-OBS-1) | `OBS1-STATUS <nonce> BUILD … ROUTE …` parsed for yes/no | the prompt carries `<yes|no>`, which the parser rejects | safe (placeholder). It is the agent's attestation by design; not an echo question |
+| `r-obs-1.js` (R-OBS-1) | `OBS1-STATUS <nonce> DONE` starts the read of the saved card | the prompt echo carries the harness marker and is skipped | safe since 26 December 2026: the four fields come from the saved `session_status` result (`lib/status-card-receipt.mjs`). Before that they were the agent's own yes or no |
 | `r-obs-2.js`, `r-obs-status.js` | Tempo span names / structured RPC | — | safe |
 | `r-rc-1-threshold-reject.js` (R-RC-1) | authoritative `toolResult` bound to the nonce-bearing call by `toolCallId`; the assistant sentinel is diagnostic only | — | safe |
 | `r-rc-2-delegate-request-compaction.js` (R-RC-2) | child-transcript paths: toolResult by `toolCallId`; yield, wake and report after the bound toolResult (text parts only) | — | safe |

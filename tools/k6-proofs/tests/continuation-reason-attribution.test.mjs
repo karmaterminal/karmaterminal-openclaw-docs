@@ -385,7 +385,7 @@ test('R-CD-TOKEN: the scenario fingerprint is the product bracket reason (the 01
   });
   const reason = bracketReason(dispatch);
   const tag = sha16(rowNonce);
-  assert.equal(reason, `D-${tag.slice(0, 12)} invent a fresh random token of exactly 12 lowercase letters and digits and reply exactly RCDT-RETURN ${tag} TOKEN <your token>`);
+  assert.equal(reason, `D-${tag.slice(0, 12)} proof run on a test Gateway: invent a fresh random token (a throwaway marker, not a credential) of exactly 12 lowercase letters and digits and reply exactly RCDT-RETURN ${tag} TOKEN <your token>`);
   // The runner owns the nonce and the scenario records only hashes, so on the
   // live fire the collector already searched for this exact fingerprint.
   assert.equal(privateEvidence.nonce, undefined);

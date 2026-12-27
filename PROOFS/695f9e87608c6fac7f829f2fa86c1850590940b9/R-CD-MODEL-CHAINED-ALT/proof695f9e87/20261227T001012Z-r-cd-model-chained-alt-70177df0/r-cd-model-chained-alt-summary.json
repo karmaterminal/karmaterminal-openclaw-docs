@@ -1,0 +1,25 @@
+{
+  "row": "R-CD-MODEL-CHAINED-ALT",
+  "sha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+  "seat": "proof695f9e87",
+  "timestamp": "2026-12-27T00:11:01.006Z",
+  "verdict": "PARTIAL-candidate",
+  "requestedModel": null,
+  "servedModel": null,
+  "selectedModel": null,
+  "selectedModelSource": null,
+  "dispatchRefused": null,
+  "auxiliarySelfReport": null,
+  "classificationReason": null,
+  "metrics": {
+    "duration_ms": {
+      "min": 45856,
+      "med": 45856,
+      "max": 45856,
+      "p(90)": 45856,
+      "p(95)": 45856,
+      "avg": 45856
+    },
+    "failures": 0
+  }
+}

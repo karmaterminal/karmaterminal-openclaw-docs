@@ -8,6 +8,6 @@
   "lineage": "pure-continuation-feature",
   "deployment_composite": false,
   "harness_sha": null,
-  "proof_status": "pending-exact-head-receipts",
+  "proof_status": "reviewed-live-rows-22-of-37",
   "canonical_fold": false
 }

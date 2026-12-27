@@ -1,0 +1,16 @@
+{
+  "row": "R-OBS-1",
+  "sha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+  "verdict": "FAIL-candidate",
+  "metrics": {
+    "failures": 1,
+    "duration_ms": {
+      "avg": 7925,
+      "min": 7925,
+      "med": 7925,
+      "max": 7925,
+      "p(90)": 7925,
+      "p(95)": 7925
+    }
+  }
+}

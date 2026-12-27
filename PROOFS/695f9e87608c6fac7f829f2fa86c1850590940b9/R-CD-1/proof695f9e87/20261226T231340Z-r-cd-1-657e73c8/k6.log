@@ -1,0 +1,107 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: scenarios/r-cd-1-typed-delegate.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 3m0s max duration (incl. graceful stop):
+              * r_cd_1_typed_delegate: 1 iterations shared among 1 VUs (maxDuration: 2m30s, gracefulStop: 30s)
+
+
+running (0m01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m01.0s/2m30s  0/1 shared iters
+time="2026-12-26T15:13:44-08:00" level=info msg="ℹ Ignoring harness prompt echo event" source=console
+time="2026-12-26T15:13:44-08:00" level=info msg="✓ sessions.send accepted — agent turn triggered (will call continue_delegate)" source=console
+
+running (0m02.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m02.0s/2m30s  0/1 shared iters
+
+running (0m03.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m03.0s/2m30s  0/1 shared iters
+
+running (0m04.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m04.0s/2m30s  0/1 shared iters
+
+running (0m05.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m05.0s/2m30s  0/1 shared iters
+
+running (0m06.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m06.0s/2m30s  0/1 shared iters
+
+running (0m07.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m07.0s/2m30s  0/1 shared iters
+
+running (0m08.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m08.0s/2m30s  0/1 shared iters
+
+running (0m09.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m09.0s/2m30s  0/1 shared iters
+time="2026-12-26T15:13:52-08:00" level=info msg="ℹ Ignoring harness prompt echo event" source=console
+
+running (0m10.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m10.0s/2m30s  0/1 shared iters
+time="2026-12-26T15:13:53-08:00" level=info msg="✓ continue_delegate toolResult scheduled and CD1-DELEGATE-SCHEDULED in the parent's own text" source=console
+time="2026-12-26T15:13:53-08:00" level=info msg="ℹ Channel message from delegate return (expected for mode=normal)" source=console
+
+running (0m11.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m11.0s/2m30s  0/1 shared iters
+
+running (0m12.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m12.0s/2m30s  0/1 shared iters
+
+running (0m13.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m13.0s/2m30s  0/1 shared iters
+
+running (0m14.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m14.0s/2m30s  0/1 shared iters
+
+running (0m15.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m15.0s/2m30s  0/1 shared iters
+
+running (0m16.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m16.0s/2m30s  0/1 shared iters
+
+running (0m17.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m17.0s/2m30s  0/1 shared iters
+
+running (0m18.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m18.0s/2m30s  0/1 shared iters
+
+running (0m19.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m19.0s/2m30s  0/1 shared iters
+time="2026-12-26T15:14:02-08:00" level=info msg="ℹ Row-bound child observed: status=running" source=console
+
+running (0m20.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m20.0s/2m30s  0/1 shared iters
+time="2026-12-26T15:14:03-08:00" level=info msg="✓ the bound child returned CD1-DONE with a token it minted (its own transcript)" source=console
+
+running (0m21.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m21.0s/2m30s  0/1 shared iters
+
+running (0m22.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m22.0s/2m30s  0/1 shared iters
+time="2026-12-26T15:14:05-08:00" level=info msg="ℹ Channel message from delegate return (expected for mode=normal)" source=console
+
+running (0m23.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m23.0s/2m30s  0/1 shared iters
+
+running (0m24.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m24.0s/2m30s  0/1 shared iters
+
+running (0m25.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_1_typed_delegate   [   0% ] 1 VUs  0m25.0s/2m30s  0/1 shared iters
+time="2026-12-26T15:14:08-08:00" level=info msg="✓ a parent run outside the dispatch reproduced the child token" source=console
+time="2026-12-26T15:14:08-08:00" level=info msg="Required R-CD-1 receipts and trace-ingest grace gathered, closing" source=console
+PUBLIC_EVIDENCE {"row":"R-CD-1","manifest_loaded":true,"seat":"proof695f9e87","session_created":false,"candidateSha":"695f9e87608c6fac7f829f2fa86c1850590940b9","started":"2026-12-26T23:13:43.075Z","tool_invoke_accepted":true,"delegate_scheduled_sentinel":true,"parent_return_event":true,"child_record_observed_optional":true,"channel_message_observed":true,"dispatch_accepted_at_ms":1798326824158,"wake_gate_ms":5000,"delegate_scheduled_at_ms":1798326833867,"parent_return_event_at_ms":1798326848749,"trace_collect_after_ms":1798326848867,"reason_hash":"fdd22314b80a49f0","reason_length":276,"delegate_mode":"normal","delegate_delay_ms":1000,"delegate_wake_gate_ms":5000,"return_window_opens_at_ms":1798326834867,"return_before_legacy_wake_gate":false,"prompt_echoes_ignored":2,"scheduled_receipt_observed":true,"scheduled_text_bound":true,"child_return_bound":true,"child_return_reason":null,"child_token_fingerprint":"e9473ae2bc5d8642","parent_return_reason":null,"child_history_reads":1,"parent_history_reads":2,"return_text_seen":true,"trace_id":null,"preflight":{"ok":true,"missing":[],"reason":null,"advertised_count":588},"observation_refused":null,"verdict_reason":null,"ended":"2026-12-26T23:14:08.868Z","duration_ms":25793,"observation_incomplete":null,"observation_errors":[],"observation_changed_run_reads":[],"observer_list_responses":2,"observer_rows_seen":1,"observer_history_responses":4,"observer_history_retries":2,"observer_history_unbound":[],"observer_rounds_completed":2,"observer_rounds_invalid":0,"observer_children_recorded":1}
+time="2026-12-26T15:14:08-08:00" level=info msg="\n[R-CD-1] VERDICT: PASS-candidate" source=console
+
+[R-CD-1] Summary: PASS-candidate | SHA: 695f9e87608c6fac7f829f2fa86c1850590940b9 | Seat: proof695f9e87
+
+running (0m25.8s), 0/1 VUs, 1 complete and 0 interrupted iterations
+r_cd_1_typed_delegate ✓ [ 100% ] 1 VUs  0m25.8s/2m30s  1/1 shared iters

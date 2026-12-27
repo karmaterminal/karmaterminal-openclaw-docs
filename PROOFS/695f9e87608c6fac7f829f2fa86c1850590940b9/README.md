@@ -1,38 +1,77 @@
-# Continuation: exact pure-feature proof target
+# Continuation proofs at `695f9e87`
 
-Product target: **`695f9e87608c6fac7f829f2fa86c1850590940b9`**.
+Product: **`695f9e87608c6fac7f829f2fa86c1850590940b9`**, the pure continuation line for
+[openclaw/openclaw#129388](https://github.com/openclaw/openclaw/pull/129388). No seat-only change is in it.
 
-This directory records the source target for the next continuation proof run
-for [openclaw/openclaw#129388](https://github.com/openclaw/openclaw/pull/129388).
-It is not a proof-result manifest, a canonical corpus fold, a deployment
-authorization, or a claim that the upstream PR has already moved to this SHA.
+**22 live rows ran at this exact commit and were reviewed: 20 pass, one is partial and one is an honest limit.**
+**The other 15 rows of the 37-row matrix have not run at this commit.** So this is not a complete corpus, and
+`PROOFS/INDEX.json` does not point here.
 
-## Identity
+| | |
+| --- | --- |
+| Runtime | an isolated Gateway built from this commit. No live seat runs it |
+| Models | `github-copilot/claude-sonnet-5`, and `github-copilot/claude-haiku-4.5` where a row needs a second one |
+| Reviewer | Cael, who ran none of the rows: [`REVIEW.md`](REVIEW.md) and [`AUDIT.json`](AUDIT.json), corrected for one row by [`CORRECTION-MODEL-DEFAULT.md`](CORRECTION-MODEL-DEFAULT.md) and [`AUDIT-CORRECTED.json`](AUDIT-CORRECTED.json) |
+| Machine-readable | [`proofs-manifest.json`](proofs-manifest.json) |
 
-- Source repository: `karmaterminal/openclaw`.
-- Source ref at pin time: `codeagent/129388-catchup-7a3ded66`.
-- Immutable product SHA: `695f9e87608c6fac7f829f2fa86c1850590940b9`.
-- Frozen upstream parent: `174055317bf96a75969caa0024e1693af1579b7a`.
-- Integration parent: `b7e29d5a48b8c115c6e2560dbfb3d9966f5e326e`.
-- Earlier reviewed test-only head: `3bb67d9aa9ba8182c32f56209d5299d19592bd18`.
-- The integration includes the reviewed delayed-delegate cleanup fix and
-  pre-native held-thread wake retry at `059c50fb84d2fe9ca13a5ca0301f7cac1056b964`.
+## Rows that ran
 
-This is the pure continuation product line, **not** a deployment composite
-with seat-only or bootstrap-enablement changes. A docs/harness commit is a
-separate identity: each future run must record its actual harness SHA and
-runtime/build binding. No harness revision is assigned by this pin.
+| row | result | runs |
+| --- | --- | --- |
+| [`R-CD-1`](R-CD-1/EVIDENCE.md) | pass | 1 |
+| [`R-CD-2`](R-CD-2/EVIDENCE.md) | pass | 1 |
+| [`R-CD-3`](R-CD-3/EVIDENCE.md) | pass | 2, the second accepted |
+| [`R-CD-4`](R-CD-4/EVIDENCE.md) | pass | 2, the second accepted |
+| [`R-CD-CHAINED-DEPTH-2`](R-CD-CHAINED-DEPTH-2/EVIDENCE.md) | pass | 1 |
+| [`R-CD-MODEL-CHAINED-ALT`](R-CD-MODEL-CHAINED-ALT/EVIDENCE.md) | pass | 2, the second accepted |
+| [`R-CD-MODEL-DEFAULT`](R-CD-MODEL-DEFAULT/EVIDENCE.md) | **partial**: only the typed form ran | 1 |
+| [`R-CD-MODEL-TOKEN`](R-CD-MODEL-TOKEN/EVIDENCE.md) | pass | 1 |
+| [`R-CD-MODEL-TOOL`](R-CD-MODEL-TOOL/EVIDENCE.md) | pass | 1 |
+| [`R-CD-SILENT`](R-CD-SILENT/EVIDENCE.md) | pass | 1 |
+| [`R-CD-TOKEN`](R-CD-TOKEN/EVIDENCE.md) | pass | 2, the second accepted |
+| [`R-CONFIG-DEFAULTS`](R-CONFIG-DEFAULTS/EVIDENCE.md) | pass | 1 |
+| [`R-CONFIG-INTERSESSION`](R-CONFIG-INTERSESSION/EVIDENCE.md) | pass | 1 |
+| [`R-CW-1`](R-CW-1/EVIDENCE.md) | pass | 1 |
+| [`R-CW-2`](R-CW-2/EVIDENCE.md) | pass | 1 |
+| [`R-CW-3`](R-CW-3/EVIDENCE.md) | pass | 1 |
+| [`R-CW-4`](R-CW-4/EVIDENCE.md) | pass | 1 |
+| [`R-CW-DELEGATE-SELF-CONTINUATION`](R-CW-DELEGATE-SELF-CONTINUATION/EVIDENCE.md) | pass | 1 |
+| [`R-CW-TOKEN`](R-CW-TOKEN/EVIDENCE.md) | pass | 1 |
+| [`R-OBS-1`](R-OBS-1/EVIDENCE.md) | pass | 2, the second accepted |
+| [`R-RC-1`](R-RC-1/EVIDENCE.md) | pass | 1 |
+| [`R-RC-2`](R-RC-2/EVIDENCE.md) | honest limit | 1 |
 
-## Evidence status at pinning
+- **`R-CD-MODEL-DEFAULT`** asks for two forms: a typed call and a bracket, both without a model. Only the typed form
+  has run, and there the delegate did inherit its parent's model. The bracket form is untested, not failed.
+- **`R-RC-2`** shows that compaction is refused below the 70% context threshold. It does not show the compaction
+  path; `R-CD-3` does.
+- **`R-CW-3`** is recorded as `PARTIAL-candidate` until a person reads its telemetry. Cael read and accepted it.
+- **Five rows needed a second run.** Four first runs failed on the test's side: how it asked, what it counted or a
+  leftover file. In the fifth, `R-CD-3`, the model wrote an unusable summary and the product correctly compacted
+  nothing. The first runs are kept, and each `EVIDENCE.md` says what happened.
 
-- Bounded source review found no blocking issue in the merge resolutions;
-  this is not a review of every imported upstream change.
-- No behavioral proof verdict at this exact product SHA is published here yet.
-- Related tests, PostgreSQL checks, schema-reader checks, generator gates and
-  CI need their own exact-head receipts. This document does not mark them green.
-- Earlier product and deployed-composite receipts retain their original SHA,
-  harness and attempt bindings. They are not relabelled as executions here.
+## Rows that have not run at this commit
 
-The legacy `PROOFS/INDEX.json` and historical manifests are unchanged. This
-record does not promote any row or supersede a certified corpus. Publish the
-new run's evidence and perform any canonical fold separately after review.
+| row | how it runs |
+| --- | --- |
+| [`R-CD-COLLECTION-ON-COLLAPSE`](R-CD-COLLECTION-ON-COLLAPSE/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
+| [`R-CD-RECIPIENT-AUTHORITY`](R-CD-RECIPIENT-AUTHORITY/EVIDENCE.md) | live, but needs a runner of its own |
+| [`R-CD-RETURN-COVENANT-AUTHORITY`](R-CD-RETURN-COVENANT-AUTHORITY/EVIDENCE.md) | live, but needs a runner of its own |
+| [`R-CD-RETURN-OVERLAP`](R-CD-RETURN-OVERLAP/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
+| [`R-CW-5`](R-CW-5/EVIDENCE.md) | needs a runner of its own; PARTIAL-candidate at most by its manifest |
+| [`R-CW-6`](R-CW-6/EVIDENCE.md) | needs a runner of its own; PARTIAL-candidate at most by its manifest |
+| [`R-CW-7`](R-CW-7/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
+| [`R-CW-DELEGATE-CHILD-LIVE`](R-CW-DELEGATE-CHILD-LIVE/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
+| [`R-CW-DELEGATE-TOKEN`](R-CW-DELEGATE-TOKEN/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
+| [`R-CW-MULTI`](R-CW-MULTI/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
+| [`R-CW-MULTI-COLLAPSE`](R-CW-MULTI-COLLAPSE/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
+| [`R-OBS-2`](R-OBS-2/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
+| [`R-OBS-STATUS`](R-OBS-STATUS/EVIDENCE.md) | source contract: reads the product source, no Gateway |
+| [`R-REGRESSION-TRAP-TESTS`](R-REGRESSION-TRAP-TESTS/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
+| [`R-TRACE-REDACTION-1121`](R-TRACE-REDACTION-1121/EVIDENCE.md) | offline: checks committed corpus files, runs no product |
+
+## What this does not show
+
+- Related tests, PostgreSQL checks and CI have their own receipts. This page does not mark them green.
+- The results hold for the models and the runtime above, not for every provider or every seat.
+- Earlier corpora keep their own commit. Nothing is carried over from them.

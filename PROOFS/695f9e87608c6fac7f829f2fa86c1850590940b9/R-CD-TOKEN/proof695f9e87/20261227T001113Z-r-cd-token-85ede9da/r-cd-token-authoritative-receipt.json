@@ -1,0 +1,43 @@
+{
+  "schema": "openclaw.k6.r-cd-token-authoritative-receipt.v1",
+  "row": "R-CD-TOKEN",
+  "authoritativeSource": "r-cd-token-row-scoped-resolver",
+  "candidateOnly": true,
+  "foldRequiresReview": true,
+  "binding": {
+    "candidateSha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+    "runtimeBuildSha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+    "localEvidenceFingerprint": "0bb23635b06b199d479360712997a1267708a64270f701a5e1953db4412c547b",
+    "topologyFingerprint": "7b3eaa358bff11dbd28c61e7fd4f96867c0f13ea8ae41d9d23ec964e238074d4"
+  },
+  "verdict": "PASS-candidate",
+  "lifecycle": {
+    "surfaceClass": "raw-final-text",
+    "disposableOriginReady": true,
+    "parserDetected": true,
+    "exactlyOneOriginTask": true,
+    "exactlyOneTokenDelegateTask": true,
+    "taskLedgerFullyPaginated": true,
+    "childCompleted": true,
+    "parentReturnObserved": true,
+    "returnBoundToDelegateChild": true,
+    "delegateOwnedByOriginChild": true,
+    "noTypedToolOrigin": true,
+    "sameTrace": true,
+    "sameChain": true,
+    "attemptIdHash": "e21ae1becfb8aa73",
+    "rowNonceHash": "e23c29bb8cdc2394",
+    "sendRunIdHash": "7cf53caa1df1aa88",
+    "originRunIdHash": "4f4aa3f434d9b1bc",
+    "delegateRunIdHash": "15ef9bd52378b105",
+    "returnTargetSessionHash": "21205ba6649c6ea8",
+    "returnSourceSessionHash": "bc8f2e13810dbe55",
+    "returnRoute": "minted-token",
+    "traceFingerprint": "44f7b6769fc0a780",
+    "chainFingerprint": "07e5ce276caf3562"
+  },
+  "integrity": {
+    "algorithm": "hmac-sha256-gateway-token-v1",
+    "signature": "dac9065e451a51e0ef58f8fca9cf65aec7604a1258c3fd2cfe3ca56f374013fb"
+  }
+}

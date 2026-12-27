@@ -1,0 +1,66 @@
+{
+  "schema": "openclaw.k6.candidate-run-result.v1",
+  "candidateOnly": true,
+  "foldRequiresReview": true,
+  "canonicalFoldForbidden": true,
+  "candidate": {
+    "sha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+    "docsRef": "349ba0bd3984cf0153ff2246e93ef4bdfc6d5a3c"
+  },
+  "harness": {
+    "docsRef": "349ba0bd3984cf0153ff2246e93ef4bdfc6d5a3c",
+    "repository": "karmaterminal/karmaterminal-openclaw-docs",
+    "manifestPath": "tools/k6-proofs/manifests/r-cd-3.json",
+    "manifestSha256": "6a291f2033bf0567941ad10dd6dbc5ed463dc0aeb493a3d0cb72647d1a08b03d",
+    "scenarioPath": "tools/k6-proofs/scenarios/r-cd-3-post-compaction.js",
+    "scenarioSha256": "74021576312ec14514b07caf32346156cbe3ecb026fea1b45c18233a19c625f0",
+    "manifestArtifact": "row-manifest.json",
+    "scenarioArtifact": "row-scenario.js"
+  },
+  "run": {
+    "id": "20261227T001424Z-r-cd-3-54a735b6",
+    "rowId": "R-CD-3",
+    "seat": "proof695f9e87",
+    "scenario": "r-cd-3-post-compaction",
+    "executionKind": "row-list-runner",
+    "executionMode": "live"
+  },
+  "result": {
+    "outcome": "PASS-candidate",
+    "outcomeSource": "vu-log",
+    "effectiveExitCode": 0,
+    "behaviorProof": false
+  },
+  "observability": {
+    "traceStatus": "present",
+    "traceCaptured": true,
+    "correlationReceiptPresent": true
+  },
+  "review": {
+    "status": "ready-for-human-review",
+    "pendingReceipts": [],
+    "complete": true
+  },
+  "artifacts": {
+    "manifest": "row-manifest.json",
+    "scenario": "row-scenario.js",
+    "runnerMetadata": "runner-metadata.json",
+    "runResult": "run-result.json",
+    "files": [
+      "evidence-lines.log",
+      "evidence-redaction.json",
+      "evidence.jsonl",
+      "gateway-journal-capture.json",
+      "gateway-journal-redaction.json",
+      "gateway-journal.log",
+      "r-cd-3-summary.json",
+      "row-manifest.json",
+      "row-scenario.js",
+      "run-result.json",
+      "runner-metadata.json",
+      "seat-readiness.json"
+    ],
+    "tempoTraceJson": "tempo-trace-53bd29e2b0d9.json",
+    "correlationReceipt": "continuation-trace-correlation.json"
+  }
+}

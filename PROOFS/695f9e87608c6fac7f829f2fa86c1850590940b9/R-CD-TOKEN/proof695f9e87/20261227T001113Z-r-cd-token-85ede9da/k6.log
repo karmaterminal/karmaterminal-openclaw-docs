@@ -1,0 +1,167 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: scenarios/r-cd-token-bracket-delegate.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 4m0s max duration (incl. graceful stop):
+              * r_cd_token_bracket_delegate: 1 iterations shared among 1 VUs (maxDuration: 3m30s, gracefulStop: 30s)
+
+
+running (0m01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m01.0s/3m30s  0/1 shared iters
+
+running (0m02.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m02.0s/3m30s  0/1 shared iters
+
+running (0m03.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m03.0s/3m30s  0/1 shared iters
+
+running (0m04.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m04.0s/3m30s  0/1 shared iters
+
+running (0m05.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m05.0s/3m30s  0/1 shared iters
+
+running (0m06.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m06.0s/3m30s  0/1 shared iters
+
+running (0m07.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m07.0s/3m30s  0/1 shared iters
+
+running (0m08.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m08.0s/3m30s  0/1 shared iters
+
+running (0m09.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m09.0s/3m30s  0/1 shared iters
+
+running (0m10.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m10.0s/3m30s  0/1 shared iters
+
+running (0m11.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m11.0s/3m30s  0/1 shared iters
+
+running (0m12.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m12.0s/3m30s  0/1 shared iters
+
+running (0m13.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m13.0s/3m30s  0/1 shared iters
+
+running (0m14.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m14.0s/3m30s  0/1 shared iters
+
+running (0m15.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m15.0s/3m30s  0/1 shared iters
+
+running (0m16.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m16.0s/3m30s  0/1 shared iters
+
+running (0m17.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m17.0s/3m30s  0/1 shared iters
+
+running (0m18.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m18.0s/3m30s  0/1 shared iters
+
+running (0m19.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m19.0s/3m30s  0/1 shared iters
+
+running (0m20.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m20.0s/3m30s  0/1 shared iters
+
+running (0m21.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m21.0s/3m30s  0/1 shared iters
+
+running (0m22.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m22.0s/3m30s  0/1 shared iters
+
+running (0m23.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m23.0s/3m30s  0/1 shared iters
+
+running (0m24.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m24.0s/3m30s  0/1 shared iters
+
+running (0m25.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m25.0s/3m30s  0/1 shared iters
+
+running (0m26.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m26.0s/3m30s  0/1 shared iters
+
+running (0m27.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m27.0s/3m30s  0/1 shared iters
+
+running (0m28.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m28.0s/3m30s  0/1 shared iters
+
+running (0m29.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m29.0s/3m30s  0/1 shared iters
+
+running (0m30.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m30.0s/3m30s  0/1 shared iters
+
+running (0m31.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m31.0s/3m30s  0/1 shared iters
+
+running (0m32.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m32.0s/3m30s  0/1 shared iters
+
+running (0m33.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m33.0s/3m30s  0/1 shared iters
+
+running (0m34.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m34.0s/3m30s  0/1 shared iters
+
+running (0m35.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m35.0s/3m30s  0/1 shared iters
+
+running (0m36.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m36.0s/3m30s  0/1 shared iters
+
+running (0m37.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m37.0s/3m30s  0/1 shared iters
+
+running (0m38.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m38.0s/3m30s  0/1 shared iters
+
+running (0m39.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m39.0s/3m30s  0/1 shared iters
+
+running (0m40.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m40.0s/3m30s  0/1 shared iters
+
+running (0m41.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m41.0s/3m30s  0/1 shared iters
+
+running (0m42.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m42.0s/3m30s  0/1 shared iters
+
+running (0m43.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m43.0s/3m30s  0/1 shared iters
+
+running (0m44.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m44.0s/3m30s  0/1 shared iters
+
+running (0m45.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m45.0s/3m30s  0/1 shared iters
+
+running (0m46.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m46.0s/3m30s  0/1 shared iters
+
+running (0m47.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m47.0s/3m30s  0/1 shared iters
+
+running (0m48.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate   [   0% ] 1 VUs  0m48.0s/3m30s  0/1 shared iters
+time="2026-12-26T16:12:05-08:00" level=info msg="All required R-CD-TOKEN identities remained unique through the settle window" source=console
+PUBLIC_EVIDENCE {"row":"R-CD-TOKEN","manifest_loaded":true,"seat":"proof695f9e87","requested_session_hash":"bba8f5199de78ee1","session_hash":"db9e18cc286abc15","disposable_creation_requested":true,"disposable_origin_ready":true,"session_created":true,"candidateSha":"695f9e87608c6fac7f829f2fa86c1850590940b9","runtimeBuildSha":"695f9e87608c6fac7f829f2fa86c1850590940b9","started":"2026-12-27T00:11:16.150Z","prompt_injected":true,"send_accepted":true,"attempt_id_hash":"e21ae1becfb8aa73","reason_hash":"3770aff417449706","reason_length":219,"delegate_mode":"normal","origin_subscription_accepted":true,"delegate_return_observed":true,"return_target_session_hash":"21205ba6649c6ea8","return_source_session_hash":"bc8f2e13810dbe55","return_route":"minted-token","targeted_return_correlated":false,"targeted_return_after_delegate_end_ms":null,"origin_wake_run_count":2,"source_return_observed":true,"minted_token_hash":"2284b63102bec3e5","interrupted":false,"terminal_reason":"exactly-once-token-chain-settled","dispatch_accepted_at_ms":1798330277014,"trace_id":null,"event_receipt_kinds":["event:connect.challenge","other:other","response:sessions.create","response:sessions.messages.subscribe","event:session.message","response:sessions.send","event:chat","event:agent","response:sessions.list","event:chat","event:agent","response:sessions.list","response:sessions.list","event:agent","event:chat","event:agent","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","event:agent","event:agent","event:agent","event:agent","event:agent","event:agent","event:session.message","event:agent","event:agent","event:agent","event:agent","event:session.message","response:sessions.list","response:sessions.messages.subscribe","response:chat.history","event:agent","event:agent","event:chat","event:agent","event:agent","event:session.message","event:chat","event:agent","event:agent","event:agent","event:chat","response:sessions.list","response:sessions.list","response:chat.history","response:sessions.list","response:sessions.list","response:chat.history","event:agent","event:session.message","response:chat.history","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","event:agent","event:agent","event:chat","event:agent","event:agent","event:session.message","event:chat","event:agent","event:agent","event:agent","event:chat","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","event:tick","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:chat.history","response:sessions.list","response:sessions.list","response:chat.history","response:sessions.list","response:sessions.list","response:chat.history","event:agent","response:chat.history","response:sessions.list","response:sessions.list","response:chat.history","response:sessions.list","response:sessions.list","response:chat.history","event:agent","event:agent","event:chat","event:agent","event:agent","event:chat","event:agent","event:agent","event:agent","event:chat","response:sessions.list","response:sessions.list","response:chat.history","response:chat.history","response:sessions.list","response:sessions.list","response:chat.history","response:sessions.list","response:sessions.list","response:chat.history","event:agent","response:sessions.list","response:sessions.list","response:chat.history","event:agent","event:agent","event:agent","event:chat","event:agent","event:agent","event:session.message","bound-session-message-return","event:chat","event:agent","event:agent","event:agent","event:chat","event:agent","response:sessions.list","response:sessions.list","event:agent","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","event:agent","event:agent","response:sessions.list","response:sessions.list","event:agent","event:agent","event:agent","event:sessions.changed","event:agent","event:agent","event:agent","response:sessions.list","response:sessions.list","event:agent","event:agent","event:chat","event:agent","event:agent","event:session.message","event:chat","event:agent","event:agent","event:agent","event:chat","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","event:agent","event:session.message","response:sessions.list","response:sessions.list","event:agent","event:agent","event:chat","event:agent","event:agent","event:session.message","event:chat","event:agent","event:agent","event:agent","event:chat","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","event:socket.drain","event:chat.metadata.changed","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list","response:sessions.list"],"task_snapshot_consistent":true,"task_snapshot_stable_count":10,"task_snapshot_digest":"265f27693c3dd392","preflight":{"ok":true,"missing":[],"reason":null,"advertised_count":588},"observation_refused":null,"verdict_reason":null,"partial_reasons":[],"surface_class":"raw-final-text","observation_surface":"sessions.list spawnedBy + chat.history own spawn task","observer_traversals_refused":0,"observer_rounds_accepted":64,"task_pages_accepted":0,"task_pagination_exhausted":true,"origin_task_unique_count":1,"origin_task_id_hash":null,"origin_requester_session_hash":"db9e18cc286abc15","origin_child_session_hash":"21205ba6649c6ea8","origin_task_status":"completed","delegate_task_unique_count":1,"delegate_task_id_hash":null,"delegate_requester_session_hash":"21205ba6649c6ea8","delegate_child_session_hash":"bc8f2e13810dbe55","delegate_parent_task_id_hash":null,"delegate_task_status":"completed","delegate_requester_matches_origin_child":true,"delegate_parent_mismatch":false,"ended":"2026-12-27T00:12:05.017Z","duration_ms":48867,"observation_incomplete":null,"observation_errors":[],"observation_changed_run_reads":[],"observer_list_responses":106,"observer_rows_seen":62,"observer_history_responses":15,"observer_history_retries":6,"observer_history_unbound":[],"observer_rounds_completed":64,"observer_rounds_invalid":0,"observer_children_recorded":2}
+time="2026-12-26T16:12:05-08:00" level=info msg="\n[R-CD-TOKEN] VERDICT: PASS-candidate" source=console
+
+[R-CD-TOKEN] Summary: PARTIAL-candidate | SHA: 695f9e87608c6fac7f829f2fa86c1850590940b9 | Seat: proof695f9e87
+
+running (0m48.9s), 0/1 VUs, 1 complete and 0 interrupted iterations
+r_cd_token_bracket_delegate ✓ [ 100% ] 1 VUs  0m48.9s/3m30s  1/1 shared iters

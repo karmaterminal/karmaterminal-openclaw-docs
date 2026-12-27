@@ -1,0 +1,73 @@
+{
+  "schema": "openclaw.k6.continuation-trace-correlation.v1",
+  "row": "R-RC-2",
+  "seat": "proof695f9e87",
+  "attribution": "reason-hash-length-mode",
+  "query": "{ resource.service.name=\"proof695f9e87-prince\" && name=\"continuation.delegate.dispatch\" && .reason.hash=\"7d155ee0a0519821\" && .reason.length=941 && .delegate.mode=\"normal\" }",
+  "searchWindow": {
+    "startUnixSeconds": 1798327277,
+    "endUnixSeconds": 1798327426,
+    "paddingSeconds": 60,
+    "source": "dispatch-and-evidence-ended"
+  },
+  "stabilization": {
+    "ingestionSettleMs": 2000,
+    "pollIntervalMs": 2000,
+    "searchQueryCount": 3,
+    "stabilizationQueryCount": 1,
+    "finalQueryCount": 1
+  },
+  "traceJson": "tempo-trace-350ca47ffb32.json",
+  "traceId": "350ca47ffb3215ad438340f834deac18",
+  "chainId": "0e875cd1-088a-4c88-8a5c-ef55dc8d168b",
+  "toolSpanIds": [
+    "b9d41dff5516554c"
+  ],
+  "toolParentSpanIds": [
+    "0a572a3404f555a3"
+  ],
+  "fireSpanId": "340425c44964cad6",
+  "fireParentSpanId": "e5567b91f73849be",
+  "fireSpanIds": [
+    "340425c44964cad6"
+  ],
+  "fireParentSpanIds": [
+    "e5567b91f73849be"
+  ],
+  "fireAttemptCount": 1,
+  "childSpans": [
+    {
+      "name": "continuation.delegate.fire",
+      "spanId": "340425c44964cad6"
+    },
+    {
+      "name": "openclaw.harness.run",
+      "spanId": "071ba1c655b1f21c"
+    },
+    {
+      "name": "continuation.queue.drain",
+      "spanId": "bc12d7f616bd3812"
+    }
+  ],
+  "dispatchSpanId": "e5567b91f73849be",
+  "dispatchParentSpanId": "b9d41dff5516554c",
+  "reason": {
+    "hash": "7d155ee0a0519821",
+    "length": 941,
+    "source": "manifest-nonce",
+    "rawPersisted": false
+  },
+  "continuation": {
+    "tool": "continue_delegate",
+    "originSurface": "typed-tool",
+    "acceptSpan": "continuation.delegate.dispatch",
+    "fireSpan": "continuation.delegate.fire"
+  },
+  "delegate": {
+    "mode": "normal"
+  },
+  "sameTrace": true,
+  "sameChain": true,
+  "distinctSpans": true,
+  "resultClass": "unique"
+}

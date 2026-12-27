@@ -245,6 +245,17 @@ function handle(socket, connection, frame) {
   }
   if (frame.method === 'sessions.create') {
     const key = `agent:${frame.params.agentId}:${frame.params.key}`;
+    // Sessions outlive the process, and a label belongs to one of them (sessions-patch-display-metadata.ts).
+    const labelsFile = path.join(stateDir, 'scripted-session-labels.json');
+    const labels = existsSync(labelsFile) ? JSON.parse(readFileSync(labelsFile, 'utf8')) : {};
+    const { label } = frame.params;
+    // A test holds every label with '*'.
+    const holder = labels['*'] ?? labels[label];
+    if (label && holder && holder !== key) {
+      respond(socket, frame.id, false, null, { code: 'INVALID_REQUEST', message: `label already in use: ${label}` });
+      return;
+    }
+    if (label) writeFileSync(labelsFile, JSON.stringify({ ...labels, [label]: key }));
     sessions.set(key, { visibility: 'shared' });
     respond(socket, frame.id, true, { ok: true, key, sessionId: randomUUID() });
     return;

@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkGatewayBoundary, confinedCommand, hasNoPrivileges, mountsMatchPlan, planGatewayBoundary, proveGatewayBoundary } from '../../lib/gateway-filesystem-boundary.mjs';
-import { RRA_BOUNDARY_CHECKS, RRA_PINNED, RRA_ROW, boundaryProven, listenerOwnedBy } from '../../lib/recipient-authority-row.mjs';
+import { RRA_BOUNDARY_CHECKS, RRA_PINNED, RRA_ROW, RRA_WORKSPACE_NOTE, boundaryProven, listenerOwnedBy } from '../../lib/recipient-authority-row.mjs';
 import { defaultPlatform, parseArgs, runRecipientAuthorityRow } from '../run-recipient-authority-row.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
@@ -78,9 +78,11 @@ async function seat(t) {
     key: path.join(home, 'keys', 'observer.key'),
     artifactDir: path.join(home, 'runs', 'public'),
     live: path.join(home, '.openclaw', 'openclaw.json'),
+    agents: path.join(home, 'proof-gw', `comp-${sha8}`, 'workspace', 'AGENTS.md'),
   };
-  for (const dir of [path.join(at.proofDir, 'state'), path.join(at.proofDir, 'receipts'), path.join(at.stageDir, 'dist'), path.dirname(at.key), path.dirname(at.live), `${at.artifactDir}.private/tmp`]) mkdirSync(dir, { recursive: true });
+  for (const dir of [path.join(at.proofDir, 'state'), path.join(at.proofDir, 'receipts'), path.join(at.stageDir, 'dist'), path.dirname(at.key), path.dirname(at.live), path.dirname(at.agents), `${at.artifactDir}.private/tmp`]) mkdirSync(dir, { recursive: true });
   writeFileSync(at.key, 'k'.repeat(40), { mode: 0o600 });
+  writeFileSync(at.agents, `# AGENTS.md\n\n${RRA_WORKSPACE_NOTE}`);
   writeFileSync(at.live, JSON.stringify({ note: SECRET }));
   writeFileSync(`${at.artifactDir}.private/raw.log`, SECRET);
   writeFileSync(path.join(at.stageDir, 'dist', 'index.js'), STAND_IN);
@@ -90,7 +92,7 @@ async function seat(t) {
   writeFileSync(path.join(at.proofDir, 'receipts', 'identity.json'), JSON.stringify({ pure_candidate_P: RRA_PINNED, composite_runtime_C: RRA_PINNED, unit: `openclaw-proof-comp-${sha8}`, port: at.port }));
   writeFileSync(path.join(at.proofDir, 'openclaw.json'), JSON.stringify({
     gateway: { port: at.port, bind: 'loopback', auth: { mode: 'token', token: 't'.repeat(32) } },
-    agents: { defaults: { model: { primary: 'openai/gpt-5.6' }, continuation: { enabled: true, crossSessionTargeting: 'enabled' } } },
+    agents: { defaults: { workspace: path.dirname(at.agents), model: { primary: 'openai/gpt-5.6' }, continuation: { enabled: true, crossSessionTargeting: 'enabled' } } },
   }), { mode: 0o600 });
   return at;
 }
@@ -265,12 +267,14 @@ function controlRun(at, overrides = {}, cases = ['allowed']) {
       return running;
     },
     gatewayRpc: async ({ method }) => {
+      await overrides.beforeRestart?.();
       if (method === 'gateway.restart.request') await ask(at.port, '/restart');
       return { ok: true };
     },
     runK6: async ({ env }) => {
       const phase = env.OPENCLAW_RCD_RA_PHASE;
       calls.k6.push(phase);
+      overrides.k6?.(phase);
       const keys = { parent: 'agent:main:the-parent', target: 'agent:main:the-target' };
       const child = { spawned: true, bound: true, done: true, key: 'agent:main:subagent:the-child' };
       if (phase === 'drive') await ask(at.port, '/say', { text: `[continuation:targeted-return] Delivered to ${keys.target} from ${child.key}` });
@@ -303,6 +307,10 @@ test('the control proves the first Gateway and its replacement, runs its command
   }
   assert.ok(!receipt.grade.missing.includes('gateway-boundary-unproven') && !receipt.grade.missing.includes('gateway-not-harness-owned'), `${receipt.grade.missing}`);
   for (const value of [at.home, os.homedir(), 'canary-', 'marker-']) assert.ok(!body.includes(value), 'no path in the receipt');
+  // The workspace note, read from outside the boundary while the Gateway serves the same file inside it.
+  assert.deepEqual(receipt.workspaceNote.reads.map((read) => [read.at, read.problem, read.fileSha256 === receipt.workspaceNote.fileSha256]),
+    ['before-start', 'gateway-serving', 'after-restart', 'after-last-case'].map((when) => [when, null, true]));
+  assert.ok(result.workspaceNoteUnchanged && receipt.workspaceNote.text === RRA_WORKSPACE_NOTE && !receipt.grade.missing.includes('workspace-note-unproven'));
   // The sign-in check and the handoff's consumer ran in the same boundary. The handoff named the PID.
   assert.deepEqual(commandsRun(at), [
     { command: 'models status --json', seesKey: false, tmp: [] },
@@ -332,6 +340,23 @@ test('red controls: the control dispatches no case on an unconfined Gateway, and
   assert.equal(receipt.grade.verdict, 'MISSING-candidate');
   assert.ok(receipt.grade.missing.includes('gateway-boundary-unproven'), `${receipt.grade.missing}`);
   for (const running of calls.gateways) assert.equal(gone(running.pid), true);
+});
+
+test('a note the Gateway itself rewrites across the restart is seen after it, and stays seen when it is put back', real, async (t) => {
+  const at = await seat(t);
+  const before = readFileSync(at.agents, 'utf8');
+  const { calls, run } = controlRun(at, {
+    // The write goes through the confined Gateway: the workspace is in the folder it may write.
+    beforeRestart: async () => { assert.equal((await ask(at.port, '/write', { path: at.agents }))[0].ok, true); },
+    k6: (phase) => { if (phase === 'observe') writeFileSync(at.agents, before); },
+  }, ['replay-restart']);
+  const result = await run();
+  assert.deepEqual([result.ok, result.workspaceNoteUnchanged], [true, false], JSON.stringify(result.refusal));
+  assert.deepEqual(calls.k6, ['drive', 'transition', 'observe']);
+  const receipt = JSON.parse(receiptOf(at, 'replay-restart'));
+  assert.deepEqual(receipt.workspaceNote.reads.map((read) => [read.at, read.problem]), [['before-start', null], ['gateway-serving', null], ['after-restart', 'workspace-note-missing'], ['after-last-case', null]]);
+  assert.equal(receipt.grade.verdict, 'MISSING-candidate');
+  assert.ok(receipt.grade.missing.includes('workspace-note-unproven'), `${receipt.grade.missing}`);
 });
 
 test('without its tools, or with a kernel that refuses, the control refuses before any of the product\'s code runs', async (t) => {

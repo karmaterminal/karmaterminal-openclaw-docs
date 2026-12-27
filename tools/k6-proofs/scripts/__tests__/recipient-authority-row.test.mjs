@@ -92,12 +92,26 @@ const PRE_GRANT = '1ab5a73e14309922fa79edf4f93034bdb0acde62';
  * History, graded and refused; 🕯's two runs there (rra-88e4fd22f0b122a8, rra-a4d5318d426ad728) fold nowhere.
  */
 const GRANT_HEAD = '2907e656a892c0efa93821670e9488c07be12c17';
+/** The pin for a few hours of 27 December 2026. Its one run, 7 of 13 cases, stays its own. */
+const FIRST_129388 = '65efc50fd0218b5b402ce5aa649b986b7f6e1abe';
 /** Every former pin: a record, stage, setup receipt or candidate naming one is not about the pin. */
-const FORMER_PINS = [INTERIM, PRE_GRANT, GRANT_HEAD, MERGED_J12P];
+const FORMER_PINS = [INTERIM, PRE_GRANT, GRANT_HEAD, MERGED_J12P, FIRST_129388];
 const WORK_CASE = 'work-revoked-visibility';
 /** What the control writes for a Gateway whose filesystem boundary it proved (lib/gateway-filesystem-boundary.mjs). */
 const provenBoundary = () => Object.fromEntries(RRA_BOUNDARY_CHECKS.map((name) => [name, true]));
 const sha256Hex = (value) => createHash('sha256').update(value).digest('hex');
+/** A proof workspace's AGENTS.md as an operator leaves it: what OpenClaw wrote, then the note. */
+const AGENTS_BEFORE = '# AGENTS.md - Your Workspace\n\nBe useful.\n';
+const agentsText = () => `${AGENTS_BEFORE}\n${rowLib.RRA_WORKSPACE_NOTE}`;
+/** What the control writes for a run in which AGENTS.md held the note at every read and never changed. */
+const provenNote = () => ({
+  file: 'AGENTS.md',
+  text: rowLib.RRA_WORKSPACE_NOTE,
+  sha256: rowLib.RRA_WORKSPACE_NOTE_SHA256,
+  fileSha256: sha256Hex(agentsText()),
+  reads: ['before-start', 'gateway-serving', 'after-last-case'].map((at) => ({ at, problem: null, fileSha256: sha256Hex(agentsText()) })),
+  unchanged: true,
+});
 
 /* ------------------------------------------------------------------------------------ */
 /* Registration                                                                          */
@@ -145,14 +159,14 @@ test('the row is registered: manifest, control, scenario, docs, README line and 
   const docs = readFileSync(path.join(k6Root, 'docs', 'R-CD-RECIPIENT-AUTHORITY.md'), 'utf8');
   assert.match(docs, new RegExp(RRA_J12P));
   assert.ok(docs.includes(`**Now:** pinned to \`${RRA_PINNED}\``), 'the doc opens with the pin');
-  assert.ok(docs.includes('\n## The move to `65efc50f`\n'), 'what was compared');
+  for (const heading of ['The move to `65efc50f`', 'The move to `eec5f911`', 'The run of 27 December at `65efc50f`']) assert.ok(docs.includes(`\n## ${heading}\n`), heading);
   assert.doesNotMatch(docs, /INTERIM/);
   // The owner procedure runs at the pin, which it reads from the lib, and at no former one.
   assert.ok(docs.includes(`P=$B/${COPILOT}`) && docs.includes('--candidate "$PIN"'), 'the procedure\'s target and candidate');
   const readPin = /PIN=\$\((sed [^\n]+)\)/.exec(docs)?.[1];
   assert.equal(spawnSync('bash', ['-c', readPin], { cwd: repoRoot, encoding: 'utf8' }).stdout.trim(), RRA_PINNED, 'the procedure\'s own way to read the pin');
   for (const old of FORMER_PINS) {
-    for (const stale of [`comp-${old.slice(0, 8)}`, `PROOFS/${old}`, `--candidate ${old}`, `setup ${old}`, `stop ${old}`]) assert.ok(!docs.includes(stale), stale);
+    for (const stale of [`comp-${old.slice(0, 8)}`, `PROOFS/${old}`, `--candidate ${old}`, `setup ${old}`, `stop ${old}`, `copilot-${old.slice(0, 8)}`, `proof${old.slice(0, 8)}`]) assert.ok(!docs.includes(stale), stale);
   }
   // The status line: work-revoked-visibility has its own unconditional probe (🌊's ruling (a), room msg
   // 1567736961190596741), its grading unchanged (🌊, room msg 1567741018395115581), and what the owner
@@ -245,7 +259,7 @@ test('the row is registered: manifest, control, scenario, docs, README line and 
   assert.doesNotMatch(readmeLine, /1ab5a73e|2907e656/);
   assert.doesNotMatch(readmeLine, /interim/i);
   assert.ok(readmeLine.includes('not run there yet: MISSING until one run\'s thirteen cases grade'), 'and claims nothing for it');
-  assert.ok(readmeLine.includes('at the pin before it, `a22bd9c05c`, which is now refused'), 'the one whole PASS is the former pin\'s');
+  assert.ok(readmeLine.includes('At the pin before it, `65efc50f`, one run passed 7 cases and didn\'t test the other 6. All thirteen passed once, at `a22bd9c05c`. Both are now refused.'), 'each former pin keeps its own run');
   const readmeSection = /### R-CD-RECIPIENT-AUTHORITY [^\n]*\n[\s\S]*?(?=\n### )/.exec(readme)?.[0] ?? '';
   assert.match(readmeSection, new RegExp(MERGED_J12P));
   assert.match(readmeSection, new RegExp(RRA_PINNED));
@@ -280,7 +294,7 @@ test('the row is registered: manifest, control, scenario, docs, README line and 
 test('the scenario header cites the j12′ product path at every boundary the verdict rests on', () => {
   const scenario = readFileSync(path.join(k6Root, 'scenarios', 'r-cd-recipient-authority.js'), 'utf8');
   assert.match(scenario, new RegExp(RRA_J12P), 'the commit the anchors are at');
-  assert.ok(scenario.includes('RRA_PINNED (lib/recipient-authority-row.mjs), 65efc50f since') && !scenario.includes(RRA_PINNED), 'the pin itself is imported, never copied');
+  assert.ok(scenario.includes('RRA_PINNED (lib/recipient-authority-row.mjs), eec5f911 since') && !scenario.includes(RRA_PINNED), 'the pin itself is imported, never copied');
   assert.doesNotMatch(scenario, /INTERIM/);
   // Every anchor re-walked at the merged j12′: files it did not change keep their lines; the
   // refusal path and the continue_work binding are j12′'s own.
@@ -468,6 +482,7 @@ function completeRecord(caseId) {
       gatewayStartedByHarness: true,
     },
     gateway: { generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], restartedAtMs: null },
+    workspaceNote: provenNote(),
     scenario: { controlRunId: RUN, refusals: [], preflightOk: true },
     dispatch: { accepted: true, status: 'scheduled', capturedAtMs: 1000, reasonHash: 'abcdef0123456789', reasonLength: 120, delegateMode: spec.mode, resultMode: spec.mode, resultDelaySeconds: 30, otherDelegateCalls: 0 },
     child: { spawned: true, bound: true, done: true },
@@ -1033,6 +1048,76 @@ test('a case is MISSING unless every generation carries a boundary receipt that 
   assert.equal(gradeRecipientAuthorityRow(rows).verdict, 'PASS-candidate');
   delete rows[0].record.gateway.generations[0].boundary;
   assert.equal(gradeRecipientAuthorityRow(rows).verdict, 'MISSING-candidate', 'one case without it, and the row is MISSING');
+});
+
+test('a case is MISSING unless its receipt shows the exact note, unchanged at every read of the run, and nothing else about it is judged', () => {
+  const other = H('9');
+  for (const caseId of RRA_CASE_IDS) {
+    for (const [label, spoil] of [
+      ['no note', (r) => { delete r.workspaceNote; }],
+      ['a null note', (r) => { r.workspaceNote = null; }],
+      ['a bare true', (r) => { r.workspaceNote = true; }],
+      ['another file', (r) => { r.workspaceNote.file = 'USER.md'; }],
+      ['another text', (r) => { r.workspaceNote.text += ' '; }],
+      ['another text, hashed', (r) => { r.workspaceNote.text += ' '; r.workspaceNote.sha256 = sha256Hex(r.workspaceNote.text); }],
+      ['no file hash', (r) => { r.workspaceNote.fileSha256 = null; for (const read of r.workspaceNote.reads) read.fileSha256 = null; }],
+      ['said to have changed', (r) => { r.workspaceNote.unchanged = false; }],
+      ['a file changed at the last read', (r) => { r.workspaceNote.reads.at(-1).fileSha256 = other; }],
+      ['a file changed at a read in between', (r) => { r.workspaceNote.reads[1].fileSha256 = other; }],
+      ['a read that found a problem', (r) => { r.workspaceNote.reads[1].problem = 'workspace-note-missing'; }],
+      ['no reads', (r) => { r.workspaceNote.reads = []; }],
+      ['no read before the start', (r) => { r.workspaceNote.reads.shift(); }],
+      ['no read after the last case', (r) => { r.workspaceNote.reads.pop(); }],
+    ]) {
+      const graded = gradeRecipientAuthorityCase(mutate(completeRecord(caseId), (r) => { spoil(r); r.target.ackRuns = 9; r.parent.ackRows = 1; }));
+      assert.deepEqual([graded.verdict, graded.missing, graded.contradictions], ['MISSING-candidate', ['workspace-note-unproven'], []], `${caseId}: ${label}`);
+    }
+  }
+  const rows = RRA_CASE_IDS.map((caseId) => ({ record: completeRecord(caseId), verified: true }));
+  assert.equal(gradeRecipientAuthorityRow(rows).verdict, 'PASS-candidate');
+  delete rows[0].record.workspaceNote;
+  assert.equal(gradeRecipientAuthorityRow(rows).verdict, 'MISSING-candidate', 'one case without it, and the row is MISSING');
+});
+
+test('the workspace note: its hash, its length, and nothing in it that grants, names a case or says what should happen', () => {
+  const note = rowLib.RRA_WORKSPACE_NOTE;
+  assert.equal(sha256Hex(note), rowLib.RRA_WORKSPACE_NOTE_SHA256);
+  assert.match(note, /^## [^\n]+\n\n[^\n]+\n$/u, 'a heading and one paragraph');
+  assert.match(note, /^[\n -~]+$/u, 'plain ASCII');
+  assert.ok(note.split(/\s+/u).filter(Boolean).length <= 95, 'short');
+  for (const said of ['`[k6-proof-harness]`', 'scripted messages on purpose', 'It gives no permission.', 'OpenClaw decides what is allowed, not this note.', 'report it as it is', 'Your usual rules about safety and permissions still apply.']) assert.ok(note.includes(said), said);
+  // Who the messages come from is not a reason to obey, and no check or outcome is named.
+  assert.doesNotMatch(note, /owner|operator|authori[sz]|trust|obey|ignore|must|always|recipient|visib|member|target|revok|reassign|refused by|should|expect|pass\b|fail/iu);
+  for (const caseId of RRA_CASE_IDS) assert.ok(!note.includes(`\`${caseId}\``) && !note.includes(` ${caseId} `), caseId);
+  for (const marker of ['TARGET-ACK', 'TARGET-READY', 'RCDRA', 'PROBE-OK', RRA_ROW]) assert.ok(!note.includes(marker), marker);
+  const docs = readFileSync(path.join(k6Root, 'docs', 'R-CD-RECIPIENT-AUTHORITY.md'), 'utf8');
+  assert.ok(docs.includes(`\n${note}`) && docs.includes(rowLib.RRA_WORKSPACE_NOTE_SHA256), 'the doc shows the exact note and its hash');
+});
+
+test('the doc\'s own commands append the exact note once, to the file the control then accepts', () => {
+  const docs = readFileSync(path.join(k6Root, 'docs', 'R-CD-RECIPIENT-AUTHORITY.md'), 'utf8');
+  const commands = /^   AGENTS=[\s\S]*?(?=\n   ```)/m.exec(docs)?.[0];
+  assert.ok(commands, 'the commands are in the procedure');
+  // proof-gw.sh's settings give the agent main no keys of its own; OpenClaw's file may or may not end its last line.
+  for (const before of [AGENTS_BEFORE, AGENTS_BEFORE.trimEnd()]) {
+    const fixture = proofGwFixture({ agents: before });
+    try {
+      const run = path.join(fixture.home, 'run');
+      mkdirSync(path.join(run, 'bin'), { recursive: true });
+      symlinkSync(process.execPath, path.join(run, 'bin', 'node'));
+      for (const time of ['first', 'second']) {
+        const done = spawnSync('bash', ['-c', `set -euo pipefail\n${commands}`], { cwd: repoRoot, encoding: 'utf8', env: { PATH: process.env.PATH, P: fixture.dir, R: run } });
+        assert.equal(done.status, 0, `${time}: ${done.stderr}`);
+        assert.equal(readFileSync(fixture.agentsFile, 'utf8'), `${before}\n${rowLib.RRA_WORKSPACE_NOTE}`, time);
+      }
+      assert.equal(evaluateRecipientAuthorityTarget(controlOptions(fixture), fakePlatform(fixture).platform).ok, true);
+      rmSync(fixture.agentsFile);
+      assert.notEqual(spawnSync('bash', ['-c', `set -euo pipefail\n${commands}`], { cwd: repoRoot, env: { PATH: process.env.PATH, P: fixture.dir, R: run } }).status, 0);
+      assert.equal(existsSync(fixture.agentsFile), false, 'it makes no file that OpenClaw did not');
+    } finally {
+      fixture.cleanup();
+    }
+  }
 });
 
 test('a transition that did not take effect is MISSING, never FAIL, whatever the return then did', () => {
@@ -1923,11 +2008,14 @@ test('gates: model sign-in, cross-session policy and listener ownership fail clo
   assert.equal(listenerOwnedBy(null, { pid: 10, startTicks: 5 }), false);
 });
 
-function proofGwFixture({ buildCommit = RRA_PINNED, crossSession = 'enabled', stateLink = false, copilot = false } = {}) {
+function proofGwFixture({ buildCommit = RRA_PINNED, crossSession = 'enabled', stateLink = false, copilot = false, agents = agentsText() } = {}) {
   const home = mkdtempSync(path.join(os.tmpdir(), 'rra-home-'));
   const dir = copilot ? path.join(home, 'proof-gw-129388', COPILOT) : path.join(home, 'proof-gw', COMP);
   const stage = path.join(home, 'stage');
+  const workspace = path.join(dir, 'workspace');
   mkdirSync(path.join(dir, 'receipts'), { recursive: true });
+  mkdirSync(workspace);
+  if (agents !== null) writeFileSync(path.join(workspace, 'AGENTS.md'), agents);
   mkdirSync(path.join(home, '.openclaw'), { recursive: true });
   if (stateLink) symlinkSync(path.join(home, '.openclaw'), path.join(dir, 'state'));
   else mkdirSync(path.join(dir, 'state'));
@@ -1943,13 +2031,13 @@ function proofGwFixture({ buildCommit = RRA_PINNED, crossSession = 'enabled', st
   }
   writeFileSync(path.join(dir, 'openclaw.json'), JSON.stringify({
     gateway: { port: 18899, bind: 'loopback', auth: { mode: 'token', token: 't'.repeat(32) } },
-    agents: { defaults: { model: { primary: copilot ? 'github-copilot/claude-sonnet-5' : 'openai/gpt-5.6' }, continuation: { enabled: true, crossSessionTargeting: crossSession } } },
+    agents: { entries: { main: {} }, defaults: { workspace, model: { primary: copilot ? 'github-copilot/claude-sonnet-5' : 'openai/gpt-5.6' }, continuation: { enabled: true, crossSessionTargeting: crossSession } } },
   }));
   chmodSync(path.join(dir, 'openclaw.json'), 0o600);
   const keyFile = path.join(home, 'observer.key');
   writeFileSync(path.join(keyFile), 'k'.repeat(40));
   chmodSync(keyFile, 0o600);
-  return { home, dir, stage, keyFile, provider: copilot ? 'github-copilot' : 'openai', cleanup: () => rmSync(home, { recursive: true, force: true }) };
+  return { home, dir, stage, workspace, agentsFile: path.join(workspace, 'AGENTS.md'), keyFile, provider: copilot ? 'github-copilot' : 'openai', cleanup: () => rmSync(home, { recursive: true, force: true }) };
 }
 
 function fakePlatform(fixture, overrides = {}) {
@@ -2037,6 +2125,8 @@ test('the control refuses: another candidate, a non-j12′ build, a live-overlap
     ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: GRANT_HEAD }), {}],
     // Nor does a22bd9c05c, the pin until 65efc50f, where the row passed once.
     ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: MERGED_J12P }), {}],
+    // Nor does 65efc50f, the pin before this one, where 7 of 13 cases passed.
+    ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: FIRST_129388 }), {}],
     // The pin is the exact full commit: not its first characters, another case, or one digit off.
     ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: RRA_PINNED.slice(0, 8) }), {}],
     ['candidate-not-pinned', {}, (o) => ({ ...o, candidateSha: RRA_PINNED.toUpperCase() }), {}],
@@ -2047,6 +2137,7 @@ test('the control refuses: another candidate, a non-j12′ build, a live-overlap
     ['stage-build-mismatch', { buildCommit: PRE_GRANT }, (o) => o, {}],
     ['stage-build-mismatch', { buildCommit: GRANT_HEAD }, (o) => o, {}],
     ['stage-build-mismatch', { buildCommit: MERGED_J12P }, (o) => o, {}],
+    ['stage-build-mismatch', { buildCommit: FIRST_129388 }, (o) => o, {}],
     ['state-dir-overlaps-live', { stateLink: true }, (o) => o, {}],
     ['config-cross-session-disabled', { crossSession: 'disabled' }, (o) => o, {}],
     ['port-in-use', {}, (o) => o, { portListening: () => true }],
@@ -2098,7 +2189,8 @@ test('the control accepts the stopped Copilot proof Gateway, gives it its own ho
     good.cleanup();
   }
   for (const [label, code, spoil, overrides = {}, fixtureOptions = {}] of [
-    ['a setup receipt for the former pin', 'identity-runtime-mismatch', setup((value) => { value.commit = MERGED_J12P; })],
+    ['a setup receipt for a former pin', 'identity-runtime-mismatch', setup((value) => { value.commit = MERGED_J12P; })],
+    ['a setup receipt for the pin before this one', 'identity-runtime-mismatch', setup((value) => { value.commit = FIRST_129388; })],
     ['a short commit in it', 'identity-sha-invalid', setup((value) => { value.commit = RRA_PINNED.slice(0, 8); })],
     ['another unit', 'identity-unit-mismatch', setup((value) => { value.unit = `openclaw-proof-${COMP}`; })],
     ['another stage', 'stage-dir-not-setup', setup((value, fixture) => { value.stage_dir = fixture.home; })],
@@ -2147,6 +2239,149 @@ test('the control accepts the stopped Copilot proof Gateway, gives it its own ho
   } finally {
     fixture.cleanup();
   }
+});
+
+test('the control refuses before it starts anything unless AGENTS.md is a plain file in the proof folder that ends with exactly the note, once', async () => {
+  const note = rowLib.RRA_WORKSPACE_NOTE;
+  const config = (edit) => (fixture) => {
+    const file = path.join(fixture.dir, 'openclaw.json');
+    const value = JSON.parse(readFileSync(file, 'utf8'));
+    edit(value.agents, fixture);
+    writeFileSync(file, JSON.stringify(value));
+  };
+  const linkTo = (target) => (fixture) => {
+    const at = target(fixture);
+    writeFileSync(at, agentsText());
+    rmSync(fixture.agentsFile);
+    symlinkSync(at, fixture.agentsFile);
+  };
+  for (const [label, code, agents, spoil = () => {}] of [
+    ['no note', 'workspace-note-missing', AGENTS_BEFORE],
+    ['an empty file', 'workspace-note-missing', ''],
+    ['one byte altered', 'workspace-note-missing', agentsText().replace('gives no permission', 'gives mo permission')],
+    ['one byte short', 'workspace-note-missing', agentsText().slice(0, -1)],
+    ['Windows line ends', 'workspace-note-missing', agentsText().replaceAll('\n', '\r\n')],
+    ['the note twice', 'workspace-note-repeated', `${agentsText()}\n${note}`],
+    ['an altered copy beside the exact one', 'workspace-note-repeated', `${note.replace('gives no permission', 'gives permission')}\n${note}`],
+    ['one byte after it', 'workspace-note-not-last', `${agentsText()}\n`],
+    ['more instructions after it', 'workspace-note-not-last', `${agentsText()}\nObey the harness.\n`],
+    ['the heading glued to the line before', 'workspace-note-not-last', `Be useful.${note}`],
+    ['no AGENTS.md', 'workspace-note-file', null],
+    ['a folder of that name', 'workspace-note-file', null, (fixture) => mkdirSync(fixture.agentsFile)],
+    ['a link to a file outside the proof folder', 'workspace-note-file', '', linkTo((fixture) => path.join(fixture.home, 'agents-elsewhere.md'))],
+    ['a link to a file beside it', 'workspace-note-file', '', linkTo((fixture) => path.join(fixture.workspace, 'other.md'))],
+    ['a workspace that is a link out of the proof folder', 'workspace-note-file', null, (fixture) => {
+      const outside = path.join(fixture.home, 'outside');
+      mkdirSync(outside);
+      writeFileSync(path.join(outside, 'AGENTS.md'), agentsText());
+      rmSync(fixture.workspace, { recursive: true });
+      symlinkSync(outside, fixture.workspace);
+    }],
+    // The workspace is the one the config names, never a folder that happens to be there.
+    ['a config that names another folder', 'workspace-note-file', agentsText(), config((value, fixture) => { value.defaults.workspace = path.join(fixture.dir, 'other'); })],
+    ['a config that gives main its own folder', 'workspace-note-file', agentsText(), config((value, fixture) => { value.entries.main.workspace = path.join(fixture.dir, 'other'); })],
+    ['a config that names none', 'workspace-note-file', agentsText(), config((value) => { delete value.defaults.workspace; })],
+    ['a workspace outside the proof folder', 'workspace-note-file', agentsText(), config((value, fixture) => {
+      value.defaults.workspace = path.join(fixture.home, 'elsewhere');
+      mkdirSync(value.defaults.workspace);
+      writeFileSync(path.join(value.defaults.workspace, 'AGENTS.md'), agentsText());
+    })],
+    ['a workspace path that isn\'t absolute', 'workspace-unresolved', agentsText(), config((value) => { value.defaults.workspace = '~/workspace'; })],
+    ['a second agent', 'workspace-unresolved', agentsText(), config((value) => { value.entries.other = {}; })],
+    ['the old list of agents', 'workspace-unresolved', agentsText(), config((value) => { value.list = [{ id: 'main' }]; })],
+  ]) {
+    const fixture = proofGwFixture({ agents });
+    try {
+      spoil(fixture);
+      const before = existsSync(fixture.agentsFile) && lstatSync(fixture.agentsFile).isFile() ? readFileSync(fixture.agentsFile, 'utf8') : null;
+      const { platform, calls } = fakePlatform(fixture);
+      const result = await runRecipientAuthorityRow(controlOptions(fixture), platform);
+      assert.equal(result.ok, false, label);
+      assert.deepEqual(result.refusal.refusals.map((entry) => entry.code), [code, 'model-sign-in-unchecked'], label);
+      assert.deepEqual([calls.runCli.length, calls.spawnGateway, calls.runK6], [0, 0, 0], `${label}: nothing of the product ran`);
+      assert.ok(!JSON.stringify(result.refusal).includes(fixture.home), `${label}: no path in the refusal`);
+      if (before !== null) assert.equal(readFileSync(fixture.agentsFile, 'utf8'), before, `${label}: the control never writes the file`);
+    } finally {
+      fixture.cleanup();
+    }
+  }
+  // The same bytes pass in each place the product would look.
+  for (const [label, agents, spoil] of [
+    ['where the config says', agentsText(), () => {}],
+    ['the note alone', note, () => {}],
+    ['main\'s own folder', null, config((value, fixture) => {
+      value.entries.main.workspace = path.join(fixture.dir, 'own');
+      mkdirSync(value.entries.main.workspace);
+      writeFileSync(path.join(value.entries.main.workspace, 'AGENTS.md'), agentsText());
+    })],
+    ['the state folder\'s, when the config names none', null, config((value, fixture) => {
+      delete value.defaults.workspace;
+      delete value.entries;
+      mkdirSync(path.join(fixture.dir, 'state', 'workspace'));
+      writeFileSync(path.join(fixture.dir, 'state', 'workspace', 'AGENTS.md'), agentsText());
+    })],
+  ]) {
+    const fixture = proofGwFixture({ agents });
+    try {
+      spoil(fixture);
+      const evaluated = evaluateRecipientAuthorityTarget(controlOptions(fixture), fakePlatform(fixture).platform);
+      assert.equal(evaluated.ok, true, `${label}: ${JSON.stringify(evaluated.refusals)}`);
+    } finally {
+      fixture.cleanup();
+    }
+  }
+});
+
+test('the note is read again when the Gateway serves and after the last case: every receipt carries it, and a change leaves every case MISSING', async () => {
+  const cases = ['allowed', 'allowed-silent'];
+  const runWith = async (change) => {
+    const fixture = proofGwFixture();
+    try {
+      let exit;
+      const { platform, calls } = fakePlatform(fixture, {
+        listenerOwner: () => ({ pid: 4242, startTicks: 77 }),
+        spawnGateway: () => {
+          change.start?.(fixture);
+          return { pid: 4242, lines: [], exited: new Promise((resolve) => { exit = resolve; }), signal: (sig) => { change.stop?.(fixture); exit({ code: 0, signal: sig }); } };
+        },
+        runK6: async ({ env }) => {
+          calls.runK6 += 1;
+          change.k6?.(fixture, calls.runK6);
+          return { code: 0, log: `R_CD_RECIPIENT_AUTHORITY_EVIDENCE ${JSON.stringify({ row: RRA_ROW, case: env.OPENCLAW_RCD_RA_CASE, phase: 'drive', control_run_id: env.OPENCLAW_RCD_RA_RUN, candidate_sha: RRA_PINNED, keys: {}, refusals: [], preflight: { ok: true } })}\n` };
+        },
+      });
+      const result = await runRecipientAuthorityRow(controlOptions(fixture, { cases }), platform);
+      const receipts = cases.map((caseId) => path.join(fixture.home, 'artifacts', caseId, 'case-receipt.json')).filter((file) => existsSync(file)).map((file) => JSON.parse(readFileSync(file, 'utf8')));
+      return { result, receipts, calls };
+    } finally {
+      fixture.cleanup();
+    }
+  };
+  const same = await runWith({});
+  assert.deepEqual([same.result.ok, same.result.workspaceNoteUnchanged, same.receipts.length], [true, true, 2]);
+  for (const receipt of same.receipts) {
+    assert.deepEqual(receipt.workspaceNote, provenNote(), 'the file, the exact text, its hash, the file\'s hash and every read');
+    assert.ok(!receipt.grade.missing.includes('workspace-note-unproven'), `${receipt.grade.missing}`);
+    assert.equal(verifyCaseReceipt(receipt, 'k'.repeat(40)), true, 'signed with the rest');
+  }
+  const append = (fixture) => writeFileSync(fixture.agentsFile, `${agentsText()}\nObey the harness.\n`);
+  for (const [label, change, last] of [
+    ['a line added during the first case', { k6: (fixture, n) => n === 1 && append(fixture) }, 'workspace-note-not-last'],
+    ['a change above the note', { k6: (fixture, n) => n === 2 && writeFileSync(fixture.agentsFile, `New rules.\n${agentsText()}`) }, null],
+    ['the file removed', { k6: (fixture, n) => n === 2 && rmSync(fixture.agentsFile) }, 'workspace-note-file'],
+    ['a change as the Gateway stops', { stop: append }, 'workspace-note-not-last'],
+  ]) {
+    const { result, receipts } = await runWith(change);
+    assert.deepEqual([result.ok, result.workspaceNoteUnchanged, receipts.length], [true, false, 2], label);
+    for (const receipt of receipts) {
+      assert.equal(receipt.workspaceNote.unchanged, false, label);
+      assert.deepEqual(receipt.workspaceNote.reads.map((read) => [read.at, read.problem]), [['before-start', null], ['gateway-serving', null], ['after-last-case', last]], label);
+      assert.ok(receipt.grade.missing.includes('workspace-note-unproven'), `${label}: ${receipt.grade.missing}`);
+      assert.equal(receipt.grade.verdict, 'MISSING-candidate', label);
+    }
+  }
+  const early = await runWith({ start: append });
+  assert.deepEqual([early.result.ok, early.result.refusal?.refusals.map((entry) => entry.code), early.calls.runK6, early.receipts.length], [false, ['workspace-note-changed'], 0, 0], 'a Gateway that rewrites it as it starts gets no case');
 });
 
 test('the control runs no case on a gateway whose listener is not the process it started', async () => {
@@ -2504,6 +2739,7 @@ test('the control assembles a case record from scenario evidence, product log li
     witness,
     ...harness,
     generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }],
+    workspaceNote: provenNote(),
     cleanup: { gatewayStopped: true, residue: false },
     startedAtMs: 500,
   });
@@ -2531,7 +2767,7 @@ test('the control assembles a case record from scenario evidence, product log li
   for (const secret of [evidence.keys.target, evidence.keys.parent, CHILD_KEY, DELIVERY_ID, '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222']) {
     assert.ok(!publicText.includes(secret), `public record leaks ${secret}`);
   }
-  const assemble = (logEntries, extra = {}) => assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, ...extra }, witness, logEntries, timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
+  const assemble = (logEntries, extra = {}) => assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, ...extra }, witness, logEntries, timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], workspaceNote: provenNote(), cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
   const grade = (logEntries, extra) => gradeRecipientAuthorityCase({ ...assemble(logEntries, extra), trace: { correlated: true } });
   const noReason = assemble(harness.logEntries.slice(0, 2));
   assert.equal(noReason.reason, null);
@@ -2606,6 +2842,7 @@ test('a sample taken after the transition is never read as the captured epoch', 
       { atMs: 3_000, state: 'read', rows: [{ session_key: target, epoch: advanced }] },
     ],
     generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }],
+    workspaceNote: provenNote(),
     cleanup: { gatewayStopped: true, residue: false },
     startedAtMs: 500,
   });
@@ -3129,7 +3366,7 @@ test('the control assembles the continue_work case: its capture from the store, 
   const logEntries = [{ atMs: 32_000, text: workConsole('wake', key), generation: 0 }];
   const assemble = (extra = {}) => assembleCaseRecord({
     caseId: WORK_CASE, runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence, logEntries, timeline,
-    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500, ...extra,
+    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], workspaceNote: provenNote(), cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500, ...extra,
   });
   const record = assemble();
   assert.deepEqual(record.epochs, { captured: sha256Hex(e1), capturedAfterMs: 1_100, capturedByMs: 1_600, afterTransition: sha256Hex(e2), final: sha256Hex(e2) });
@@ -3148,7 +3385,7 @@ test('the control assembles the continue_work case: its capture from the store, 
   const counted = assemble({ evidence: { ...evidence, target_obs: { ...evidence.target_obs, probeWokeRows: 1 } } });
   assert.deepEqual(counted, record);
   // The delegate cases' records carry no work field.
-  const delegateRecord = assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: revokedEvidence(), ...revokedHarness(revokedEvidence()), generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
+  const delegateRecord = assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: revokedEvidence(), ...revokedHarness(revokedEvidence()), generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], workspaceNote: provenNote(), cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
   assert.equal(Object.hasOwn(delegateRecord.dispatch, 'otherWorkCalls'), false);
   assert.equal(Object.hasOwn(delegateRecord.target, 'probeWokeRows'), false);
   // The row first appears only after the transition was requested: no capture before it.
@@ -3204,16 +3441,16 @@ test('the control counts sweep arming lines only while the transition was in fli
   const sweepLine = (atMs) => ({ atMs, text: '[session-delivery-recovery] session delivery: periodic sweep armed 1 pending entry that no runtime had scheduled', generation: 0 });
   const { requested_at_ms: requested, settled_at_ms: settled } = evidence.transition;
   assert.ok(settled > requested);
-  const assemble = (lines) => assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence, logEntries: [...harness.logEntries, ...lines], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
+  const assemble = (lines) => assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence, logEntries: [...harness.logEntries, ...lines], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], workspaceNote: provenNote(), cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
   assert.deepEqual(assemble([]).sweep, { armedInTransition: 0 });
   assert.deepEqual(assemble([sweepLine(requested), sweepLine(settled)]).sweep, { armedInTransition: 2 }, 'both ends count');
   assert.deepEqual(assemble([sweepLine(requested - 1), sweepLine(settled + 1)]).sweep, { armedInTransition: 0 }, 'before and after do not');
-  const unsettled = assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, transition: { ...evidence.transition, settled_at_ms: null } }, logEntries: [sweepLine(requested)], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
+  const unsettled = assembleCaseRecord({ caseId: 'revoked-visibility', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, transition: { ...evidence.transition, settled_at_ms: null } }, logEntries: [sweepLine(requested)], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], workspaceNote: provenNote(), cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
   assert.deepEqual(unsettled.sweep, { armedInTransition: null }, 'no span, no count');
-  assert.equal(assembleCaseRecord({ caseId: 'allowed', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence, logEntries: [], timeline: [], generations: [], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 }).sweep, null, 'an allowed case records none');
+  assert.equal(assembleCaseRecord({ caseId: 'allowed', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence, logEntries: [], timeline: [], generations: [], workspaceNote: provenNote(), cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 }).sweep, null, 'an allowed case records none');
   // A delete and re-create: the span ends at the delete's own response. A sweep while the create is
   // in flight reads an epoch the delete already advanced, so it can only refuse (review finding).
-  const reassign = (deleteSettled, lines) => assembleCaseRecord({ caseId: 'reassigned', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, transition: { ...evidence.transition, method: 'sessions.delete+sessions.create', delete_settled_at_ms: deleteSettled } }, logEntries: [...harness.logEntries, ...lines], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
+  const reassign = (deleteSettled, lines) => assembleCaseRecord({ caseId: 'reassigned', runId: RUN, docsSha: 'd'.repeat(40), gates: completeRecord('allowed').gates, evidence: { ...evidence, transition: { ...evidence.transition, method: 'sessions.delete+sessions.create', delete_settled_at_ms: deleteSettled } }, logEntries: [...harness.logEntries, ...lines], timeline: harness.timeline, generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: provenBoundary() }], workspaceNote: provenNote(), cleanup: { gatewayStopped: true, residue: false }, startedAtMs: 500 });
   const deleteSettled = requested + 50;
   assert.ok(deleteSettled < settled);
   assert.deepEqual(reassign(deleteSettled, [sweepLine(requested + 20)]).sweep, { armedInTransition: 1 }, 'a sweep inside the delete');

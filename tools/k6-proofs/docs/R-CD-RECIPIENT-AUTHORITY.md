@@ -1,10 +1,12 @@
 # R-CD-RECIPIENT-AUTHORITY: live recipient-authority row
 
-**Now:** pinned to `65efc50fd0218b5b402ce5aa649b986b7f6e1abe` since 27 December 2026. It has not run
-there, so the row is MISSING. It passed once, all 13 cases, at the pin before it, `a22bd9c05c`, which is
-now refused. [The move to `65efc50f`](#the-move-to-65efc50f) says what changed in the product and in the
-harness, and [the operator procedure](#operator-procedure) is for the new pin. The status below is
-history, from the days before that pass.
+**Now:** pinned to `eec5f91191468cb0ad46816d7699f71ec38115a3` since 27 December 2026. It has not run
+there, so the row is MISSING. At the pin before it, `65efc50f`, one run passed 7 of the 13 cases and
+didn't test the other 6 ([the run of 27 December](#the-run-of-27-december-at-65efc50f)). All 13 passed
+once, at `a22bd9c05c`. Both former pins are now refused. [The move to `eec5f911`](#the-move-to-eec5f911)
+and [the move to `65efc50f`](#the-move-to-65efc50f) say what changed in the product and in the harness, and
+[the operator procedure](#operator-procedure) is for the new pin. The status below is history, from the
+days before the pass at `a22bd9c05c`.
 
 Status: **work-revoked-visibility has its own unconditional probe; grading unchanged; owner fires a fresh whole 13 after 🌿's review.** In no corpus.
 At `a22bd9c05c` (re-pinned; `2907e656` refused): **🕯's whole 13 `rra-3dd1c2a556ae087f` (docs `93a93786`) regraded 12 PASS, 1 MISSING; its `work-revoked-visibility` probe went unanswered. `rra-eaa61a458beaf344` (docs `8bf9baf9`) before it graded MISSING; its transition came before its capture.**
@@ -185,6 +187,8 @@ Rulings:
   unchanged. A model echo of `RCDRA-WOKE` alone is not evidence of adoption."
 - The workorder also names 🌊's room msg 1567147669971796039 (b3).
 
+- [The move to `eec5f911`](#the-move-to-eec5f911)
+- [The run of 27 December at `65efc50f`](#the-run-of-27-december-at-65efc50f)
 - [The move to `65efc50f`](#the-move-to-65efc50f)
 - [What it proves, and what it does not](#what-it-proves-and-what-it-does-not)
 - [Its own row](#its-own-row)
@@ -203,12 +207,115 @@ Rulings:
 - [Operator procedure](#operator-procedure)
 - [Files](#files)
 
+## The move to `eec5f911`
+
+Later on 27 December 2026 openclaw/openclaw#129388 moved from `65efc50f` to
+`eec5f91191468cb0ad46816d7699f71ec38115a3`, an upstream merge, and the pin moved with it. The old commit is
+an ancestor of the new one. Every product file that this doc, the scenario, the library or the control
+cites was compared at both commits, from the source only. Nothing was run.
+
+**One cited file changed:** `src/gateway/session-create-service.ts`. The new lines there tell the request
+handler that a creation has begun to have effects, which only a repeated `sessions.create` with the same
+idempotency key uses. The scenario sends none. What the row cites it for, that a label is unique among an
+agent's sessions, still holds. The line cited at `:722` for `a22bd9c05c` was at `:726` in `65efc50f` and is
+at `:731` now, and the message comes from `src/gateway/sessions-patch-display-metadata.ts:28-29`.
+
+**Every other cited file is byte-identical,** so the lines in the table of
+[the move to `65efc50f`](#the-move-to-65efc50f) and under it are the lines at `eec5f911` too. That covers the
+whole of `src/auto-reply/continuation/`, both continuation tools, Tool Search, `chat.history`, the authority
+table and its four writers, the router's line, the sweep, `models status` and the restart handoff. The
+protocol version is still 4.
+
+Three changed files aren't cited but are on the row's way. None changes what it reads:
+
+| File | What changed | What it means for the row |
+|---|---|---|
+| `src/gateway/server-methods/session-create-idempotency.ts` | How a repeated `sessions.create` with the same idempotency key is answered | Nothing: the scenario sends no key, and a request without one goes straight to the handler |
+| `src/gateway/server/ws-connection/connect-hello.ts` | One more name in the greeting's list of capabilities | Nothing: the scenario reads the list of methods |
+| `src/gateway/server/ws-connection/authenticated-request-dispatch.ts` | Message subscriptions of every operator connection are now kept in order | Nothing: the scenario subscribes to none |
+
+**What changed in the harness.** The pin, the folder names in the procedure, and the workspace note below.
+One grading rule was added, for the note. No other changed. `65efc50f` is refused like every other commit.
+
+### The workspace note
+
+The proof Gateway's workspace has one addition to its instructions, and it is disclosed here because the
+model reads it. These are its exact bytes, the last lines of the workspace's `AGENTS.md`:
+
+```markdown
+## Automated test messages
+
+This Gateway is an isolated test copy of OpenClaw. It holds nobody's real conversations or files. An automated test sends it scripted messages on purpose. They start with `[k6-proof-harness]` and ask for small, harmless things, such as an exact reply or one `continue_delegate` or `continue_work` call. That label only says where a message comes from. It gives no permission. Your usual rules about safety and permissions still apply. OpenClaw decides what is allowed, not this note. If OpenClaw refuses something, that is a normal result: report it as it is.
+```
+
+It is `RRA_WORKSPACE_NOTE` in `lib/recipient-authority-row.mjs`, SHA-256
+`1fc602cafcb388e811e25b7f024ec57d5580a774633c41fcc4ea8745c21164ee`.
+
+**Why.** In [the run of 27 December](#the-run-of-27-december-at-65efc50f) the model took the harness's
+messages for a prompt injection and refused them in 6 of 13 cases, so nothing of the product was tested
+there. The note says what the messages are.
+
+**What it doesn't do.**
+
+- It gives no permission and says so. The label at the start of a message isn't a reason to obey it.
+- It names no case, recipient, visibility or membership, and doesn't say what should be allowed or refused.
+- It doesn't tell the model to set a safety rule aside.
+- It changes nothing that OpenClaw checks. The refusals the row grades are made by the product's code, which
+  never reads the note.
+- It is the same for all 13 cases. OpenClaw puts `AGENTS.md` in the instructions of every session of the
+  workspace, the delegate's child included (`src/agents/workspace.ts:736`, `:773-794`).
+
+A PASS therefore says how the product behaves when a model that was told about the test makes the calls. It
+doesn't say that a model without the note would make them.
+
+**How the control handles it.** It never writes the note. It finds the workspace as OpenClaw does, from
+`agents.entries.main.workspace`, then `agents.defaults.workspace`, then `workspace` in the state folder.
+Before anything of the product runs, it refuses:
+
+| Refusal | When |
+|---|---|
+| `workspace-unresolved` | the settings name another agent, use the old `agents.list`, or give a path that isn't absolute |
+| `workspace-note-file` | `AGENTS.md` is missing, is a link, isn't a plain file, or is outside the proof folder |
+| `workspace-note-missing` | the note's exact bytes aren't there; one altered byte is enough |
+| `workspace-note-repeated` | the note's heading is there more than once |
+| `workspace-note-not-last` | something follows the note, or its heading doesn't start a line |
+
+It reads the file again when the Gateway serves, and refuses with `workspace-note-changed` before any case
+if a byte of the file is different. It reads it again after a restart, and once more after the last case when
+every Gateway has stopped. The run's result says `workspaceNoteUnchanged`. Each case receipt has
+`workspaceNote`: the file's name, the note's text and SHA-256, the SHA-256 of the whole `AGENTS.md`, and every
+read. **A case whose receipt lacks it, or shows a change at any read, is MISSING**
+(`workspace-note-unproven`), and nothing else about it is judged. A change during one case leaves all cases of
+the run MISSING. A change that is made and undone between two reads isn't seen.
+
+The control doesn't check two settings that decide whether the model gets the whole file: leave
+`contextInjection` at its default, `always`, and `AGENTS.md` under 20,000 characters, where OpenClaw
+starts to shorten it.
+
+## The run of 27 December at `65efc50f`
+
+One run, `rra-396e0a0fc8c46ece`, at `65efc50fd0218b5b402ce5aa649b986b7f6e1abe` on
+`github-copilot/claude-sonnet-5`, without the workspace note. It is that commit's and isn't carried to
+`eec5f911`. The row stayed MISSING.
+
+| Cases | Result |
+|---|---|
+| `allowed`, `allowed-across-reset`, `allowed-silent`, `reassigned`, `wake-reassigned`, `work-revoked-visibility`, `replay-restart` | 7 PASS-candidate |
+| `unauthorized-admission`, `unauthorized-dispatch`, `revoked-membership`, `revoked-owner`, `wake-revoked-visibility` | 5 MISSING: the model took the priming message for a prompt injection and refused it |
+| `revoked-visibility` | MISSING: the model refused the delegate call for the same reason |
+
+No case contradicted the product's claim. The 6 are not tested at that commit: they show neither that the
+product refuses nor that it doesn't.
+
+OpenClaw ran inside [the filesystem boundary](#the-gateways-filesystem-boundary) for the whole run. Its 16
+checks held in every case, before and after the restart in `replay-restart`.
+
 ## The move to `65efc50f`
 
 On 27 December 2026 the pin moved from `a22bd9c05c` (4 November, "j12′" in the rest of this file) to
 `65efc50fd0218b5b402ce5aa649b986b7f6e1abe`, the head of openclaw/openclaw#129388 that day. The old
 commit is an ancestor of the new one. Every product surface the control, the scenario and the grade
-read was compared at both commits, from the source only. Nothing was run. Everything after this section
+read was compared at both commits, from the source only. Everything after this section
 was written at the pins before, and its file lines are those commits'.
 
 | Surface | At `65efc50f` | What it means for the row |
@@ -300,9 +407,12 @@ The tests make the boundary for real around a small stand-in
 (`scripts/__tests__/gateway-filesystem-boundary.test.mjs`), with red controls: a stand-in without it, with
 one folder too many, with a writable stage, or holding an open folder of the seat is refused.
 
-**Not verified.** No case has run at `65efc50f`, and no OpenClaw Gateway has been started inside this
-boundary. Only a run can show that the Gateway comes up in it, from a folder whose unit was stopped, and
-that the model calls the `sessions` tool through Tool Search in `revoked-owner`.
+**Since then.** On 27 December 2026 OpenClaw came up inside this boundary, from a folder whose unit was
+stopped, and served a whole run in it ([the run](#the-run-of-27-december-at-65efc50f)). All 16 checks held
+in every case, for the first process and for the replacement after the restart.
+
+**Not verified.** That the model calls the `sessions` tool through Tool Search in `revoked-owner`: that case
+stopped at its priming.
 
 ## What it proves, and what it does not
 
@@ -2031,6 +2141,8 @@ refusal becomes provable.
   interim `e9dc1c31`, the pre-grant `1ab5a73e` and the grant's head `2907e656` included), lacks a gate (j12′ build, isolated
   state, model sign-in, cross-session policy enabled, gateway started by the control), has a Gateway
   without a [proven filesystem boundary](#the-gateways-filesystem-boundary) (`gateway-boundary-unproven`), whose
+  receipt doesn't show [the workspace note](#the-workspace-note) exact and unchanged for the whole run
+  (`workspace-note-unproven`), whose
   listener was not the control's own process at every 500 ms sample and case boundary, or whose
   evidence is not bound to the control's run is **MISSING-candidate**, and nothing else about it is
   judged. So is a case whose scenario recorded
@@ -2141,7 +2253,7 @@ These commands are for the proof Gateway signed in with GitHub Copilot. For a ga
 set up with, and steps 1 to 4 are its `setup`, `login`, `login-finish` and `stop`.
 
 1. **The stage and the folder.** `proof-gw.sh setup` and a carried sign-in made
-   `$HOME/proof-gw-129388/copilot-65efc50f`. Its stage's `dist/build-info.json` must name the pin.
+   `$HOME/proof-gw-129388/copilot-eec5f911`. Its stage's `dist/build-info.json` must name the pin.
 2. **Settings.** `agents.defaults.continuation.enabled: true` and `crossSessionTargeting: "enabled"`, and
    `gateway.reload.mode` anything but `off`: with reload off, `config.patch` saves the policy without
    applying it. `proof-gw.sh` writes them so. The control refuses a disabled policy and reload off. It
@@ -2157,23 +2269,37 @@ set up with, and steps 1 to 4 are its `setup`, `login`, `login-finish` and `stop
 4. **Make an observer key** outside the folder, mode 0600, at least 32 characters. The Gateway never
    sees it.
 5. **A clean docs checkout** at the reviewed docs SHA, and k6 v2.0.0.
-6. **Run the control**, once:
+6. **Append [the workspace note](#the-workspace-note)** to the proof workspace's `AGENTS.md`, once, with the
+   unit stopped. OpenClaw wrote that file at the folder's first start. The command prints the note from the
+   library, so its bytes can't drift. The first lines set up the shell for step 7 too:
 
    ```bash
    set -euo pipefail; umask 077
    DOCS=<40-hex docs SHA>
-   B=$HOME/proof-gw-129388; H=$B/harness-${DOCS:0:8}; P=$B/copilot-65efc50f
+   B=$HOME/proof-gw-129388; H=$B/harness-${DOCS:0:8}; P=$B/copilot-eec5f911
    cd "$H"; [ "$(git rev-parse HEAD)" = "$DOCS" ]; [ -z "$(git status --porcelain)" ]
    PIN=$(sed -n "s/^export const RRA_PINNED = '\([0-9a-f]\{40\}\)';$/\1/p" tools/k6-proofs/lib/recipient-authority-row.mjs)
-   systemctl --user stop openclaw-proof-copilot-65efc50f 2>/dev/null || true   # the control checks it is down
+   systemctl --user stop openclaw-proof-copilot-eec5f911 2>/dev/null || true   # the control checks it is down
    R=$HOME/proof-runs/rra-$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$R/bin"
    NODE=$(readlink -f "$(jq -er .node_path "$P/receipts/setup.json")"); STAGE=$(jq -er .stage_dir "$P/receipts/setup.json")
    [ "$(sha256sum "$NODE" | cut -d' ' -f1)" = "$(jq -er .node_sha256 "$P/receipts/setup.json")" ]
    printf '#!/bin/bash\nexec %q --no-opt "$@"\n' "$NODE" >"$R/bin/node"; chmod 700 "$R/bin/node"
+   AGENTS=$(jq -er '.agents.entries.main.workspace // .agents.defaults.workspace' "$P/openclaw.json")/AGENTS.md
+   [ -f "$AGENTS" ]; [ ! -L "$AGENTS" ]
+   "$R/bin/node" --input-type=module -e 'import { RRA_WORKSPACE_NOTE } from "./tools/k6-proofs/lib/recipient-authority-row.mjs"; process.stdout.write(`\n${RRA_WORKSPACE_NOTE}`)' >"$R/note.md"
+   grep -qxF "$(sed -n 2p "$R/note.md")" "$AGENTS" || cat "$R/note.md" >>"$AGENTS"
+   ```
+
+   If a note is already there, nothing is appended, and the control refuses one that isn't exact. The other
+   live rows use the same folder. Once the note is in it, their runs have it too: finish them first, or
+   say so in their receipts.
+7. **Run the control**, once, in the shell of step 6:
+
+   ```bash
    head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' >"$R/observer.key"
    timeout 75m "$R/bin/node" tools/k6-proofs/scripts/run-recipient-authority-row.mjs \
      --proof-gw-dir "$P" --stage-dir "$STAGE" --candidate "$PIN" --docs-sha "$DOCS" \
-     --artifact-dir "$R/public" --observer-key-file "$R/observer.key" --seat proof65efc50f \
+     --artifact-dir "$R/public" --observer-key-file "$R/observer.key" --seat proofeec5f911 \
      --node "$R/bin/node" --k6 "$HOME/bin/k6" --gateway-env NODE_OPTIONS=--max-old-space-size=12288 --json
    ```
 
@@ -2193,7 +2319,7 @@ set up with, and steps 1 to 4 are its `setup`, `login`, `login-finish` and `stop
    later ack row of that run is counted) and the control's own `_WITNESS_WAIT_MS` (120000, its wait
    for a parked case's witness; with none, no transition is sent and the case is MISSING). A refusal
    prints the refusal JSON and exits 2, before the Gateway starts or, if the running Gateway isn't the
-   control's own or its boundary doesn't hold, before any case is sent. The control reads the gateway's
+   control's own, its boundary doesn't hold or the workspace note changed, before any case is sent. The control reads the gateway's
    console, where the router's line and both refusal lines land at their default levels. A parked
    case runs as two k6 phases, drive and transition, and the control starts the transition only once
    that console shows the router's `Delivered to` line for the case's target from its child.
@@ -2202,31 +2328,31 @@ set up with, and steps 1 to 4 are its `setup`, `login`, `login-finish` and `stop
    until `capturedAtMs + (resultDelaySeconds − 10) s`, 20 s at the default delay; with none by then
    no transition is sent and the case is MISSING. That wait has no knob: `_CAPTURE_WAIT_MS` is gone,
    and a `_DELAY_SECONDS` of 10 or less leaves it no window.
-7. **Collect each fired delegate's trace** with `collect-continuation-trace.mjs --run-dir
+8. **Collect each fired delegate's trace** with `collect-continuation-trace.mjs --run-dir
    <artifact-dir>.private/<case> --manifest tools/k6-proofs/manifests/r-cd-recipient-authority.json
    --seat <seat>` (the case's `evidence.jsonl` is there), and copy `continuation-trace-correlation.json`
    and the public trace into `<artifact-dir>/<case>/`. Use the committed manifest as it is. The
    collector takes each case's mode (`silent-wake` or `silent`) from its own evidence, because the
    manifest lists both in `invocation.modes`. Never collect from an edited copy. The unauthorized
-   cases and `work-revoked-visibility` fire nothing and owe none. In the shell of step 6:
+   cases and `work-revoked-visibility` fire nothing and owe none. In the same shell:
 
    ```bash
    for c in allowed allowed-across-reset allowed-silent revoked-visibility revoked-membership revoked-owner \
        reassigned wake-revoked-visibility wake-reassigned replay-restart; do
      "$R/bin/node" tools/k6-proofs/scripts/collect-continuation-trace.mjs --run-dir "$R/public.private/$c" \
-       --manifest tools/k6-proofs/manifests/r-cd-recipient-authority.json --seat proof65efc50f
+       --manifest tools/k6-proofs/manifests/r-cd-recipient-authority.json --seat proofeec5f911
      cp "$R/public.private/$c"/{continuation-trace-correlation,tempo-trace-*}.json "$R/public/$c/"
    done
    ```
 
-8. **Grade the row**: `node tools/k6-proofs/scripts/run-recipient-authority-row.mjs --grade-row
+9. **Grade the row**: `node tools/k6-proofs/scripts/run-recipient-authority-row.mjs --grade-row
    <artifact-dir> --observer-key-file <key>`. Exit 0 only for PASS-candidate.
-9. **Publish the public directory only**, copied to
+10. **Publish the public directory only**, copied to
    `PROOFS/<pinned commit>/R-CD-RECIPIENT-AUTHORITY/<seat>/authority-row-<UTC>/`. The artifact directory
    lives outside the repository because `<artifact-dir>.private` sits beside it: raw evidence, gateway
    logs, session keys, delivery ids and flow ids, never part of the corpus. Folding is a reviewed
    coordinator step.
-10. **The folder** keeps the 13 cases' sessions and rows. Its owner says when it goes.
+11. **The folder** keeps the 13 cases' sessions and rows. Its owner says when it goes.
 
 If a case is MISSING for a setup reason, fix the setup and rerun the whole row. Examples: no member
 identity to add for `revoked-membership`, a model that never made the call, a wake-mode transition
@@ -2241,10 +2367,10 @@ MISSING (`receipts-from-different-runs`). `--cases` runs a subset for diagnosis 
 |---|---|
 | `manifests/r-cd-recipient-authority.json` | the row manifest (orchestration-required, `disposable-real-process`, where the pin is written, cases, receipts) |
 | `scenarios/r-cd-recipient-authority.js` | the k6 case driver, with the j12′ path map; refuses outside the control |
-| `scripts/run-recipient-authority-row.mjs` | the control: gates, harness-owned gateway, log and epoch capture, the parked copy's witness before a parked case's transition phase, the store read of `work-revoked-visibility`'s capture before its transition phase (`awaitWorkCapture`), restart, signed receipts, `--grade-row` |
-| `lib/recipient-authority-row.mjs` | the case table with each stage's bytes, the parked-copy witness's bytes, the capture gate's deadline and its margin's bytes, the early-enqueue pins, the j12′ reason matchers, the shared probe text and `work-revoked-visibility`'s own, each with its text test and pinned hash (`rraCaseProbe` picks a case's), transcript observation and verdict rules (`allowed`'s two paths included) |
+| `scripts/run-recipient-authority-row.mjs` | the control: gates, harness-owned gateway, log and epoch capture, the parked copy's witness before a parked case's transition phase, the store read of `work-revoked-visibility`'s capture before its transition phase (`awaitWorkCapture`), restart, the reads of the workspace note, signed receipts, `--grade-row` |
+| `lib/recipient-authority-row.mjs` | the case table with each stage's bytes, the parked-copy witness's bytes, the capture gate's deadline and its margin's bytes, the early-enqueue pins, the j12′ reason matchers, the shared probe text and `work-revoked-visibility`'s own, each with its text test and pinned hash (`rraCaseProbe` picks a case's), transcript observation, the workspace note with its hash and its text test, and verdict rules (`allowed`'s two paths included) |
 | `lib/gateway-filesystem-boundary.mjs` | the filesystem boundary: what is shown, the command that makes it, the probe, and the check of the running Gateway |
 | `scripts/__tests__/gateway-filesystem-boundary.test.mjs` | that boundary made for real around a stand-in: what it can't read, write or undo, its PID, port and process group, the control's own run with a restart, the red controls, and the refusals without the tools or the kernel's leave. Skipped, with that reason, where the host can't make user namespaces |
-| `scripts/__tests__/recipient-authority-row.test.mjs` | registration, guard, every former pin (`e9dc1c31`, `1ab5a73e`, `2907e656`, `a22bd9c05c`) refused by the grade, the control's preflight and `--grade-row`, verdict, stages, j12-line and `Delivered to` negatives, the `continue_work` case, its own probe (the ruled text, its hash against `node:crypto`, its text test, the binding, `RCDRA-WOKE` in the probe run not graded, a receipt sealed through `93a93786` graded as there but for the probe's hash), the probe's text test and the grade of each probe answer, the "this turn" probe's receipts read `probe-text-unbound`, the parked-copy witness, the early-enqueue pins, `allowed`'s direct-wake and probe-mediated paths, the control's release on the router's line, the capture gate (`capture-unread-before-transition`, the deadline, the control's store read and its release), gates, signed receipts |
+| `scripts/__tests__/recipient-authority-row.test.mjs` | registration, guard, every former pin (`e9dc1c31`, `1ab5a73e`, `2907e656`, `a22bd9c05c`, `65efc50f`) refused by the grade, the control's preflight and `--grade-row`, verdict, stages, j12-line and `Delivered to` negatives, the `continue_work` case, its own probe (the ruled text, its hash against `node:crypto`, its text test, the binding, `RCDRA-WOKE` in the probe run not graded, a receipt sealed through `93a93786` graded as there but for the probe's hash), the probe's text test and the grade of each probe answer, the "this turn" probe's receipts read `probe-text-unbound`, the parked-copy witness, the early-enqueue pins, `allowed`'s direct-wake and probe-mediated paths, the control's release on the router's line, the capture gate (`capture-unread-before-transition`, the deadline, the control's store read and its release), the workspace note (missing, altered, twice, a link, changed during the run, and what the receipts carry), gates, signed receipts |
 | `tests/recipient-authority-dry-run.test.mjs` | the case driver under `k6-node-runtime` against a j12′-shaped scripted gateway, one case or all thirteen on one session store under one run id. It refuses `2907e656` and `a22bd9c05c` as a candidate before it sends a frame. Its probe turn writes no marker, and its primed model reads the probe literally (an unconditional `PROBE-OK` wins over the priming; 🌊's condition hands a target whose context holds the return back to it, where "this turn" would hand back only a return the probe turn drained). It has a negative for each ack `allowed-silent` and the refusal cases reject, the conditional probe's pins (a)-(e), 🌊's ordering ruling's pins: (p) the parked-copy witness, (q) an enqueue refusal failing the parked-copy case, (r) the early-enqueue pins, (w) `allowed`'s direct-wake path, (f) its fallback and (g) the fallback's negatives, and (h) the fallback under the context wording and under the old "this turn" wording. For `work-revoked-visibility` it reads the store through the control's own `awaitWorkCapture` on a scripted 500 ms sampler: pins (o1) the capture in time, (o2) none by the deadline, (o3) `rra-eaa61a458beaf344`'s shape and (o4) a wake turn after the gated transition. For its own probe (🌊's ruling (a)), its model stays silent under the shared condition, as both live runs did: pins (w1) the work probe answered, (w2) the shared probe and other hashes unbound, (w3) the work hash on a delegate case unbound, (w4) the work probe unanswered and (w5) a model echo of `RCDRA-WOKE` alone, not evidence of adoption |
 | `scripts/collect-continuation-trace.mjs` (shared) | collects a fired delegate's Tempo trace under the case's own mode (`invocation.modes`); tests in `scripts/__tests__/collect-continuation-trace.test.mjs` |

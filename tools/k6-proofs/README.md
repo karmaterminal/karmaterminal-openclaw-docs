@@ -1530,7 +1530,7 @@ true at `2273ef64d5`.
 | R-CD-MODEL-TOKEN | `r-cd-model-token` | websocket/bracket-token | PASS-candidate; runnable candidate requiring row review |
 | R-CD-MODEL-TOOL | `r-cd-model-tool` | websocket/typed-tool | PASS on authoritative requested/observed match; mismatch FAIL; unavailable metadata PARTIAL |
 | R-CD-RETURN-COVENANT-AUTHORITY | `run-return-covenant-restart-control.mjs` | disposable-gateway restart/read-only | PASS-candidate only with the full receipt chain; manual-only restart control on a stopped proof-gw gateway, review required before fold |
-| R-CD-RECIPIENT-AUTHORITY | `run-recipient-authority-row.mjs` | websocket/typed-tool (disposable gateway at the pinned `65efc50f`) | Pinned to `65efc50f` since 27 December 2026 and not run there yet: MISSING until one run's thirteen cases grade, PASS-candidate only when every case's signed receipt does. All thirteen passed once at the pin before it, `a22bd9c05c`, which is now refused. Manual-only, the control starts and owns an isolated proof-gw gateway, review required before fold. How each case got its form: [the row's doc](docs/R-CD-RECIPIENT-AUTHORITY.md) |
+| R-CD-RECIPIENT-AUTHORITY | `run-recipient-authority-row.mjs` | websocket/typed-tool (disposable gateway at the pinned `eec5f911`) | Pinned to `eec5f911` since 27 December 2026 and not run there yet: MISSING until one run's thirteen cases grade, PASS-candidate only when every case's signed receipt does. At the pin before it, `65efc50f`, one run passed 7 cases and didn't test the other 6. All thirteen passed once, at `a22bd9c05c`. Both are now refused. Manual-only, the control starts and owns an isolated proof-gw gateway, review required before fold. How each case got its form: [the row's doc](docs/R-CD-RECIPIENT-AUTHORITY.md) |
 | R-CD-RETURN-OVERLAP | `r-cd-return-overlap` | offline/read-only | PASS-candidate; static committed-packet validator, no fresh gateway behavior |
 | R-CD-SILENT | `r-cd-silent` | websocket/typed-tool | PASS-candidate; runnable candidate requiring row review |
 | R-CD-TOKEN | `r-cd-token-bracket-delegate` | websocket/bracket-token | PASS-candidate; runnable candidate requiring row review |
@@ -1629,14 +1629,23 @@ is old-process restoration, never fresh-successor proof. Raw process output stay
 
 ### R-CD-RECIPIENT-AUTHORITY live recipient-authority row
 
-**The pin moved on 27 December 2026** to `65efc50fd0218b5b402ce5aa649b986b7f6e1abe`. The control, the
-scenario and the grade refuse every other commit, the pin before it (`a22bd9c05c`, "j12′") included. The
-row has not run at the new pin, so it is MISSING; at `a22bd9c05c` all 13 cases passed once. Two things in
-the product broke or could break the runner and are fixed: `continue_delegate` can only be called
-directly now, and one `chat.history` answer has to be asked again. The control also takes the proof
+**The pin moved twice on 27 December 2026**, to `65efc50f` and then to
+`eec5f91191468cb0ad46816d7699f71ec38115a3`. The control, the scenario and the grade refuse every other
+commit, both former pins (`65efc50f` and `a22bd9c05c`, "j12′") included. The row has not run at the new pin,
+so it is MISSING. At `65efc50f` one run passed 7 of 13 cases. The other 6 were not tested, because the model
+took the harness's messages for a prompt injection and refused them. At `a22bd9c05c` all 13 passed once.
+
+Two things in the product broke or could break the runner and are fixed: `continue_delegate` can only be
+called directly now, and one `chat.history` answer has to be asked again. The control also takes the proof
 Gateway signed in with GitHub Copilot. It starts the Gateway inside a filesystem boundary that hides the
 rest of the seat, proves that on the running process, and refuses to send a case if it can't; a receipt
-without that proof is MISSING. No OpenClaw Gateway has been started in it yet. What was compared is in the row's doc, "The move to `65efc50f`".
+without that proof is MISSING. The run at `65efc50f` was OpenClaw's first inside it, and every check held.
+
+The proof workspace's `AGENTS.md` must end with a short disclosed note that says what the harness's messages
+are. It gives no permission and names no case. The control refuses without it, never writes it, and records
+it in every receipt; if the file changes during the run, every case is MISSING. The note, and what was
+compared between the pins, are in the row's doc: "The workspace note", "The move to `eec5f911`" and "The
+move to `65efc50f`".
 The text below was written at `a22bd9c05c`; its rules still hold and its file lines are that commit's.
 
 🌊's rulings (room msgs 1567077062139838485 and 1567104742604406896, 2026-11-03; docs#536): a live,

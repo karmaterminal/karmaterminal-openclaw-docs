@@ -1,7 +1,7 @@
 // R-CD-RECIPIENT-AUTHORITY dry run against the mock-gateway pattern (helpers/k6-node-runtime.mjs).
 //
 // The real case driver (scenarios/r-cd-recipient-authority.js) runs in Node against a scripted
-// gateway shaped like the public surface of the pinned product (65efc50f): hello-ok, sessions.*,
+// gateway shaped like the public surface of the pinned product (eec5f911): hello-ok, sessions.*,
 // session.visibility.set, session.members.*, config.get/patch, chat.history with direct rows for
 // continue_delegate and continue_work and Tool Search dispatch_action rows for sessions. The control's own
 // assembleCaseRecord then joins the evidence with scripted j12′ gateway log lines (the router's
@@ -26,6 +26,8 @@ import { runK6Scenario } from './helpers/k6-node-runtime.mjs';
 const specOf = (caseId) => rowLib.rraCaseSpec?.(caseId) ?? RRA_CASES[caseId];
 /** What the control writes for a Gateway whose filesystem boundary it proved. */
 const PROVEN_BOUNDARY = Object.fromEntries(rowLib.RRA_BOUNDARY_CHECKS.map((name) => [name, true]));
+/** What the control writes for a run in which the proof workspace's AGENTS.md never changed. */
+const PROVEN_NOTE = control.workspaceNoteReceipt?.(['before-start', 'gateway-serving', 'after-last-case'].map((at) => ({ at, problem: null, fileSha256: 'a'.repeat(64) }))) ?? null;
 const EARLY_PINS = rowLib.RRA_EARLY_ENQUEUE_PINS ?? {};
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -233,7 +235,7 @@ function gatewayFor(world, sessions = {}) {
         const mode = /mode[=:]"([^"]+)"/.exec(message)[1];
         const targetSessionKey = /targetSessionKey[=:]"([^"]+)"/.exec(message)[1];
         parentKey = p.key;
-        // The scripted model does what it is told. continue_delegate is direct-only at 65efc50f, so a
+        // The scripted model does what it is told. continue_delegate is direct-only since 65efc50f, so a
         // dispatch that sends it through Tool Search is refused (src/agents/tool-search.ts:310-324).
         if (/tool_search|dispatch_action/.test(message)) {
           push(p.key, toolCall('c0', 'dispatch_action', { id: 'continue_delegate', args: { task, mode, delaySeconds: 30, targetSessionKey } }, 'run-d'));
@@ -526,6 +528,7 @@ async function grade(caseId, world = {}, harnessOptions = {}, gateway = gatewayF
     witness,
     captureGate,
     ...harnessFor(caseId, driven, final, { ...harness, witness, storeTimeline }),
+    workspaceNote: PROVEN_NOTE,
     cleanup: { gatewayStopped: true, residue: false },
     startedAtMs: 1,
   });
@@ -543,6 +546,22 @@ test('dry run: every case drives its public surfaces and grades PASS-candidate a
     assert.equal(typeof drive.reason_length, 'number');
     // The continue_work case dispatches no delegate, so it has no mode.
     assert.equal(drive.delegate_mode, RRA_CASES[caseId].mode ?? null);
+  }
+});
+
+// The disclosed note in the proof workspace's AGENTS.md: the scenario neither knows nor sends it, and a run
+// in which it changed passes no case, however well the case itself went.
+test('dry run: every case that passes is MISSING workspace-note-unproven, and nothing else, once the note changed or was never read', async () => {
+  const changed = control.workspaceNoteReceipt([{ at: 'before-start', problem: null, fileSha256: 'a'.repeat(64) }, { at: 'after-last-case', problem: null, fileSha256: 'b'.repeat(64) }]);
+  assert.equal(changed.unchanged, false);
+  for (const caseId of RRA_CASE_IDS) {
+    const { record, frames, graded } = await grade(caseId, { ack: 'wake' });
+    assert.equal(graded.verdict, 'PASS-candidate', caseId);
+    assert.ok(!JSON.stringify(frames).includes('Automated test messages'), `${caseId}: no frame carries the note`);
+    assert.deepEqual([record.workspaceNote.file, record.workspaceNote.text], ['AGENTS.md', rowLib.RRA_WORKSPACE_NOTE], 'the same text for every case');
+    for (const workspaceNote of [changed, null]) {
+      assert.deepEqual(gradeRecipientAuthorityCase({ ...record, workspaceNote }), { verdict: 'MISSING-candidate', missing: ['workspace-note-unproven'], contradictions: [], partial: [] }, caseId);
+    }
   }
 });
 
@@ -1366,7 +1385,7 @@ test('dry run: (o3) a receipt shaped like rra-eaa61a458beaf344, its transition b
   const gates = { candidatePinned: true, buildInfoCommit: RRA_PINNED, stateIsolated: true, modelSignIn: true, crossSessionTargetingEnabled: true, gatewayStartedByHarness: true };
   const assemble = (captureGate) => assembleCaseRecord({
     caseId: workCase, runId: RUN, docsSha: 'd'.repeat(40), gates, evidence, captureGate, logEntries: [], timeline,
-    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: PROVEN_BOUNDARY }], cleanup: { gatewayStopped: true, residue: false }, startedAtMs: t.capturedAtMs - 30_000,
+    generations: [{ index: 0, startedByHarness: true, ownedListenerThroughout: true, boundary: PROVEN_BOUNDARY }], workspaceNote: PROVEN_NOTE, cleanup: { gatewayStopped: true, residue: false }, startedAtMs: t.capturedAtMs - 30_000,
   });
   const record = assemble(null);
   assert.deepEqual(

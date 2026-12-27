@@ -10,10 +10,12 @@
    are kept.
 5. Cael checked all 982 source files against their checksums and judged every row from its receipts, without running
    anything. He first accepted `R-CD-MODEL-DEFAULT` as a pass and then corrected it to partial, because its manifest
-   also requires the bracket form. His first review is kept unchanged beside the correction.
+   also requires the bracket form. That form ran on 27 December, and with both receipts he accepted the row. His first
+   review and the correction are kept unchanged.
 
 Harness commits: `9902888932a86543a103e86c0e2a9e268687d501` for the first runs (docs#651) and
-`349ba0bd3984cf0153ff2246e93ef4bdfc6d5a3c` for the second runs (docs#653). Neither was on docs `main` at the time.
+`349ba0bd3984cf0153ff2246e93ef4bdfc6d5a3c` for the second runs (docs#653), and
+`291a385521e4c00316029d4289d7c97943dad306` for the bracket form (docs#657). None was on docs `main` at the time.
 
 ## Checking this directory
 

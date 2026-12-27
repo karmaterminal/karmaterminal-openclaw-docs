@@ -1,0 +1,27 @@
+{
+  "row": "R-CD-MODEL-DEFAULT-BRACKET",
+  "sha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+  "seat": "proof695f9e87",
+  "timestamp": "2026-12-27T01:01:28.454Z",
+  "verdict": "PARTIAL-candidate",
+  "requestedModel": null,
+  "hop1ServedModel": null,
+  "bracketWithoutModel": null,
+  "servedModel": null,
+  "selectedModel": null,
+  "selectedModelSource": null,
+  "dispatchRefused": null,
+  "auxiliarySelfReport": null,
+  "classificationReason": null,
+  "metrics": {
+    "duration_ms": {
+      "avg": 60850,
+      "min": 60850,
+      "med": 60850,
+      "max": 60850,
+      "p(90)": 60850,
+      "p(95)": 60850
+    },
+    "failures": 0
+  }
+}

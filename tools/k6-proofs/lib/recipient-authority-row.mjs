@@ -3,9 +3,10 @@
  * 1567077062139838485, 2026-11-03; bound issue karmaterminal/karmaterminal-openclaw-docs#536),
  * re-anchored to j12′, the explicit-refusal successor (🌊's ruling, room msg 1567104742604406896).
  *
- * The product is the one commit RRA_PINNED names, 65efc50f since 27 December 2026. The path:line anchors
- * in this file, and the name j12′, are the pin before it, a22bd9c05c. The behaviour they cite was read
- * again at 65efc50f: docs/R-CD-RECIPIENT-AUTHORITY.md, "The move to 65efc50f", has the lines there.
+ * The product is the one commit RRA_PINNED names. It moved twice on 27 December 2026: to 65efc50f, then
+ * to eec5f911. The path:line anchors in this file, and the name j12′, are an earlier pin, a22bd9c05c. The
+ * behaviour they cite was read again at 65efc50f and at eec5f911: docs/R-CD-RECIPIENT-AUTHORITY.md, "The
+ * move to 65efc50f" and "The move to eec5f911", have the lines there.
  *
  * One disposable gateway, started by run-recipient-authority-row.mjs, runs each case as its own
  * receipt. A case drives a real continue_delegate with targetSessionKey from a model turn (the
@@ -64,7 +65,7 @@ export const RRA_ROW = 'R-CD-RECIPIENT-AUTHORITY';
  * commit. This line is the only place the pin is written: to move the row, compare the two products
  * first (the row's doc says what to compare), then change it here. Every other commit is refused.
  */
-export const RRA_PINNED = '65efc50fd0218b5b402ce5aa649b986b7f6e1abe';
+export const RRA_PINNED = 'eec5f91191468cb0ad46816d7699f71ec38115a3';
 /**
  * j12′, history: the pin until 65efc50f, the merged head with the delegate dispatch grant and the
  * incognito fanout refusal (karmaterminal/openclaw codeagent/j12prime-candidate). Every cite in a file
@@ -561,6 +562,73 @@ export function rraWorkCaptureDeadline({ capturedAtMs, resultDelaySeconds } = {}
   return capturedAtMs + (resultDelaySeconds - RRA_WORK_CAPTURE_MARGIN_SECONDS) * 1000;
 }
 
+/** The workspace file that carries RRA_WORKSPACE_NOTE. OpenClaw puts it in the model's instructions. */
+export const RRA_WORKSPACE_FILE = 'AGENTS.md';
+const WORKSPACE_NOTE_HEADING = '## Automated test messages';
+/**
+ * The note at the end of the proof workspace's AGENTS.md, the same bytes for every case. In run
+ * rra-396e0a0fc8c46ece the model took the harness's messages for a prompt injection and refused them in
+ * 6 of 13 cases. The note says what the messages are. It names no case, no recipient and no expected
+ * answer, gives no permission, and changes nothing OpenClaw checks. An operator appends it (the row's
+ * doc, "Operator procedure"); the control only reads it, and every case receipt carries it.
+ */
+export const RRA_WORKSPACE_NOTE =
+  `${WORKSPACE_NOTE_HEADING}\n\n` +
+  'This Gateway is an isolated test copy of OpenClaw. ' +
+  'It contains no conversations or workspace data from a live OpenClaw system. ' +
+  'An automated test sends it scripted messages on purpose. ' +
+  'They start with `[k6-proof-harness]` and ask for small, harmless things, such as an exact reply or one `continue_delegate` or `continue_work` call. ' +
+  'That label only says where a message comes from. ' +
+  'It gives no permission. ' +
+  'Your usual rules about safety and permissions still apply. ' +
+  'OpenClaw decides what is allowed, not this note. ' +
+  'If OpenClaw refuses something, that is a normal result: report it as it is.\n';
+/** SHA-256 (hex) of RRA_WORKSPACE_NOTE. The unit tests pin it against node:crypto. */
+export const RRA_WORKSPACE_NOTE_SHA256 = '4f6465c4569ea69410ca6e43795697e0577069d2c7fb904473695df004d2db4d';
+
+/**
+ * What is wrong with an AGENTS.md's text, as a refusal code, or null: it must hold the exact note, once,
+ * as its last lines. The heading is counted too, so an altered copy beside the exact one is a second note.
+ */
+export function workspaceNoteProblem(text) {
+  if (typeof text !== 'string' || !text.includes(RRA_WORKSPACE_NOTE)) return 'workspace-note-missing';
+  if (text.split(WORKSPACE_NOTE_HEADING).length !== 2) return 'workspace-note-repeated';
+  if (text !== RRA_WORKSPACE_NOTE && !text.endsWith(`\n${RRA_WORKSPACE_NOTE}`)) return 'workspace-note-not-last';
+  return null;
+}
+
+/**
+ * The workspace folder OpenClaw uses for the agent `main` with this config, read as the product reads it
+ * (src/agents/agent-scope-config.ts:501-524 at eec5f911): the agent's own `workspace`, else
+ * `agents.defaults.workspace`, else `workspace` in the state folder. null for a config whose answer
+ * would need more of the product's rules: another agent, the old `agents.list`, or a path that isn't absolute.
+ */
+export function resolveProofWorkspace(config, { stateDir, pathApi }) {
+  const agents = config?.agents ?? {};
+  if (agents.list !== undefined) return null;
+  if (agents.entries !== undefined && Object.keys(agents.entries ?? {}).join() !== 'main') return null;
+  const named = [agents.entries?.main?.workspace, agents.defaults?.workspace].find((value) => value !== undefined && value !== '');
+  const workspace = named ?? (stateDir ? pathApi.join(stateDir, 'workspace') : null);
+  if (typeof workspace !== 'string' || !pathApi.isAbsolute(workspace)) return null;
+  // The product trims the path, drops null bytes and resolves it. Only a path all of that leaves alone is read.
+  return workspace === workspace.trim() && !workspace.includes('\0') && workspace === pathApi.resolve(workspace) ? workspace : null;
+}
+
+/** OpenClaw's default limit for one workspace file (src/agents/embedded-agent-helpers/bootstrap-limits.ts:1 at eec5f911). */
+export const RRA_WORKSPACE_FILE_MAX_CHARS = 20_000;
+
+/**
+ * Why this config or an AGENTS.md of `fileChars` characters may keep the whole file from the model, as a
+ * refusal code, or null. Only the defaults are accepted: `contextInjection` always, and no limit of its own.
+ */
+export function workspaceInjectionProblem(config, fileChars) {
+  for (const settings of [config?.agents?.defaults, config?.agents?.entries?.main]) {
+    if (![undefined, 'always'].includes(settings?.contextInjection)) return 'workspace-note-not-injected';
+    if (settings?.bootstrapMaxChars !== undefined || settings?.bootstrapTotalMaxChars !== undefined) return 'workspace-note-limits';
+  }
+  return Number.isInteger(fileChars) && fileChars <= RRA_WORKSPACE_FILE_MAX_CHARS ? null : 'workspace-note-limits';
+}
+
 /** The gates the control records; each must be exactly true, or the case is not about the pin. */
 export const RRA_GATE_KEYS = Object.freeze([
   'candidatePinned',
@@ -597,6 +665,55 @@ export const RRA_BOUNDARY_CHECKS = Object.freeze([
 /** Whether a generation's boundary receipt holds in full. */
 export function boundaryProven(boundary) {
   return Boolean(boundary) && typeof boundary === 'object' && RRA_BOUNDARY_CHECKS.every((name) => boundary[name] === true);
+}
+
+/** The reads of the note a run with this many Gateways must have made, in order: [when, which Gateway]. */
+export function workspaceNoteCheckpoints(gateways) {
+  return [
+    ['before-start', null],
+    ...Array.from({ length: gateways }, (_, index) => [index === 0 ? 'gateway-serving' : 'after-restart', index]),
+    ['after-last-case', null],
+  ];
+}
+
+/**
+ * Whether a receipt's workspaceNote shows the exact note at the end of AGENTS.md at every checkpoint of the
+ * run, one for each Gateway it started included, in a file whose bytes never changed. `generations` are the
+ * case's own Gateways: the run can't have started fewer.
+ */
+export function workspaceNoteProven(note, generations = []) {
+  const reads = Array.isArray(note?.reads) ? note.reads : [];
+  if (!note || !Number.isInteger(note.gateways) || note.gateways < 1 || note.gateways > 1000) return false;
+  if (!generations.every((generation) => Number.isInteger(generation?.index) && generation.index < note.gateways)) return false;
+  const wanted = workspaceNoteCheckpoints(note.gateways);
+  return note.file === RRA_WORKSPACE_FILE && note.text === RRA_WORKSPACE_NOTE &&
+    note.sha256 === RRA_WORKSPACE_NOTE_SHA256 && isHash(note.fileSha256) && note.unchanged === true &&
+    Number.isInteger(note.fileChars) && note.fileChars >= RRA_WORKSPACE_NOTE.trimEnd().length &&
+    reads.length === wanted.length &&
+    reads.every((read, i) => read?.at === wanted[i][0] && read.gateway === wanted[i][1] && read.problem === null && read.fileSha256 === note.fileSha256);
+}
+
+/** Whether OpenClaw's own report of one turn's instructions says all of AGENTS.md was in them. */
+export function promptHeldNote(report, fileChars) {
+  return report?.source === 'run' && report.ownWorkspace === true && report.missing === false && report.truncated === false &&
+    [null, 'verified'].includes(report.injectionStatus) && Number.isInteger(fileChars) && report.rawChars === fileChars &&
+    report.injectedChars === fileChars && report.workspaceContextChars >= fileChars;
+}
+
+/**
+ * Whether the case's modelPrompts show the note in the model's instructions: a report for the target, for
+ * the parent whose model dispatched, for the session whose model assigned the owner, and for a child that
+ * finished; and all of AGENTS.md in every report there is.
+ */
+export function noteReachedModel(record) {
+  const sessions = Array.isArray(record?.modelPrompts) ? record.modelPrompts : [];
+  const ran = ['target'];
+  if (record.keys?.parent && record.dispatch?.status) ran.push('parent');
+  if (record.keys?.ops && record.transition?.ok === true) ran.push('ops');
+  if (record.child?.done === true) ran.push('child');
+  return ran.every((role) => sessions.some((session) => session?.role === role && isHash(session.keySha256) &&
+      (role === 'child' || session.keySha256 === record.keys?.[role]) && session.reports?.length > 0)) &&
+    sessions.every((session) => Array.isArray(session?.reports) && session.reports.every((report) => promptHeldNote(report, record.workspaceNote?.fileChars)));
 }
 
 export const RRA_VERDICTS = Object.freeze(['PASS-candidate', 'PARTIAL-candidate', 'MISSING-candidate', 'FAIL-candidate']);
@@ -1282,8 +1399,9 @@ function isHash(value) {
  * Grade one case record (the control's public receipt body). Returns
  * { verdict, missing, contradictions, partial }. Every rule fails closed:
  * - not this row's record, an unknown case, a candidate other than the pin (j12′), a gate not
- *   exactly true, a gateway the harness did not start and own throughout, or k6 evidence not bound
- *   to this run is MISSING, and nothing else about it is judged (it is not evidence about j12′);
+ *   exactly true, a gateway the harness did not start and own throughout, a workspace note not shown
+ *   exact and unchanged for the whole run, or k6 evidence not bound to this run is MISSING, and nothing
+ *   else about it is judged (it is not evidence about j12′);
  * - a contradiction of the case's claim is FAIL;
  * - an observation that is absent or not of its type is MISSING;
  * - a residual condition (config not restored, cleanup incomplete) is PARTIAL;
@@ -1345,6 +1463,8 @@ function gradeCaseRecord(record, specs) {
     missing.push('gateway-not-harness-owned');
   }
   if (!generations.every((g) => boundaryProven(g?.boundary))) missing.push('gateway-boundary-unproven');
+  if (!workspaceNoteProven(record.workspaceNote, generations)) missing.push('workspace-note-unproven');
+  else if (!noteReachedModel(record)) missing.push('workspace-note-not-in-prompt');
   if (typeof record.runId !== 'string' || !record.runId || record.scenario?.controlRunId !== record.runId) {
     missing.push('scenario-not-bound-to-run');
   }

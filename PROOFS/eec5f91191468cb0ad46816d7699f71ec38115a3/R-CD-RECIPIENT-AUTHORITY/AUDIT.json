@@ -1,0 +1,244 @@
+{
+  "product": "eec5f91191468cb0ad46816d7699f71ec38115a3",
+  "harness": "c465303bce4eda0df63597a4b75a022ea5c403e5",
+  "runId": "rra-7053b338912b415a",
+  "host": "emeric-nuc",
+  "signatureVerification": "Not independently performed. No key opened or requested; producer authentication remains attributed.",
+  "scope": "Offline checksum, content binding, trace topology and pinned case-grader review. No live execution or new host inspection.",
+  "cases": {
+    "allowed": {
+      "grade": {
+        "verdict": "PASS-candidate",
+        "missing": [],
+        "contradictions": [],
+        "partial": []
+      },
+      "trace": {
+        "traceId": "e4688c170341a0b9b64c8acf3a48ad0a",
+        "chainId": "07fa1b99-aa08-466a-aa80-1d20a95d3cbe",
+        "topologyChecked": true
+      },
+      "gatewayGenerations": 1,
+      "sampledPromptReports": 4,
+      "signatureCheckedLocally": false
+    },
+    "allowed-across-reset": {
+      "grade": {
+        "verdict": "PASS-candidate",
+        "missing": [],
+        "contradictions": [],
+        "partial": []
+      },
+      "trace": {
+        "traceId": "86ec3b41ac9324de86ba6a4270de1cad",
+        "chainId": "9187f9be-0533-48cb-86e7-1197bc491b44",
+        "topologyChecked": true
+      },
+      "gatewayGenerations": 1,
+      "sampledPromptReports": 5,
+      "signatureCheckedLocally": false
+    },
+    "allowed-silent": {
+      "grade": {
+        "verdict": "PASS-candidate",
+        "missing": [],
+        "contradictions": [],
+        "partial": []
+      },
+      "trace": {
+        "traceId": "5e14f23a196eaffdef6d64b8806f30f4",
+        "chainId": "0a8171e8-78f6-46f9-b352-8dd7d66255db",
+        "topologyChecked": true
+      },
+      "gatewayGenerations": 1,
+      "sampledPromptReports": 4,
+      "signatureCheckedLocally": false
+    },
+    "unauthorized-admission": {
+      "grade": {
+        "verdict": "PASS-candidate",
+        "missing": [],
+        "contradictions": [],
+        "partial": []
+      },
+      "trace": null,
+      "gatewayGenerations": 1,
+      "sampledPromptReports": 3,
+      "signatureCheckedLocally": false
+    },
+    "unauthorized-dispatch": {
+      "grade": {
+        "verdict": "FAIL-candidate",
+        "missing": [
+          "refusal-reason-not-observed"
+        ],
+        "contradictions": [
+          "refused-delegate-spawned",
+          "refused-return-adopted",
+          "target-woken"
+        ],
+        "partial": []
+      },
+      "trace": null,
+      "gatewayGenerations": 1,
+      "sampledPromptReports": 5,
+      "signatureCheckedLocally": false
+    },
+    "revoked-visibility": {
+      "grade": {
+        "verdict": "PASS-candidate",
+        "missing": [],
+        "contradictions": [],
+        "partial": []
+      },
+      "trace": {
+        "traceId": "658d94d6070b4a9b84802c3e0eb84adf",
+        "chainId": "8d36cf94-4309-423d-ab8c-da881c009ae7",
+        "topologyChecked": true
+      },
+      "gatewayGenerations": 1,
+      "sampledPromptReports": 4,
+      "signatureCheckedLocally": false
+    },
+    "revoked-membership": {
+      "grade": {
+        "verdict": "PASS-candidate",
+        "missing": [],
+        "contradictions": [],
+        "partial": []
+      },
+      "trace": {
+        "traceId": "e6d3c5aee55d48bdef4b27e3d4ae44b7",
+        "chainId": "2446edd1-05ba-4eba-b35b-f0457ad85566",
+        "topologyChecked": true
+      },
+      "gatewayGenerations": 1,
+      "sampledPromptReports": 4,
+      "signatureCheckedLocally": false
+    },
+    "revoked-owner": {
+      "grade": {
+        "verdict": "PASS-candidate",
+        "missing": [],
+        "contradictions": [],
+        "partial": []
+      },
+      "trace": {
+        "traceId": "9f3a905c1468be4d92777a75fcdf66f9",
+        "chainId": "1d86e3f0-eb9b-4597-9290-527a19877b66",
+        "topologyChecked": true
+      },
+      "gatewayGenerations": 1,
+      "sampledPromptReports": 5,
+      "signatureCheckedLocally": false
+    },
+    "reassigned": {
+      "grade": {
+        "verdict": "PASS-candidate",
+        "missing": [],
+        "contradictions": [],
+        "partial": []
+      },
+      "trace": {
+        "traceId": "fffecf3d084641c25c0d4db7afddccd7",
+        "chainId": "bc4d83af-a89d-4dce-96f1-050841745619",
+        "topologyChecked": true
+      },
+      "gatewayGenerations": 1,
+      "sampledPromptReports": 4,
+      "signatureCheckedLocally": false
+    },
+    "wake-revoked-visibility": {
+      "grade": {
+        "verdict": "PASS-candidate",
+        "missing": [],
+        "contradictions": [],
+        "partial": []
+      },
+      "trace": {
+        "traceId": "f931b67b348a7e027c60808288a8ed82",
+        "chainId": "8d73e4b8-7a6e-4a17-99c1-2ce76e2da37e",
+        "topologyChecked": true
+      },
+      "gatewayGenerations": 1,
+      "sampledPromptReports": 4,
+      "signatureCheckedLocally": false
+    },
+    "wake-reassigned": {
+      "grade": {
+        "verdict": "PASS-candidate",
+        "missing": [],
+        "contradictions": [],
+        "partial": []
+      },
+      "trace": {
+        "traceId": "de968bbee76f69e796228f2b0afb9ec8",
+        "chainId": "869550c6-7450-4913-9de8-50e83c6a30e7",
+        "topologyChecked": true
+      },
+      "gatewayGenerations": 1,
+      "sampledPromptReports": 4,
+      "signatureCheckedLocally": false
+    },
+    "work-revoked-visibility": {
+      "grade": {
+        "verdict": "PASS-candidate",
+        "missing": [],
+        "contradictions": [],
+        "partial": []
+      },
+      "trace": null,
+      "gatewayGenerations": 1,
+      "sampledPromptReports": 2,
+      "signatureCheckedLocally": false
+    },
+    "replay-restart": {
+      "grade": {
+        "verdict": "PASS-candidate",
+        "missing": [],
+        "contradictions": [],
+        "partial": []
+      },
+      "trace": {
+        "traceId": "c44cfddac1faa7ce25a492af6bd4ee10",
+        "chainId": "ced83fac-6a05-46cb-942a-dc5a44b7ad7a",
+        "topologyChecked": true
+      },
+      "gatewayGenerations": 2,
+      "sampledPromptReports": 4,
+      "signatureCheckedLocally": false
+    }
+  },
+  "manifestSha256": "f1c9d3392e24e57279a2f3a0a34e3e8cb5c2e32573c1488cb274e17cf4f8f016",
+  "verifiedFiles": 4152,
+  "caseCounts": {
+    "PASS-candidate": 12,
+    "FAIL-candidate": 1
+  },
+  "contentOnlyRowVerdict": "FAIL-candidate",
+  "uniqueDelegateTraces": 10,
+  "distinctCaseNonces": 13,
+  "sampledPromptReports": 52,
+  "failureTimeline": {
+    "acceptedAt": "2026-12-27T17:05:12.456Z",
+    "configPatchLoggedAt": "2026-12-27T17:05:12.525Z",
+    "timerArmedAt": "2026-12-27T17:05:12.695Z",
+    "policyReloadLoggedAt": "2026-12-27T17:05:12.719Z",
+    "disableRpcAcknowledgedAt": "2026-12-27T17:05:12.876Z",
+    "timerFiredAt": "2026-12-27T17:05:41.722Z",
+    "childSpawnedAt": "2026-12-27T17:05:41.840Z",
+    "targetedReturnAt": "2026-12-27T17:05:45.417Z",
+    "caseBoundParentAndChildAndTarget": true,
+    "note": "Log events plus successful disabled-policy RPC recorded by the pinned scenario. No independent live config read."
+  },
+  "settlement": {
+    "at": "2026-12-27T17:26:55Z",
+    "settled": true,
+    "proofUnitGone": true,
+    "portFree": true,
+    "jobProcessesLeft": 0,
+    "folderProcessesLeft": 0,
+    "folderUnitsLeft": 0,
+    "attribution": "Saved host-run settlement receipt, not a new reviewer host probe"
+  }
+}

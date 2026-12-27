@@ -1,0 +1,17 @@
+{
+  "verdict": "PASS",
+  "product": "eec5f91191468cb0ad46816d7699f71ec38115a3",
+  "harness": "c465303bce4eda0df63597a4b75a022ea5c403e5",
+  "runId": "20261227T165626Z-r-cd-4-5158969a",
+  "manifestFilesVerified": 41,
+  "frozenHarnessFilesVerified": 2,
+  "traceId": "5bf3adb7d243ca39846efbfa2f095d04",
+  "chainId": "02138dd2-cbee-4b64-a3eb-f2971d72f6e9",
+  "traceSpanCount": 5,
+  "noteSha256": "4f6465c4569ea69410ca6e43795697e0577069d2c7fb904473695df004d2db4d",
+  "reportsVerified": 4,
+  "fileChars": 1302,
+  "priorPartialPreserved": true,
+  "signatureVerification": "readiness authentication remains producer-attributed; no token used",
+  "cleanup": "CD4 stop producer-reported; overall service settlement pending separately"
+}

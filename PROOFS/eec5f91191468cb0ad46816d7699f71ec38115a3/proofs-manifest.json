@@ -11,7 +11,7 @@
     "integration_parent": "65efc50fd0218b5b402ce5aa649b986b7f6e1abe",
     "note": "pure continuation line, no seat-only changes"
   },
-  "packet_kind": "reviewed rows at the exact pure SHA: 4 live, of 37; the other 33 are missing; not terminal",
+  "packet_kind": "reviewed rows at the exact pure SHA: 5 live, of 37; the other 32 are missing; not terminal",
   "execution_status": "REVIEWED_LIVE_ROWS_NOT_TERMINAL",
   "acceptance_complete": false,
   "terminal": false,
@@ -23,12 +23,21 @@
     "R-CD-1",
     "R-CD-2",
     "R-CD-4",
+    "R-CD-RECIPIENT-AUTHORITY",
     "R-CW-1"
   ],
   "exact_product_fleet_runtime": false,
   "harness": {
     "commit": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
-    "on_docs_main": true
+    "on_docs_main": true,
+    "later_runs": {
+      "commit": "c465303bce4eda0df63597a4b75a022ea5c403e5",
+      "on_docs_main": true,
+      "rows": [
+        "R-CD-4",
+        "R-CD-RECIPIENT-AUTHORITY"
+      ]
+    }
   },
   "models": [
     "github-copilot/claude-sonnet-5"
@@ -82,6 +91,7 @@
       "R-CD-1",
       "R-CD-2",
       "R-CD-4",
+      "R-CD-RECIPIENT-AUTHORITY",
       "R-CW-1"
     ],
     "not-run-at-this-sha": [
@@ -92,7 +102,6 @@
       "R-CD-MODEL-DEFAULT",
       "R-CD-MODEL-TOKEN",
       "R-CD-MODEL-TOOL",
-      "R-CD-RECIPIENT-AUTHORITY",
       "R-CD-RETURN-COVENANT-AUTHORITY",
       "R-CD-RETURN-OVERLAP",
       "R-CD-SILENT",
@@ -139,12 +148,12 @@
   ],
   "rollup": {
     "total_rows": 37,
-    "pass": 3,
-    "partial": 1,
+    "pass": 4,
+    "partial": 0,
     "thin": 0,
-    "fail": 0,
+    "fail": 1,
     "honest_limit": 0,
-    "missing": 33
+    "missing": 32
   },
   "review": {
     "reviewer": "Cael",
@@ -157,7 +166,7 @@
   "corpus": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/",
   "generated": "2026-12-27",
   "promotion": "none",
-  "build_string": "eec5f911: 3 pass, 1 partial, 33 missing",
+  "build_string": "eec5f911: 4 pass, 1 fail, 32 missing",
   "notes": "PROOFS/INDEX.json does not point here. Earlier corpora keep their own SHA; no verdict is carried.",
   "rows": [
     {
@@ -244,31 +253,39 @@
       "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-4/",
       "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-4/EVIDENCE.md",
       "owner": "isolated proof Gateway on emeric-nuc",
-      "state": "partial",
-      "candidate_verdict": "PARTIAL-candidate",
-      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (REVIEW.md, AUDIT.json)",
+      "state": "pass",
+      "candidate_verdict": "PASS-candidate",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (R-CD-4/REVIEW-note-run.md)",
       "review_status": "reviewed",
       "fired": true,
       "exact_target_execution": true,
-      "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4",
-      "run_id": "20261227T160234Z-r-cd-4-89894258",
-      "reviewed_run": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-4/proofeec5f911/20261227T160234Z-r-cd-4-89894258",
+      "harness_sha": "c465303bce4eda0df63597a4b75a022ea5c403e5",
+      "run_id": "20261227T165626Z-r-cd-4-5158969a",
+      "reviewed_run": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-4/proofeec5f911/20261227T165626Z-r-cd-4-5158969a",
       "traces": [
-        "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-4/proofeec5f911/20261227T160234Z-r-cd-4-89894258/tempo-trace-842310e4ac0c.json"
+        "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-4/proofeec5f911/20261227T165626Z-r-cd-4-5158969a/tempo-trace-5bf3adb7d243.json"
       ],
-      "pending_receipts": [
-        "the target session's acknowledgment"
-      ],
+      "pending_receipts": [],
       "attempts": [
         {
           "run": "20261227T160234Z-r-cd-4-89894258",
           "batch": "headeec5f911-b",
           "exit": 99,
           "verdict": "PARTIAL-candidate",
-          "selected": true
+          "selected": false,
+          "harness_sha": "a2cdc5a2301ca110c50cb293941fe693b10021f4"
+        },
+        {
+          "run": "20261227T165626Z-r-cd-4-5158969a",
+          "batch": "noteeec5f911",
+          "exit": 0,
+          "verdict": "PASS-candidate",
+          "selected": true,
+          "harness_sha": "c465303bce4eda0df63597a4b75a022ea5c403e5",
+          "workspace_note": "4f6465c4569ea69410ca6e43795697e0577069d2c7fb904473695df004d2db4d"
         }
       ],
-      "summary": "The child finished and the Gateway logged a targeted delivery, but the target session never gave the required acknowledgment. The row could not show the return being used, and it does not show a routing fault."
+      "summary": "On its second attempt the primed target session used the return and gave the required acknowledgment; the dispatching session gave none. The disclosed test note was in the workspace. The first attempt, without the note, stays partial: its return was delivered, but the model never acknowledged it."
     },
     {
       "row": "R-CD-CHAINED-DEPTH-2",
@@ -378,16 +395,40 @@
       "manifest": "tools/k6-proofs/manifests/r-cd-recipient-authority.json",
       "dir": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RECIPIENT-AUTHORITY/",
       "evidence_doc": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RECIPIENT-AUTHORITY/EVIDENCE.md",
-      "owner": "unallocated",
-      "state": "missing",
-      "candidate_verdict": null,
-      "review_status": "not-run-at-this-sha",
-      "fired": false,
-      "exact_target_execution": false,
-      "pending_receipts": [
-        "a run at this SHA"
+      "owner": "isolated proof Gateway on emeric-nuc",
+      "state": "fail",
+      "candidate_verdict": "FAIL-candidate",
+      "review_status": "reviewed",
+      "fired": true,
+      "exact_target_execution": true,
+      "pending_receipts": [],
+      "summary": "Twelve of the 13 cases are supported as pass candidates. `unauthorized-dispatch` failed: cross-session targeting was switched off after a delayed delegate's timer was set, and the delegate still ran, returned to the other session and woke it. A fault of the product, karmaterminal/openclaw#1724.",
+      "verdict_authority": "Cael, independent receipt review, 27 December 2026 (R-CD-RECIPIENT-AUTHORITY/REVIEW.md)",
+      "harness_sha": "c465303bce4eda0df63597a4b75a022ea5c403e5",
+      "run_id": "rra-7053b338912b415a",
+      "reviewed_run": "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RECIPIENT-AUTHORITY/proofeec5f911/authority-row-20261227T165810Z",
+      "traces": [
+        "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RECIPIENT-AUTHORITY/proofeec5f911/authority-row-20261227T165810Z/allowed/tempo-trace-e4688c170341.json",
+        "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RECIPIENT-AUTHORITY/proofeec5f911/authority-row-20261227T165810Z/allowed-across-reset/tempo-trace-86ec3b41ac93.json",
+        "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RECIPIENT-AUTHORITY/proofeec5f911/authority-row-20261227T165810Z/allowed-silent/tempo-trace-5e14f23a196e.json",
+        "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RECIPIENT-AUTHORITY/proofeec5f911/authority-row-20261227T165810Z/reassigned/tempo-trace-fffecf3d0846.json",
+        "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RECIPIENT-AUTHORITY/proofeec5f911/authority-row-20261227T165810Z/replay-restart/tempo-trace-c44cfddac1fa.json",
+        "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RECIPIENT-AUTHORITY/proofeec5f911/authority-row-20261227T165810Z/revoked-membership/tempo-trace-e6d3c5aee55d.json",
+        "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RECIPIENT-AUTHORITY/proofeec5f911/authority-row-20261227T165810Z/revoked-owner/tempo-trace-9f3a905c1468.json",
+        "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RECIPIENT-AUTHORITY/proofeec5f911/authority-row-20261227T165810Z/revoked-visibility/tempo-trace-658d94d6070b.json",
+        "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RECIPIENT-AUTHORITY/proofeec5f911/authority-row-20261227T165810Z/wake-reassigned/tempo-trace-de968bbee76f.json",
+        "PROOFS/eec5f91191468cb0ad46816d7699f71ec38115a3/R-CD-RECIPIENT-AUTHORITY/proofeec5f911/authority-row-20261227T165810Z/wake-revoked-visibility/tempo-trace-f931b67b348a.json"
       ],
-      "summary": "Not run at eec5f911. No earlier verdict is carried."
+      "attempts": [
+        {
+          "run": "rra-7053b338912b415a",
+          "batch": "note-eec5f911",
+          "exit": 1,
+          "verdict": "FAIL-candidate",
+          "selected": true,
+          "harness_sha": "c465303bce4eda0df63597a4b75a022ea5c403e5"
+        }
+      ]
     },
     {
       "row": "R-CD-RETURN-COVENANT-AUTHORITY",

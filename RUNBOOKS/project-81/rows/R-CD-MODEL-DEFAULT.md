@@ -56,4 +56,4 @@ A k6 `PASS-candidate` is review input, not a canonical proof fold. Fold only aft
 
 ## Nuance / caveat
 
-Current scenario covers the typed-tool no-model path. Manifest notes say bracket/default inheritance may still need an explicit fold decision before treating it as the entire historical row.
+Current scenario covers the typed-tool no-model path. The bracket path has its own leg, `R-CD-MODEL-DEFAULT-BRACKET` (`tools/k6-proofs/manifests/r-cd-model-default-bracket.json`), which is not an extra required row. Fold this row to PASS only when both receipts are reviewed for the same product commit.

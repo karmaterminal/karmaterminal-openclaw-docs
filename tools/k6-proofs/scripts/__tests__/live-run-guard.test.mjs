@@ -169,6 +169,7 @@ test('R-CW-6 stays process-local and fixture-gated while static variants cannot 
   const liveRows = liveSuite.stdout.trim().split(',');
   assert.equal(liveRows.length, 35);
   assert.equal(liveRows[0], 'PREFLIGHT');
+  assert.ok(!liveRows.includes('R-CD-MODEL-DEFAULT-BRACKET'), 'a leg of another row is fired only by name');
   assert.doesNotMatch(liveSuite.stdout, /R-CW-5(?:,|$)/);
   assert.doesNotMatch(liveSuite.stdout, /R-CW-6(?:,|$)/);
   assert.doesNotMatch(liveSuite.stdout, /R-CW-[56]A/);
@@ -177,6 +178,7 @@ test('R-CW-6 stays process-local and fixture-gated while static variants cannot 
   assert.equal(allRows.status, 0, allRows.stderr || allRows.stdout);
   assert.match(allRows.stdout, /R-CW-5A/);
   assert.match(allRows.stdout, /R-CW-6A/);
+  assert.doesNotMatch(allRows.stdout, /R-CD-MODEL-DEFAULT-BRACKET/);
 
   const resumedRows = spawnSync(
     process.execPath,

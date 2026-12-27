@@ -1558,6 +1558,12 @@ true at `2273ef64d5`.
 | R-REGRESSION-TRAP-TESTS | `r-regression-trap-tests` | offline/read-only | PASS-candidate; static committed-packet validator, no fresh gateway behavior |
 | R-TRACE-REDACTION-1121 | `r-trace-redaction-1121` | offline/read-only | PASS-candidate; static committed-packet validator, no fresh gateway behavior |
 
+`R-CD-MODEL-DEFAULT-BRACKET` is not in this table or in any row list: it is the bracket leg of
+R-CD-MODEL-DEFAULT (`supplementalTo` in its manifest), whose own scenario runs only the typed form.
+Fire it by naming it: `run-proofs.sh --live R-CD-MODEL-DEFAULT-BRACKET <sha>`. It runs
+`r-cd-model-token` with no `model=` modifier and compares the delegate's served model with hop 1's.
+Fold R-CD-MODEL-DEFAULT to PASS only when both receipts are reviewed for the same product commit.
+
 `preflight` remains the read-only readiness row; the runner also performs seat-readiness before live runs. Neither readiness surface promotes a cap row.
 
 `R-CW-5` and `R-CW-6` are also excluded from `--live-suite`: they are process-local, fixture-gated cap rows rather than unattended WebSocket rows. `R-CW-5A` and `R-CW-6A` are their static source/harness boundary checks; they emit only `construct-only`, never runtime R-CW-5/6 PASS evidence.

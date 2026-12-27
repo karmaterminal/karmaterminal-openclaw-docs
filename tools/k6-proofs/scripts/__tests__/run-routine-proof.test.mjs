@@ -82,7 +82,7 @@ test('all existing catalog declarations retain their execution-class admission',
       excluded++;
     }
   }
-  assert.equal(admitted, 22);
+  assert.equal(admitted, 24);
   assert.equal(excluded, 22);
   t.diagnostic(`${admitted} admitted declarations; ${excluded} intended exclusions`);
 });

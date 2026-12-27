@@ -22,6 +22,11 @@
     "schema": { "const": "openclaw.k6.proof-row-manifest.v1" },
     "rowId": { "type": "string", "minLength": 1 },
     "issue": { "type": "integer", "minimum": 1 },
+    "supplementalTo": {
+      "type": "string",
+      "minLength": 1,
+      "description": "This manifest is a leg of the named row, not a row of its own: it is in no required row list, and list-runnable-rows.mjs leaves it out of every list. Fire it by naming its rowId."
+    },
     "candidateSha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
     "seat": { "type": "string", "minLength": 1 },
     "sessionKey": { "type": "string", "minLength": 1 },

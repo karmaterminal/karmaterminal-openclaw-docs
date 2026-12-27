@@ -18,6 +18,8 @@ for (const file of readdirSync(manifestsDir).filter((name) => name.endsWith('.js
   const status = manifest.scenario?.status ?? 'missing';
   const classification = manifest.liveRunSafety?.classification ?? 'unknown';
   if (status !== 'runnable') continue;
+  // A leg of another row is fired only by naming it.
+  if (manifest.supplementalTo) continue;
   if (args.has('--live-suite') && classification !== 'k6-runnable') continue;
   rows.push({ rowId: manifest.rowId, file, status, classification, scenario: manifest.scenario?.name ?? manifest.scenario?.file ?? '' });
 }

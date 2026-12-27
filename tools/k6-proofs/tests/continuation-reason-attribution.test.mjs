@@ -327,9 +327,10 @@ test('R-CD-SILENT: a typed silent delegate is attributed by the task it dispatch
   assert.equal(JSON.stringify(publicEvidence).includes(reason), false);
 });
 
-test('R-CD-MODEL-TOKEN: a bracket delegate from a raw-final-text child is attributed by its parsed task', async () => {
-  const row = 'R-CD-MODEL-TOKEN';
-  const manifest = 'r-cd-model-token.json';
+for (const [row, manifest] of [
+  ['R-CD-MODEL-TOKEN', 'r-cd-model-token.json'],
+  ['R-CD-MODEL-DEFAULT-BRACKET', 'r-cd-model-default-bracket.json'],
+]) test(`${row}: a bracket delegate from a raw-final-text child is attributed by its parsed task`, async () => {
   const { privateEvidence, dispatch } = await fireScenario({ row, scenario: 'r-cd-model-token.js', manifest });
   const reason = bracketReason(dispatch);
   assert.match(reason, /^MTOKD:/u);

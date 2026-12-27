@@ -55,6 +55,8 @@ export const ROW_METHODS = Object.freeze({
   'R-CD-4': Object.freeze([...BASE, ...OBSERVER_METHODS]),
   'R-CD-CHAINED-DEPTH-2': Object.freeze([...BASE, ...OBSERVER_METHODS]),
   'R-CD-MODEL-DEFAULT': Object.freeze([...BASE, ...OBSERVER_METHODS, 'sessions.describe']),
+  // The bracket leg of R-CD-MODEL-DEFAULT (scenario r-cd-model-token.js).
+  'R-CD-MODEL-DEFAULT-BRACKET': Object.freeze([...BASE, ...OBSERVER_METHODS, 'sessions.describe']),
   'R-CD-MODEL-TOOL': Object.freeze([...BASE, ...OBSERVER_METHODS, 'sessions.describe']),
   'R-CD-MODEL-TOKEN': Object.freeze([...BASE, ...OBSERVER_METHODS, 'sessions.describe']),
   'R-CD-MODEL-CHAINED-ALT': Object.freeze([...BASE, ...OBSERVER_METHODS, 'sessions.describe']),

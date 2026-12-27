@@ -96,7 +96,7 @@
     {
       "name": "dispatch-binding",
       "required": true,
-      "description": "The continue_delegate toolCall from the parent's model turn (unwrapped through Tool Search) whose task carries the case marker and targetSessionKey, paired by toolCallId with its toolResult: status scheduled (the binding is captured by then), or for unauthorized-admission the product's policy error. Records reason_hash, reason_length and delegate_mode. For work-revoked-visibility, the continue_work toolCall whose reason carries the case marker, paired with its scheduled toolResult (written before the election's capture), the electing run recorded and every other continue_work or continue_delegate call counted."
+      "description": "For the two unauthorized cases, the answer of the harness's own tools.invoke call of continue_delegate for the parent (docs#671). For the others, the continue_delegate toolCall from the parent's model turn (unwrapped through Tool Search) whose task carries the case marker and targetSessionKey, paired by toolCallId with its toolResult: status scheduled (the binding is captured by then), or for unauthorized-admission the product's policy error. Records reason_hash, reason_length and delegate_mode. For work-revoked-visibility, the continue_work toolCall whose reason carries the case marker, paired with its scheduled toolResult (written before the election's capture), the electing run recorded and every other continue_work or continue_delegate call counted."
     },
     {
       "name": "authority-epochs",

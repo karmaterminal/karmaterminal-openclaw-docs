@@ -567,19 +567,21 @@ function completeRecord(caseId) {
     };
   }
   if (caseId === 'unauthorized-admission') {
-    record.dispatch = { accepted: false, status: 'error', capturedAtMs: null, reasonHash: 'abcdef0123456789', reasonLength: 120, delegateMode: spec.mode, resultMode: null, resultDelaySeconds: null, otherDelegateCalls: 0 };
-    record.transition.requestedAtMs = 500;
+    record.dispatch = { via: 'tools.invoke', accepted: false, status: 'error', capturedAtMs: null, reasonHash: 'abcdef0123456789', reasonLength: 120, delegateMode: spec.mode, resultMode: null, resultDelaySeconds: null, otherDelegateCalls: 0 };
+    Object.assign(record.transition, { sentAtMs: 490, requestedAtMs: 500, readback: 'disabled', readbackAtMs: 510 });
     record.child = { spawned: false, bound: false, done: false };
     record.reason = { kind: 'admission-policy', observedAtMs: 1000, generation: 0 };
-    record.config = { restored: true };
+    record.config = { restored: true, restoreSentAtMs: 1100 };
     record.park = { deliveredToTargetAtMs: null };
     record.epochs = { captured: null, afterTransition: null, final: null };
   }
   if (caseId === 'unauthorized-dispatch') {
-    record.transition.requestedAtMs = 2000;
+    Object.assign(record.dispatch, { via: 'tools.invoke', targetMatches: true });
+    Object.assign(record.transition, { sentAtMs: 1990, requestedAtMs: 2000, settledAtMs: 2000, readback: 'disabled', readbackAtMs: 2010 });
+    record.timer = { armedCount: 1, armedAtMs: 1500, dueAtMs: 30990, firedCount: 1, firedAtMs: 30995 };
     record.child = { spawned: false, bound: false, done: false };
     record.reason = { kind: 'dispatch-policy', observedAtMs: 31000, generation: 0 };
-    record.config = { restored: true };
+    record.config = { restored: true, restoreSentAtMs: 46000 };
     record.park = { deliveredToTargetAtMs: null };
   }
   if (spec.restart) {

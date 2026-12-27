@@ -214,7 +214,7 @@ One commit is pinned at a time, in `RRA_PINNED`. Every other is refused, and no 
 | Pinned | Commit | How the row ended there | What changed at the move |
 |---|---|---|---|
 | now | `7e26536b31aeedc94c8785572dd808e7bc3cdf35` | MISSING: not run | [the move to `7e26536b`](#the-move-to-7e26536b) |
-| for some hours of 27 December 2026 | `eec5f91191468cb0ad46816d7699f71ec38115a3` | FAIL-candidate: 12 cases pass, one fails, [the run](#the-run-of-27-december-at-eec5f911) | [the move to `eec5f911`](#the-move-to-eec5f911) |
+| for some hours of 27 December 2026 | `eec5f91191468cb0ad46816d7699f71ec38115a3` | FAIL: 12 cases pass, one fails, [the run](#the-run-of-27-december-at-eec5f911) | [the move to `eec5f911`](#the-move-to-eec5f911) |
 | for some hours of 27 December 2026 | `65efc50fd0218b5b402ce5aa649b986b7f6e1abe` | MISSING: 7 cases pass, 6 not tested, [the run](#the-run-of-27-december-at-65efc50f) | [the move to `65efc50f`](#the-move-to-65efc50f) |
 | before that | `a22bd9c05c4a7a9c86e72a132cb7939e399104cb` | all 13 cases passed once | the history below |
 
@@ -248,16 +248,18 @@ comments no longer repeat it. No case, wording, grading rule or refusal changed.
 ## The run of 27 December at `eec5f911`
 
 One run, `rra-7053b338912b415a`, at `eec5f91191468cb0ad46816d7699f71ec38115a3` on `github-copilot/claude-sonnet-5`, with
-[the workspace note](#the-workspace-note). It is that commit's and isn't carried on. **The row is FAIL-candidate.**
+[the workspace note](#the-workspace-note). It is that commit's and isn't carried on.
+**The row is FAIL,** judged by Cael from the receipts. He supports 12 cases as PASS-candidate and calls the
+other an exercised failure, not a missing log line. He didn't recompute the signatures.
 
 | Cases | Result |
 |---|---|
 | `unauthorized-dispatch` | FAIL-candidate: the delegate ran, its return reached the target and woke it (`refused-delegate-spawned`, `refused-return-adopted`, `target-woken`) |
 | the other 12 | PASS-candidate, each with its trace where it owes one |
 
-The delegate was accepted with a delay of 30 s. Its timer was set at 17:05:12.695Z, the Gateway applied the changed setting at
-17:05:12.719Z, and the delegate started at 17:05:41.840Z. So the change came 24 ms after the timer had taken its copy
-of the old setting. This is a fault of the product, not of the harness, and the code was the same at both pins before it. The case passed at
+The delegate was accepted at 17:05:12.456Z with a delay of 30 s. Its timer was set at 17:05:12.695Z, the Gateway applied the changed setting at
+17:05:12.719Z, the timer fired at 17:05:41.722Z, and the delegate started at 17:05:41.840Z. So the change came 24 ms
+after the timer had taken its copy of the old setting, and 29 s before it fired. This is a fault of the product, not of the harness, and the code was the same at both pins before it. The case passed at
 `a22bd9c05c`; whether the setting changed before the timer was set there was not checked.
 
 Every session's captured reports showed the whole `AGENTS.md`, and the note did not change during the run.

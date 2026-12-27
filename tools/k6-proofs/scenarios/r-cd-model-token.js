@@ -215,16 +215,15 @@ export default function () {
     }
     // Hop 1's model is the one that wrote the bracket, and its only one: a turn split by a
     // tool call can write the sentinel on one model and the bracket on another. Rows come from
-    // the last read plus the live rows it lacks, since hop 1 may be deleted once it ends.
+    // the last read plus every live row, since hop 1 may be deleted once it ends. A row seen
+    // twice names the same model twice; equal text alone never makes two rows one.
     let hop1History = [];
     const hop1LiveRows = [];
     function noteHop1Served({ history = null, live = null }) {
       if (!INHERITS) return;
       if (history?.length) hop1History = history;
       if (live) hop1LiveRows.push(live);
-      const known = new Set(hop1History.map(assistantText).filter(Boolean));
-      const rows = [...hop1History, ...hop1LiveRows.filter((m) => !known.has(assistantText(m)))];
-      const receipt = servedReceiptFromHistory(rows, {
+      const receipt = servedReceiptFromHistory([...hop1History, ...hop1LiveRows], {
         anchor: hop1Token,
         carries: (m) => bracketsIn(m).some((bracket) => bracket.includes(delegateToken)),
       });

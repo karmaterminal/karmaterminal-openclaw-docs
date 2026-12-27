@@ -35,6 +35,7 @@ const HAPPY = {
   hop1Model: HOP1_MODEL,
   splitModel: null,         // hop 1 writes the sentinel and calls a tool on this model, then the bracket on hop1Model
   lateBracket: false,       // the bracket message arrives only as a live row, after the last history read
+  repeatModel: undefined,   // the bracket message arrives again as a live row, with the same text, served by this model
   delegateModel: HOP1_MODEL,
   selectedModel: HOP1_MODEL,
   activeModel: null,
@@ -97,6 +98,10 @@ function gatewayFor(world) {
           const last = say(`${world.splitModel ? '' : `MODEL-DEFAULT-BRACKET-HOP1 ${nonce}`}${bracket}`, 'run-h', world.hop1Model);
           if (world.lateBracket) return [...ok({ messages: rows, hasMore: false }), event(HOP1, last, 'run-h')];
           rows.push(last);
+          if (world.repeatModel !== undefined) {
+            const { provider, model, ...bare } = last;
+            return [...ok({ messages: rows, hasMore: false }), event(HOP1, { ...bare, ...servedBy(world.repeatModel) }, 'run-h')];
+          }
           return ok({ messages: rows, hasMore: false });
         }
         if (frame.params?.sessionKey === DELEGATE) {
@@ -207,6 +212,18 @@ test('a split hop-1 turn is judged by the model that wrote the bracket', async (
       assert.equal(evidence.hop1_served_model_byte, null, where);
       assert.equal(verdict, 'PARTIAL-candidate', where);
     }
+  }
+});
+
+test('the same bracket text seen twice counts as one model only if both rows name it', async () => {
+  for (const [repeatModel, expected, conflict] of [
+    [HOP1_MODEL, 'PASS-candidate', false],
+    [OTHER_MODEL, 'PARTIAL-candidate', true],
+    [null, 'PARTIAL-candidate', false],
+  ]) {
+    const { evidence, verdict } = await fire({ splitModel: HOP1_MODEL, repeatModel });
+    assert.equal(verdict, expected, `repeat on ${repeatModel}: ${evidence.model_classification_reason}`);
+    assert.equal(evidence.hop1_served_receipt.conflict, conflict);
   }
 });
 

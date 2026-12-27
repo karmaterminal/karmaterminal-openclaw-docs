@@ -1,0 +1,22 @@
+# Method
+
+1. The product was built from `695f9e87608c6fac7f829f2fa86c1850590940b9` and started as an isolated Gateway with its
+   own state and sessions.
+2. Each row ran through the k6 proof harness, one run at a time. The harness wrote the result, the evidence, the
+   Gateway journal excerpt and the trace.
+3. A row counts only if its exit code, its recorded verdict and its evidence agree. A summary line alone never counts
+   (docs#654).
+4. A failed row ran again only after its cause was known and the harness or the test workspace was fixed. Both runs
+   are kept.
+5. Cael checked all 982 source files against their checksums and judged every row from its receipts, without running
+   anything.
+
+Harness commits: `9902888932a86543a103e86c0e2a9e268687d501` for the first runs (docs#651) and
+`349ba0bd3984cf0153ff2246e93ef4bdfc6d5a3c` for the second runs (docs#653). Neither was on docs `main` at the time.
+
+## Checking this directory
+
+`node tools/k6-proofs/scripts/validate-corpus.mjs --sha 695f9e87608c6fac7f829f2fa86c1850590940b9` checks the manifest
+and every row's files. `R-CD-2` is signed with the proof Gateway's token. Without that token the validator reports
+`invalid-integrity` for this row and then a rollup one short: 19 of 21 checks pass. With the token, on 27 December
+2026, all 21 passed. The token is not published.

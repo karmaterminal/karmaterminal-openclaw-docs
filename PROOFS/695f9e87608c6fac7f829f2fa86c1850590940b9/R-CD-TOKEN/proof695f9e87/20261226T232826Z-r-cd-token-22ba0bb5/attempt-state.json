@@ -1,0 +1,16 @@
+{
+  "schema": "openclaw.k6.r-cd-token.attempt-state.v1",
+  "row": "R-CD-TOKEN",
+  "attemptIdHash": "3cf62e66fdb8800c",
+  "rowNonceHash": "8b273f31a7e194e2",
+  "candidateSha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+  "runtimeBuildSha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+  "startedAt": "2026-12-26T23:28:26Z",
+  "phase": "terminal-result-written",
+  "proofTerminal": true,
+  "consumptionState": "non-pass-terminal",
+  "automaticRetryAllowed": false,
+  "endedAt": "2026-12-26T23:31:29Z",
+  "verdict": "PARTIAL-candidate",
+  "effectiveExitCode": 99
+}

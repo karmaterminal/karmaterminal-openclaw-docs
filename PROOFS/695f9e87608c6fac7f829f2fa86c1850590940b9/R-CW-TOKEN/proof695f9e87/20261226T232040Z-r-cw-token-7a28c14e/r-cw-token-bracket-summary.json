@@ -1,0 +1,18 @@
+{
+  "row": "R-CW-TOKEN",
+  "sha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+  "seat": "proof695f9e87",
+  "timestamp": "2026-12-26T23:21:08.902Z",
+  "verdict": "PASS-candidate",
+  "metrics": {
+    "duration_ms": {
+      "med": 26141,
+      "max": 26141,
+      "p(90)": 26141,
+      "p(95)": 26141,
+      "avg": 26141,
+      "min": 26141
+    },
+    "failures": 0
+  }
+}

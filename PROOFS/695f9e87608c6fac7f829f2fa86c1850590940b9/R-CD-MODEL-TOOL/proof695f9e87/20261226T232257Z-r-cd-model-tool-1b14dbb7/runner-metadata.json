@@ -1,0 +1,29 @@
+{
+  "row": "R-CD-MODEL-TOOL",
+  "scenario": "r-cd-model-tool.js",
+  "candidateSha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+  "runtimeBuildSha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+  "seat": "proof695f9e87",
+  "sessionConfigured": true,
+  "startedAt": "2026-12-26T23:22:57Z",
+  "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+  "repository": "karmaterminal/karmaterminal-openclaw-docs",
+  "matrixId": "20261226T232254Z-9902888932a8-1b14dbb7",
+  "runId": "20261226T232257Z-r-cd-model-tool-1b14dbb7",
+  "manifestPath": "tools/k6-proofs/manifests/r-cd-model-tool.json",
+  "manifestSha256": "4e3e1b44dbb859d51b874c417adb9cee71771bc1b12935f55b48e7c92bc2e4e8",
+  "scenarioPath": "tools/k6-proofs/scenarios/r-cd-model-tool.js",
+  "scenarioSha256": "79b09e433a64d4e53682be1c96b5cf702bf9d868db9e23c995c6ec308917e223",
+  "readiness": {
+    "receipt": "seat-readiness.json",
+    "sha256": "e8822cdacf21aee4622ec6a3f4e0255be07c21b0ed398f7a229dcd48115653a0",
+    "gatewayUrlFingerprint": "455878db3a4b113cc18538cf6d2ad11d6e8c883a518ec24e604caa50cf097cda",
+    "unit": "openclaw-proof-copilot-695f9e87",
+    "selectedRows": [
+      "R-CD-MODEL-TOOL"
+    ],
+    "requiredMaxSpawnDepth": 2,
+    "expectedMaxSpawnDepth": 5
+  },
+  "executionMode": "live"
+}

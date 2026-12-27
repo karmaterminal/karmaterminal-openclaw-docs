@@ -1,0 +1,19 @@
+{
+  "schema": "openclaw.k6.r-cd-token-authoritative-receipt.v1",
+  "row": "R-CD-TOKEN",
+  "authoritativeSource": "r-cd-token-row-scoped-resolver",
+  "candidateOnly": true,
+  "foldRequiresReview": true,
+  "binding": {
+    "candidateSha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+    "runtimeBuildSha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+    "localEvidenceFingerprint": "ea6201a1402374c450d41ee4d873238a40c8ef3f12e6472653ece85ccbd6e715",
+    "topologyFingerprint": "244f3c719812055b8cf2f285c258b44b51c664d25fad45087a7e4aa4efd2ff19"
+  },
+  "verdict": "PARTIAL-candidate",
+  "failureCategory": "incomplete-or-nonunique-lifecycle",
+  "integrity": {
+    "algorithm": "hmac-sha256-gateway-token-v1",
+    "signature": "7b26b6087f7cd60abd22720b72f3f9bff88993c283ff99292edf351645f10305"
+  }
+}

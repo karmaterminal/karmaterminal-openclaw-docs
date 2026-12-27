@@ -1,0 +1,18 @@
+{
+  "row": "R-CW-DELEGATE-SELF-CONTINUATION",
+  "sha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+  "seat": "proof695f9e87",
+  "timestamp": "2026-12-26T23:20:28.007Z",
+  "verdict": "PASS-candidate",
+  "metrics": {
+    "duration_ms": {
+      "avg": 24594,
+      "min": 24594,
+      "med": 24594,
+      "max": 24594,
+      "p(90)": 24594,
+      "p(95)": 24594
+    },
+    "failures": 0
+  }
+}

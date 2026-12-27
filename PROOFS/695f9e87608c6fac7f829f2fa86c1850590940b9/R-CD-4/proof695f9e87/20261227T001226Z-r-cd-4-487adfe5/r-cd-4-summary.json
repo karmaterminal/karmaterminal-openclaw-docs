@@ -1,0 +1,18 @@
+{
+  "row": "R-CD-4",
+  "sha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+  "seat": "proof695f9e87",
+  "timestamp": "2026-12-27T00:14:03.624Z",
+  "verdict": "PASS-candidate",
+  "metrics": {
+    "duration_ms": {
+      "p(95)": 94227,
+      "avg": 94227,
+      "min": 94227,
+      "med": 94227,
+      "max": 94227,
+      "p(90)": 94227
+    },
+    "failures": 0
+  }
+}

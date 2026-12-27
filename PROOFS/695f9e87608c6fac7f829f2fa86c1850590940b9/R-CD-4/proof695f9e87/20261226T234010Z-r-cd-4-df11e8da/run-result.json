@@ -1,0 +1,37 @@
+{
+  "k6ExitCode": 0,
+  "postprocessExitCode": 1,
+  "effectiveExitCode": 1,
+  "endedAt": "2026-12-26T23:42:42Z",
+  "verdict": "PASS-candidate",
+  "verdictSource": "summary-file",
+  "summaryFileVerdict": "PASS-candidate",
+  "vuLogVerdict": null,
+  "summaryFiles": [
+    "r-cd-4-summary.json"
+  ],
+  "evidence": null,
+  "candidateOnly": true,
+  "foldRequiresReview": true,
+  "authoritativeReceipt": null,
+  "observability": {
+    "traceStatus": "missing",
+    "traceId": null,
+    "tempoTraceJson": null,
+    "correlationReceipt": null,
+    "lifecycleReceipt": null,
+    "serviceLogStatus": "captured",
+    "serviceLog": "gateway-journal.log",
+    "serviceLogCapture": "gateway-journal-capture.json",
+    "serviceLogRedaction": "gateway-journal-redaction.json"
+  },
+  "review": {
+    "status": "review-pending",
+    "pendingReceipts": [
+      "continuation-trace-correlation",
+      "public-safe-evidence",
+      "tempo-trace-json"
+    ],
+    "rowReview": null
+  }
+}

@@ -1,0 +1,380 @@
+{
+  "reviewedAt": "2026-12-27T00:32:28.517315+00:00",
+  "candidateSha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+  "manifestSha256": "e0a038bf9ef9287ce66edb73afd5ef30ccb48fe5f4e25d884c55a6ebb9a97a5f",
+  "verifiedFiles": 982,
+  "rows": [
+    {
+      "row": "R-CD-1",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-CD-1/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CD-1/proof695f9e87/20261226T231340Z-r-cd-1-657e73c8/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T231340Z-r-cd-1-657e73c8",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    },
+    {
+      "row": "R-CD-2",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-CD-2/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CD-2/proof695f9e87/20261226T231418Z-r-cd-2-469e4083/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T231418Z-r-cd-2-469e4083",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true
+      }
+    },
+    {
+      "row": "R-CD-3",
+      "selectedBatch": "head695f9e87-e",
+      "relativeResult": "head695f9e87-e/R-CD-3/proof/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CD-3/proof695f9e87/20261227T001424Z-r-cd-3-54a735b6/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "349ba0bd3984cf0153ff2246e93ef4bdfc6d5a3c",
+      "runId": "20261227T001424Z-r-cd-3-54a735b6",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    },
+    {
+      "row": "R-CD-4",
+      "selectedBatch": "head695f9e87-d",
+      "relativeResult": "head695f9e87-d/R-CD-4/proof/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CD-4/proof695f9e87/20261227T001226Z-r-cd-4-487adfe5/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "349ba0bd3984cf0153ff2246e93ef4bdfc6d5a3c",
+      "runId": "20261227T001226Z-r-cd-4-487adfe5",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    },
+    {
+      "row": "R-CD-CHAINED-DEPTH-2",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-CD-CHAINED-DEPTH-2/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CD-CHAINED-DEPTH-2/proof695f9e87/20261226T231454Z-r-cd-chained-depth-2-ed322abb/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T231454Z-r-cd-chained-depth-2-ed322abb",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    },
+    {
+      "row": "R-CD-MODEL-CHAINED-ALT",
+      "selectedBatch": "head695f9e87-c",
+      "relativeResult": "head695f9e87-c/R-CD-MODEL-CHAINED-ALT/proof/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CD-MODEL-CHAINED-ALT/proof695f9e87/20261227T001012Z-r-cd-model-chained-alt-70177df0/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "349ba0bd3984cf0153ff2246e93ef4bdfc6d5a3c",
+      "runId": "20261227T001012Z-r-cd-model-chained-alt-70177df0",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    },
+    {
+      "row": "R-CD-MODEL-DEFAULT",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-CD-MODEL-DEFAULT/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CD-MODEL-DEFAULT/proof695f9e87/20261226T231548Z-r-cd-model-default-3d05c1fd/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T231548Z-r-cd-model-default-3d05c1fd",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    },
+    {
+      "row": "R-CD-MODEL-TOKEN",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-CD-MODEL-TOKEN/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CD-MODEL-TOKEN/proof695f9e87/20261226T232340Z-r-cd-model-token-9bc8b62d/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T232340Z-r-cd-model-token-9bc8b62d",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    },
+    {
+      "row": "R-CD-MODEL-TOOL",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-CD-MODEL-TOOL/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CD-MODEL-TOOL/proof695f9e87/20261226T232257Z-r-cd-model-tool-1b14dbb7/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T232257Z-r-cd-model-tool-1b14dbb7",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    },
+    {
+      "row": "R-CD-SILENT",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-CD-SILENT/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CD-SILENT/proof695f9e87/20261226T231629Z-r-cd-silent-853f16ff/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T231629Z-r-cd-silent-853f16ff",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    },
+    {
+      "row": "R-CD-TOKEN",
+      "selectedBatch": "head695f9e87-c",
+      "relativeResult": "head695f9e87-c/R-CD-TOKEN/proof/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CD-TOKEN/proof695f9e87/20261227T001113Z-r-cd-token-85ede9da/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "349ba0bd3984cf0153ff2246e93ef4bdfc6d5a3c",
+      "runId": "20261227T001113Z-r-cd-token-85ede9da",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    },
+    {
+      "row": "R-CONFIG-DEFAULTS",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-CONFIG-DEFAULTS/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CONFIG-DEFAULTS/proof695f9e87/20261226T231709Z-r-config-defaults-abc7955c/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T231709Z-r-config-defaults-abc7955c",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true
+      }
+    },
+    {
+      "row": "R-CONFIG-INTERSESSION",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-CONFIG-INTERSESSION/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CONFIG-INTERSESSION/proof695f9e87/20261226T231719Z-r-config-intersession-9ceb72c0/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T231719Z-r-config-intersession-9ceb72c0",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true
+      }
+    },
+    {
+      "row": "R-CW-1",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-CW-1/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CW-1/proof695f9e87/20261226T231730Z-r-cw-1-6df7b87f/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T231730Z-r-cw-1-6df7b87f",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    },
+    {
+      "row": "R-CW-2",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-CW-2/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CW-2/proof695f9e87/20261226T231803Z-r-cw-2-4d7f5b19/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T231803Z-r-cw-2-4d7f5b19",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    },
+    {
+      "row": "R-CW-3",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-CW-3/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CW-3/proof695f9e87/20261226T231840Z-r-cw-3-19e95945/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PARTIAL-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T231840Z-r-cw-3-19e95945",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true,
+        "review-source-hashes": true,
+        "review-checks": true,
+        "independent-prefix-scan": true
+      }
+    },
+    {
+      "row": "R-CW-4",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-CW-4/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CW-4/proof695f9e87/20261226T231911Z-r-cw-4-8d123e70/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T231911Z-r-cw-4-8d123e70",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    },
+    {
+      "row": "R-CW-DELEGATE-SELF-CONTINUATION",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-CW-DELEGATE-SELF-CONTINUATION/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CW-DELEGATE-SELF-CONTINUATION/proof695f9e87/20261226T232000Z-r-cw-delegate-self-continuation-2738409e/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T232000Z-r-cw-delegate-self-continuation-2738409e",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    },
+    {
+      "row": "R-CW-TOKEN",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-CW-TOKEN/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-CW-TOKEN/proof695f9e87/20261226T232040Z-r-cw-token-7a28c14e/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T232040Z-r-cw-token-7a28c14e",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    },
+    {
+      "row": "R-OBS-1",
+      "selectedBatch": "head695f9e87-c",
+      "relativeResult": "head695f9e87-c/R-OBS-1/proof/695f9e87608c6fac7f829f2fa86c1850590940b9/R-OBS-1/proof695f9e87/20261227T000951Z-r-obs-1-3af3a431/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "349ba0bd3984cf0153ff2246e93ef4bdfc6d5a3c",
+      "runId": "20261227T000951Z-r-obs-1-3af3a431",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true
+      }
+    },
+    {
+      "row": "R-RC-1",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-RC-1/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-RC-1/proof695f9e87/20261226T232137Z-r-rc-1-ccef42be/run-result.json",
+      "exit": 0,
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T232137Z-r-rc-1-ccef42be",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    },
+    {
+      "row": "R-RC-2",
+      "selectedBatch": "head695f9e87-a",
+      "relativeResult": "head695f9e87-a/R-RC-2/proof/rows/695f9e87608c6fac7f829f2fa86c1850590940b9/R-RC-2/proof695f9e87/20261226T232213Z-r-rc-2-f366e49c/run-result.json",
+      "exit": 0,
+      "producerVerdict": "HONEST-LIMIT-candidate",
+      "reviewVerdict": "HONEST-LIMIT",
+      "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+      "runId": "20261226T232213Z-r-rc-2-f366e49c",
+      "checks": {
+        "runtime": true,
+        "row-manifest.json": true,
+        "row-scenario.js": true,
+        "trace-id": true,
+        "unique": true
+      }
+    }
+  ],
+  "originalsModified": false,
+  "canonicalFoldPerformed": false,
+  "liveRerun": false
+}

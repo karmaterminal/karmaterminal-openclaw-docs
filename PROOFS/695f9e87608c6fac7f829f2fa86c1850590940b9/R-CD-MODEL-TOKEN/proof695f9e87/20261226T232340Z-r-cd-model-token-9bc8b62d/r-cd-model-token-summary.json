@@ -1,0 +1,25 @@
+{
+  "row": "R-CD-MODEL-TOKEN",
+  "sha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+  "seat": "proof695f9e87",
+  "timestamp": "2026-12-26T23:24:13.891Z",
+  "verdict": "PARTIAL-candidate",
+  "requestedModel": null,
+  "servedModel": null,
+  "selectedModel": null,
+  "selectedModelSource": null,
+  "dispatchRefused": null,
+  "auxiliarySelfReport": null,
+  "classificationReason": null,
+  "metrics": {
+    "duration_ms": {
+      "med": 31036,
+      "max": 31036,
+      "p(90)": 31036,
+      "p(95)": 31036,
+      "avg": 31036,
+      "min": 31036
+    },
+    "failures": 0
+  }
+}

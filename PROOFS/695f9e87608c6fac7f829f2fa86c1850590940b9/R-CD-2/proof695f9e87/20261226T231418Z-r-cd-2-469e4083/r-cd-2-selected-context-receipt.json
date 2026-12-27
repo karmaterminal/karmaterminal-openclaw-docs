@@ -1,0 +1,29 @@
+{
+  "schema": "openclaw.k6.r-cd-2-selected-context-receipt.v1",
+  "row": "R-CD-2",
+  "candidateOnly": true,
+  "foldRequiresReview": true,
+  "canonicalFoldForbidden": true,
+  "identity": {
+    "schema": "openclaw.k6.r-cd-2-authority-identity.v1",
+    "candidateSha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+    "runtimeBuildSha": "695f9e87608c6fac7f829f2fa86c1850590940b9",
+    "docsRef": "9902888932a86543a103e86c0e2a9e268687d501",
+    "repository": "karmaterminal/karmaterminal-openclaw-docs",
+    "seat": "proof695f9e87",
+    "matrixId": "20261226T231416Z-9902888932a8-469e4083",
+    "runId": "20261226T231418Z-r-cd-2-469e4083",
+    "row": "R-CD-2",
+    "scenario": "r-cd-2-silent-wake.js",
+    "harness": {
+      "manifestPath": "tools/k6-proofs/manifests/r-cd-2.json",
+      "manifestSha256": "020bc56aca8eb07e1d5fce9c3e6f1ebc706c5c2b4a290197311a74d46bdb0e01",
+      "scenarioPath": "tools/k6-proofs/scenarios/r-cd-2-silent-wake.js",
+      "scenarioSha256": "a4e5c276b3066c08a2d2ed2e5e9917ec3055f0324f5f76e42ae1141e6eefb28c"
+    }
+  },
+  "integrity": {
+    "algorithm": "hmac-sha256-gateway-token-v1",
+    "signature": "83917ae468e8ac90e38cc636ec64237a4c20424a9fba46bae517e95fccb64967"
+  }
+}

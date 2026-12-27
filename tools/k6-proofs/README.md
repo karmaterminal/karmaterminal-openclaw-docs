@@ -1648,6 +1648,14 @@ compared between the pins, are in the row's doc: "The workspace note", "The move
 move to `65efc50f`".
 The text below was written at `a22bd9c05c`; its rules still hold and its file lines are that commit's.
 
+**The note and R-CD-4.** R-CD-4 can run on the same proof Gateway, whose `AGENTS.md` may hold that note.
+`scripts/watch-workspace-note.mjs` runs the row's own command unchanged, once, and returns its exit code. Beside
+the row's receipt it writes whether the note was in the model's instructions: the file before and after, the
+Gateway's identity, and OpenClaw's own report of each captured turn of the parent, the target and the child. Those
+three are the run's own: the first two by the nonce in the receipt, the child as that parent's only one. The
+row's grading doesn't read that file. A run with the note must publish it, and one whose `noteShown` isn't true
+can't be presented as a run with a proven note.
+
 🌊's rulings (room msgs 1567077062139838485 and 1567104742604406896, 2026-11-03; docs#536): a live,
 isolated-gateway row, separate from the restart control above and from the fixture matrix, pinned to
 the merged j12′, the explicit-refusal successor with the delegate dispatch grant and the incognito

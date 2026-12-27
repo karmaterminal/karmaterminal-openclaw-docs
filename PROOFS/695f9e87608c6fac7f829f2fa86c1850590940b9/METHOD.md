@@ -17,6 +17,11 @@ Harness commits: `9902888932a86543a103e86c0e2a9e268687d501` for the first runs (
 `349ba0bd3984cf0153ff2246e93ef4bdfc6d5a3c` for the second runs (docs#653), and
 `291a385521e4c00316029d4289d7c97943dad306` for the bracket form (docs#657). None was on docs `main` at the time.
 
+The three rows without a Gateway ran later on 27 December, with harness commits from docs `main`: `35decc5deab8dd306c1ad836ee5a42e3ba850ee5` for
+`R-OBS-STATUS` and `d0f178ed47643a4418cc91943c478ea4be8d8c59` for `R-CW-5` and `R-CW-6`. Both fixtures had failed
+once before a single test ran, because the harness didn't generate files the product no longer commits (docs#659).
+Those receipts are kept.
+
 ## Checking this directory
 
 `node tools/k6-proofs/scripts/validate-corpus.mjs --sha 695f9e87608c6fac7f829f2fa86c1850590940b9` checks the manifest

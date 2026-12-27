@@ -1,6 +1,6 @@
 # R-CD-RECIPIENT-AUTHORITY: live recipient-authority row
 
-**Now:** pinned to `7e26536b31aeedc94c8785572dd808e7bc3cdf35`. It has not run there, so the row is MISSING.
+**Now:** pinned to `3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b`. It has not run there, so the row is MISSING.
 [The pins](#the-pins) lists every former pin, how the row ended there and what changed at each move;
 [the operator procedure](#operator-procedure) runs at whatever is pinned. The status below is history, from the
 days before the pass at `a22bd9c05c`.
@@ -185,7 +185,7 @@ Rulings:
 - The workorder also names 🌊's room msg 1567147669971796039 (b3).
 
 - [The pins](#the-pins)
-- [The move to `7e26536b`](#the-move-to-7e26536b)
+- [The move to `3a09ae4c`](#the-move-to-3a09ae4c)
 - [The run of 27 December at `eec5f911`](#the-run-of-27-december-at-eec5f911)
 - [The move to `eec5f911`](#the-move-to-eec5f911)
 - [The run of 27 December at `65efc50f`](#the-run-of-27-december-at-65efc50f)
@@ -213,7 +213,7 @@ One commit is pinned at a time, in `RRA_PINNED`. Every other is refused, and no 
 
 | Pinned | Commit | How the row ended there | What changed at the move |
 |---|---|---|---|
-| now | `7e26536b31aeedc94c8785572dd808e7bc3cdf35` | MISSING: not run | [the move to `7e26536b`](#the-move-to-7e26536b) |
+| now | `3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b` | MISSING: not run | [the move to `3a09ae4c`](#the-move-to-3a09ae4c) |
 | for some hours of 27 December 2026 | `eec5f91191468cb0ad46816d7699f71ec38115a3` | FAIL: 12 cases pass, one fails, [the run](#the-run-of-27-december-at-eec5f911) | [the move to `eec5f911`](#the-move-to-eec5f911) |
 | for some hours of 27 December 2026 | `65efc50fd0218b5b402ce5aa649b986b7f6e1abe` | MISSING: 7 cases pass, 6 not tested, [the run](#the-run-of-27-december-at-65efc50f) | [the move to `65efc50f`](#the-move-to-65efc50f) |
 | before that | `a22bd9c05c4a7a9c86e72a132cb7939e399104cb` | all 13 cases passed once | the history below |
@@ -222,11 +222,11 @@ One commit is pinned at a time, in `RRA_PINNED`. Every other is refused, and no 
 on the row's way, at both commits. Write what changed in a section of its own, add a line to this table, and change
 `RRA_PINNED`, the "Now" line above and the test's list of former pins. Nothing else names the pin.
 
-## The move to `7e26536b`
+## The move to `3a09ae4c`
 
-`7e26536b31aeedc94c8785572dd808e7bc3cdf35` is `eec5f911`, one upstream merge (`f1f10d33db24b2bb2abf3d216745a37c3f34a15a`)
-and one fix for what [the run at `eec5f911`](#the-run-of-27-december-at-eec5f911) found. The files were compared from the
-source only. Nothing was run.
+`3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b` is `eec5f911`, one upstream merge (`f1f10d33db24b2bb2abf3d216745a37c3f34a15a`)
+and the fix for what [the run at `eec5f911`](#the-run-of-27-december-at-eec5f911) found, in two commits: the fix with its test
+(`7e26536b`), and a correction of that test only. The files were compared from the source only. Nothing was run.
 
 **The fix** is in `src/auto-reply/continuation/delegate-dispatch-hedge.ts`, the timer a delayed delegate waits on. The timer
 carried the settings of the turn that queued the delegate. When it fires it now reads `crossSessionTargeting` as it is at that

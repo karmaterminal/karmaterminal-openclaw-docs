@@ -1,0 +1,121 @@
+{
+  "schema": "openclaw.k6.public-tempo-trace.v1",
+  "traceId": "c2873ceb5bd5fbbc2bef97ab8770bf31",
+  "spans": [
+    {
+      "name": "openclaw.tool.execution",
+      "traceId": "c2873ceb5bd5fbbc2bef97ab8770bf31",
+      "spanId": "8b1bac767167e7ae",
+      "parentSpanId": "19ddf367a5944650",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": [
+        {
+          "key": "openclaw.toolName",
+          "value": {
+            "stringValue": "continue_delegate"
+          }
+        },
+        {
+          "key": "gen_ai.tool.name",
+          "value": {
+            "stringValue": "continue_delegate"
+          }
+        }
+      ]
+    },
+    {
+      "name": "openclaw.harness.run",
+      "traceId": "c2873ceb5bd5fbbc2bef97ab8770bf31",
+      "spanId": "ed959017b1eebda7",
+      "parentSpanId": "b7caf92bac179557",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "continuation.delegate.fire",
+      "traceId": "c2873ceb5bd5fbbc2bef97ab8770bf31",
+      "spanId": "9b5167c1d3b24bd9",
+      "parentSpanId": "b7caf92bac179557",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": [
+        {
+          "key": "chain.id",
+          "value": {
+            "stringValue": "791e08f5-a6a4-4911-8213-0a02a24437c3"
+          }
+        },
+        {
+          "key": "delegate.mode",
+          "value": {
+            "stringValue": "silent"
+          }
+        },
+        {
+          "key": "reason.present",
+          "value": {
+            "boolValue": true
+          }
+        },
+        {
+          "key": "reason.length",
+          "value": {
+            "intValue": "170"
+          }
+        },
+        {
+          "key": "reason.hash",
+          "value": {
+            "stringValue": "d44399881291b502"
+          }
+        }
+      ]
+    },
+    {
+      "name": "continuation.delegate.dispatch",
+      "traceId": "c2873ceb5bd5fbbc2bef97ab8770bf31",
+      "spanId": "b7caf92bac179557",
+      "parentSpanId": "8b1bac767167e7ae",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": [
+        {
+          "key": "chain.id",
+          "value": {
+            "stringValue": "791e08f5-a6a4-4911-8213-0a02a24437c3"
+          }
+        },
+        {
+          "key": "delegate.mode",
+          "value": {
+            "stringValue": "silent"
+          }
+        },
+        {
+          "key": "reason.present",
+          "value": {
+            "boolValue": true
+          }
+        },
+        {
+          "key": "reason.length",
+          "value": {
+            "intValue": "170"
+          }
+        },
+        {
+          "key": "reason.hash",
+          "value": {
+            "stringValue": "d44399881291b502"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "openclaw.k6.tool-trace-correlation.v1",
+  "row": "R-RC-1",
+  "seat": "proof3a09ae4c",
+  "attribution": "seat-tool-dispatch-window",
+  "query": "{ resource.service.name=\"proof3a09ae4c-prince\" && name=\"openclaw.tool.execution\" && .gen_ai.tool.name=\"request_compaction\" }",
+  "searchWindow": {
+    "startUnixSeconds": 1798399903,
+    "endUnixSeconds": 1798400028,
+    "paddingSeconds": 60,
+    "source": "dispatch-and-evidence-ended"
+  },
+  "stabilization": {
+    "ingestionSettleMs": 2000,
+    "pollIntervalMs": 2000,
+    "searchQueryCount": 3,
+    "stabilizationQueryCount": 1,
+    "finalQueryCount": 1
+  },
+  "traceJson": "tempo-trace-ef8601547a38.json",
+  "traceId": "ef8601547a383ba9acbd09bbceb1b2ba",
+  "toolSpanId": "d938a0e1f9b4b978",
+  "toolParentSpanId": "df9b4b76633b29df",
+  "status": {
+    "code": "UNSET"
+  },
+  "tool": {
+    "name": "request_compaction",
+    "spanId": "d938a0e1f9b4b978",
+    "parentSpanId": "df9b4b76633b29df",
+    "status": {
+      "code": "UNSET"
+    }
+  },
+  "uniqueTrace": true
+}

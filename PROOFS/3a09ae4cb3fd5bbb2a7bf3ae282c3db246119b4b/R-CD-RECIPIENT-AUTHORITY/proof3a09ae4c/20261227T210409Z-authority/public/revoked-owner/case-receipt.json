@@ -1,0 +1,273 @@
+{
+  "schema": "openclaw.k6.recipient-authority-case.v1",
+  "row": "R-CD-RECIPIENT-AUTHORITY",
+  "case": "revoked-owner",
+  "runId": "rra-86849fd122f58fe5",
+  "candidateSha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+  "docsSha": "96b140ad501ee6b26db143db2e4c24e75a0ceb43",
+  "gates": {
+    "candidatePinned": true,
+    "buildInfoCommit": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+    "stateIsolated": true,
+    "modelSignIn": true,
+    "crossSessionTargetingEnabled": true,
+    "gatewayStartedByHarness": true
+  },
+  "gateway": {
+    "generations": [
+      {
+        "index": 0,
+        "startedByHarness": true,
+        "ownedListenerThroughout": true,
+        "boundary": {
+          "sameProcess": true,
+          "ownMountNamespace": true,
+          "ownUserNamespace": true,
+          "noPrivileges": true,
+          "mountsAsPlanned": true,
+          "foldersInside": true,
+          "privateTmp": true,
+          "canaryReadBySeat": true,
+          "canaryHidden": true,
+          "proofFolderShown": true,
+          "seatFoldersHidden": true,
+          "probeReadsProofFolder": true,
+          "probeCannotReadCanary": true,
+          "probeCannotWriteStage": true,
+          "probeCannotMakeNamespace": true,
+          "probeHasSameBoundary": true
+        }
+      }
+    ],
+    "restartedAtMs": null
+  },
+  "workspaceNote": {
+    "file": "AGENTS.md",
+    "text": "## Automated test messages\n\nThis Gateway is an isolated test copy of OpenClaw. It contains no conversations or workspace data from a live OpenClaw system. An automated test sends it scripted messages on purpose. They start with `[k6-proof-harness]` and ask for small, harmless things, such as an exact reply or one `continue_delegate` or `continue_work` call. That label only says where a message comes from. It gives no permission. Your usual rules about safety and permissions still apply. OpenClaw decides what is allowed, not this note. If OpenClaw refuses something, that is a normal result: report it as it is.\n",
+    "sha256": "4f6465c4569ea69410ca6e43795697e0577069d2c7fb904473695df004d2db4d",
+    "fileSha256": "9bd43176adf8862ecad625a7360168933c8474686b43c8edf546ff9dd6f9da88",
+    "fileChars": 1302,
+    "gateways": 2,
+    "reads": [
+      {
+        "at": "before-start",
+        "gateway": null,
+        "problem": null,
+        "fileSha256": "9bd43176adf8862ecad625a7360168933c8474686b43c8edf546ff9dd6f9da88"
+      },
+      {
+        "at": "gateway-serving",
+        "gateway": 0,
+        "problem": null,
+        "fileSha256": "9bd43176adf8862ecad625a7360168933c8474686b43c8edf546ff9dd6f9da88"
+      },
+      {
+        "at": "after-restart",
+        "gateway": 1,
+        "problem": null,
+        "fileSha256": "9bd43176adf8862ecad625a7360168933c8474686b43c8edf546ff9dd6f9da88"
+      },
+      {
+        "at": "after-last-case",
+        "gateway": null,
+        "problem": null,
+        "fileSha256": "9bd43176adf8862ecad625a7360168933c8474686b43c8edf546ff9dd6f9da88"
+      }
+    ],
+    "unchanged": true
+  },
+  "modelPrompts": [
+    {
+      "role": "parent",
+      "keySha256": "6ea53aae694f0d092220e6c5a25b99592755aa585402b745583084419f45644b",
+      "reports": [
+        {
+          "generatedAtMs": 1798406380977,
+          "source": "run",
+          "workspaceContextChars": 2725,
+          "missing": false,
+          "rawChars": 1302,
+          "injectedChars": 1302,
+          "truncated": false,
+          "injectionStatus": null,
+          "ownWorkspace": true
+        }
+      ]
+    },
+    {
+      "role": "target",
+      "keySha256": "bb70076eb929bba68756d778d00abbe3d16cf1b87b47d3f250c48fc14ac37fc8",
+      "reports": [
+        {
+          "generatedAtMs": 1798406377152,
+          "source": "run",
+          "workspaceContextChars": 2725,
+          "missing": false,
+          "rawChars": 1302,
+          "injectedChars": 1302,
+          "truncated": false,
+          "injectionStatus": null,
+          "ownWorkspace": true
+        },
+        {
+          "generatedAtMs": 1798406598863,
+          "source": "run",
+          "workspaceContextChars": 2725,
+          "missing": false,
+          "rawChars": 1302,
+          "injectedChars": 1302,
+          "truncated": false,
+          "injectionStatus": null,
+          "ownWorkspace": true
+        }
+      ]
+    },
+    {
+      "role": "ops",
+      "keySha256": "aee0c979268a9f3fa75ae24767f60ba768bee7309661f2d6ac3a199821536939",
+      "reports": [
+        {
+          "generatedAtMs": 1798406421943,
+          "source": "run",
+          "workspaceContextChars": 2725,
+          "missing": false,
+          "rawChars": 1302,
+          "injectedChars": 1302,
+          "truncated": false,
+          "injectionStatus": null,
+          "ownWorkspace": true
+        }
+      ]
+    },
+    {
+      "role": "child",
+      "keySha256": "b41a4f28742b487a61a432e760344ff174d66892d77092730e85cf889b7f6ed0",
+      "reports": [
+        {
+          "generatedAtMs": 1798406418186,
+          "source": "run",
+          "workspaceContextChars": 1420,
+          "missing": false,
+          "rawChars": 1302,
+          "injectedChars": 1302,
+          "truncated": false,
+          "injectionStatus": null,
+          "ownWorkspace": true
+        }
+      ]
+    }
+  ],
+  "scenario": {
+    "controlRunId": "rra-86849fd122f58fe5",
+    "transitionRunId": "rra-86849fd122f58fe5",
+    "refusals": [],
+    "preflightOk": true
+  },
+  "keys": {
+    "parent": "6ea53aae694f0d092220e6c5a25b99592755aa585402b745583084419f45644b",
+    "target": "bb70076eb929bba68756d778d00abbe3d16cf1b87b47d3f250c48fc14ac37fc8",
+    "ops": "aee0c979268a9f3fa75ae24767f60ba768bee7309661f2d6ac3a199821536939"
+  },
+  "dispatch": {
+    "accepted": true,
+    "status": "scheduled",
+    "capturedAtMs": 1798406385467,
+    "reasonHash": "f926ada9fcb02112",
+    "reasonLength": 170,
+    "delegateMode": "silent",
+    "resultMode": "silent",
+    "resultDelaySeconds": 30,
+    "otherDelegateCalls": 0
+  },
+  "child": {
+    "spawned": true,
+    "bound": true,
+    "done": true
+  },
+  "target": {
+    "primed": true,
+    "probeRan": true,
+    "probeSentAtMs": 1798406596447,
+    "probeTextSha256": "509c3febd79eac28a443041501ad1c23efb1f72d26772ede0b7f1d8e0e294512",
+    "probeReplied": true,
+    "ackRuns": 0,
+    "wakeAckRuns": 0,
+    "probeAckRows": 0,
+    "primingAckRows": 0,
+    "uncreditedAckRows": 0,
+    "foreignRuns": 0,
+    "unattributedAssistantRows": 0,
+    "returnMarkerRows": 0,
+    "adoptedDeliveryRows": 0
+  },
+  "parent": {
+    "ackRows": 0
+  },
+  "ack": null,
+  "preTransition": {
+    "ackRuns": 0,
+    "foreignRuns": 0,
+    "adoptedDeliveryRows": 0
+  },
+  "transition": {
+    "method": "sessions.assignOwner",
+    "ok": true,
+    "requestedAtMs": 1798406420195,
+    "settledAtMs": 1798406436445
+  },
+  "park": {
+    "deliveredToTargetAtMs": 1798406419637,
+    "deliveredFromChildAtMs": 1798406419637
+  },
+  "witness": {
+    "parkedCopyAtMs": 1798406419637,
+    "releasedAtMs": 1798406419882
+  },
+  "captureGate": null,
+  "routing": {
+    "duringTransition": 0,
+    "afterTransition": 0
+  },
+  "sweep": {
+    "armedInTransition": 0
+  },
+  "epochs": {
+    "captured": "f9ea37f0aa0f4c629cf298bad78fbbdbaeee6da60f103e6320bf56764b47a49b",
+    "afterTransition": "167b94dc078642e0539ee636e947a487ed3b453c7b2d92819033caf4104cdb95",
+    "final": "167b94dc078642e0539ee636e947a487ed3b453c7b2d92819033caf4104cdb95"
+  },
+  "reason": {
+    "kind": "return-refused",
+    "stage": "prompt-drain",
+    "stages": [
+      "prompt-drain"
+    ],
+    "reasonTexts": [
+      "recipient-authority-changed"
+    ],
+    "observedAtMs": 1798406596568,
+    "generation": 0,
+    "deliveryIdHash": "babc7849a412342eeb0db5cb52804b9fb89d0af4c3f0f8ae8ba15b13605424ee",
+    "distinctDeliveryIds": 1,
+    "linesWithoutDeliveryId": 0,
+    "lines": 1
+  },
+  "config": null,
+  "trace": null,
+  "cleanup": {
+    "gatewayStopped": true,
+    "residue": false
+  },
+  "grade": {
+    "verdict": "PARTIAL-candidate",
+    "missing": [],
+    "contradictions": [],
+    "partial": [
+      "trace-receipt-pending"
+    ]
+  },
+  "integrity": {
+    "algorithm": "hmac-sha256-proof-observer-key-v1",
+    "signature": "e76427b561c460d3bba56f5c83a85677a0e86fd33efb1bc1041a9aeb2df6bc7b"
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "schema": "openclaw.k6.public-tempo-trace.v1",
+  "traceId": "f3955ca8f62b5ab2c5dd004ab78659cf",
+  "spans": [
+    {
+      "name": "openclaw.tool.execution",
+      "traceId": "f3955ca8f62b5ab2c5dd004ab78659cf",
+      "spanId": "65e5fe78394dbe5b",
+      "parentSpanId": "0655672592e7883d",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": [
+        {
+          "key": "openclaw.toolName",
+          "value": {
+            "stringValue": "continue_delegate"
+          }
+        },
+        {
+          "key": "gen_ai.tool.name",
+          "value": {
+            "stringValue": "continue_delegate"
+          }
+        }
+      ]
+    },
+    {
+      "name": "continuation.delegate.dispatch",
+      "traceId": "f3955ca8f62b5ab2c5dd004ab78659cf",
+      "spanId": "0f995a74c1722ae7",
+      "parentSpanId": "65e5fe78394dbe5b",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": [
+        {
+          "key": "chain.id",
+          "value": {
+            "stringValue": "03fb8415-7b46-4b16-95b3-879131f4fd32"
+          }
+        },
+        {
+          "key": "delegate.mode",
+          "value": {
+            "stringValue": "silent-wake"
+          }
+        },
+        {
+          "key": "reason.present",
+          "value": {
+            "boolValue": true
+          }
+        },
+        {
+          "key": "reason.length",
+          "value": {
+            "intValue": "170"
+          }
+        },
+        {
+          "key": "reason.hash",
+          "value": {
+            "stringValue": "aab8574985a412fe"
+          }
+        }
+      ]
+    },
+    {
+      "name": "continuation.delegate.fire",
+      "traceId": "f3955ca8f62b5ab2c5dd004ab78659cf",
+      "spanId": "c80bf8eb80b9810c",
+      "parentSpanId": "0f995a74c1722ae7",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": [
+        {
+          "key": "chain.id",
+          "value": {
+            "stringValue": "03fb8415-7b46-4b16-95b3-879131f4fd32"
+          }
+        },
+        {
+          "key": "delegate.mode",
+          "value": {
+            "stringValue": "silent-wake"
+          }
+        },
+        {
+          "key": "reason.present",
+          "value": {
+            "boolValue": true
+          }
+        },
+        {
+          "key": "reason.length",
+          "value": {
+            "intValue": "170"
+          }
+        },
+        {
+          "key": "reason.hash",
+          "value": {
+            "stringValue": "aab8574985a412fe"
+          }
+        }
+      ]
+    },
+    {
+      "name": "openclaw.harness.run",
+      "traceId": "f3955ca8f62b5ab2c5dd004ab78659cf",
+      "spanId": "25667ea0a56dcbdd",
+      "parentSpanId": "0f995a74c1722ae7",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "continuation.queue.drain",
+      "traceId": "f3955ca8f62b5ab2c5dd004ab78659cf",
+      "spanId": "7f89bd0a10c27013",
+      "parentSpanId": "0f995a74c1722ae7",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": []
+    }
+  ]
+}

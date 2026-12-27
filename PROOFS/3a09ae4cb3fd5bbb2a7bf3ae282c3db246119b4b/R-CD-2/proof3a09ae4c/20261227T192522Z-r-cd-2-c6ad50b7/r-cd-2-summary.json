@@ -1,0 +1,32 @@
+{
+  "row": "R-CD-2",
+  "sha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+  "seat": "proof3a09ae4c",
+  "timestamp": "2026-12-27T19:25:47.337Z",
+  "verdict": "PARTIAL-candidate",
+  "candidateOnly": true,
+  "foldRequiresReview": true,
+  "observability": {
+    "traceStatus": "resolved-after-run"
+  },
+  "review": {
+    "status": "review-pending",
+    "pendingReceipts": [
+      "r-cd-2-authoritative-receipt"
+    ],
+    "notes": [
+      "The runner owns final R-CD-2 candidate disposition from its validated row-scoped receipt."
+    ]
+  },
+  "metrics": {
+    "duration_ms": {
+      "avg": 21812,
+      "min": 21812,
+      "med": 21812,
+      "max": 21812,
+      "p(90)": 21812,
+      "p(95)": 21812
+    },
+    "failures": 0
+  }
+}

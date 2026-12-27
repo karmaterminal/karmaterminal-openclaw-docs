@@ -1,0 +1,69 @@
+{
+  "schema": "openclaw.k6.continuation-trace-correlation.v1",
+  "row": "R-CD-RECIPIENT-AUTHORITY",
+  "seat": "proof3a09ae4c",
+  "attribution": "reason-hash-length-mode",
+  "query": "{ resource.service.name=\"proof3a09ae4c-prince\" && name=\"continuation.delegate.dispatch\" && .reason.hash=\"92af84bf64c9297d\" && .reason.length=170 && .delegate.mode=\"silent\" }",
+  "searchWindow": {
+    "startUnixSeconds": 1798402613,
+    "endUnixSeconds": 1798402767,
+    "paddingSeconds": 60,
+    "source": "dispatch-and-evidence-ended"
+  },
+  "stabilization": {
+    "ingestionSettleMs": 2000,
+    "pollIntervalMs": 2000,
+    "searchQueryCount": 3,
+    "stabilizationQueryCount": 1,
+    "finalQueryCount": 1
+  },
+  "traceJson": "tempo-trace-eae31a7f87d2.json",
+  "traceId": "eae31a7f87d27c6f114b2377bbd179e5",
+  "chainId": "8bce69bf-4d28-4044-a118-cafea880d6a6",
+  "toolSpanIds": [
+    "09f9eb34ab41440e"
+  ],
+  "toolParentSpanIds": [
+    "4bcb30ef75d03665"
+  ],
+  "fireSpanId": "c3d5329d8d57fd6a",
+  "fireParentSpanId": "36af6ed36be87e01",
+  "fireSpanIds": [
+    "c3d5329d8d57fd6a"
+  ],
+  "fireParentSpanIds": [
+    "36af6ed36be87e01"
+  ],
+  "fireAttemptCount": 1,
+  "childSpans": [
+    {
+      "name": "continuation.delegate.fire",
+      "spanId": "c3d5329d8d57fd6a"
+    },
+    {
+      "name": "openclaw.harness.run",
+      "spanId": "93ce0be77bdf4616"
+    }
+  ],
+  "dispatchSpanId": "36af6ed36be87e01",
+  "dispatchParentSpanId": "09f9eb34ab41440e",
+  "reason": {
+    "hash": "92af84bf64c9297d",
+    "length": 170,
+    "source": "manifest-nonce",
+    "rawPersisted": false
+  },
+  "continuation": {
+    "tool": "continue_delegate",
+    "originSurface": "typed-tool",
+    "acceptSpan": "continuation.delegate.dispatch",
+    "fireSpan": "continuation.delegate.fire"
+  },
+  "delegate": {
+    "mode": "silent"
+  },
+  "sameTrace": true,
+  "sameChain": true,
+  "distinctSpans": true,
+  "resultClass": "unique"
+}

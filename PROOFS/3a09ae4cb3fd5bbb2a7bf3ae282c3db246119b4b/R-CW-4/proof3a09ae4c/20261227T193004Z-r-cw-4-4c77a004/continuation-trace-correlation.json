@@ -1,0 +1,79 @@
+{
+  "schema": "openclaw.k6.continuation-trace-correlation.v1",
+  "row": "R-CW-4",
+  "seat": "proof3a09ae4c",
+  "attribution": "reason-hash-length",
+  "query": "{ resource.service.name=\"proof3a09ae4c-prince\" && name=\"continuation.work\" && .reason.hash=\"8454fc8e5f52a9cf\" && .reason.length=60 }",
+  "searchWindow": {
+    "startUnixSeconds": 1798399746,
+    "endUnixSeconds": 1798399903,
+    "paddingSeconds": 60,
+    "source": "dispatch-and-evidence-ended"
+  },
+  "stabilization": {
+    "ingestionSettleMs": 2000,
+    "pollIntervalMs": 2000,
+    "searchQueryCount": 3,
+    "stabilizationQueryCount": 1,
+    "finalQueryCount": 1
+  },
+  "traceJson": "tempo-trace-2608cb236e9d.json",
+  "traceId": "2608cb236e9d0a27a49900b8d759433e",
+  "chainId": "87771d43-f258-45d0-afb0-1b9cff3d92a1",
+  "toolSpanIds": [
+    "380fe0bc6e0fdf8e"
+  ],
+  "toolParentSpanIds": [
+    "8bf892f20bd4e5c6"
+  ],
+  "fireSpanId": "88759ca4767e2bc5",
+  "fireParentSpanId": "380fe0bc6e0fdf8e",
+  "fireSpanIds": [
+    "88759ca4767e2bc5"
+  ],
+  "fireParentSpanIds": [
+    "380fe0bc6e0fdf8e"
+  ],
+  "fireAttemptCount": 1,
+  "childSpans": [],
+  "chainDepthTarget": 3,
+  "chainDepth": 3,
+  "chainHops": [
+    {
+      "hop": 2,
+      "toolSpanId": "51004f52266c2228",
+      "toolParentSpanId": "47cd9dabf32c79f5",
+      "workSpanId": "7d99eb166d2c08eb"
+    },
+    {
+      "hop": 3,
+      "toolSpanId": "72753d5e3663619d",
+      "toolParentSpanId": "c477f68bf20eb881",
+      "workSpanId": "bbf9b22bf8892f65"
+    }
+  ],
+  "chainPathSpanIds": [
+    "47cd9dabf32c79f5",
+    "d8806c6149e17b1d",
+    "c477f68bf20eb881",
+    "beebe898196e112c"
+  ],
+  "workSpanId": "40b68c97a95454e9",
+  "workParentSpanId": "380fe0bc6e0fdf8e",
+  "reason": {
+    "hash": "8454fc8e5f52a9cf",
+    "length": 60,
+    "source": "manifest-nonce",
+    "rawPersisted": false
+  },
+  "continuation": {
+    "tool": "continue_work",
+    "originSurface": "typed-tool",
+    "acceptSpan": "continuation.work",
+    "fireSpan": "continuation.work.fire"
+  },
+  "sameTrace": true,
+  "sameChain": true,
+  "distinctSpans": true,
+  "resultClass": "unique"
+}

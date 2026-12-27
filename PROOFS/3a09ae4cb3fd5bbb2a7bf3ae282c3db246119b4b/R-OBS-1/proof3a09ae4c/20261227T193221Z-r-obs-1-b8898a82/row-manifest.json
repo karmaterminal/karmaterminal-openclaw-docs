@@ -1,0 +1,81 @@
+{
+  "schema": "openclaw.k6.proof-row-manifest.v1",
+  "rowId": "R-OBS-1",
+  "issue": 1135,
+  "candidateSha": "${OPENCLAW_CANDIDATE_SHA}",
+  "seat": "${OPENCLAW_SEAT_NAME:-cael-dgx}",
+  "sessionKey": "${OPENCLAW_SESSION_KEY:-main}",
+  "transport": "websocket",
+  "toolSurface": "typed-tool",
+  "mutates": false,
+  "timeoutSeconds": 90,
+  "scenario": {
+    "name": "r-obs-1",
+    "description": "Session-status-card observability via the session_status tool. Creates a disposable session, has the agent elect one silent delegate and then call session_status, and verifies the build, context, continuation-chain and route lines in the saved card.",
+    "methods": [
+      "sessions.create",
+      "sessions.send",
+      "sessions.messages.subscribe",
+      "session_status"
+    ],
+    "status": "runnable",
+    "file": "r-obs-1.js"
+  },
+  "expectedReceipts": [
+    {
+      "name": "session-created",
+      "required": false,
+      "description": "Disposable proof session was created for the status-card read."
+    },
+    {
+      "name": "dispatch-accepted",
+      "required": true,
+      "description": "sessions.send accepted the agent turn that calls session_status."
+    },
+    {
+      "name": "status-card-sentinel",
+      "required": true,
+      "description": "The saved session_status result that followed the nonce-bound scheduled delegate in the same run."
+    },
+    {
+      "name": "build-context-chain-route-visible",
+      "required": true,
+      "description": "The card itself shows the candidate's commit, context usage, a continuation chain line with a pending delegate, and the active route."
+    },
+    {
+      "name": "trace-id",
+      "required": false,
+      "description": "Trace ID from sessions.send or event payload when available."
+    }
+  ],
+  "artifactDestination": {
+    "root": "PROOFS",
+    "sha": "${OPENCLAW_CANDIDATE_SHA}",
+    "row": "R-OBS-1",
+    "seat": "${OPENCLAW_SEAT_NAME:-cael-dgx}",
+    "runDirPrefix": "manual-corpus"
+  },
+  "review": {
+    "candidateOnly": true,
+    "foldRequiresReview": true,
+    "notes": "Status-card observability row. PASS-candidate when dispatch is accepted and the saved card shows build, context, chain and route; the agent's own opinion of the card is not read. Candidate artifacts require review before canonical fold."
+  },
+  "liveRunSafety": {
+    "classification": "k6-runnable",
+    "requiresLiveGatewayToken": true,
+    "requiresTargetSessionKey": false,
+    "requiresCandidateSha": true,
+    "requiresExternalAgentOrToolInvocation": true,
+    "requiresHumanConfirmation": false,
+    "sameSessionConcurrencySafe": true,
+    "expectedArtifactClass": "PASS-candidate",
+    "requiredReceipts": [
+      "seat-readiness",
+      "dispatch-accepted",
+      "status-card-sentinel",
+      "build-context-chain-route-visible"
+    ],
+    "foldRequiresReview": true,
+    "notes": "session_status observability row. Uses a disposable session by default and elects one silent delegate in it that does no work. No config mutation, restart or compaction."
+  }
+}

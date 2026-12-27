@@ -1,0 +1,108 @@
+{
+  "schema": "openclaw.k6.public-tempo-trace.v1",
+  "traceId": "5b36283ac7b78debd4c3ae0e6d3b1a2a",
+  "spans": [
+    {
+      "name": "openclaw.harness.run",
+      "traceId": "5b36283ac7b78debd4c3ae0e6d3b1a2a",
+      "spanId": "9f0fc2d7c7632691",
+      "parentSpanId": "b7998f29fe22164e",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "continuation.delegate.dispatch",
+      "traceId": "5b36283ac7b78debd4c3ae0e6d3b1a2a",
+      "spanId": "b7998f29fe22164e",
+      "parentSpanId": "5f2479eb9d375415",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": [
+        {
+          "key": "chain.id",
+          "value": {
+            "stringValue": "da613bb1-90db-4472-830e-34eb3a2dc2ae"
+          }
+        },
+        {
+          "key": "delegate.mode",
+          "value": {
+            "stringValue": "normal"
+          }
+        },
+        {
+          "key": "reason.present",
+          "value": {
+            "boolValue": true
+          }
+        },
+        {
+          "key": "reason.length",
+          "value": {
+            "intValue": "219"
+          }
+        },
+        {
+          "key": "reason.hash",
+          "value": {
+            "stringValue": "3f6e100b2a2980c2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "continuation.delegate.fire",
+      "traceId": "5b36283ac7b78debd4c3ae0e6d3b1a2a",
+      "spanId": "e76f1aaf6117792f",
+      "parentSpanId": "b7998f29fe22164e",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": [
+        {
+          "key": "chain.id",
+          "value": {
+            "stringValue": "da613bb1-90db-4472-830e-34eb3a2dc2ae"
+          }
+        },
+        {
+          "key": "delegate.mode",
+          "value": {
+            "stringValue": "normal"
+          }
+        },
+        {
+          "key": "reason.present",
+          "value": {
+            "boolValue": true
+          }
+        },
+        {
+          "key": "reason.length",
+          "value": {
+            "intValue": "219"
+          }
+        },
+        {
+          "key": "reason.hash",
+          "value": {
+            "stringValue": "3f6e100b2a2980c2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "continuation.queue.drain",
+      "traceId": "5b36283ac7b78debd4c3ae0e6d3b1a2a",
+      "spanId": "d7dc9b08664f681a",
+      "parentSpanId": "b7998f29fe22164e",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": []
+    }
+  ]
+}

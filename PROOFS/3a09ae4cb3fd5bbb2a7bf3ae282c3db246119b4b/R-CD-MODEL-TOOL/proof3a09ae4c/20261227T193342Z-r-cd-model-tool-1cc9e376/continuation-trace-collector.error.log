@@ -1,0 +1,1 @@
+no Tempo trace matched reason hash 56198fb2988e185a before timeout, nor on a re-poll 330 s later (reason length 397, delegate mode normal; searched continuation.delegate.dispatch spans of service proof3a09ae4c-prince in 2026-12-27T19:32:45Z..2026-12-27T19:35:01Z; a span there under another fingerprint means the agent relayed different task bytes than the scenario fingerprinted)

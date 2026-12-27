@@ -1,0 +1,225 @@
+{
+  "schema": "openclaw.k6.seat-readiness.v3",
+  "generatedAt": "2026-12-27T19:54:02.573Z",
+  "outcome": "PASS-candidate",
+  "policy": {
+    "name": "k6 PROOFS seat readiness policy",
+    "version": "2026-07-07",
+    "source": "tools/k6-proofs/seat-readiness.policy.json"
+  },
+  "expectedK6Version": "v2.0.0",
+  "k6": {
+    "ok": true,
+    "command": "k6",
+    "version": "v2.0.0",
+    "rawVersion": "k6 v2.0.0 (commit/8c3be52cc1, go1.26.3, linux/amd64)",
+    "checked": [
+      {
+        "command": "k6",
+        "exists": true,
+        "version": "v2.0.0",
+        "rawVersion": "k6 v2.0.0 (commit/8c3be52cc1, go1.26.3, linux/amd64)"
+      }
+    ],
+    "matchesExpected": true
+  },
+  "gateway": {
+    "mode": "authenticated-rpc",
+    "healthReachable": true
+  },
+  "target": {
+    "gatewayUrlFingerprint": "455878db3a4b113cc18538cf6d2ad11d6e8c883a518ec24e604caa50cf097cda",
+    "configuredMaxSpawnDepth": 5,
+    "effectiveMaxSpawnDepth": 5,
+    "requiredMaxSpawnDepth": 2,
+    "expectedMaxSpawnDepth": 5,
+    "continuation": {
+      "configured": {
+        "enabled": true,
+        "defaultsPresent": true
+      },
+      "effective": {
+        "enabled": true,
+        "defaultsPresent": true
+      }
+    },
+    "authentication": {
+      "scheme": "gateway-token",
+      "authenticated": true,
+      "request": {
+        "connectRequestId": "readiness-connect-871beb7a-2a83-4b63-bc28-81e3b700c2aa",
+        "configRequestId": "readiness-config-1b0ac659-c8cf-4b94-b503-597b95f571ff",
+        "method": "config.get",
+        "client": {
+          "id": "gateway-client",
+          "mode": "backend",
+          "version": "k6-proof-readiness-v3",
+          "platform": "node"
+        },
+        "role": "operator",
+        "scopes": [
+          "operator.admin"
+        ],
+        "challengeHash": "e52d7bf7173f9b650ef1bf59c678fd281aaf1a70649219e70bd7e3b3572e0d35"
+      },
+      "response": {
+        "protocol": 4,
+        "version": "2026.12.21",
+        "buildId": "2026.12.21-3a09ae4cb3fd-2026-12-27T17-45-20.000Z",
+        "bootIdHash": "999afd303c619689a36a2019068c0dfde5917f1db6f2ee4a39b05e873829ee27",
+        "connectionIdHash": "1286fe09faa05f845fbbdb41a98ab99bcf36de7ded9d5de4b4b148983af25c91",
+        "authMethod": "token",
+        "authRole": "operator",
+        "authScopes": [
+          "operator.admin"
+        ],
+        "disclosureTier": "admin",
+        "connectResponseId": "readiness-connect-871beb7a-2a83-4b63-bc28-81e3b700c2aa",
+        "configResponseId": "readiness-config-1b0ac659-c8cf-4b94-b503-597b95f571ff",
+        "configRevisionHash": "hmac-sha256:v1:Wpg9QUmQ5FohSAajJBTA_dOb2Q9j3ik5OWLVzqyVE28",
+        "appliedConfigHash": "hmac-sha256:v1:Wpg9QUmQ5FohSAajJBTA_dOb2Q9j3ik5OWLVzqyVE28"
+      }
+    }
+  },
+  "bindings": {
+    "candidateSha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+    "runtimeSha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+    "docsSha": "f108c54c5e896f8f47f6c6d0c64e0573d139455e",
+    "gatewayUrlFingerprint": "455878db3a4b113cc18538cf6d2ad11d6e8c883a518ec24e604caa50cf097cda",
+    "seat": "proof3a09ae4c",
+    "unit": "openclaw-proof-copilot-3a09ae4c",
+    "selectedRows": [
+      "R-CD-4"
+    ],
+    "requiredMaxSpawnDepth": 2,
+    "expectedMaxSpawnDepth": 5
+  },
+  "candidate": {
+    "sha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+    "valid40Hex": true
+  },
+  "seat": {
+    "name": "proof3a09ae4c",
+    "class": "raw-final-text"
+  },
+  "session": {
+    "scope": "main-agent-session"
+  },
+  "env": [
+    {
+      "name": "OPENCLAW_GATEWAY_TOKEN",
+      "present": true,
+      "secret": true,
+      "required": true,
+      "purpose": "operator auth token; presence only is reported"
+    },
+    {
+      "name": "OPENCLAW_GATEWAY_WS",
+      "present": true,
+      "secret": false,
+      "required": true,
+      "purpose": "explicit target gateway websocket URL"
+    },
+    {
+      "name": "OPENCLAW_SESSION_KEY",
+      "present": true,
+      "secret": true,
+      "required": true,
+      "purpose": "target session key or coarse session class"
+    },
+    {
+      "name": "OPENCLAW_CANDIDATE_SHA",
+      "present": true,
+      "secret": false,
+      "required": true,
+      "purpose": "40-character OpenClaw deploy SHA under test"
+    },
+    {
+      "name": "OPENCLAW_RUNTIME_SHA",
+      "present": true,
+      "secret": false,
+      "required": true,
+      "purpose": "40-character deployed runtime SHA bound to the receipt"
+    },
+    {
+      "name": "OPENCLAW_DOCS_SHA",
+      "present": true,
+      "secret": false,
+      "required": true,
+      "purpose": "40-character docs harness SHA bound to the receipt"
+    },
+    {
+      "name": "OPENCLAW_GATEWAY_UNIT",
+      "present": true,
+      "secret": false,
+      "required": true,
+      "purpose": "isolated target gateway unit identity"
+    },
+    {
+      "name": "OPENCLAW_SELECTED_ROWS",
+      "present": true,
+      "secret": false,
+      "required": true,
+      "purpose": "canonical selected row set bound to the receipt"
+    },
+    {
+      "name": "OPENCLAW_REQUIRED_MAX_SPAWN_DEPTH",
+      "present": true,
+      "secret": false,
+      "required": true,
+      "purpose": "minimum effective depth required by the selected rows"
+    },
+    {
+      "name": "OPENCLAW_EXPECTED_MAX_SPAWN_DEPTH",
+      "present": true,
+      "secret": false,
+      "required": true,
+      "purpose": "assertion-only expected effective target depth"
+    },
+    {
+      "name": "OPENCLAW_SEAT_NAME",
+      "present": true,
+      "secret": false,
+      "required": true,
+      "purpose": "public seat identifier used in proof artifacts"
+    },
+    {
+      "name": "OPENCLAW_SEAT_CLASS",
+      "present": true,
+      "secret": false,
+      "required": false,
+      "purpose": "seat behavior class used by token/bracket rows"
+    },
+    {
+      "name": "OPENCLAW_ROW_MANIFEST",
+      "present": false,
+      "secret": false,
+      "required": false,
+      "purpose": "manifest path for a specific row run"
+    },
+    {
+      "name": "OPENCLAW_GATEWAY_RESTART_CMD",
+      "present": false,
+      "secret": false,
+      "required": false,
+      "purpose": "optional self-contained restart command for config-mutating proof fixtures; default is documented as openclaw gateway restart --safe --wait 10s"
+    },
+    {
+      "name": "OPENCLAW_K6_COST_CAP_TEST_VALUE",
+      "present": false,
+      "secret": false,
+      "required": false,
+      "purpose": "optional low costCapTokens value for cost-cap boundary rows; default must be row-local and restored"
+    }
+  ],
+  "concurrency": {
+    "safeToRunConcurrently": true,
+    "reason": "read-only seat readiness preflight; no continuation/delegate/compaction calls are fired"
+  },
+  "notes": [],
+  "bindingDigest": "3a15fa5d038398e2c8a4e72af43384a1d5725d9abda5b492d974765081fd720c",
+  "integrity": {
+    "algorithm": "hmac-sha256-gateway-token-v1",
+    "signature": "014ac210ff5652b2314004dc8e65a7885f8f72831b27cd30a340e57ba2691637"
+  }
+}

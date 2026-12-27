@@ -1,0 +1,19 @@
+{
+  "row": "R-OBS-STATUS",
+  "scenario": "r-obs-status.js",
+  "candidateSha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+  "runtimeBuildSha": null,
+  "seat": "silas-offline",
+  "sessionConfigured": false,
+  "startedAt": "2026-12-27T18:27:51Z",
+  "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e",
+  "repository": "karmaterminal/karmaterminal-openclaw-docs",
+  "matrixId": "20261227T182748Z-f108c54c5e89-b172aba6",
+  "runId": "20261227T182751Z-r-obs-status-b172aba6",
+  "manifestPath": "tools/k6-proofs/manifests/r-obs-status.json",
+  "manifestSha256": "e8a5a251da940b6cda25c92d2f8e9cdf87f98cf7de99573edc5fa5381cdc1367",
+  "scenarioPath": "tools/k6-proofs/scenarios/r-obs-status.js",
+  "scenarioSha256": "87e3cf023a3876d47ae3f2092457331eaea89769fa419f99228230d78eac7d6c",
+  "readiness": null,
+  "executionMode": "offline-only"
+}

@@ -1,0 +1,19 @@
+{
+  "row": "R-RC-2",
+  "sha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+  "seat": "proof3a09ae4c",
+  "timestamp": "2026-12-27T19:33:32.504Z",
+  "verdict": "PARTIAL-candidate",
+  "evidence": null,
+  "metrics": {
+    "failures": 0,
+    "duration_ms": {
+      "avg": 30629,
+      "min": 30629,
+      "med": 30629,
+      "max": 30629,
+      "p(90)": 30629,
+      "p(95)": 30629
+    }
+  }
+}

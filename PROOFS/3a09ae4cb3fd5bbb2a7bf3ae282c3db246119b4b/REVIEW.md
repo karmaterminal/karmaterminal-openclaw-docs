@@ -1,0 +1,26 @@
+# Exact-head proof adjudication — 3a09ae4c
+
+## Custody and scope
+Candidate `3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b`; main harness `f108c54c5e896f8f47f6c6d0c64e0573d139455e`. Original full-run receipts manifest `440ba3cb3840187503a7dce8602a6b373cd2dd1a446949c470f4dd41223e3a8e`: 5,036 files verified in the completed audit. OBS-STATUS manifest `0f5cddc5d002ac75254539c1393ce0e4a1afc5f095cb9ed1f0575cfb4b456a88`: all 26 listed files verified here. Addenda are separate; first results are unchanged. This export consolidates prior adjudication, not another proof run.
+
+## Decisions and limitations
+- 28 reviewed execution records: **25 PASS, 2 fixture PARTIAL, 1 HONEST-LIMIT**. Typed and bracket MODEL-DEFAULT runs share one matrix row, so this is **24 PASS matrix rows, 2 fixture PARTIAL rows, 1 HONEST-LIMIT row**.
+- R-OBS-STATUS: **PASS-candidate for its offline exact-source formatter contract**. Product source SHA256 `ad8e9f97422b07d5b9b9b03843a11afca8031e54132ceab62d37e5781dbfb56d` matches the saved evidence. Frozen manifest/scenario match f108c54c; exits are zero. An independent offline extraction of the exact product formatter returns null for clean state and `🔄 Continuation: chain 1/8` for active state. Deterministic dependencies, no real Gateway or status RPC; no trace is required for this contract.
+- MODEL-TOOL: accepted with the separately reviewed shortened-task trace addendum. The producer's stopped-store nonce-to-call link remains attributed; the saved trace call-ID/hash/length/mode chain and authoritative served-model evidence were inspected independently. Original failed exact-task collector remains unchanged.
+- CW3: manually accepted after independently binding candidate/run/matrix/trace and an anchored 16/16 offline helper replay. Raw PARTIAL and the first unanchored replay remain intact. Public nonce-redacted reason hash was not independently recomputed; source-digest custody and helper-vs-manual-acceptance limits remain explicit.
+- RC2: HONEST-LIMIT, observed context usage 1% versus required 70%; no successful compaction claim. CW5/CW6 stay at their fixture PARTIAL ceilings.
+- CD4: accepted with the approved workspace-note hash and sampled injection evidence; no all-turn injection or causal model-behavior claim.
+- Both authority rows are accepted PASS-candidate for the new whole-row attempt at harness `96b140ad501ee6b26db143db2e4c24e75a0ceb43`. Prior recipient 11/13 MISSING and return label-collision PARTIAL remain unchanged in their original bundles and this export's history.
+- Of the 37 matrix rows: 24 accepted passes, 2 fixture partials, 1 honest limit, and 10 saved-file validators not adjudicated here. No all-37 readiness claim.
+
+## Cleanup attribution
+The saved full-run settlement reports 20:27:02Z, settled=true, no processes/units and port free; disk 48 GB is producer-reported. The separately reviewed covenant settlement reports 20:30:27Z; its permission is closed. These are reviewed receipts, not fresh remote host inspections. No live run, host permission, deployment, canonical fold, or readiness approval follows.
+
+## New authority attempt — 96b140ad
+The new bundle manifest is `c076fca0e5c2b10bbdb4444c4439ae38209543c5d88f8caf00b5437ffe5d4a8e`; all 11,669 listed files match. The merged exact-head grader independently reproduces recipient 13/13 PASS-candidate after joining ten saved trace correlations; the ten pre-join public PARTIAL files remain unchanged. Case product/harness/run/session/task binding, phase fingerprints, Gateway ownership/filesystem boundaries, note provenance, applicable trace tool→dispatch→fire topology and cleanup receipts checked.
+
+The decisive dispatch raw log shows exactly one parent-bound timer, off readback before fire (23,516 ms), a matching task/parent refusal 37 ms after fire, and restore request 21,459 ms after refusal. No child/target return was observed. Admission's recorded raw inner answer hash/code/text matches the receipt: internal_error from the tool; disabled readback precedes call send, and answer precedes restore. These two calls were harness-issued with recorded operator scopes, not model-turn calls. This accepts live product-policy evidence of the timer fix only within that disclosed method.
+
+Covenant's positive case has a distinct replacement PID/start/socket/boot on the same build, accepted old-PID-bound external handoff, and 184 observations retaining the authority epoch over a 90-second window. Recorded outage is 8,511 ms at 500 ms sampling resolution, not a performance guarantee. The negative replacement process starts but exits 1 before readiness: expected FAIL-candidate, no fallback, authority retained across all 184 observations, negativeControl.holds=true. Both pinned case grades and the whole-row PASS were replayed. All 16 boundary checks hold for ready generations; cleanup receipts pass.
+
+Saved settlement at 21:32:50Z reports settled=true, no remaining owned processes/units, and port 18797 free. Disk 47 GB remains producer-reported. Signer authentication is attributed; no signer/HMAC key read or independently verified. No fresh host query, live re-execution, canonical fold, deployment or readiness approval. The exact previous REVIEW/AUDIT/SHA256SUMS snapshot is retained in history/pre-authority-96b140ad/.

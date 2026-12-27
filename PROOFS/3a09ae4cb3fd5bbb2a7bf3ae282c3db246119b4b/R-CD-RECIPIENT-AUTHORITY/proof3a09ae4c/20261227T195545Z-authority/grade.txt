@@ -1,0 +1,68 @@
+{
+  "schema": "openclaw.k6.recipient-authority-row-verdict.v1",
+  "row": "R-CD-RECIPIENT-AUTHORITY",
+  "candidateSha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+  "pinStatus": "merged",
+  "verdict": "MISSING-candidate",
+  "cases": {
+    "allowed": {
+      "verdict": "PASS-candidate",
+      "receipts": 1,
+      "ackPaths": [
+        "direct-wake"
+      ]
+    },
+    "allowed-across-reset": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "allowed-silent": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "unauthorized-admission": {
+      "verdict": "MISSING-candidate",
+      "receipts": 1
+    },
+    "unauthorized-dispatch": {
+      "verdict": "MISSING-candidate",
+      "receipts": 1
+    },
+    "revoked-visibility": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "revoked-membership": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "revoked-owner": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "reassigned": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "wake-revoked-visibility": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "wake-reassigned": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "work-revoked-visibility": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "replay-restart": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    }
+  },
+  "notes": [
+    "unauthorized-admission:MISSING-candidate",
+    "unauthorized-dispatch:MISSING-candidate"
+  ]
+}

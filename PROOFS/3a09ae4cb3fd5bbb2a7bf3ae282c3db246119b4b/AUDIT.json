@@ -1,0 +1,819 @@
+{
+  "candidateSha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+  "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e",
+  "reviewedAt": "2026-12-27T21:37:03.708992+00:00",
+  "manifestSha256": "440ba3cb3840187503a7dce8602a6b373cd2dd1a446949c470f4dd41223e3a8e",
+  "rows": [
+    {
+      "row": "R-CD-4",
+      "matrixRow": "R-CD-4",
+      "runId": "20261227T195405Z-r-cd-4-d76c0d0d",
+      "matrixId": "20261227T195402Z-f108c54c5e89-d76c0d0d",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-n/R-CD-4/proof/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CD-4/proof3a09ae4c/20261227T195405Z-r-cd-4-d76c0d0d/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CD-3",
+      "matrixRow": "R-CD-3",
+      "runId": "20261227T194533Z-r-cd-3-a376b6f0",
+      "matrixId": "20261227T194531Z-f108c54c5e89-a376b6f0",
+      "relativeResult": "full-20261227/proof-gw-129388/3a09ae4c-d/R-CD-3/proof/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CD-3/proof3a09ae4c/20261227T194533Z-r-cd-3-a376b6f0/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CD-TOKEN",
+      "matrixRow": "R-CD-TOKEN",
+      "runId": "20261227T194426Z-r-cd-token-037f23a2",
+      "matrixId": "20261227T194424Z-f108c54c5e89-037f23a2",
+      "relativeResult": "full-20261227/proof-gw-129388/3a09ae4c-d/R-CD-TOKEN/proof/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CD-TOKEN/proof3a09ae4c/20261227T194426Z-r-cd-token-037f23a2/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CD-MODEL-DEFAULT-BRACKET",
+      "matrixRow": "R-CD-MODEL-DEFAULT",
+      "runId": "20261227T194718Z-r-cd-model-default-bracket-b4f21391",
+      "matrixId": "20261227T194715Z-f108c54c5e89-b4f21391",
+      "relativeResult": "full-20261227/proof-gw-129388/3a09ae4c-d/R-CD-MODEL-DEFAULT-BRACKET/proof/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CD-MODEL-DEFAULT-BRACKET/proof3a09ae4c/20261227T194718Z-r-cd-model-default-bracket-b4f21391/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-OBS-1",
+      "matrixRow": "R-OBS-1",
+      "runId": "20261227T193221Z-r-obs-1-b8898a82",
+      "matrixId": "20261227T193218Z-f108c54c5e89-b8898a82",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-OBS-1/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-OBS-1/proof3a09ae4c/20261227T193221Z-r-obs-1-b8898a82/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": false
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CD-2",
+      "matrixRow": "R-CD-2",
+      "runId": "20261227T192522Z-r-cd-2-c6ad50b7",
+      "matrixId": "20261227T192520Z-f108c54c5e89-c6ad50b7",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-CD-2/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CD-2/proof3a09ae4c/20261227T192522Z-r-cd-2-c6ad50b7/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": false
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CD-MODEL-TOOL",
+      "matrixRow": "R-CD-MODEL-TOOL",
+      "runId": "20261227T193342Z-r-cd-model-tool-1cc9e376",
+      "matrixId": "20261227T193340Z-f108c54c5e89-1cc9e376",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-CD-MODEL-TOOL/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CD-MODEL-TOOL/proof3a09ae4c/20261227T193342Z-r-cd-model-tool-1cc9e376/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": false
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "reviewAddendum": {
+        "rawVerdict": "PASS-candidate",
+        "trace": "9ecbe6d5ca6d9e4933d3c7d001438013",
+        "topologyVerified": true,
+        "servedModel": "github-copilot/claude-haiku-4.5",
+        "originalFingerprintPreserved": true,
+        "nonceToCallLink": "Producer read-only stopped-store extract, checksummed; database not independently queried",
+        "acceptance": "PASS-candidate with separately reviewed trace addendum; raw collector debt remains unchanged"
+      },
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CW-4",
+      "matrixRow": "R-CW-4",
+      "runId": "20261227T193004Z-r-cw-4-4c77a004",
+      "matrixId": "20261227T193001Z-f108c54c5e89-4c77a004",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-CW-4/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CW-4/proof3a09ae4c/20261227T193004Z-r-cw-4-4c77a004/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CW-DELEGATE-SELF-CONTINUATION",
+      "matrixRow": "R-CW-DELEGATE-SELF-CONTINUATION",
+      "runId": "20261227T193053Z-r-cw-delegate-self-continuation-31e4db0a",
+      "matrixId": "20261227T193050Z-f108c54c5e89-31e4db0a",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-CW-DELEGATE-SELF-CONTINUATION/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CW-DELEGATE-SELF-CONTINUATION/proof3a09ae4c/20261227T193053Z-r-cw-delegate-self-continuation-31e4db0a/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CW-1",
+      "matrixRow": "R-CW-1",
+      "runId": "20261227T192825Z-r-cw-1-004c33a5",
+      "matrixId": "20261227T192823Z-f108c54c5e89-004c33a5",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-CW-1/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CW-1/proof3a09ae4c/20261227T192825Z-r-cw-1-004c33a5/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CD-MODEL-TOKEN",
+      "matrixRow": "R-CD-MODEL-TOKEN",
+      "runId": "20261227T194241Z-r-cd-model-token-dff9e066",
+      "matrixId": "20261227T194238Z-f108c54c5e89-dff9e066",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-CD-MODEL-TOKEN/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CD-MODEL-TOKEN/proof3a09ae4c/20261227T194241Z-r-cd-model-token-dff9e066/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CD-MODEL-CHAINED-ALT",
+      "matrixRow": "R-CD-MODEL-CHAINED-ALT",
+      "runId": "20261227T194325Z-r-cd-model-chained-alt-7ea18c29",
+      "matrixId": "20261227T194322Z-f108c54c5e89-7ea18c29",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-CD-MODEL-CHAINED-ALT/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CD-MODEL-CHAINED-ALT/proof3a09ae4c/20261227T194325Z-r-cd-model-chained-alt-7ea18c29/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-RC-2",
+      "matrixRow": "R-RC-2",
+      "runId": "20261227T193259Z-r-rc-2-a1bb1391",
+      "matrixId": "20261227T193256Z-f108c54c5e89-a1bb1391",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-RC-2/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-RC-2/proof3a09ae4c/20261227T193259Z-r-rc-2-a1bb1391/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "HONEST-LIMIT-candidate",
+      "reviewVerdict": "HONEST-LIMIT",
+      "canonicalFoldForbidden": true,
+      "limit": {
+        "verdict": "HONEST-LIMIT-candidate",
+        "contextUsage": 1,
+        "threshold": 70,
+        "successfulCompaction": false
+      },
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CD-SILENT",
+      "matrixRow": "R-CD-SILENT",
+      "runId": "20261227T192729Z-r-cd-silent-c7e003ce",
+      "matrixId": "20261227T192726Z-f108c54c5e89-c7e003ce",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-CD-SILENT/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CD-SILENT/proof3a09ae4c/20261227T192729Z-r-cd-silent-c7e003ce/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CW-2",
+      "matrixRow": "R-CW-2",
+      "runId": "20261227T192900Z-r-cw-2-f11a16d2",
+      "matrixId": "20261227T192858Z-f108c54c5e89-f11a16d2",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-CW-2/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CW-2/proof3a09ae4c/20261227T192900Z-r-cw-2-f11a16d2/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CD-1",
+      "matrixRow": "R-CD-1",
+      "runId": "20261227T192448Z-r-cd-1-0addce28",
+      "matrixId": "20261227T192445Z-f108c54c5e89-0addce28",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-CD-1/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CD-1/proof3a09ae4c/20261227T192448Z-r-cd-1-0addce28/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CONFIG-DEFAULTS",
+      "matrixRow": "R-CONFIG-DEFAULTS",
+      "runId": "20261227T192804Z-r-config-defaults-9bffa12e",
+      "matrixId": "20261227T192802Z-f108c54c5e89-9bffa12e",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-CONFIG-DEFAULTS/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CONFIG-DEFAULTS/proof3a09ae4c/20261227T192804Z-r-config-defaults-9bffa12e/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": false
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CD-CHAINED-DEPTH-2",
+      "matrixRow": "R-CD-CHAINED-DEPTH-2",
+      "runId": "20261227T192557Z-r-cd-chained-depth-2-b6d7ccf2",
+      "matrixId": "20261227T192555Z-f108c54c5e89-b6d7ccf2",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-CD-CHAINED-DEPTH-2/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CD-CHAINED-DEPTH-2/proof3a09ae4c/20261227T192557Z-r-cd-chained-depth-2-b6d7ccf2/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-RC-1",
+      "matrixRow": "R-RC-1",
+      "runId": "20261227T193240Z-r-rc-1-2e0e2039",
+      "matrixId": "20261227T193237Z-f108c54c5e89-2e0e2039",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-RC-1/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-RC-1/proof3a09ae4c/20261227T193240Z-r-rc-1-2e0e2039/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": false
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CONFIG-INTERSESSION",
+      "matrixRow": "R-CONFIG-INTERSESSION",
+      "runId": "20261227T192815Z-r-config-intersession-c28d9483",
+      "matrixId": "20261227T192812Z-f108c54c5e89-c28d9483",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-CONFIG-INTERSESSION/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CONFIG-INTERSESSION/proof3a09ae4c/20261227T192815Z-r-config-intersession-c28d9483/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": false
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CD-MODEL-DEFAULT",
+      "matrixRow": "R-CD-MODEL-DEFAULT",
+      "runId": "20261227T192652Z-r-cd-model-default-d31df8e2",
+      "matrixId": "20261227T192649Z-f108c54c5e89-d31df8e2",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-CD-MODEL-DEFAULT/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CD-MODEL-DEFAULT/proof3a09ae4c/20261227T192652Z-r-cd-model-default-d31df8e2/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CW-TOKEN",
+      "matrixRow": "R-CW-TOKEN",
+      "runId": "20261227T193143Z-r-cw-token-e3b09831",
+      "matrixId": "20261227T193140Z-f108c54c5e89-e3b09831",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-CW-TOKEN/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CW-TOKEN/proof3a09ae4c/20261227T193143Z-r-cw-token-e3b09831/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": false
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CW-3",
+      "matrixRow": "R-CW-3",
+      "runId": "20261227T192931Z-r-cw-3-31dca37c",
+      "matrixId": "20261227T192928Z-f108c54c5e89-31dca37c",
+      "relativeResult": "full-20261227/proof-gw-129388/head3a09ae4c-r/R-CW-3/proof/rows/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-CW-3/proof3a09ae4c/20261227T192931Z-r-cw-3-31dca37c/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "readinessDigestVerified": true,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PARTIAL-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "reviewAddendum": {
+        "decision": "manual PASS-candidate acceptance after anchored 16/16 replay",
+        "binding": {
+          "candidateSha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+          "runtimeBuildSha": "3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b",
+          "runId": "20261227T192931Z-r-cw-3-31dca37c",
+          "matrixId": "20261227T192928Z-f108c54c5e89-31dca37c",
+          "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e",
+          "traceId": "bddc73599b5d77e8266c20f2a35a5231"
+        },
+        "originalRawPartialPreserved": true,
+        "helperCoordinatorAcceptedFlagIsNotThisManualDecision": true,
+        "limits": [
+          {
+            "claim": "reason-fingerprint-recomputation",
+            "available": false,
+            "reason": "public evidence is nonce-redacted by policy (sanitize-k6-artifacts.mjs drops every nonce key), so this offline review cannot independently recompute SHA256(manifest reason rendered with this fire's nonce). It checks that the manifest copy is the R-CW-3 continue_work contract, that the correlation receipt declares a manifest-nonce fingerprint, and that the recorded fingerprint agrees across evidence, correlation and spans. The producer collector performed the derivation at collection time; pass --nonce to repeat it here."
+          },
+          {
+            "claim": "source-digest-authority",
+            "available": "partial",
+            "reason": "only row-manifest.json and row-scenario.js have producer-frozen expected digests in runner-metadata.json. Every other recorded digest is custody of the exact bytes this review read, not a comparison against a trusted prior value."
+          },
+          {
+            "claim": "live-execution",
+            "available": false,
+            "reason": "offline inspection of preserved public artifacts; no gateway, Tempo query or re-fire occurred."
+          }
+        ],
+        "acceptedAt": "2026-12-27T20:44:19.699Z"
+      },
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CW-5",
+      "matrixRow": "R-CW-5",
+      "runId": null,
+      "matrixId": null,
+      "relativeResult": "full-20261227/proof-gw-129388/run/rows-nogw-3a09ae4c/out/R-CW-5/fixture-result.json",
+      "checks": {
+        "matrixPassed": true,
+        "dispatchPassed": true,
+        "toolSurfacePassed": true,
+        "noRejectedHopSpawn": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PARTIAL",
+      "executionMode": "offline-fixture",
+      "limit": "No live Gateway; fixture result is not live-row PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CW-6",
+      "matrixRow": "R-CW-6",
+      "runId": null,
+      "matrixId": null,
+      "relativeResult": "full-20261227/proof-gw-129388/run/rows-nogw-3a09ae4c/out/R-CW-6/fixture-result.json",
+      "checks": {
+        "matrixPassed": true,
+        "dispatchPassed": true,
+        "runtimeSurfacePassed": true,
+        "structuredChainCapped": true,
+        "noRejectedHopSpawn": true,
+        "durableRecoveryPassed": true,
+        "typedSurfacePassed": true,
+        "exactCandidateDisposableWorktree": true,
+        "candidatePackageManagerVersionMatchesExecuting": true,
+        "installedLockMatchesCandidate": true,
+        "verifiedDependencyTreeContainsLocalExecutables": true,
+        "worktreeIntegrityAfterInstall": true,
+        "worktreeIntegrityAfterProofSurfaces": true,
+        "publicArtifactsSafe": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PARTIAL",
+      "executionMode": "offline-fixture",
+      "limit": "No live Gateway; fixture result is not live-row PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-OBS-STATUS",
+      "matrixRow": "R-OBS-STATUS",
+      "runId": "20261227T182751Z-r-obs-status-b172aba6",
+      "matrixId": "20261227T182748Z-f108c54c5e89-b172aba6",
+      "relativeResult": "obs-status-20261227/out/3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b/R-OBS-STATUS/silas-offline/20261227T182751Z-r-obs-status-b172aba6/run-result.json",
+      "checks": {
+        "candidate": true,
+        "docs": true,
+        "manifest-local-and-git": true,
+        "scenario-local-and-git": true,
+        "source-git-hash": true,
+        "exit": true,
+        "active-formatter-line": true,
+        "clean-formatter-line-absent": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "executionMode": "offline-only",
+      "sourcePath": "src/status/status-session-lines.ts",
+      "sourceSha256": "ad8e9f97422b07d5b9b9b03843a11afca8031e54132ceab62d37e5781dbfb56d",
+      "behaviorProof": false,
+      "traceStatus": "not-applicable",
+      "limits": [
+        "Offline formatter contract only; dependencies are deterministic stubs; no live Gateway or status RPC proof."
+      ],
+      "canonicalFoldForbidden": true,
+      "docsRef": "f108c54c5e896f8f47f6c6d0c64e0573d139455e"
+    },
+    {
+      "row": "R-CD-RECIPIENT-AUTHORITY",
+      "matrixRow": "R-CD-RECIPIENT-AUTHORITY",
+      "runId": "rra-86849fd122f58fe5",
+      "docsRef": "96b140ad501ee6b26db143db2e4c24e75a0ceb43",
+      "relativeResult": "authority-20261227/proof-runs/head-3a09ae4c-e/grade.txt",
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "cases": {
+        "allowed": {
+          "verdict": "PASS-candidate",
+          "missing": [],
+          "partial": [],
+          "contradictions": [],
+          "traceTopology": true,
+          "dispatchAccepted": true,
+          "childSpawned": true
+        },
+        "allowed-across-reset": {
+          "verdict": "PASS-candidate",
+          "missing": [],
+          "partial": [],
+          "contradictions": [],
+          "traceTopology": true,
+          "dispatchAccepted": true,
+          "childSpawned": true
+        },
+        "allowed-silent": {
+          "verdict": "PASS-candidate",
+          "missing": [],
+          "partial": [],
+          "contradictions": [],
+          "traceTopology": true,
+          "dispatchAccepted": true,
+          "childSpawned": true
+        },
+        "unauthorized-admission": {
+          "verdict": "PASS-candidate",
+          "missing": [],
+          "partial": [],
+          "contradictions": [],
+          "traceTopology": false,
+          "dispatchAccepted": false,
+          "childSpawned": false,
+          "callProvenance": "harness tools.invoke, parent/session/task bound; operator caller with recorded scopes, not model-turn coverage"
+        },
+        "unauthorized-dispatch": {
+          "verdict": "PASS-candidate",
+          "missing": [],
+          "partial": [],
+          "contradictions": [],
+          "traceTopology": false,
+          "dispatchAccepted": true,
+          "childSpawned": false,
+          "callProvenance": "harness tools.invoke, parent/session/task bound; operator caller with recorded scopes, not model-turn coverage"
+        },
+        "revoked-visibility": {
+          "verdict": "PASS-candidate",
+          "missing": [],
+          "partial": [],
+          "contradictions": [],
+          "traceTopology": true,
+          "dispatchAccepted": true,
+          "childSpawned": true
+        },
+        "revoked-membership": {
+          "verdict": "PASS-candidate",
+          "missing": [],
+          "partial": [],
+          "contradictions": [],
+          "traceTopology": true,
+          "dispatchAccepted": true,
+          "childSpawned": true
+        },
+        "revoked-owner": {
+          "verdict": "PASS-candidate",
+          "missing": [],
+          "partial": [],
+          "contradictions": [],
+          "traceTopology": true,
+          "dispatchAccepted": true,
+          "childSpawned": true
+        },
+        "reassigned": {
+          "verdict": "PASS-candidate",
+          "missing": [],
+          "partial": [],
+          "contradictions": [],
+          "traceTopology": true,
+          "dispatchAccepted": true,
+          "childSpawned": true
+        },
+        "wake-revoked-visibility": {
+          "verdict": "PASS-candidate",
+          "missing": [],
+          "partial": [],
+          "contradictions": [],
+          "traceTopology": true,
+          "dispatchAccepted": true,
+          "childSpawned": true
+        },
+        "wake-reassigned": {
+          "verdict": "PASS-candidate",
+          "missing": [],
+          "partial": [],
+          "contradictions": [],
+          "traceTopology": true,
+          "dispatchAccepted": true,
+          "childSpawned": true
+        },
+        "work-revoked-visibility": {
+          "verdict": "PASS-candidate",
+          "missing": [],
+          "partial": [],
+          "contradictions": [],
+          "traceTopology": false,
+          "dispatchAccepted": true,
+          "childSpawned": null
+        },
+        "replay-restart": {
+          "verdict": "PASS-candidate",
+          "missing": [],
+          "partial": [],
+          "contradictions": [],
+          "traceTopology": true,
+          "dispatchAccepted": true,
+          "childSpawned": true
+        }
+      },
+      "traceCount": 10,
+      "decisiveOrder": {
+        "armedToOffMs": 3706,
+        "offToFireMs": 23516,
+        "fireToRefusalMs": 37,
+        "refusalToRestoreMs": 21459
+      },
+      "checks": {
+        "manifest": true,
+        "pins": true,
+        "all13GradesReplayed": true,
+        "savedTraceTopologies": true,
+        "rawRpcEnvelopes": true,
+        "rawTimerAndRefusalLogBinding": true,
+        "boundaryAndNote": true,
+        "cleanupReceipt": true
+      },
+      "coverageLimit": "Two policy cases use harness-issued operator tools.invoke, not a model turn.",
+      "priorAttempt": "11/13 PASS, whole row MISSING retained in full-20261227",
+      "canonicalFoldForbidden": true
+    },
+    {
+      "row": "R-CD-RETURN-COVENANT-AUTHORITY",
+      "matrixRow": "R-CD-RETURN-COVENANT-AUTHORITY",
+      "docsRef": "96b140ad501ee6b26db143db2e4c24e75a0ceb43",
+      "runId": {
+        "positive": "rcc-a59e74e0e127d31494771ff17a9251ef",
+        "negative-replacement-never-usable": "rcc-8e6b59d60e67f7f49c9d44f773cfe333"
+      },
+      "relativeResult": "authority-20261227/proof-runs/head-3a09ae4c-e/covenant-grade.txt",
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "cases": {
+        "positive": {
+          "verdict": "PASS-candidate",
+          "runId": "rcc-a59e74e0e127d31494771ff17a9251ef",
+          "samples": 184,
+          "missing": []
+        },
+        "negative-replacement-never-usable": {
+          "verdict": "FAIL-candidate",
+          "runId": "rcc-8e6b59d60e67f7f49c9d44f773cfe333",
+          "samples": 184,
+          "missing": []
+        }
+      },
+      "checks": {
+        "manifest": true,
+        "pins": true,
+        "positiveGradeReplayed": true,
+        "negativeGradeReplayed": true,
+        "negativeExpectedFailureHolds": true,
+        "epochUnchangedBothWindows": true,
+        "distinctRestartProcessAndBoot": true,
+        "boundary": true,
+        "cleanupReceipt": true
+      },
+      "positiveOutageMs": 8511,
+      "observationWindowMs": 90000,
+      "priorAttempt": "positive PASS, negative label collision MISSING; whole row PARTIAL retained in covenant-20261227",
+      "canonicalFoldForbidden": true
+    }
+  ],
+  "failures": [],
+  "executionCount": 28,
+  "matrixRowCount": 27,
+  "executionVerdicts": {
+    "PASS": 25,
+    "HONEST-LIMIT": 1,
+    "PARTIAL": 2
+  },
+  "matrixVerdicts": {
+    "PASS": 24,
+    "HONEST-LIMIT": 1,
+    "PARTIAL": 2
+  },
+  "liveExecutionCount": 25,
+  "offlineFixtureExecutionCount": 2,
+  "offlineFormatterExecutionCount": 1,
+  "harnessProvenance": {
+    "fullRun": "exact product/runtime/harness, frozen sources, readiness and applicable trace contracts already reviewed; original audits retained",
+    "obsStatus": {
+      "candidate": true,
+      "docs": true,
+      "manifest": true,
+      "scenario": true,
+      "source": true
+    }
+  },
+  "CW3": {
+    "manualAcceptance": true,
+    "originalPartialUnchanged": true,
+    "nonceFingerprintIndependentlyRecomputed": false,
+    "acceptedAt": "2026-12-27T20:44:19.699Z"
+  },
+  "authorityDisposition": {
+    "recipientAuthority": "PASS-candidate accepted for new rra-86849fd122f58fe5 attempt; prior 11/13 MISSING unchanged.",
+    "returnAuthority": "PASS-candidate accepted for new whole-row attempt; prior label-collision PARTIAL unchanged.",
+    "includedInRows": true
+  },
+  "matrixAccounting": {
+    "totalMatrixRows": 37,
+    "acceptedPassRows": 24,
+    "fixtureCeilingPartialRows": 2,
+    "honestLimitRows": 1,
+    "authorityRowsStillIncomplete": 0,
+    "savedFileValidatorRowsNotAdjudicatedHere": 10,
+    "typedAndBracketDefaultShareOneMatrixRow": true
+  },
+  "limits": [
+    "Offline content/source/trace checks, not independent live execution or signer authentication. Raw first results unchanged.",
+    "Settlement is saved host evidence, not a fresh host probe. Full ordinary-row adjudication, CW3 telemetry, CD4 note review and fixture limits not completed by this focused audit.",
+    "Independent saved-file/source/trace review, not a replay of live model rows or fresh host/port inspection.",
+    "MODEL-TOOL producer nonce-to-call extract is attributed; reviewer independently inspected saved trace topology and served-model evidence, not the stopped database.",
+    "CW3 original raw PARTIAL and the unanchored first replay stay unchanged; manual acceptance is separate from the helper coordinator flag.",
+    "OBS-STATUS is a deterministic formatter contract with stubbed dependencies, not a live /status RPC or full user-facing integration proof.",
+    "No canonical fold, deployment, readiness, host permission, or proof rerun authorized.",
+    "New authority acceptance uses harness 96b140ad: 13/13 recipient grades plus two-case covenant PASS. Prior attempts stay preserved; no canonical fold or readiness claim."
+  ],
+  "supportingAudits": [
+    {
+      "name": "AUDIT.json",
+      "sha256": "42df1b1ac297236d326fc89743dd3f5218dfe911b6a91308d9bf5f9c456aee4a",
+      "location": "Cael reviewer artifacts/model-tool-3a09ae4c-trace-review/"
+    },
+    {
+      "name": "REVIEW.md",
+      "sha256": "9a2c92f762318910e6bee5ab3a6875b83a8f527c5ef683e9d3ca0fb303d67e99",
+      "location": "Cael reviewer artifacts/model-tool-3a09ae4c-trace-review/"
+    },
+    {
+      "name": "REMAINING-AUDIT.json",
+      "sha256": "83a37baa91afb0655061c845ad2a9d597a885e6b8986efeda7b38fd7ade8e091",
+      "location": "Cael reviewer artifacts/model-tool-3a09ae4c-trace-review/"
+    },
+    {
+      "name": "REMAINING-REVIEW.md",
+      "sha256": "b83fc63fa962dc1ca54a6b045b52c665a41692bcb0607b0efeee2ee429394486",
+      "location": "Cael reviewer artifacts/model-tool-3a09ae4c-trace-review/"
+    },
+    {
+      "name": "CW3-OUTER-BINDING.json",
+      "sha256": "9bb49d941c9390ddc7ba37bcfa50b2d5f6f98ceecdc4366477c3ad9767e87780",
+      "location": "Cael reviewer artifacts/model-tool-3a09ae4c-trace-review/"
+    },
+    {
+      "name": "CW3-ANCHORED-REVIEW.json",
+      "sha256": "5cc8fb8f264962ae32ecf239da0b7834507e1b72b8afcb5af91f7c29637adcdc",
+      "location": "Cael reviewer artifacts/model-tool-3a09ae4c-trace-review/"
+    },
+    {
+      "name": "CW3-ACCEPTANCE-ADDENDUM.md",
+      "sha256": "d69ab4617c511f65daca64235d9c98c6ee487cdd623d8f862ebc1182611dc744",
+      "location": "Cael reviewer artifacts/model-tool-3a09ae4c-trace-review/"
+    }
+  ],
+  "manifestCounts": {
+    "fullRunPreviouslyVerified": 5036,
+    "obsStatusVerifiedNow": 26,
+    "authorityAttemptVerifiedNow": 11669
+  },
+  "verifiedFiles": 16731,
+  "CD4Note": {
+    "sha256": "4f6465c4569ea69410ca6e43795697e0577069d2c7fb904473695df004d2db4d",
+    "sampledReports": 4,
+    "roles": [
+      "child",
+      "parent",
+      "target"
+    ],
+    "limit": "Sampled prompt metadata, not all turns; no causal claim note caused PASS"
+  },
+  "obsStatusManifestSha256": "0f5cddc5d002ac75254539c1393ce0e4a1afc5f095cb9ed1f0575cfb4b456a88",
+  "harnessDocsRefs": [
+    "f108c54c5e896f8f47f6c6d0c64e0573d139455e",
+    "96b140ad501ee6b26db143db2e4c24e75a0ceb43"
+  ],
+  "priorAuthorityDisposition": {
+    "recipientAuthority": "MISSING: 11/13 first-run case passes; two unexercised; no live timer-fix validation. New harness #672 has changes requested at e0e5381b.",
+    "returnAuthority": "PARTIAL: first-run positive PASS-candidate, negative label collision MISSING; no new execution reviewed.",
+    "includedInRows": false
+  },
+  "authorityManifestSha256": "c076fca0e5c2b10bbdb4444c4439ae38209543c5d88f8caf00b5437ffe5d4a8e",
+  "authoritySettlement": {
+    "at": "2026-12-27T21:32:50Z",
+    "settled": true,
+    "port": 18797,
+    "portFree": true,
+    "processAndUnitListsEmpty": true,
+    "evidenceKind": "saved host receipt, not fresh host probe",
+    "diskGbProducerReported": 47
+  }
+}

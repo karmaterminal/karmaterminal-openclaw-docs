@@ -1,6 +1,6 @@
 # R-CD-RECIPIENT-AUTHORITY: live recipient-authority row
 
-**Now:** pinned to `3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b`. It has not run there, so the row is MISSING.
+**Now:** pinned to `c691937e2554c8e48e92a583afc7d973eb6b6c77`. It has not run there, so the row is MISSING.
 [The pins](#the-pins) lists every former pin, how the row ended there and what changed at each move;
 [the operator procedure](#operator-procedure) runs at whatever is pinned. The status below is history, from the
 days before the pass at `a22bd9c05c`.
@@ -185,6 +185,7 @@ Rulings:
 - The workorder also names 🌊's room msg 1567147669971796039 (b3).
 
 - [The pins](#the-pins)
+- [The move to `c691937e`](#the-move-to-c691937e)
 - [The move to `3a09ae4c`](#the-move-to-3a09ae4c)
 - [The run of 27 December at `eec5f911`](#the-run-of-27-december-at-eec5f911)
 - [The move to `eec5f911`](#the-move-to-eec5f911)
@@ -213,7 +214,8 @@ One commit is pinned at a time, in `RRA_PINNED`. Every other is refused, and no 
 
 | Pinned | Commit | How the row ended there | What changed at the move |
 |---|---|---|---|
-| now | `3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b` | MISSING: not run | [the move to `3a09ae4c`](#the-move-to-3a09ae4c) |
+| now | `c691937e2554c8e48e92a583afc7d973eb6b6c77` | MISSING: not run | [the move to `c691937e`](#the-move-to-c691937e) |
+| 27 to 30 December 2026 | `3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b` | PASS on the second run: 11 cases pass and 2 aren't tested, [the first run](#the-run-of-27-december-at-3a09ae4c); then all 13 pass, published in karmaterminal/karmaterminal-openclaw-docs#673 | [the move to `3a09ae4c`](#the-move-to-3a09ae4c) |
 | for some hours of 27 December 2026 | `eec5f91191468cb0ad46816d7699f71ec38115a3` | FAIL: 12 cases pass, one fails, [the run](#the-run-of-27-december-at-eec5f911) | [the move to `eec5f911`](#the-move-to-eec5f911) |
 | for some hours of 27 December 2026 | `65efc50fd0218b5b402ce5aa649b986b7f6e1abe` | MISSING: 7 cases pass, 6 not tested, [the run](#the-run-of-27-december-at-65efc50f) | [the move to `65efc50f`](#the-move-to-65efc50f) |
 | before that | `a22bd9c05c4a7a9c86e72a132cb7939e399104cb` | all 13 cases passed once | the history below |
@@ -221,6 +223,31 @@ One commit is pinned at a time, in `RRA_PINNED`. Every other is refused, and no 
 **To move the pin:** compare every product file this doc, the scenario, the library and the control cite, and the files
 on the row's way, at both commits. Write what changed in a section of its own, add a line to this table, and change
 `RRA_PINNED`, the "Now" line above and the test's list of former pins. Nothing else names the pin.
+
+## The move to `c691937e`
+
+`c691937e2554c8e48e92a583afc7d973eb6b6c77` is `3a09ae4c` with the upstream merges up to 30 December. The files were compared from the source only. Nothing was run.
+
+**What the row reads that changed:**
+
+- `src/auto-reply/continuation/continuation-wake.ts`: a wake that no turn took is sent again after 1, 5 and 30 seconds. It chooses
+  its returns afresh each time, so one that another turn took is not sent twice. The row's `wake-` cases use this file. Their
+  grading stays: a late wake must still be refused when the authority is gone.
+- `src/gateway/server-methods/config.ts` and `config-write-flow.ts`: `config.patch`, which the two `unauthorized-` cases and the
+  `config.get` readback rest on, now checks secrets and SSH machines inside the write. The row's patch names neither. The `cites` by
+  line in the scenario's comments are those of the commit they name.
+- `src/gateway/server-methods/chat-history-handler.ts`: a running turn's notice of a wake gets room of its own in a full answer, and
+  whether the queue still fits is judged by the stored session entry.
+- `src/gateway/server-methods/chat-send-input-dispatch.ts`: a session's limits count for the session that made it, also when that
+  one isn't its parent. The row's sessions are made by the harness's connection. Goals sent while
+  somebody else's reply runs are saved and paused. The row sets no goal.
+- `src/infra/system-events.ts`: scheduled jobs only.
+- `src/auto-reply/reply/agent-runner-embedded-candidate.ts`: memory is saved before a recovery compaction unless that failed in the same turn.
+- `src/sessions/user-turn-transcript.ts` and its metadata: collected inputs renew their origin; a reply's recipient is kept.
+- `src/gateway/operator-run-authority.ts`: one more field, the device of an OpenClaw ID sign-in. The harness's connection has none.
+- `src/config/sessions/session-accessor.sqlite-owner.ts`: a comment.
+
+**Every other cited file is byte-identical.** No case, wording, grading rule or refusal of the harness changed.
 
 ## The move to `3a09ae4c`
 

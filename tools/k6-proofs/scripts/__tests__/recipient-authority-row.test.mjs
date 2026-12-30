@@ -96,8 +96,10 @@ const GRANT_HEAD = '2907e656a892c0efa93821670e9488c07be12c17';
 /** Two pins of some hours each on 27 December 2026. Their runs stay their own: 7 of 13 cases, then 12 of 13 with one FAIL. */
 const FIRST_129388 = '65efc50fd0218b5b402ce5aa649b986b7f6e1abe';
 const SECOND_129388 = 'eec5f91191468cb0ad46816d7699f71ec38115a3';
+/** The pin until 30 December 2026: 11 of 13 cases, then all 13 in a second run. Both stay its own. */
+const THIRD_129388 = '3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b';
 /** Every former pin: a record, stage, setup receipt or candidate naming one is not about the pin. */
-const FORMER_PINS = [INTERIM, PRE_GRANT, GRANT_HEAD, MERGED_J12P, FIRST_129388, SECOND_129388];
+const FORMER_PINS = [INTERIM, PRE_GRANT, GRANT_HEAD, MERGED_J12P, FIRST_129388, SECOND_129388, THIRD_129388];
 const WORK_CASE = 'work-revoked-visibility';
 /** What the control writes for a Gateway whose filesystem boundary it proved (lib/gateway-filesystem-boundary.mjs). */
 const provenBoundary = () => Object.fromEntries(RRA_BOUNDARY_CHECKS.map((name) => [name, true]));
@@ -185,7 +187,7 @@ test('the row is registered: manifest, control, scenario, docs, README line and 
   // The table of pins: the pin first, then every pin since j12′, each by its full commit.
   const pins = [.../^\| ([^|]+) \| `([0-9a-f]{40})` \| /gm[Symbol.matchAll](docs)].map((row) => [row[1], row[2]]);
   assert.deepEqual(pins[0], ['now', RRA_PINNED]);
-  assert.deepEqual(pins.slice(1).map(([, sha]) => sha), [SECOND_129388, FIRST_129388, MERGED_J12P]);
+  assert.deepEqual(pins.slice(1).map(([, sha]) => sha), [THIRD_129388, SECOND_129388, FIRST_129388, MERGED_J12P]);
   assert.doesNotMatch(docs, /INTERIM/);
   // The owner procedure runs at the pin, which it reads from the lib, and at no former one.
   assert.ok(docs.includes('P=$B/copilot-${PIN:0:8}\n') && docs.indexOf('PIN=$(sed') < docs.indexOf('P=$B/copilot-${PIN:0:8}') && docs.includes('--candidate "$PIN"'), 'the procedure\'s target and candidate');

@@ -1,0 +1,880 @@
+{
+  "candidateSha": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+  "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+  "reviewedAt": "2026-12-30T02:49:49.546674+00:00",
+  "manifestSha256": "d0f1bba563f11969a3a0b12e38e7c552e215ee3ef7b002cf3abef5bac78ee843",
+  "rows": [
+    {
+      "row": "R-CD-3",
+      "matrixRow": "R-CD-3",
+      "runId": "20261230T014930Z-r-cd-3-6ccfa131",
+      "matrixId": "20261230T014927Z-a100a79e747a-6ccfa131",
+      "relativeResult": "full-20261230/proof-gw-129388/c691937e-d/R-CD-3/proof/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CD-3/proofc691937e/20261230T014930Z-r-cd-3-6ccfa131/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PARTIAL-candidate",
+      "vuLogVerdict": "PASS-candidate",
+      "reviewNote": "Final evidence joins requested compaction, queued delegate, bound child result and bound parent return; same-chain trace is present. Automated summary PARTIAL is preserved."
+    },
+    {
+      "row": "R-CD-MODEL-DEFAULT-BRACKET",
+      "matrixRow": "R-CD-MODEL-DEFAULT",
+      "runId": "20261230T015101Z-r-cd-model-default-bracket-58855f48",
+      "matrixId": "20261230T015059Z-a100a79e747a-58855f48",
+      "relativeResult": "full-20261230/proof-gw-129388/c691937e-d/R-CD-MODEL-DEFAULT-BRACKET/proof/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CD-MODEL-DEFAULT-BRACKET/proofc691937e/20261230T015101Z-r-cd-model-default-bracket-58855f48/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PARTIAL-candidate",
+      "vuLogVerdict": "PASS-candidate"
+    },
+    {
+      "row": "R-CD-TOKEN",
+      "matrixRow": "R-CD-TOKEN",
+      "runId": "20261230T014826Z-r-cd-token-081837bb",
+      "matrixId": "20261230T014824Z-a100a79e747a-081837bb",
+      "relativeResult": "full-20261230/proof-gw-129388/c691937e-d/R-CD-TOKEN/proof/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CD-TOKEN/proofc691937e/20261230T014826Z-r-cd-token-081837bb/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "r-cd-token-authoritative-receipt",
+      "summaryFileVerdict": "PASS-candidate",
+      "vuLogVerdict": null
+    },
+    {
+      "row": "R-CD-4",
+      "matrixRow": "R-CD-4",
+      "runId": "20261230T015804Z-r-cd-4-850e12bf",
+      "matrixId": "20261230T015802Z-a100a79e747a-850e12bf",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-n/R-CD-4/proof/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CD-4/proofc691937e/20261230T015804Z-r-cd-4-850e12bf/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PASS-candidate",
+      "vuLogVerdict": "PASS-candidate",
+      "reviewNote": "Accepted for the sampled row and note injection, not a claim about every turn or causal model behavior."
+    },
+    {
+      "row": "R-CD-1",
+      "matrixRow": "R-CD-1",
+      "runId": "20261230T013518Z-r-cd-1-a62f6f86",
+      "matrixId": "20261230T013515Z-a100a79e747a-a62f6f86",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-CD-1/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CD-1/proofc691937e/20261230T013518Z-r-cd-1-a62f6f86/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PASS-candidate",
+      "vuLogVerdict": "PASS-candidate",
+      "limit": "Behavioral pass only; one process sighting in this row remains unverified for --no-opt."
+    },
+    {
+      "row": "R-CD-2",
+      "matrixRow": "R-CD-2",
+      "runId": "20261230T013559Z-r-cd-2-8865c125",
+      "matrixId": "20261230T013556Z-a100a79e747a-8865c125",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-CD-2/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CD-2/proofc691937e/20261230T013559Z-r-cd-2-8865c125/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": null
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "r-cd-2-authoritative-receipt",
+      "summaryFileVerdict": "PASS-candidate",
+      "vuLogVerdict": null
+    },
+    {
+      "row": "R-CD-CHAINED-DEPTH-2",
+      "matrixRow": "R-CD-CHAINED-DEPTH-2",
+      "runId": "20261230T013640Z-r-cd-chained-depth-2-53459eb0",
+      "matrixId": "20261230T013637Z-a100a79e747a-53459eb0",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-CD-CHAINED-DEPTH-2/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CD-CHAINED-DEPTH-2/proofc691937e/20261230T013640Z-r-cd-chained-depth-2-53459eb0/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PASS-candidate",
+      "vuLogVerdict": "PASS-candidate"
+    },
+    {
+      "row": "R-CD-MODEL-CHAINED-ALT",
+      "matrixRow": "R-CD-MODEL-CHAINED-ALT",
+      "runId": "20261230T014724Z-r-cd-model-chained-alt-9facbb67",
+      "matrixId": "20261230T014722Z-a100a79e747a-9facbb67",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-CD-MODEL-CHAINED-ALT/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CD-MODEL-CHAINED-ALT/proofc691937e/20261230T014724Z-r-cd-model-chained-alt-9facbb67/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PARTIAL-candidate",
+      "vuLogVerdict": "PASS-candidate"
+    },
+    {
+      "row": "R-CD-MODEL-DEFAULT",
+      "matrixRow": "R-CD-MODEL-DEFAULT",
+      "runId": "20261230T013734Z-r-cd-model-default-1693d2dd",
+      "matrixId": "20261230T013732Z-a100a79e747a-1693d2dd",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-CD-MODEL-DEFAULT/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CD-MODEL-DEFAULT/proofc691937e/20261230T013734Z-r-cd-model-default-1693d2dd/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PARTIAL-candidate",
+      "vuLogVerdict": "PASS-candidate"
+    },
+    {
+      "row": "R-CD-MODEL-TOKEN",
+      "matrixRow": "R-CD-MODEL-TOKEN",
+      "runId": "20261230T014640Z-r-cd-model-token-bfe74636",
+      "matrixId": "20261230T014638Z-a100a79e747a-bfe74636",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-CD-MODEL-TOKEN/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CD-MODEL-TOKEN/proofc691937e/20261230T014640Z-r-cd-model-token-bfe74636/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PARTIAL-candidate",
+      "vuLogVerdict": "PASS-candidate"
+    },
+    {
+      "row": "R-CD-MODEL-TOOL",
+      "matrixRow": "R-CD-MODEL-TOOL",
+      "runId": "20261230T014603Z-r-cd-model-tool-24c6e265",
+      "matrixId": "20261230T014600Z-a100a79e747a-24c6e265",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-CD-MODEL-TOOL/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CD-MODEL-TOOL/proofc691937e/20261230T014603Z-r-cd-model-tool-24c6e265/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PARTIAL-candidate",
+      "vuLogVerdict": "PASS-candidate"
+    },
+    {
+      "row": "R-CD-SILENT",
+      "matrixRow": "R-CD-SILENT",
+      "runId": "20261230T013809Z-r-cd-silent-8f6ddd9b",
+      "matrixId": "20261230T013807Z-a100a79e747a-8f6ddd9b",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-CD-SILENT/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CD-SILENT/proofc691937e/20261230T013809Z-r-cd-silent-8f6ddd9b/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PASS-candidate",
+      "vuLogVerdict": "PASS-candidate"
+    },
+    {
+      "row": "R-CONFIG-DEFAULTS",
+      "matrixRow": "R-CONFIG-DEFAULTS",
+      "runId": "20261230T013849Z-r-config-defaults-a6e9789d",
+      "matrixId": "20261230T013847Z-a100a79e747a-a6e9789d",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-CONFIG-DEFAULTS/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CONFIG-DEFAULTS/proofc691937e/20261230T013849Z-r-config-defaults-a6e9789d/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": null
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": null,
+      "vuLogVerdict": "PASS-candidate"
+    },
+    {
+      "row": "R-CONFIG-INTERSESSION",
+      "matrixRow": "R-CONFIG-INTERSESSION",
+      "runId": "20261230T013900Z-r-config-intersession-e3bf203e",
+      "matrixId": "20261230T013857Z-a100a79e747a-e3bf203e",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-CONFIG-INTERSESSION/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CONFIG-INTERSESSION/proofc691937e/20261230T013900Z-r-config-intersession-e3bf203e/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": null
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": null,
+      "vuLogVerdict": "PASS-candidate"
+    },
+    {
+      "row": "R-CW-1",
+      "matrixRow": "R-CW-1",
+      "runId": "20261230T013910Z-r-cw-1-929b5504",
+      "matrixId": "20261230T013908Z-a100a79e747a-929b5504",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-CW-1/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CW-1/proofc691937e/20261230T013910Z-r-cw-1-929b5504/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PASS-candidate",
+      "vuLogVerdict": "PASS-candidate"
+    },
+    {
+      "row": "R-CW-2",
+      "matrixRow": "R-CW-2",
+      "runId": "20261230T013941Z-r-cw-2-f5db1f9c",
+      "matrixId": "20261230T013939Z-a100a79e747a-f5db1f9c",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-CW-2/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CW-2/proofc691937e/20261230T013941Z-r-cw-2-f5db1f9c/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PASS-candidate",
+      "vuLogVerdict": "PASS-candidate"
+    },
+    {
+      "row": "R-CW-3",
+      "matrixRow": "R-CW-3",
+      "runId": "20261230T014020Z-r-cw-3-4006d464",
+      "matrixId": "20261230T014017Z-a100a79e747a-4006d464",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-CW-3/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CW-3/proofc691937e/20261230T014020Z-r-cw-3-4006d464/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PARTIAL-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PARTIAL-candidate",
+      "vuLogVerdict": "PARTIAL-candidate",
+      "reviewAddendum": {
+        "manualAcceptance": true,
+        "originalPartialUnchanged": true,
+        "nonceFingerprintIndependentlyRecomputed": false,
+        "reviewReceipt": "full-20261230/proof-gw-129388/headc691937e-r/R-CW-3/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CW-3/proofc691937e/20261230T014020Z-r-cw-3-4006d464/r-cw-3-reason-telemetry-review.json",
+        "reviewReceiptSha256": "ef4c672323c68d006984511386087b6e5210ab49f503c6605ed164bc96895182",
+        "binding": {
+          "candidateSha": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+          "runtimeBuildSha": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+          "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+          "runId": "20261230T014020Z-r-cw-3-4006d464",
+          "matrixId": "20261230T014017Z-a100a79e747a-4006d464",
+          "traceId": "bbd75680fc74e84e89c1058e3b123cd7"
+        },
+        "checksPassed": 16,
+        "acceptedAt": "2026-12-30T02:49:49.546674+00:00"
+      }
+    },
+    {
+      "row": "R-CW-4",
+      "matrixRow": "R-CW-4",
+      "runId": "20261230T014051Z-r-cw-4-cec6a503",
+      "matrixId": "20261230T014048Z-a100a79e747a-cec6a503",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-CW-4/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CW-4/proofc691937e/20261230T014051Z-r-cw-4-cec6a503/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PASS-candidate",
+      "vuLogVerdict": "PASS-candidate"
+    },
+    {
+      "row": "R-CW-DELEGATE-SELF-CONTINUATION",
+      "matrixRow": "R-CW-DELEGATE-SELF-CONTINUATION",
+      "runId": "20261230T014140Z-r-cw-delegate-self-continuation-902b2151",
+      "matrixId": "20261230T014137Z-a100a79e747a-902b2151",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-CW-DELEGATE-SELF-CONTINUATION/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CW-DELEGATE-SELF-CONTINUATION/proofc691937e/20261230T014140Z-r-cw-delegate-self-continuation-902b2151/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PASS-candidate",
+      "vuLogVerdict": "PASS-candidate"
+    },
+    {
+      "row": "R-CW-TOKEN",
+      "matrixRow": "R-CW-TOKEN",
+      "runId": "20261230T014220Z-r-cw-token-5f97d514",
+      "matrixId": "20261230T014217Z-a100a79e747a-5f97d514",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-CW-TOKEN/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CW-TOKEN/proofc691937e/20261230T014220Z-r-cw-token-5f97d514/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": null
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PASS-candidate",
+      "vuLogVerdict": "PASS-candidate"
+    },
+    {
+      "row": "R-OBS-1",
+      "matrixRow": "R-OBS-1",
+      "runId": "20261230T014257Z-r-obs-1-ad3cc4d5",
+      "matrixId": "20261230T014255Z-a100a79e747a-ad3cc4d5",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-OBS-1/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-OBS-1/proofc691937e/20261230T014257Z-r-obs-1-ad3cc4d5/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": null
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "summary-file",
+      "summaryFileVerdict": "PASS-candidate",
+      "vuLogVerdict": null
+    },
+    {
+      "row": "R-RC-1",
+      "matrixRow": "R-RC-1",
+      "runId": "20261230T014316Z-r-rc-1-443a4b6f",
+      "matrixId": "20261230T014313Z-a100a79e747a-443a4b6f",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-RC-1/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-RC-1/proofc691937e/20261230T014316Z-r-rc-1-443a4b6f/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": null
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PASS-candidate",
+      "vuLogVerdict": "PASS-candidate"
+    },
+    {
+      "row": "R-RC-2",
+      "matrixRow": "R-RC-2",
+      "runId": "20261230T014349Z-r-rc-2-6f078164",
+      "matrixId": "20261230T014347Z-a100a79e747a-6f078164",
+      "relativeResult": "full-20261230/proof-gw-129388/headc691937e-r/R-RC-2/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-RC-2/proofc691937e/20261230T014349Z-r-rc-2-6f078164/run-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "frozenSourceVerified": true,
+        "readinessPinsVerified": true,
+        "readinessDigestVerified": null,
+        "traceCorrelation": true
+      },
+      "producerVerdict": "PARTIAL-candidate",
+      "reviewVerdict": "PARTIAL",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "verdictSource": "vu-log",
+      "summaryFileVerdict": "PARTIAL-candidate",
+      "vuLogVerdict": "PARTIAL-candidate",
+      "limit": "First compaction request occurred before the wake and was refused as context_unmeasured. Later scheduled wake and 1%/70% refusal are separately retained; neither upgrades the first-request row."
+    },
+    {
+      "row": "R-CW-5",
+      "matrixRow": "R-CW-5",
+      "runId": null,
+      "matrixId": null,
+      "relativeResult": "full-20261230/proof-gw-129388/run/rows-nogw-c691937e/out/R-CW-5/fixture-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "offlineFixture": true,
+        "matchingPreflightReceipt": false
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PARTIAL",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "offline-fixture",
+      "grader": "cael-review.DXj3z9/R-CW-5-preflight-gate.json",
+      "graderSha256": "53429e7b6e9329e1658df45c5267bfbdf8f974eb392847a3376752c3c7b8c9e7",
+      "cappedBy": [
+        "row-cap",
+        "required-preflight"
+      ],
+      "preflights": [
+        {
+          "rowId": "R-CW-5A",
+          "status": "missing",
+          "reasons": [
+            "no receipt supplied"
+          ],
+          "receiptFile": null,
+          "receiptSha256": null
+        }
+      ],
+      "limit": "Process-local fixture, not external Gateway proof."
+    },
+    {
+      "row": "R-CW-6",
+      "matrixRow": "R-CW-6",
+      "runId": null,
+      "matrixId": null,
+      "relativeResult": "full-20261230/proof-gw-129388/run/rows-nogw-c691937e/out/R-CW-6/fixture-result.json",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "offlineFixture": true,
+        "matchingPreflightReceipt": false
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PARTIAL",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "offline-fixture",
+      "grader": "cael-review.DXj3z9/R-CW-6-preflight-gate.json",
+      "graderSha256": "381d496df02ae6124aeeac4ced49855f14281af4a29aa2225088afd7f8632f13",
+      "cappedBy": [
+        "row-cap",
+        "required-preflight"
+      ],
+      "preflights": [
+        {
+          "rowId": "R-CW-6A",
+          "status": "missing",
+          "reasons": [
+            "no receipt supplied"
+          ],
+          "receiptFile": null,
+          "receiptSha256": null
+        }
+      ],
+      "limit": "Process-local fixture, not external Gateway proof."
+    },
+    {
+      "row": "R-OBS-STATUS",
+      "matrixRow": "R-OBS-STATUS",
+      "runId": "20261230T013104Z-r-obs-status-40109b33",
+      "matrixId": "20261230T013100Z-a100a79e747a-40109b33",
+      "relativeResult": "obs-status/out/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-OBS-STATUS/cael/20261230T013104Z-r-obs-status-40109b33/run-result.json",
+      "checks": {
+        "frozenSourceVerified": true,
+        "sourceGitHashVerified": true,
+        "activeLinePresent": true,
+        "cleanLineAbsent": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "offline-formatter",
+      "limit": "Exact-source formatter fixture, not a live status RPC."
+    },
+    {
+      "row": "R-CD-RECIPIENT-AUTHORITY",
+      "matrixRow": "R-CD-RECIPIENT-AUTHORITY",
+      "runId": "rra-99dfbd34a8e64f1f",
+      "matrixId": null,
+      "relativeResult": "full-20261230/proof-runs/head-c691937e/grade.txt",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "scopeExact": true,
+        "thirteenCaseRubrics": true,
+        "flagReadbackForBothGenerations": true,
+        "boundaryChecksAllTrue": true,
+        "traceJoinsVerified": 10
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "cases": {
+        "allowed": {
+          "earlyVerdict": "PARTIAL-candidate",
+          "reviewVerdict": "PASS",
+          "traceReceipt": true
+        },
+        "allowed-across-reset": {
+          "earlyVerdict": "PARTIAL-candidate",
+          "reviewVerdict": "PASS",
+          "traceReceipt": true
+        },
+        "allowed-silent": {
+          "earlyVerdict": "PARTIAL-candidate",
+          "reviewVerdict": "PASS",
+          "traceReceipt": true
+        },
+        "reassigned": {
+          "earlyVerdict": "PARTIAL-candidate",
+          "reviewVerdict": "PASS",
+          "traceReceipt": true
+        },
+        "replay-restart": {
+          "earlyVerdict": "PARTIAL-candidate",
+          "reviewVerdict": "PASS",
+          "traceReceipt": true
+        },
+        "revoked-membership": {
+          "earlyVerdict": "PARTIAL-candidate",
+          "reviewVerdict": "PASS",
+          "traceReceipt": true
+        },
+        "revoked-owner": {
+          "earlyVerdict": "PARTIAL-candidate",
+          "reviewVerdict": "PASS",
+          "traceReceipt": true
+        },
+        "revoked-visibility": {
+          "earlyVerdict": "PARTIAL-candidate",
+          "reviewVerdict": "PASS",
+          "traceReceipt": true
+        },
+        "unauthorized-admission": {
+          "earlyVerdict": "PASS-candidate",
+          "reviewVerdict": "PASS",
+          "traceReceipt": false
+        },
+        "unauthorized-dispatch": {
+          "earlyVerdict": "PASS-candidate",
+          "reviewVerdict": "PASS",
+          "traceReceipt": false
+        },
+        "wake-reassigned": {
+          "earlyVerdict": "PARTIAL-candidate",
+          "reviewVerdict": "PASS",
+          "traceReceipt": true
+        },
+        "wake-revoked-visibility": {
+          "earlyVerdict": "PARTIAL-candidate",
+          "reviewVerdict": "PASS",
+          "traceReceipt": true
+        },
+        "work-revoked-visibility": {
+          "earlyVerdict": "PASS-candidate",
+          "reviewVerdict": "PASS",
+          "traceReceipt": false
+        }
+      }
+    },
+    {
+      "row": "R-CD-RETURN-COVENANT-AUTHORITY",
+      "matrixRow": "R-CD-RETURN-COVENANT-AUTHORITY",
+      "runId": "rcc-f99fbca4fe52f77a92544fb8cb8f104f",
+      "matrixId": null,
+      "relativeResult": "covenant-20261230/proof-runs/head-c691937e-c/covenant-grade.txt",
+      "checks": {
+        "savedReceiptChecksumsVerified": true,
+        "scopeExact": true,
+        "positivePass": true,
+        "expectedNegativeHolds": true,
+        "flagReadbackForFourGateways": true,
+        "servingBoundaryChecksAllTrue": true,
+        "savedSettlementVerified": true
+      },
+      "producerVerdict": "PASS-candidate",
+      "reviewVerdict": "PASS",
+      "canonicalFoldForbidden": true,
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "executionMode": "live",
+      "cases": {
+        "positive": {
+          "verdict": "PASS-candidate",
+          "outageMs": 9011,
+          "samplingResolutionMs": 500
+        },
+        "negative-replacement-never-usable": {
+          "verdict": "FAIL-candidate",
+          "expected": true,
+          "holds": true,
+          "failure": "exited-before-ready",
+          "replacementBoundaryChecks": "not applicable: never served",
+          "authorityRetained": true,
+          "noFallback": true
+        }
+      },
+      "limit": "Supervised restart only; no unmanaged in-process coverage or live cutover claim."
+    }
+  ],
+  "failures": [],
+  "executionCount": 28,
+  "matrixRowCount": 27,
+  "executionVerdicts": {
+    "PASS": 25,
+    "PARTIAL": 3
+  },
+  "matrixVerdicts": {
+    "PASS": 24,
+    "PARTIAL": 3
+  },
+  "liveExecutionCount": 25,
+  "offlineFixtureExecutionCount": 2,
+  "offlineFormatterExecutionCount": 1,
+  "harnessProvenance": {
+    "fullRun": "exact candidate, runtime, harness pins and frozen source checked; no runtime rerun",
+    "obsStatus": {
+      "candidate": true,
+      "docs": true,
+      "manifest": true,
+      "scenario": true,
+      "source": true
+    }
+  },
+  "CW3": {
+    "manualAcceptance": true,
+    "originalPartialUnchanged": true,
+    "nonceFingerprintIndependentlyRecomputed": false,
+    "reviewReceipt": "full-20261230/proof-gw-129388/headc691937e-r/R-CW-3/proof/rows/c691937e2554c8e48e92a583afc7d973eb6b6c77/R-CW-3/proofc691937e/20261230T014020Z-r-cw-3-4006d464/r-cw-3-reason-telemetry-review.json",
+    "reviewReceiptSha256": "ef4c672323c68d006984511386087b6e5210ab49f503c6605ed164bc96895182",
+    "binding": {
+      "candidateSha": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+      "runtimeBuildSha": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+      "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+      "runId": "20261230T014020Z-r-cw-3-4006d464",
+      "matrixId": "20261230T014017Z-a100a79e747a-4006d464",
+      "traceId": "bbd75680fc74e84e89c1058e3b123cd7"
+    },
+    "checksPassed": 16,
+    "acceptedAt": "2026-12-30T02:49:49.546674+00:00"
+  },
+  "authorityDisposition": {
+    "recipientAuthority": "PASS-candidate accepted: 13/13, ten joined traces and three direct passes.",
+    "returnAuthority": "PASS-candidate accepted: positive PASS and negative showed expected FAIL with holds=true.",
+    "includedInRows": true
+  },
+  "matrixAccounting": {
+    "acceptedPassRows": 24,
+    "fixtureCeilingPartialRows": 2,
+    "otherPartialRows": 1,
+    "honestLimitRows": 0,
+    "authorityRowsStillIncomplete": 0,
+    "typedAndBracketDefaultShareOneMatrixRow": true,
+    "scope": "27 reviewed matrix rows; no claim for unexecuted rows or validators."
+  },
+  "limits": [
+    "Saved-file adjudication only: no new live run, no fresh host inspection, no independent authentication of signer keys and no deployment approval.",
+    "The startup children and R-CD-1 sighting remain unknown for --no-opt. Eight confirmed version probes and the separate harness preflight were unflagged; no blanket flag coverage. Covenant reader was interrupted and resumed; original Gateway identities were positively observed.",
+    "R-CW-3 is a manual acceptance of the bound recovered trace and verified redaction checks; the original raw PARTIAL remains and the raw reason fingerprint was not independently recomputed.",
+    "R-RC-2 stays PARTIAL for the wrong first-request ordering; subsequent 1%/70% refusal is separate evidence.",
+    "R-CW-5/6 are fixture-only PARTIAL; exact-candidate 5A/6A preflight receipts are absent, and both fixture caps apply regardless.",
+    "R-OBS-STATUS is an offline fixture of the exact source formatter, not a live status call.",
+    "Post-fixture 40 GB guard returned 5 after both fixtures exited 0; full run settled at exit 0. No attempt to bypass any disk guard.",
+    "The static gate and the stopped-command stress result, full upstream CI, PostgreSQL, fleet composite and any live deployment are separate from these receipts."
+  ],
+  "supportingAudits": [
+    {
+      "kind": "fixture-grade",
+      "row": "R-CW-5",
+      "path": "cael-review.DXj3z9/R-CW-5-preflight-gate.json",
+      "sha256": "53429e7b6e9329e1658df45c5267bfbdf8f974eb392847a3376752c3c7b8c9e7"
+    },
+    {
+      "kind": "fixture-grade",
+      "row": "R-CW-6",
+      "path": "cael-review.DXj3z9/R-CW-6-preflight-gate.json",
+      "sha256": "381d496df02ae6124aeeac4ced49855f14281af4a29aa2225088afd7f8632f13"
+    }
+  ],
+  "manifestCounts": {
+    "fullRun": 5054,
+    "returnCovenant": 7539,
+    "obsStatus": 25
+  },
+  "verifiedFiles": 5054,
+  "harnessDocsRefs": [
+    "a100a79e747a3f22f5d806c7213c70f0addcafc0"
+  ],
+  "authorityManifestSha256": "bcdb1543511742dba4e89b808e8a236d322783aeb201e94e0395b381e6b5f344",
+  "obsStatusManifestSha256": "fb5483bce6ee57659542e7ffcc869b461a93db9df3e3569e542151846544b4e0",
+  "authoritySettlement": {
+    "fullRun": {
+      "at": "2026-12-30T02:28:28Z",
+      "ended": "success exited 0",
+      "job_processes_left": [],
+      "folder_processes_left": [],
+      "folder_units_left": [],
+      "proof_unit_gone": true,
+      "port_free": true,
+      "settled": true
+    },
+    "returnCovenant": {
+      "at": "2026-12-30T02:36:51Z",
+      "ended": "success exited 0",
+      "job_processes_left": [],
+      "folder_processes_left": [],
+      "folder_units_left": [],
+      "proof_unit_gone": true,
+      "port_free": true,
+      "settled": true
+    }
+  },
+  "CD4Note": {
+    "decision": "accepted sampled authority and injection evidence",
+    "limit": "not proof for every turn or causal model behavior"
+  },
+  "flagCoverage": {
+    "fullBlanketCoverage": false,
+    "fullUnverified": [
+      "2026-12-30T01:34:35Z setup",
+      "2026-12-30T01:34:42Z setup",
+      "2026-12-30T01:35:40Z R-CD-1"
+    ],
+    "confirmedVersionProbes": 8,
+    "provenAuthorityGenerations": 2,
+    "covenantObservedProductProcesses": {
+      "seen": 55,
+      "with": 55
+    },
+    "covenantGap": "reader interrupted around 02:36Z and restarted; all four Gateway identities were observed."
+  }
+}

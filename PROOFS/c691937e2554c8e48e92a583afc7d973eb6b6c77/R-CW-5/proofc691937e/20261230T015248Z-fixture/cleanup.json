@@ -1,0 +1,37 @@
+{
+  "schema": "openclaw.project81.r-cw-5.cleanup.v1",
+  "productionConfigTouched": false,
+  "productionStateTouched": false,
+  "sourceMutated": false,
+  "sourceHeadMatchesCandidateAfter": true,
+  "sourceTrackedCleanAfter": true,
+  "executionWorktreeIntegrity": {
+    "beforeInstall": {
+      "head": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+      "trackedClean": true,
+      "candidateFileSha256": {
+        "package.json": "2e275232a727e0c907fd16322bc554da1fa5c9b70e252faee1432502b33ddb59",
+        "pnpm-lock.yaml": "69b65adacd468e97439abff4b2fe7119b47a8c589797f4e66b88a9ab69282313"
+      }
+    },
+    "afterInstall": {
+      "head": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+      "trackedClean": true,
+      "candidateFileSha256": {
+        "package.json": "2e275232a727e0c907fd16322bc554da1fa5c9b70e252faee1432502b33ddb59",
+        "pnpm-lock.yaml": "69b65adacd468e97439abff4b2fe7119b47a8c589797f4e66b88a9ab69282313"
+      }
+    },
+    "afterExecution": {
+      "head": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+      "trackedClean": true,
+      "candidateFileSha256": {
+        "package.json": "2e275232a727e0c907fd16322bc554da1fa5c9b70e252faee1432502b33ddb59",
+        "pnpm-lock.yaml": "69b65adacd468e97439abff4b2fe7119b47a8c589797f4e66b88a9ab69282313"
+      }
+    }
+  },
+  "disposableWorktreeRemoved": true,
+  "cleanupRequired": false,
+  "result": "source-only fixture left no gateway/config/state process to restore"
+}

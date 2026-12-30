@@ -1,0 +1,99 @@
+{
+  "schema": "openclaw.k6.public-tempo-trace.v1",
+  "traceId": "bbd75680fc74e84e89c1058e3b123cd7",
+  "spans": [
+    {
+      "name": "openclaw.tool.execution",
+      "traceId": "bbd75680fc74e84e89c1058e3b123cd7",
+      "spanId": "77b6122e87d78d19",
+      "parentSpanId": "a1e1d7b74520f509",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": [
+        {
+          "key": "openclaw.toolName",
+          "value": {
+            "stringValue": "continue_work"
+          }
+        },
+        {
+          "key": "gen_ai.tool.name",
+          "value": {
+            "stringValue": "continue_work"
+          }
+        }
+      ]
+    },
+    {
+      "name": "continuation.work",
+      "traceId": "bbd75680fc74e84e89c1058e3b123cd7",
+      "spanId": "f2293221678cc4b9",
+      "parentSpanId": "77b6122e87d78d19",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": [
+        {
+          "key": "chain.id",
+          "value": {
+            "stringValue": "f202062e-3c5c-4b56-9833-b4b3472df411"
+          }
+        },
+        {
+          "key": "reason.present",
+          "value": {
+            "boolValue": true
+          }
+        },
+        {
+          "key": "reason.length",
+          "value": {
+            "intValue": "64"
+          }
+        },
+        {
+          "key": "reason.hash",
+          "value": {
+            "stringValue": "9a3c75c75690f6b2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "continuation.work.fire",
+      "traceId": "bbd75680fc74e84e89c1058e3b123cd7",
+      "spanId": "0853cba8dab91ae0",
+      "parentSpanId": "77b6122e87d78d19",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": [
+        {
+          "key": "chain.id",
+          "value": {
+            "stringValue": "f202062e-3c5c-4b56-9833-b4b3472df411"
+          }
+        },
+        {
+          "key": "reason.present",
+          "value": {
+            "boolValue": true
+          }
+        },
+        {
+          "key": "reason.length",
+          "value": {
+            "intValue": "64"
+          }
+        },
+        {
+          "key": "reason.hash",
+          "value": {
+            "stringValue": "9a3c75c75690f6b2"
+          }
+        }
+      ]
+    }
+  ]
+}

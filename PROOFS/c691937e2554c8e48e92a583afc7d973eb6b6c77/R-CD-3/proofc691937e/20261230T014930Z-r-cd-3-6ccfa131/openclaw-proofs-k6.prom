@@ -1,0 +1,18 @@
+# TYPE openclaw_proofs_k6_run_total counter
+openclaw_proofs_k6_run_total{row_id="R-CD-3",seat="proofc691937e",candidate_sha="c691937e2554c8e48e92a583afc7d973eb6b6c77",scenario="r-cd-3-post-compaction.js",run_id="20261230T014930Z-r-cd-3-6ccfa131",tool_surface="typed-tool",transport="websocket",outcome="PARTIAL-candidate",candidate_only="true",fold_requires_review="true",failure_class="none"} 1
+# TYPE openclaw_proofs_k6_proof_failures_total counter
+openclaw_proofs_k6_proof_failures_total{row_id="R-CD-3",seat="proofc691937e",candidate_sha="c691937e2554c8e48e92a583afc7d973eb6b6c77",scenario="r-cd-3-post-compaction.js",run_id="20261230T014930Z-r-cd-3-6ccfa131",failure_class="none"} 0
+# TYPE openclaw_proofs_k6_candidate_pending_review gauge
+openclaw_proofs_k6_candidate_pending_review{row_id="R-CD-3",seat="proofc691937e",candidate_sha="c691937e2554c8e48e92a583afc7d973eb6b6c77",run_id="20261230T014930Z-r-cd-3-6ccfa131",outcome="PARTIAL-candidate",fold_requires_review="true"} 1
+# TYPE openclaw_proofs_k6_duration_ms gauge
+openclaw_proofs_k6_duration_ms{row_id="R-CD-3",seat="proofc691937e",candidate_sha="c691937e2554c8e48e92a583afc7d973eb6b6c77",scenario="r-cd-3-post-compaction.js",run_id="20261230T014930Z-r-cd-3-6ccfa131",outcome="PARTIAL-candidate"} 76332
+# TYPE openclaw_proofs_k6_receipt_status gauge
+openclaw_proofs_k6_receipt_status{row_id="R-CD-3",seat="proofc691937e",candidate_sha="c691937e2554c8e48e92a583afc7d973eb6b6c77",run_id="20261230T014930Z-r-cd-3-6ccfa131",receipt_name="dispatch-accepted",receipt_required="true",receipt_status="unknown"} 0
+openclaw_proofs_k6_receipt_status{row_id="R-CD-3",seat="proofc691937e",candidate_sha="c691937e2554c8e48e92a583afc7d973eb6b6c77",run_id="20261230T014930Z-r-cd-3-6ccfa131",receipt_name="measured-context-fill",receipt_required="true",receipt_status="unknown"} 0
+openclaw_proofs_k6_receipt_status{row_id="R-CD-3",seat="proofc691937e",candidate_sha="c691937e2554c8e48e92a583afc7d973eb6b6c77",run_id="20261230T014930Z-r-cd-3-6ccfa131",receipt_name="delegate-staging-receipt",receipt_required="true",receipt_status="unknown"} 0
+openclaw_proofs_k6_receipt_status{row_id="R-CD-3",seat="proofc691937e",candidate_sha="c691937e2554c8e48e92a583afc7d973eb6b6c77",run_id="20261230T014930Z-r-cd-3-6ccfa131",receipt_name="request-compaction-receipt",receipt_required="true",receipt_status="unknown"} 0
+openclaw_proofs_k6_receipt_status{row_id="R-CD-3",seat="proofc691937e",candidate_sha="c691937e2554c8e48e92a583afc7d973eb6b6c77",run_id="20261230T014930Z-r-cd-3-6ccfa131",receipt_name="released-lifeboat-child",receipt_required="true",receipt_status="unknown"} 0
+openclaw_proofs_k6_receipt_status{row_id="R-CD-3",seat="proofc691937e",candidate_sha="c691937e2554c8e48e92a583afc7d973eb6b6c77",run_id="20261230T014930Z-r-cd-3-6ccfa131",receipt_name="lifeboat-minted-token",receipt_required="true",receipt_status="unknown"} 0
+openclaw_proofs_k6_receipt_status{row_id="R-CD-3",seat="proofc691937e",candidate_sha="c691937e2554c8e48e92a583afc7d973eb6b6c77",run_id="20261230T014930Z-r-cd-3-6ccfa131",receipt_name="lifeboat-return-bound",receipt_required="true",receipt_status="unknown"} 0
+openclaw_proofs_k6_receipt_status{row_id="R-CD-3",seat="proofc691937e",candidate_sha="c691937e2554c8e48e92a583afc7d973eb6b6c77",run_id="20261230T014930Z-r-cd-3-6ccfa131",receipt_name="tempo-trace-json",receipt_required="true",receipt_status="present"} 1
+openclaw_proofs_k6_receipt_status{row_id="R-CD-3",seat="proofc691937e",candidate_sha="c691937e2554c8e48e92a583afc7d973eb6b6c77",run_id="20261230T014930Z-r-cd-3-6ccfa131",receipt_name="continuation-trace-correlation",receipt_required="true",receipt_status="present"} 1

@@ -1,6 +1,6 @@
 # R-CD-RECIPIENT-AUTHORITY: live recipient-authority row
 
-**Now:** pinned to `c691937e2554c8e48e92a583afc7d973eb6b6c77`. It has not run there, so the row is MISSING.
+**Now:** pinned to `c691937e2554c8e48e92a583afc7d973eb6b6c77`. It ran there once, on 30 December 2026, and all 13 cases passed.
 [The pins](#the-pins) lists every former pin, how the row ended there and what changed at each move;
 [the operator procedure](#operator-procedure) runs at whatever is pinned. The status below is history, from the
 days before the pass at `a22bd9c05c`.
@@ -214,7 +214,7 @@ One commit is pinned at a time, in `RRA_PINNED`. Every other is refused, and no 
 
 | Pinned | Commit | How the row ended there | What changed at the move |
 |---|---|---|---|
-| now | `c691937e2554c8e48e92a583afc7d973eb6b6c77` | MISSING: not run | [the move to `c691937e`](#the-move-to-c691937e) |
+| now | `c691937e2554c8e48e92a583afc7d973eb6b6c77` | PASS: all 13 cases in one run on 30 December 2026, in the proof folder of this commit | [the move to `c691937e`](#the-move-to-c691937e) |
 | 27 to 30 December 2026 | `3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b` | PASS on the second run: 11 cases pass and 2 aren't tested, [the first run](#the-run-of-27-december-at-3a09ae4c); then all 13 pass, published in karmaterminal/karmaterminal-openclaw-docs#673 | [the move to `3a09ae4c`](#the-move-to-3a09ae4c) |
 | for some hours of 27 December 2026 | `eec5f91191468cb0ad46816d7699f71ec38115a3` | FAIL: 12 cases pass, one fails, [the run](#the-run-of-27-december-at-eec5f911) | [the move to `eec5f911`](#the-move-to-eec5f911) |
 | for some hours of 27 December 2026 | `65efc50fd0218b5b402ce5aa649b986b7f6e1abe` | MISSING: 7 cases pass, 6 not tested, [the run](#the-run-of-27-december-at-65efc50f) | [the move to `65efc50f`](#the-move-to-65efc50f) |

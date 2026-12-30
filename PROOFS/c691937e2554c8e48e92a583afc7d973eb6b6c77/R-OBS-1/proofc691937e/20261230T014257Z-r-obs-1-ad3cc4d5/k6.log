@@ -1,0 +1,47 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: scenarios/r-obs-1.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 2m0s max duration (incl. graceful stop):
+              * r_obs_1: 1 iterations shared among 1 VUs (maxDuration: 1m30s, gracefulStop: 30s)
+
+time="2026-12-29T17:43:00-08:00" level=info msg="✓ disposable session created: <redacted-session-key>" source=console
+time="2026-12-29T17:43:01-08:00" level=info msg="ℹ Ignoring harness prompt echo event" source=console
+time="2026-12-29T17:43:01-08:00" level=info msg="✓ sessions.send accepted — agent turn triggered for R-OBS-1 status-card read" source=console
+
+running (0m01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_obs_1   [   0% ] 1 VUs  0m01.0s/1m30s  0/1 shared iters
+
+running (0m02.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_obs_1   [   0% ] 1 VUs  0m02.0s/1m30s  0/1 shared iters
+
+running (0m03.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_obs_1   [   0% ] 1 VUs  0m03.0s/1m30s  0/1 shared iters
+
+running (0m04.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_obs_1   [   0% ] 1 VUs  0m04.0s/1m30s  0/1 shared iters
+
+running (0m05.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_obs_1   [   0% ] 1 VUs  0m05.0s/1m30s  0/1 shared iters
+
+running (0m06.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_obs_1   [   0% ] 1 VUs  0m06.0s/1m30s  0/1 shared iters
+time="2026-12-29T17:43:06-08:00" level=info msg="ℹ Ignoring harness prompt echo event" source=console
+time="2026-12-29T17:43:07-08:00" level=info msg="ℹ Ignoring harness prompt echo event" source=console
+
+running (0m07.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_obs_1   [   0% ] 1 VUs  0m07.0s/1m30s  0/1 shared iters
+time="2026-12-29T17:43:07-08:00" level=info msg="✓ OBS1-STATUS sentinel observed; reading the saved status card" source=console
+time="2026-12-29T17:43:08-08:00" level=info msg="✓ status card read from the saved result: {\"build\":true,\"context\":true,\"chain\":true,\"chainLine\":\"🔄 Continuation: chain 0/10 | 1 delegates pending\",\"route\":true}" source=console
+PUBLIC_EVIDENCE {"row":"R-OBS-1","manifest_loaded":true,"seat":"proofc691937e","session_created":true,"candidateSha":"c691937e2554c8e48e92a583afc7d973eb6b6c77","started":"2026-12-30T01:43:00.441Z","dispatch_accepted":true,"status_turn_sentinel":true,"delegate_scheduled":true,"status_card_observed":true,"status_card_reason":null,"continuation_line":"🔄 Continuation: chain 0/10 | 1 delegates pending","card_reads":1,"build_visible":true,"context_visible":true,"continuation_chain_visible":true,"route_visible":true,"trace_id":null,"ended":"2026-12-30T01:43:08.373Z","duration_ms":7932}
+
+running (0m07.9s), 0/1 VUs, 1 complete and 0 interrupted iterations
+r_obs_1 ✓ [ 100% ] 1 VUs  0m07.9s/1m30s  1/1 shared iters

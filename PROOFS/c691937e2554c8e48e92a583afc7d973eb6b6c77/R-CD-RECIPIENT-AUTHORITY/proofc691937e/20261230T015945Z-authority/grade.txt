@@ -1,0 +1,65 @@
+{
+  "schema": "openclaw.k6.recipient-authority-row-verdict.v1",
+  "row": "R-CD-RECIPIENT-AUTHORITY",
+  "candidateSha": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+  "pinStatus": "merged",
+  "verdict": "PASS-candidate",
+  "cases": {
+    "allowed": {
+      "verdict": "PASS-candidate",
+      "receipts": 1,
+      "ackPaths": [
+        "direct-wake"
+      ]
+    },
+    "allowed-across-reset": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "allowed-silent": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "unauthorized-admission": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "unauthorized-dispatch": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "revoked-visibility": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "revoked-membership": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "revoked-owner": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "reassigned": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "wake-revoked-visibility": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "wake-reassigned": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "work-revoked-visibility": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    },
+    "replay-restart": {
+      "verdict": "PASS-candidate",
+      "receipts": 1
+    }
+  },
+  "notes": []
+}

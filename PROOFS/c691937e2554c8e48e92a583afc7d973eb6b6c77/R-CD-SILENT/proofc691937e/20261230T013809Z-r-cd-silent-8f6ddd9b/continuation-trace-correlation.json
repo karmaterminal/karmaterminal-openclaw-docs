@@ -1,0 +1,73 @@
+{
+  "schema": "openclaw.k6.continuation-trace-correlation.v1",
+  "row": "R-CD-SILENT",
+  "seat": "proofc691937e",
+  "attribution": "reason-hash-length-mode",
+  "query": "{ resource.service.name=\"proofc691937e-prince\" && name=\"continuation.delegate.dispatch\" && .reason.hash=\"8f5c696d9b824cba\" && .reason.length=294 && .delegate.mode=\"silent\" }",
+  "searchWindow": {
+    "startUnixSeconds": 1798594633,
+    "endUnixSeconds": 1798594775,
+    "paddingSeconds": 60,
+    "source": "dispatch-and-evidence-ended"
+  },
+  "stabilization": {
+    "ingestionSettleMs": 2000,
+    "pollIntervalMs": 2000,
+    "searchQueryCount": 5,
+    "stabilizationQueryCount": 1,
+    "finalQueryCount": 1
+  },
+  "traceJson": "tempo-trace-6254b12aa7a6.json",
+  "traceId": "6254b12aa7a65d53d87e073659963610",
+  "chainId": "d16fb43a-d45e-4b32-a1aa-e827679f24f5",
+  "toolSpanIds": [
+    "c089c4df2a238a61"
+  ],
+  "toolParentSpanIds": [
+    "bd4f3be59edc7110"
+  ],
+  "fireSpanId": "2336bc55616fd94f",
+  "fireParentSpanId": "ccb44dda598c74dc",
+  "fireSpanIds": [
+    "2336bc55616fd94f"
+  ],
+  "fireParentSpanIds": [
+    "ccb44dda598c74dc"
+  ],
+  "fireAttemptCount": 1,
+  "childSpans": [
+    {
+      "name": "openclaw.harness.run",
+      "spanId": "8e8e49414b62336a"
+    },
+    {
+      "name": "continuation.delegate.fire",
+      "spanId": "2336bc55616fd94f"
+    },
+    {
+      "name": "continuation.queue.drain",
+      "spanId": "d1940e4997bab64b"
+    }
+  ],
+  "dispatchSpanId": "ccb44dda598c74dc",
+  "dispatchParentSpanId": "c089c4df2a238a61",
+  "reason": {
+    "hash": "8f5c696d9b824cba",
+    "length": 294,
+    "source": "scenario-evidence",
+    "rawPersisted": false
+  },
+  "continuation": {
+    "tool": "continue_delegate",
+    "originSurface": "typed-tool",
+    "acceptSpan": "continuation.delegate.dispatch",
+    "fireSpan": "continuation.delegate.fire"
+  },
+  "delegate": {
+    "mode": "silent"
+  },
+  "sameTrace": true,
+  "sameChain": true,
+  "distinctSpans": true,
+  "resultClass": "unique"
+}

@@ -1,0 +1,99 @@
+{
+  "schema": "openclaw.project81.r-cw-5.boundary-matrix.v1",
+  "cap": 100,
+  "passed": true,
+  "cases": [
+    {
+      "accumulatedChainTokens": 99,
+      "outcome": null
+    },
+    {
+      "accumulatedChainTokens": 100,
+      "outcome": null
+    },
+    {
+      "accumulatedChainTokens": 101,
+      "outcome": "cost-capped"
+    }
+  ],
+  "command": [
+    "node",
+    "<candidate-local-tsx>",
+    "--eval",
+    "<production-module-eval>"
+  ],
+  "exitCode": 0,
+  "dependency": {
+    "generatedSources": {
+      "command": [
+        "node",
+        "--import",
+        "./scripts/tsx.mjs",
+        "scripts/generate-gateway-validators.mts"
+      ],
+      "exitCode": 0
+    },
+    "packageManager": "pnpm@12.15.0+sha512.b3951d6d6ff4a9f13dc7cf56cd28d2b8eb37dbcc9c68e52e1e1191873ea9f82a017287ab50baadc5ccc494f036c67c0e47eb13608c2fa36f47711b61ea128e61",
+    "pnpmVersion": "12.15.0",
+    "pnpmIntegritySha512": "b3951d6d6ff4a9f13dc7cf56cd28d2b8eb37dbcc9c68e52e1e1191873ea9f82a017287ab50baadc5ccc494f036c67c0e47eb13608c2fa36f47711b61ea128e61",
+    "pnpmEntry": "pnpm",
+    "pnpmLauncher": "sh",
+    "installCommand": [
+      "sh",
+      "<candidate-pinned-pnpm>",
+      "install",
+      "--frozen-lockfile",
+      "--prefer-offline",
+      "--ignore-scripts",
+      "--ignore-pnpmfile",
+      "--store-dir",
+      "<private-disposable-store>",
+      "--virtual-store-dir",
+      "node_modules/.pnpm"
+    ],
+    "packageManagerStateConfinedToDisposableWorktree": true,
+    "pnpmToolchainPackages": [
+      "@pnpm/exe.linux-x64@12.15.0",
+      "pnpm@12.15.0"
+    ],
+    "packageManagerDependencies": {
+      "pnpm": "12.15.0"
+    },
+    "lockfileSha256": "69b65adacd468e97439abff4b2fe7119b47a8c589797f4e66b88a9ab69282313",
+    "lockfileLayout": "env-and-lockfile-documents",
+    "lockfileDocumentSha256": "bfc33acb0f9effb93ea46d145cfd9dfc11305873d2085c4274ef2e2a8f809f99",
+    "virtualStoreLockSha256": "bfc33acb0f9effb93ea46d145cfd9dfc11305873d2085c4274ef2e2a8f809f99",
+    "frozenLockfileVerified": true,
+    "sourceNodeModulesTrusted": false,
+    "executionWorktreeIntegrity": {
+      "beforeInstall": {
+        "head": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+        "trackedClean": true,
+        "candidateFileSha256": {
+          "package.json": "2e275232a727e0c907fd16322bc554da1fa5c9b70e252faee1432502b33ddb59",
+          "pnpm-lock.yaml": "69b65adacd468e97439abff4b2fe7119b47a8c589797f4e66b88a9ab69282313"
+        }
+      },
+      "afterInstall": {
+        "head": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+        "trackedClean": true,
+        "candidateFileSha256": {
+          "package.json": "2e275232a727e0c907fd16322bc554da1fa5c9b70e252faee1432502b33ddb59",
+          "pnpm-lock.yaml": "69b65adacd468e97439abff4b2fe7119b47a8c589797f4e66b88a9ab69282313"
+        }
+      },
+      "afterExecution": {
+        "head": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+        "trackedClean": true,
+        "candidateFileSha256": {
+          "package.json": "2e275232a727e0c907fd16322bc554da1fa5c9b70e252faee1432502b33ddb59",
+          "pnpm-lock.yaml": "69b65adacd468e97439abff4b2fe7119b47a8c589797f4e66b88a9ab69282313"
+        }
+      }
+    },
+    "cleanup": {
+      "disposableWorktreeCreated": true,
+      "disposableWorktreeRemoved": true
+    }
+  }
+}

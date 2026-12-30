@@ -65,7 +65,7 @@ export const RRA_ROW = 'R-CD-RECIPIENT-AUTHORITY';
  * first (the row's doc says what to compare), change it here, and add its row to the doc's table "The
  * pins". No other file names it. Every other commit is refused.
  */
-export const RRA_PINNED = '3a09ae4cb3fd5bbb2a7bf3ae282c3db246119b4b';
+export const RRA_PINNED = 'c691937e2554c8e48e92a583afc7d973eb6b6c77';
 /**
  * j12′, history: the pin until 65efc50f, the merged head with the delegate dispatch grant and the
  * incognito fanout refusal (karmaterminal/openclaw codeagent/j12prime-candidate). Every cite in a file

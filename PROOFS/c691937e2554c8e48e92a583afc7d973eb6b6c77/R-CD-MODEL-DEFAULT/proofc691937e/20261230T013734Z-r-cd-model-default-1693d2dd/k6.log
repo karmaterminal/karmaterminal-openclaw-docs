@@ -1,0 +1,77 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: scenarios/r-cd-model-default.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 4m0s max duration (incl. graceful stop):
+              * r_cd_model_default: 1 iterations shared among 1 VUs (maxDuration: 3m30s, gracefulStop: 30s)
+
+
+running (0m01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_default   [   0% ] 1 VUs  0m01.0s/3m30s  0/1 shared iters
+time="2026-12-29T17:37:38-08:00" level=info msg="✓ sessions.send accepted — default model delegate turn triggered" source=console
+
+running (0m02.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_default   [   0% ] 1 VUs  0m02.0s/3m30s  0/1 shared iters
+
+running (0m03.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_default   [   0% ] 1 VUs  0m03.0s/3m30s  0/1 shared iters
+
+running (0m04.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_default   [   0% ] 1 VUs  0m04.0s/3m30s  0/1 shared iters
+
+running (0m05.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_default   [   0% ] 1 VUs  0m05.0s/3m30s  0/1 shared iters
+
+running (0m06.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_default   [   0% ] 1 VUs  0m06.0s/3m30s  0/1 shared iters
+
+running (0m07.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_default   [   0% ] 1 VUs  0m07.0s/3m30s  0/1 shared iters
+time="2026-12-29T17:37:44-08:00" level=info msg="✓ parent scheduled sentinel observed" source=console
+time="2026-12-29T17:37:44-08:00" level=info msg="✓ parent session metadata observed" source=console
+
+running (0m08.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_default   [   0% ] 1 VUs  0m08.0s/3m30s  0/1 shared iters
+
+running (0m09.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_default   [   0% ] 1 VUs  0m09.0s/3m30s  0/1 shared iters
+
+running (0m10.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_default   [   0% ] 1 VUs  0m10.0s/3m30s  0/1 shared iters
+
+running (0m11.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_default   [   0% ] 1 VUs  0m11.0s/3m30s  0/1 shared iters
+
+running (0m12.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_default   [   0% ] 1 VUs  0m12.0s/3m30s  0/1 shared iters
+
+running (0m13.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_default   [   0% ] 1 VUs  0m13.0s/3m30s  0/1 shared iters
+
+running (0m14.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_default   [   0% ] 1 VUs  0m14.0s/3m30s  0/1 shared iters
+time="2026-12-29T17:37:51-08:00" level=info msg="✓ MODEL-DEFAULT-CHILD return payload observed (self-report is auxiliary, not used for equality)" source=console
+time="2026-12-29T17:37:51-08:00" level=info msg="✓ MODEL-DEFAULT-CHILD return payload observed (self-report is auxiliary, not used for equality)" source=console
+
+running (0m15.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_default   [   0% ] 1 VUs  0m15.0s/3m30s  0/1 shared iters
+time="2026-12-29T17:37:52-08:00" level=info msg="✓ child session metadata observed" source=console
+
+running (0m16.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_model_default   [   0% ] 1 VUs  0m16.0s/3m30s  0/1 shared iters
+time="2026-12-29T17:37:53-08:00" level=info msg="R-CD-MODEL-DEFAULT evidence gathered, closing early" source=console
+PUBLIC_EVIDENCE {"row":"R-CD-MODEL-DEFAULT","manifest_loaded":true,"seat":"proofc691937e","session_created":false,"candidateSha":"c691937e2554c8e48e92a583afc7d973eb6b6c77","started":"2026-12-30T01:37:37.153Z","expected_model_pin":"github-copilot/claude-sonnet-5","dispatch_accepted":true,"parent_scheduled_sentinel":true,"parent_selected_model_byte":"github-copilot/claude-sonnet-5","parent_selected_model_source":"gateway sessions.describe persisted model selection (parent; not a served receipt)","parent_served_model_byte":"github-copilot/claude-sonnet-5","parent_served_receipt":{"servedModels":["github-copilot/claude-sonnet-5"],"conflict":false,"stopReason":"stop","errorMessage":null,"provider":"github-copilot","model":"claude-sonnet-5","responseModel":"claude-sonnet-5","messageIndex":3,"anchorIndex":0,"served":"github-copilot/claude-sonnet-5","reason":null},"child_session_observed":true,"child_session_metadata_observed":true,"child_selected_model_byte":"github-copilot/claude-sonnet-5","child_selected_model_source":"gateway sessions.describe persisted model selection (child; not a served receipt)","child_active_fallback":null,"child_served_model_byte":"github-copilot/claude-sonnet-5","child_served_receipt":{"servedModels":["github-copilot/claude-sonnet-5"],"conflict":false,"stopReason":"stop","errorMessage":null,"provider":"github-copilot","model":"claude-sonnet-5","responseModel":"claude-sonnet-5","messageIndex":1,"anchorIndex":0,"served":"github-copilot/claude-sonnet-5","reason":null},"child_self_reported_model":"github-copilot/claude-sonnet-5","child_session_metadata":{"key":"<redacted-session-key>","provider":"github-copilot","model":"claude-sonnet-5","modelSelectionLocked":false},"task_identity_token":"MDEF:4657152-bsd43auj","reason_hash":"7f164da337307f50","reason_length":306,"delegate_mode":"normal","event_child_candidates":[],"child_identity_conflict":false,"child_identity_reason":null,"model_matches":true,"selection_matches":true,"return_payload":true,"trace_id":null,"model_classification_reason":null,"preflight":{"ok":true,"missing":[],"reason":null,"advertised_count":591},"observation_refused":null,"verdict_reason":null,"parent_served_history_attempts":1,"child_served_history_attempts":1,"ended":"2026-12-30T01:37:53.199Z","duration_ms":16046,"observation_incomplete":null,"observation_errors":[],"observation_changed_run_reads":[],"observer_list_responses":2,"observer_rows_seen":1,"observer_history_responses":3,"observer_history_retries":0,"observer_history_unbound":[],"observer_rounds_completed":2,"observer_rounds_invalid":0,"observer_children_recorded":1,"observer_reason":null}
+time="2026-12-29T17:37:53-08:00" level=info msg="\n[R-CD-MODEL-DEFAULT] VERDICT: PASS-candidate" source=console
+
+[R-CD-MODEL-DEFAULT] Summary: PARTIAL-candidate | SHA: c691937e2554c8e48e92a583afc7d973eb6b6c77 | Seat: proofc691937e
+
+running (0m16.0s), 0/1 VUs, 1 complete and 0 interrupted iterations
+r_cd_model_default ✓ [ 100% ] 1 VUs  0m16.0s/3m30s  1/1 shared iters

@@ -1,0 +1,22 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: scenarios/r-config-intersession.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 1m15s max duration (incl. graceful stop):
+              * r_config_intersession: 1 iterations shared among 1 VUs (maxDuration: 45s, gracefulStop: 30s)
+
+PUBLIC_EVIDENCE {"row":"R-CONFIG-INTERSESSION","manifest_loaded":true,"seat":"proofc691937e","candidateSha":"c691937e2554c8e48e92a583afc7d973eb6b6c77","started":"2026-12-30T01:39:02.803Z","rpc":{"method":"config.get","operator_surface":true,"requested_scopes":["operator.admin"],"granted_scopes":["operator.admin"],"response_ok":true,"response_shape":{"config_present":true,"continuation_present":true}},"config_read":true,"cross_session_targeting":"enabled","trace_id":null,"correlation":{"service":"proofc691937e-prince","query_window_start":"2026-12-30T01:39:02.803Z","query_window_end":"2026-12-30T01:39:02.810Z"},"ended":"2026-12-30T01:39:02.810Z","duration_ms":7}
+time="2026-12-29T17:39:02-08:00" level=info msg="\n[R-CONFIG-INTERSESSION] VERDICT: PASS-candidate" source=console
+
+[R-CONFIG-INTERSESSION] Summary: PASS-candidate | SHA: c691937e2554c8e48e92a583afc7d973eb6b6c77 | Seat: proofc691937e
+
+running (0m00.0s), 0/1 VUs, 1 complete and 0 interrupted iterations
+r_config_intersession ✓ [ 100% ] 1 VUs  00.0s/45s  1/1 shared iters

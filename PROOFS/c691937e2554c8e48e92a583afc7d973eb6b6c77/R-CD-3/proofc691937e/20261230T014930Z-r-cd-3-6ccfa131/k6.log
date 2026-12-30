@@ -1,0 +1,262 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: scenarios/r-cd-3-post-compaction.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 20m30s max duration (incl. graceful stop):
+              * r_cd_3_post_compaction: 1 iterations shared among 1 VUs (maxDuration: 20m0s, gracefulStop: 30s)
+
+time="2026-12-29T17:49:32-08:00" level=info msg="✓ disposable session created: <redacted-session-key>" source=console
+
+running (00m01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m01.0s/20m0s  0/1 shared iters
+
+running (00m02.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m02.0s/20m0s  0/1 shared iters
+
+running (00m03.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m03.0s/20m0s  0/1 shared iters
+
+running (00m04.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m04.0s/20m0s  0/1 shared iters
+
+running (00m05.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m05.0s/20m0s  0/1 shared iters
+time="2026-12-29T17:49:38-08:00" level=info msg="ℹ R-CD-3 fill budget: 720720 tokens (context-window), 10 turns (budget), window-derived ceiling 1000000" source=console
+time="2026-12-29T17:49:38-08:00" level=info msg="ℹ R-CD-3 fill 1: measured usage 3.7% of 936000 → fill" source=console
+
+running (00m06.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m06.0s/20m0s  0/1 shared iters
+
+running (00m07.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m07.0s/20m0s  0/1 shared iters
+
+running (00m08.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m08.0s/20m0s  0/1 shared iters
+
+running (00m09.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m09.0s/20m0s  0/1 shared iters
+
+running (00m10.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m10.0s/20m0s  0/1 shared iters
+
+running (00m11.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m11.0s/20m0s  0/1 shared iters
+
+running (00m12.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m12.0s/20m0s  0/1 shared iters
+time="2026-12-29T17:49:44-08:00" level=info msg="ℹ R-CD-3 fill 2: measured usage 25.8% of 936000 → fill" source=console
+
+running (00m13.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m13.0s/20m0s  0/1 shared iters
+
+running (00m14.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m14.0s/20m0s  0/1 shared iters
+
+running (00m15.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m15.0s/20m0s  0/1 shared iters
+
+running (00m16.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m16.0s/20m0s  0/1 shared iters
+
+running (00m17.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m17.0s/20m0s  0/1 shared iters
+
+running (00m18.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m18.0s/20m0s  0/1 shared iters
+
+running (00m19.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m19.0s/20m0s  0/1 shared iters
+time="2026-12-29T17:49:52-08:00" level=info msg="ℹ R-CD-3 fill 3: measured usage 47.9% of 936000 → fill" source=console
+
+running (00m20.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m20.0s/20m0s  0/1 shared iters
+
+running (00m21.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m21.0s/20m0s  0/1 shared iters
+
+running (00m22.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m22.0s/20m0s  0/1 shared iters
+
+running (00m23.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m23.0s/20m0s  0/1 shared iters
+
+running (00m24.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m24.0s/20m0s  0/1 shared iters
+
+running (00m25.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m25.0s/20m0s  0/1 shared iters
+
+running (00m26.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m26.0s/20m0s  0/1 shared iters
+
+running (00m27.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m27.0s/20m0s  0/1 shared iters
+time="2026-12-29T17:50:00-08:00" level=info msg="ℹ R-CD-3 fill 4: measured usage 70.1% of 936000 → fill" source=console
+
+running (00m28.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m28.0s/20m0s  0/1 shared iters
+
+running (00m29.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m29.0s/20m0s  0/1 shared iters
+
+running (00m30.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m30.0s/20m0s  0/1 shared iters
+
+running (00m31.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m31.0s/20m0s  0/1 shared iters
+
+running (00m32.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m32.0s/20m0s  0/1 shared iters
+
+running (00m33.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m33.0s/20m0s  0/1 shared iters
+time="2026-12-29T17:50:06-08:00" level=info msg="ℹ R-CD-3 fill 5: measured usage 77.0% of 936000 → done" source=console
+time="2026-12-29T17:50:06-08:00" level=info msg="✓ sessions.send accepted — R-CD-3 proof turn triggered" source=console
+
+running (00m34.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m34.0s/20m0s  0/1 shared iters
+
+running (00m35.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m35.0s/20m0s  0/1 shared iters
+
+running (00m36.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m36.0s/20m0s  0/1 shared iters
+
+running (00m37.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m37.0s/20m0s  0/1 shared iters
+
+running (00m38.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m38.0s/20m0s  0/1 shared iters
+
+running (00m39.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m39.0s/20m0s  0/1 shared iters
+
+running (00m40.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m40.0s/20m0s  0/1 shared iters
+time="2026-12-29T17:50:13-08:00" level=info msg="✓ continue_delegate toolResult queued-for-compaction (session.message)" source=console
+
+running (00m41.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m41.0s/20m0s  0/1 shared iters
+
+running (00m42.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m42.0s/20m0s  0/1 shared iters
+
+running (00m43.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m43.0s/20m0s  0/1 shared iters
+
+running (00m44.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m44.0s/20m0s  0/1 shared iters
+time="2026-12-29T17:50:17-08:00" level=info msg="✓ request_compaction toolResult bound to the row call: accepted (session.message)" source=console
+
+running (00m45.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m45.0s/20m0s  0/1 shared iters
+
+running (00m46.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m46.0s/20m0s  0/1 shared iters
+
+running (00m47.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m47.0s/20m0s  0/1 shared iters
+
+running (00m48.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m48.0s/20m0s  0/1 shared iters
+
+running (00m49.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m49.0s/20m0s  0/1 shared iters
+
+running (00m50.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m50.0s/20m0s  0/1 shared iters
+
+running (00m51.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m51.0s/20m0s  0/1 shared iters
+
+running (00m52.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m52.0s/20m0s  0/1 shared iters
+
+running (00m53.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m53.0s/20m0s  0/1 shared iters
+
+running (00m54.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m54.0s/20m0s  0/1 shared iters
+
+running (00m55.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m55.0s/20m0s  0/1 shared iters
+
+running (00m56.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m56.0s/20m0s  0/1 shared iters
+
+running (00m57.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m57.0s/20m0s  0/1 shared iters
+
+running (00m58.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m58.0s/20m0s  0/1 shared iters
+
+running (00m59.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  00m59.0s/20m0s  0/1 shared iters
+
+running (01m00.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m00.0s/20m0s  0/1 shared iters
+
+running (01m01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m01.0s/20m0s  0/1 shared iters
+
+running (01m02.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m02.0s/20m0s  0/1 shared iters
+
+running (01m03.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m03.0s/20m0s  0/1 shared iters
+
+running (01m04.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m04.0s/20m0s  0/1 shared iters
+
+running (01m05.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m05.0s/20m0s  0/1 shared iters
+
+running (01m06.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m06.0s/20m0s  0/1 shared iters
+
+running (01m07.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m07.0s/20m0s  0/1 shared iters
+time="2026-12-29T17:50:40-08:00" level=info msg="✓ released lifeboat child observed (own spawnedBy + own post-compaction spawn task)" source=console
+
+running (01m08.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m08.0s/20m0s  0/1 shared iters
+time="2026-12-29T17:50:40-08:00" level=info msg="✓ lifeboat minted its token in its own transcript" source=console
+
+running (01m09.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m09.0s/20m0s  0/1 shared iters
+
+running (01m10.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m10.0s/20m0s  0/1 shared iters
+
+running (01m11.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m11.0s/20m0s  0/1 shared iters
+
+running (01m12.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m12.0s/20m0s  0/1 shared iters
+
+running (01m13.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m13.0s/20m0s  0/1 shared iters
+
+running (01m14.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m14.0s/20m0s  0/1 shared iters
+
+running (01m15.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m15.0s/20m0s  0/1 shared iters
+time="2026-12-29T17:50:47-08:00" level=info msg="✓ requester reproduced the lifeboat token outside the proof and fill runs" source=console
+time="2026-12-29T17:50:47-08:00" level=info msg="R-CD-3 closing: every R-CD-3 receipt is bound" source=console
+
+running (01m16.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_3_post_compaction   [   0% ] 1 VUs  01m16.0s/20m0s  0/1 shared iters
+PUBLIC_EVIDENCE {"row":"R-CD-3","manifest_loaded":true,"task_identity_token":"RCD3:5372625-t8z6tcw3","seat":"proofc691937e","session_created":true,"candidateSha":"c691937e2554c8e48e92a583afc7d973eb6b6c77","started":"2026-12-30T01:49:32.625Z","fill_target":0.75,"fill_budget_tokens":720720,"fill_budget_source":"context-window","fill_window_budget_ceiling_tokens":1000000,"fill_max_turns":10,"fill_max_turns_source":"budget","fill_input_tokens_estimate":2101530,"fill_turns":[{"turn":1,"chars":40000,"total_tokens":34260,"context_tokens":936000,"usage":0.0366025641025641},{"turn":2,"chars":480000,"total_tokens":241652,"context_tokens":936000,"usage":0.2581752136752137},{"turn":3,"chars":480000,"total_tokens":448727,"context_tokens":936000,"usage":0.479409188034188},{"turn":4,"chars":480000,"total_tokens":655951,"context_tokens":936000,"usage":0.7008023504273504},{"turn":5,"chars":150027,"total_tokens":720940,"context_tokens":936000,"usage":0.7702350427350427}],"fill_reached":true,"fill_measured_usage":0.7702350427350427,"fill_context_tokens":936000,"fill_compaction_reserve_tokens":20000,"fill_stop_reason":null,"proof_dispatched":true,"dispatch_accepted":true,"staging_receipt_observed":true,"staging_receipt_status":"queued-for-compaction","staging_receipt_source":"session.message","compaction_outcome_kind":"accepted","compaction_receipt_status":"compaction_requested","compaction_receipt_guard":null,"compaction_context_usage":77,"compaction_threshold":null,"compaction_receipt_source":"session.message","lifeboat_child_observed":true,"lifeboat_child_status":"done","lifeboat_identity_conflict":false,"lifeboat_identity_reason":null,"requester_prefix_call":null,"lifeboat_report_bound":true,"lifeboat_report_reason":null,"lifeboat_token_fingerprint":"43bb2d94a52a9644","parent_return_bound":true,"parent_return_reason":null,"parent_history_reads":10,"lifeboat_history_reads":1,"trace_id":null,"reason_hash":"7a2beba64b0a4e63","reason_length":480,"delegate_mode":"post-compaction","preflight":{"ok":true,"missing":[],"reason":null,"advertised_count":591},"verdict_reason":null,"redacted_events_dropped":0,"ended":"2026-12-30T01:50:48.957Z","duration_ms":76332,"observation_refused":null,"observation_incomplete":null,"observation_errors":[],"observation_changed_run_reads":[],"observer_list_responses":5,"observer_rows_seen":1,"observer_history_responses":2,"observer_history_retries":0,"observer_history_unbound":[],"observer_rounds_completed":5,"observer_rounds_invalid":0,"observer_children_recorded":1,"verdict":"PASS-candidate"}
+time="2026-12-29T17:50:48-08:00" level=info msg="\n[R-CD-3] VERDICT: PASS-candidate" source=console
+
+running (01m16.3s), 0/1 VUs, 1 complete and 0 interrupted iterations
+r_cd_3_post_compaction ✓ [ 100% ] 1 VUs  01m16.3s/20m0s  1/1 shared iters

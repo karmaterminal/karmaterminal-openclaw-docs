@@ -1,0 +1,72 @@
+{
+  "schema": "openclaw.k6.candidate-run-result.v1",
+  "candidateOnly": true,
+  "foldRequiresReview": true,
+  "canonicalFoldForbidden": true,
+  "candidate": {
+    "sha": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+    "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0"
+  },
+  "harness": {
+    "docsRef": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+    "repository": "karmaterminal/karmaterminal-openclaw-docs",
+    "manifestPath": "tools/k6-proofs/manifests/r-cd-token.json",
+    "manifestSha256": "22b043fb01da57e820f60cc301db72a68b87e5bfe402042fc93bcda470a82bd5",
+    "scenarioPath": "tools/k6-proofs/scenarios/r-cd-token-bracket-delegate.js",
+    "scenarioSha256": "84c643c07febc64cc603140dbe0155eeda351ef39591ef5c500274d1791a2432",
+    "manifestArtifact": "row-manifest.json",
+    "scenarioArtifact": "row-scenario.js"
+  },
+  "run": {
+    "id": "20261230T014826Z-r-cd-token-081837bb",
+    "rowId": "R-CD-TOKEN",
+    "seat": "proofc691937e",
+    "scenario": "r-cd-token-bracket-delegate",
+    "executionKind": "row-list-runner",
+    "executionMode": "live"
+  },
+  "result": {
+    "outcome": "PASS-candidate",
+    "outcomeSource": "r-cd-token-authoritative-receipt",
+    "effectiveExitCode": 0,
+    "behaviorProof": false
+  },
+  "observability": {
+    "traceStatus": "present",
+    "traceCaptured": true,
+    "correlationReceiptPresent": true
+  },
+  "authoritativeReceipt": {
+    "file": "r-cd-token-authoritative-receipt.json",
+    "sha256": "1ae5d2997961c596284ad6220e9a82aef5072ac52b5b7617466476735307ce6f"
+  },
+  "review": {
+    "status": "ready-for-human-review",
+    "pendingReceipts": [],
+    "complete": true
+  },
+  "artifacts": {
+    "manifest": "row-manifest.json",
+    "scenario": "row-scenario.js",
+    "runnerMetadata": "runner-metadata.json",
+    "runResult": "run-result.json",
+    "files": [
+      "attempt-state.json",
+      "evidence-lines.log",
+      "evidence-redaction.json",
+      "evidence.jsonl",
+      "gateway-journal-capture.json",
+      "gateway-journal-redaction.json",
+      "gateway-journal.log",
+      "r-cd-token-authoritative-receipt.json",
+      "r-cd-token-bracket-delegate-summary.json",
+      "row-manifest.json",
+      "row-scenario.js",
+      "run-result.json",
+      "runner-metadata.json",
+      "seat-readiness.json"
+    ],
+    "tempoTraceJson": "tempo-trace-bff05ebb1481.json",
+    "correlationReceipt": "continuation-trace-correlation.json"
+  }
+}

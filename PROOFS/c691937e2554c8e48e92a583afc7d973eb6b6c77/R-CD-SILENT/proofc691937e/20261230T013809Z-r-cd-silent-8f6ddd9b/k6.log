@@ -1,0 +1,94 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: scenarios/r-cd-silent.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 4m0s max duration (incl. graceful stop):
+              * r_cd_silent: 1 iterations shared among 1 VUs (maxDuration: 3m30s, gracefulStop: 30s)
+
+
+running (0m01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m01.0s/3m30s  0/1 shared iters
+time="2026-12-29T17:38:13-08:00" level=info msg="✓ dispatch sessions.send accepted for mode=silent" source=console
+
+running (0m02.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m02.0s/3m30s  0/1 shared iters
+
+running (0m03.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m03.0s/3m30s  0/1 shared iters
+
+running (0m04.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m04.0s/3m30s  0/1 shared iters
+
+running (0m05.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m05.0s/3m30s  0/1 shared iters
+
+running (0m06.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m06.0s/3m30s  0/1 shared iters
+time="2026-12-29T17:38:19-08:00" level=info msg="✓ continue_delegate toolResult reports scheduled" source=console
+
+running (0m07.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m07.0s/3m30s  0/1 shared iters
+
+running (0m08.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m08.0s/3m30s  0/1 shared iters
+
+running (0m09.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m09.0s/3m30s  0/1 shared iters
+
+running (0m10.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m10.0s/3m30s  0/1 shared iters
+
+running (0m11.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m11.0s/3m30s  0/1 shared iters
+
+running (0m12.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m12.0s/3m30s  0/1 shared iters
+
+running (0m13.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m13.0s/3m30s  0/1 shared iters
+
+running (0m14.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m14.0s/3m30s  0/1 shared iters
+time="2026-12-29T17:38:26-08:00" level=info msg="✓ silent child completed with a token it minted (its own chat final)" source=console
+
+running (0m15.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m15.0s/3m30s  0/1 shared iters
+
+running (0m16.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m16.0s/3m30s  0/1 shared iters
+
+running (0m17.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m17.0s/3m30s  0/1 shared iters
+
+running (0m18.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m18.0s/3m30s  0/1 shared iters
+
+running (0m19.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m19.0s/3m30s  0/1 shared iters
+time="2026-12-29T17:38:31-08:00" level=info msg="✓ follow-up sessions.send accepted" source=console
+
+running (0m20.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m20.0s/3m30s  0/1 shared iters
+
+running (0m21.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m21.0s/3m30s  0/1 shared iters
+
+running (0m22.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+r_cd_silent   [   0% ] 1 VUs  0m22.0s/3m30s  0/1 shared iters
+time="2026-12-29T17:38:35-08:00" level=info msg="✓ parent reproduced the child-minted token outside the dispatch run" source=console
+time="2026-12-29T17:38:35-08:00" level=info msg="All required R-CD-SILENT evidence gathered, closing early" source=console
+PUBLIC_EVIDENCE {"row":"R-CD-SILENT","manifest_loaded":true,"seat":"proofc691937e","session_created":false,"candidateSha":"c691937e2554c8e48e92a583afc7d973eb6b6c77","started":"2026-12-30T01:38:12.334Z","dispatch_accepted":true,"scheduled_sentinel":true,"child_completion_observed":true,"followup_accepted":true,"parent_internal_context_observed":true,"no_channel_delivery":true,"child_channel_delivery_observed":false,"dispatch_accepted_at_ms":1798594693395,"followup_sent_at_ms":1798594711584,"trace_id":null,"scheduled_receipt_observed":true,"scheduled_text_bound":true,"child_token_fingerprint":"e597c20a462e2f06","child_report_reason":null,"parent_readback_reason":null,"scheduled_text_seen":true,"parent_observed_text_seen":true,"reason_hash":"8f5c696d9b824cba","reason_length":294,"delegate_mode":"silent","ended":"2026-12-30T01:38:35.317Z","duration_ms":22983}
+time="2026-12-29T17:38:35-08:00" level=info msg="\n[R-CD-SILENT] VERDICT: PASS-candidate" source=console
+
+[R-CD-SILENT] Summary: PASS-candidate | SHA: c691937e2554c8e48e92a583afc7d973eb6b6c77 | Seat: proofc691937e
+
+running (0m23.0s), 0/1 VUs, 1 complete and 0 interrupted iterations
+r_cd_silent ✓ [ 100% ] 1 VUs  0m23.0s/3m30s  1/1 shared iters

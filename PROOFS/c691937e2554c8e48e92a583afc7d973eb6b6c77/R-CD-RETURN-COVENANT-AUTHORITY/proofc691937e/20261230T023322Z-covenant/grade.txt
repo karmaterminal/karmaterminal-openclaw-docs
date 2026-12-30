@@ -1,0 +1,79 @@
+{
+  "schema": "openclaw.k6.return-covenant-row-verdict.v1",
+  "row": "R-CD-RETURN-COVENANT-AUTHORITY",
+  "verdict": "PASS-candidate",
+  "corpusStateCeiling": "pass",
+  "gradedFrom": [
+    "positive",
+    "negative-replacement-never-usable"
+  ],
+  "candidateSha": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+  "docsSha": "a100a79e747a3f22f5d806c7213c70f0addcafc0",
+  "positive": {
+    "present": true,
+    "case": "positive",
+    "verdict": "PASS-candidate",
+    "missingReceipts": [],
+    "failures": [],
+    "partials": [],
+    "missingBehaviour": [],
+    "outageInterval": {
+      "observed": true,
+      "lastServingBefore": {
+        "atMs": 1798598011244,
+        "generation": "old",
+        "listenerInode": 14388844,
+        "ownerPid": 3203743
+      },
+      "firstServingAfter": {
+        "atMs": 1798598020255,
+        "generation": "replacement",
+        "listenerInode": 14390111,
+        "ownerPid": 3204494
+      },
+      "ms": 9011,
+      "open": false,
+      "unservedSamples": 17,
+      "resolutionMs": 500
+    }
+  },
+  "supervisedNegative": {
+    "present": true,
+    "case": "negative-replacement-never-usable",
+    "verdict": "FAIL-candidate",
+    "nonPass": true,
+    "failure": "replacement-never-usable",
+    "failureBodyRetained": true,
+    "outageInterval": {
+      "observed": true,
+      "lastServingBefore": {
+        "atMs": 1798598120446,
+        "generation": "old",
+        "listenerInode": 14391949,
+        "ownerPid": 3205319
+      },
+      "firstServingAfter": null,
+      "ms": null,
+      "open": true,
+      "unservedSamples": 179,
+      "resolutionMs": 500
+    },
+    "outageObserved": true,
+    "authorityRetained": true,
+    "noFallback": true,
+    "fallbackBranch": "none-on-supervised-branch",
+    "holds": true
+  },
+  "reasons": [],
+  "namedLimits": [
+    {
+      "name": "in-process-restart",
+      "class": "limit",
+      "anchor": "src/cli/gateway-cli/run-loop.ts:572-580",
+      "detail": "an unmanaged gateway restarted without an update-process reason restarts in-process under the same PID; neither the row claim nor an update-respawn control covers it"
+    }
+  ],
+  "controls": [],
+  "unverifiedReceipts": []
+}
+ROW VERDICT: PASS-candidate

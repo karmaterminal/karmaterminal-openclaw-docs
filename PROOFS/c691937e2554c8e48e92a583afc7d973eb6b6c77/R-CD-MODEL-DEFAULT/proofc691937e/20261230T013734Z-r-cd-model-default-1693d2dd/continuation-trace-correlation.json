@@ -1,0 +1,73 @@
+{
+  "schema": "openclaw.k6.continuation-trace-correlation.v1",
+  "row": "R-CD-MODEL-DEFAULT",
+  "seat": "proofc691937e",
+  "attribution": "reason-hash-length-mode",
+  "query": "{ resource.service.name=\"proofc691937e-prince\" && name=\"continuation.delegate.dispatch\" && .reason.hash=\"7f164da337307f50\" && .reason.length=306 && .delegate.mode=\"normal\" }",
+  "searchWindow": {
+    "startUnixSeconds": 1798594597,
+    "endUnixSeconds": 1798594733,
+    "paddingSeconds": 60,
+    "source": "dispatch-and-evidence-ended"
+  },
+  "stabilization": {
+    "ingestionSettleMs": 2000,
+    "pollIntervalMs": 2000,
+    "searchQueryCount": 6,
+    "stabilizationQueryCount": 1,
+    "finalQueryCount": 1
+  },
+  "traceJson": "tempo-trace-17204073e50e.json",
+  "traceId": "17204073e50e14090c0ef57bcb2ddec7",
+  "chainId": "72de146a-83a8-4a0d-8c3f-0d4a5f75a352",
+  "toolSpanIds": [
+    "6d4a2fe7030776e4"
+  ],
+  "toolParentSpanIds": [
+    "352fa7aa673cfa07"
+  ],
+  "fireSpanId": "44b02136bc8d858e",
+  "fireParentSpanId": "ada56c694f6ceb62",
+  "fireSpanIds": [
+    "44b02136bc8d858e"
+  ],
+  "fireParentSpanIds": [
+    "ada56c694f6ceb62"
+  ],
+  "fireAttemptCount": 1,
+  "childSpans": [
+    {
+      "name": "openclaw.harness.run",
+      "spanId": "99e992c8a670c4b8"
+    },
+    {
+      "name": "continuation.delegate.fire",
+      "spanId": "44b02136bc8d858e"
+    },
+    {
+      "name": "continuation.queue.drain",
+      "spanId": "15812f93cf24aeee"
+    }
+  ],
+  "dispatchSpanId": "ada56c694f6ceb62",
+  "dispatchParentSpanId": "6d4a2fe7030776e4",
+  "reason": {
+    "hash": "7f164da337307f50",
+    "length": 306,
+    "source": "manifest-nonce",
+    "rawPersisted": false
+  },
+  "continuation": {
+    "tool": "continue_delegate",
+    "originSurface": "typed-tool",
+    "acceptSpan": "continuation.delegate.dispatch",
+    "fireSpan": "continuation.delegate.fire"
+  },
+  "delegate": {
+    "mode": "normal"
+  },
+  "sameTrace": true,
+  "sameChain": true,
+  "distinctSpans": true,
+  "resultClass": "unique"
+}

@@ -1,0 +1,108 @@
+{
+  "schema": "openclaw.k6.public-tempo-trace.v1",
+  "traceId": "bff05ebb1481a8af375c5dc45d882869",
+  "spans": [
+    {
+      "name": "continuation.delegate.dispatch",
+      "traceId": "bff05ebb1481a8af375c5dc45d882869",
+      "spanId": "7e147d27c52360c4",
+      "parentSpanId": "303f95a7537172b9",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": [
+        {
+          "key": "chain.id",
+          "value": {
+            "stringValue": "54802c1f-8297-448c-966c-12826296f316"
+          }
+        },
+        {
+          "key": "delegate.mode",
+          "value": {
+            "stringValue": "normal"
+          }
+        },
+        {
+          "key": "reason.present",
+          "value": {
+            "boolValue": true
+          }
+        },
+        {
+          "key": "reason.length",
+          "value": {
+            "intValue": "219"
+          }
+        },
+        {
+          "key": "reason.hash",
+          "value": {
+            "stringValue": "0d7c446b96fded24"
+          }
+        }
+      ]
+    },
+    {
+      "name": "continuation.delegate.fire",
+      "traceId": "bff05ebb1481a8af375c5dc45d882869",
+      "spanId": "ab9d5f1d16295cdf",
+      "parentSpanId": "7e147d27c52360c4",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": [
+        {
+          "key": "chain.id",
+          "value": {
+            "stringValue": "54802c1f-8297-448c-966c-12826296f316"
+          }
+        },
+        {
+          "key": "delegate.mode",
+          "value": {
+            "stringValue": "normal"
+          }
+        },
+        {
+          "key": "reason.present",
+          "value": {
+            "boolValue": true
+          }
+        },
+        {
+          "key": "reason.length",
+          "value": {
+            "intValue": "219"
+          }
+        },
+        {
+          "key": "reason.hash",
+          "value": {
+            "stringValue": "0d7c446b96fded24"
+          }
+        }
+      ]
+    },
+    {
+      "name": "openclaw.harness.run",
+      "traceId": "bff05ebb1481a8af375c5dc45d882869",
+      "spanId": "398e0d0f27b91f85",
+      "parentSpanId": "7e147d27c52360c4",
+      "status": {
+        "code": "UNSET"
+      },
+      "attributes": []
+    },
+    {
+      "name": "continuation.queue.drain",
+      "traceId": "bff05ebb1481a8af375c5dc45d882869",
+      "spanId": "c7e4902ac49848b3",
+      "parentSpanId": "7e147d27c52360c4",
+      "status": {
+        "code": "OK"
+      },
+      "attributes": []
+    }
+  ]
+}

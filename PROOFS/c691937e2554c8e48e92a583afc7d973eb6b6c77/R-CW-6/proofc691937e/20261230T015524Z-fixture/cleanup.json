@@ -1,0 +1,61 @@
+{
+  "schema": "openclaw.project81.r-cw-6.cleanup.v1",
+  "productionConfigTouched": false,
+  "productionStateTouched": false,
+  "gatewayStarted": false,
+  "sourceMutated": false,
+  "sourceHeadMatchesCandidateAfter": true,
+  "sourceTrackedCleanAfter": true,
+  "disposableWorktreeRemoved": true,
+  "cleanupRequired": false,
+  "result": "disposable process-local fixture left no gateway/config/fleet-state process to restore",
+  "candidateWorktreeHead": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+  "candidateLockfileSha256": "69b65adacd468e97439abff4b2fe7119b47a8c589797f4e66b88a9ab69282313",
+  "candidateLockfileLayout": "env-and-lockfile-documents",
+  "candidateLockfileDocumentSha256": "bfc33acb0f9effb93ea46d145cfd9dfc11305873d2085c4274ef2e2a8f809f99",
+  "candidatePackageManagerDependencies": {
+    "pnpm": "12.15.0"
+  },
+  "installedLockfileSha256": "bfc33acb0f9effb93ea46d145cfd9dfc11305873d2085c4274ef2e2a8f809f99",
+  "lockfileMatchesCandidate": true,
+  "candidatePackageManager": "pnpm@12.15.0+sha512.b3951d6d6ff4a9f13dc7cf56cd28d2b8eb37dbcc9c68e52e1e1191873ea9f82a017287ab50baadc5ccc494f036c67c0e47eb13608c2fa36f47711b61ea128e61",
+  "candidatePackageManagerVersion": "12.15.0",
+  "executingPackageManagerVersion": "12.15.0",
+  "installedPackageManager": "pnpm@12.15.0",
+  "installedPackageManagerVersion": "12.15.0",
+  "virtualStoreDir": ".pnpm",
+  "virtualStoreContainedWithinCandidateNodeModules": true,
+  "installCommand": [
+    "pnpm",
+    "install",
+    "--frozen-lockfile",
+    "--prefer-offline",
+    "--ignore-scripts"
+  ],
+  "installExitCode": 0,
+  "localExecutableContract": {
+    "tsx": {
+      "path": "node_modules/.bin/tsx",
+      "realpathWithinVerifiedDependencyTree": true
+    },
+    "vitest": {
+      "path": "node_modules/.bin/vitest",
+      "realpathWithinVerifiedDependencyTree": true
+    }
+  },
+  "worktreeIntegrity": {
+    "beforeInstall": {
+      "headMatchesCandidate": true,
+      "trackedClean": true
+    },
+    "afterInstall": {
+      "headMatchesCandidate": true,
+      "trackedClean": true
+    },
+    "afterProofSurfaces": {
+      "headMatchesCandidate": true,
+      "trackedClean": true
+    }
+  },
+  "hostToolchainHermetic": false
+}

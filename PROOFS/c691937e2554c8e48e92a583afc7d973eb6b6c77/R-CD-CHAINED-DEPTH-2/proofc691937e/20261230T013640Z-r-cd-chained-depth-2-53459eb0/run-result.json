@@ -1,0 +1,93 @@
+{
+  "k6ExitCode": 0,
+  "postprocessExitCode": 0,
+  "effectiveExitCode": 0,
+  "endedAt": "2026-12-30T01:37:24Z",
+  "verdict": "PASS-candidate",
+  "verdictSource": "vu-log",
+  "summaryFileVerdict": "PASS-candidate",
+  "vuLogVerdict": "PASS-candidate",
+  "summaryFiles": [
+    "r-cd-chained-depth-2-summary.json"
+  ],
+  "evidence": {
+    "row": "R-CD-CHAINED-DEPTH-2",
+    "manifest_loaded": true,
+    "seat": "proofc691937e",
+    "session_created": false,
+    "candidateSha": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+    "started": "2026-12-30T01:36:42.688Z",
+    "parent_dispatch_accepted": true,
+    "child_spawned": true,
+    "grandchild_spawned": true,
+    "child_done_sentinel": true,
+    "grandchild_done_sentinel": true,
+    "child_history_reads": 1,
+    "grandchild_history_reads": 1,
+    "child_done_text_seen": true,
+    "grandchild_done_text_seen": true,
+    "chain_return_received": true,
+    "root_return_candidate": {
+      "eventName": "session.message",
+      "marker": "ROOT-CHAIN-ACK <redacted-nonce>",
+      "role": "assistant"
+    },
+    "root_return_source": "assistant-text",
+    "root_return_unbound_reason": null,
+    "root_return_receipt": {
+      "eventName": "session.message",
+      "marker": "ROOT-CHAIN-ACK <redacted-nonce>",
+      "role": "assistant"
+    },
+    "dispatch_accepted_at_ms": 1798594603758,
+    "max_depth_observed": 2,
+    "reason_hash": "9203dab1d78f5c3e",
+    "reason_length": 441,
+    "delegate_mode": "silent-wake",
+    "chain_identity_conflict": false,
+    "event_child_candidates": [],
+    "child_status": "done",
+    "grandchild_status": "done",
+    "trace_id": null,
+    "preflight": {
+      "ok": true,
+      "missing": [],
+      "reason": null,
+      "advertised_count": 591
+    },
+    "observation_refused": null,
+    "verdict_reason": null,
+    "ended": "2026-12-30T01:37:24.248Z",
+    "duration_ms": 41560,
+    "observation_incomplete": null,
+    "observation_errors": [],
+    "observation_changed_run_reads": [],
+    "observer_list_responses": 4,
+    "observer_rows_seen": 3,
+    "observer_history_responses": 4,
+    "observer_history_retries": 0,
+    "observer_history_unbound": [],
+    "observer_rounds_completed": 3,
+    "observer_rounds_invalid": 0,
+    "observer_children_recorded": 2
+  },
+  "candidateOnly": true,
+  "foldRequiresReview": true,
+  "authoritativeReceipt": null,
+  "observability": {
+    "traceStatus": "present",
+    "traceId": "eb9b8eb1ec41f815499bdd8d2e1df7a0",
+    "tempoTraceJson": "tempo-trace-eb9b8eb1ec41.json",
+    "correlationReceipt": "continuation-trace-correlation.json",
+    "lifecycleReceipt": null,
+    "serviceLogStatus": "captured",
+    "serviceLog": "gateway-journal.log",
+    "serviceLogCapture": "gateway-journal-capture.json",
+    "serviceLogRedaction": "gateway-journal-redaction.json"
+  },
+  "review": {
+    "status": "ready-for-human-review",
+    "pendingReceipts": [],
+    "rowReview": null
+  }
+}

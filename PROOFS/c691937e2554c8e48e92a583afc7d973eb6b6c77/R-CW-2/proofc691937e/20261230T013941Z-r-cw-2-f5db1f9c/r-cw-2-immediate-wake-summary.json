@@ -1,0 +1,34 @@
+{
+  "row": "R-CW-2",
+  "sha": "c691937e2554c8e48e92a583afc7d973eb6b6c77",
+  "seat": "proofc691937e",
+  "timestamp": "2026-12-30T01:39:55.632Z",
+  "verdict": "PASS-candidate",
+  "candidateOnly": true,
+  "foldRequiresReview": true,
+  "evidenceJsonl": "evidence.jsonl",
+  "observability": {
+    "traceId": null,
+    "traceJson": "missing"
+  },
+  "review": {
+    "status": "review-pending",
+    "pendingReceipts": [
+      "tempo-trace-json"
+    ],
+    "notes": [
+      "No trace_id emitted; keep PASS-candidate review-pending until trace JSON is fetched or trace-missing is explicitly accepted."
+    ]
+  },
+  "metrics": {
+    "duration_ms": {
+      "min": 11115,
+      "med": 11115,
+      "max": 11115,
+      "p(90)": 11115,
+      "p(95)": 11115,
+      "avg": 11115
+    },
+    "failures": 0
+  }
+}

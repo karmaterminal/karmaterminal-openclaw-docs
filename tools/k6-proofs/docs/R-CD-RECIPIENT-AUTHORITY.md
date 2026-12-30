@@ -228,26 +228,40 @@ on the row's way, at both commits. Write what changed in a section of its own, a
 
 `c691937e2554c8e48e92a583afc7d973eb6b6c77` is `3a09ae4c` with the upstream merges up to 30 December. The files were compared from the source only. Nothing was run.
 
-**What the row reads that changed:**
+**What was compared:** every product file named in the row's seven files (this doc, the library, the manifest, the scenario, the
+control and the two tests) as they stood before this move, history included: 100 by full path, and 33 more by bare name where only one product file has that name.
+113 are byte-identical at both commits. 20 differ, and all of them are below. `operator-run-recovery-source.ts`, a name two files
+share, is the same in both.
 
-- `src/auto-reply/continuation/continuation-wake.ts`: a wake that no turn took is sent again after 1, 5 and 30 seconds. It chooses
-  its returns afresh each time, so one that another turn took is not sent twice. The row's `wake-` cases use this file. Their
-  grading stays: a late wake must still be refused when the authority is gone.
+**On the row's way:**
+
+- `src/gateway/session-create-service.ts`: a session that a tool creates as an independent one is no longer a child of its creator; the
+  creator is recorded apart. That holds only for `createdIndependently` spawns. The scenario's `sessions.create` calls come from an
+  operator connection, so theirs keep the old path.
+- `src/auto-reply/continuation/continuation-wake.ts`, and its test `continuation-wake.test.ts`: a wake that no turn took is sent again
+  after 1, 5 and 30 seconds. It chooses its returns afresh each time, so one that another turn took is not sent twice. The row's `wake-`
+  cases use this file. Their grading stays: a late wake must still be refused when the authority is gone.
 - `src/gateway/server-methods/config.ts` and `config-write-flow.ts`: `config.patch`, which the two `unauthorized-` cases and the
-  `config.get` readback rest on, now checks secrets and SSH machines inside the write. The row's patch names neither. The `cites` by
-  line in the scenario's comments are those of the commit they name.
-- `src/gateway/server-methods/chat-history-handler.ts`: a running turn's notice of a wake gets room of its own in a full answer, and
-  whether the queue still fits is judged by the stored session entry.
-- `src/gateway/server-methods/chat-send-input-dispatch.ts`: a session's limits count for the session that made it, also when that
-  one isn't its parent. The row's sessions are made by the harness's connection. Goals sent while
-  somebody else's reply runs are saved and paused. The row sets no goal.
-- `src/infra/system-events.ts`: scheduled jobs only.
-- `src/auto-reply/reply/agent-runner-embedded-candidate.ts`: memory is saved before a recovery compaction unless that failed in the same turn.
-- `src/sessions/user-turn-transcript.ts` and its metadata: collected inputs renew their origin; a reply's recipient is kept.
+  `config.get` readback rest on, now checks secrets and SSH machines inside the write. The row's patch names neither. Line numbers in
+  the scenario's comments are those of the commit they name.
+- `src/gateway/server-methods/chat-history-handler.ts`, `src/gateway/chat-display-projection.history.ts` and
+  `chat-display-projection.sanitize.ts`, which `chat.history` goes through: a running turn's notice of a wake gets room of its own in a
+  full answer; whether the queue still fits is judged by the stored session entry; the label of an automation's recipient is filled in; the
+  signatures of reasoning blocks are left out. The text of messages is handled as before.
+- `src/gateway/server-methods/chat-send-input-dispatch.ts` and `chat-send-agent-dispatch.ts`,
+  `src/auto-reply/reply/get-reply-run-admission.ts` and `get-reply-run-execute.ts`, which `chat.send` goes through: limits count for the
+  session that made a session, also when that one isn't its parent; a new input waits when the chat still owes a result; an interrupt
+  waits behind a withdrawal. Goals sent while somebody else's reply runs are saved and paused; the row sets none.
 - `src/gateway/operator-run-authority.ts`: one more field, the device of an OpenClaw ID sign-in. The harness's connection has none.
-- `src/config/sessions/session-accessor.sqlite-owner.ts`: a comment.
+- `src/sessions/user-turn-transcript.ts` and `user-turn-transcript.metadata.ts`: collected inputs renew their origin; a reply's
+  recipient is kept.
 
-**Every other cited file is byte-identical.** No case, wording, grading rule or refusal of the harness changed.
+**Named, but the change doesn't touch what the row uses:** `openclaw.mjs` (the launcher checks the runtime's version before it hands over),
+`src/gateway/server/ws-connection/connect-hello.ts` (one more Control UI capability in the hello; a node's session kept with its last
+connect), `src/infra/system-events.ts` (scheduled jobs), `src/auto-reply/reply/agent-runner-embedded-candidate.ts` (memory is saved before a
+recovery compaction unless that failed in the same turn), `src/config/sessions/session-accessor.sqlite-owner.ts` (a comment).
+
+No case, wording, grading rule or refusal of the harness changed.
 
 ## The move to `3a09ae4c`
 
